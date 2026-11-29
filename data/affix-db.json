@@ -1,6 +1,6 @@
 {
- "_doc": "Affix database of Oathfilter. Generated from js/filter-engine.js (AFF_SRC, EZ_ARCH). Data: local game files, build 92 (read 2026-11-26). Not official.",
- "build": 92,
+ "_doc": "Affix database of Oathfilter. Generated from js/filter-engine.js (AFF_SRC, EZ_ARCH). Data: local game files, build 96 (read 2026-11-29). Not official.",
+ "build": 96,
  "count": 313,
  "affixes": [
   {
@@ -8890,9 +8890,7 @@
    "excluded": false,
    "switch_dependent": false,
    "style": "",
-   "easy_mode": [
-    "res"
-   ]
+   "easy_mode": []
   },
   {
    "id": "idol_grand_max_poison_res",

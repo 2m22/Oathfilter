@@ -299,7 +299,7 @@ id,text,type,group,slots,weight,tiers,ilvl_top,ilvl_low,idol,tier_in_filter,excl
 "idol_grand_phys_as_lightning","Gain X% of Y Damage as Extra Z Damage","Prefix","IdolGrand","IdolGrand","60","2","70","56","true","false","false","false","","phys"
 "idol_grand_elemental_pen","Damage Penetrates X% Elemental Resistances","Prefix","IdolGrand","IdolGrand","60","2","70","56","true","false","false","false","","fire"
 "idol_grand_life_inc","X% increased maximum Life","Prefix","IdolGrand","IdolGrand","70","2","70","56","true","false","false","false","","life"
-"idol_grand_max_res","+X% to all maximum Elemental Resistances","Prefix","IdolGrand","IdolGrand","40","1","56","56","true","false","false","false","","res"
+"idol_grand_max_res","+X% to all maximum Elemental Resistances","Prefix","IdolGrand","IdolGrand","40","1","56","56","true","false","false","false","",""
 "idol_grand_max_poison_res","+X% to maximum Poison Resistance","Prefix","IdolGrand","IdolGrand","40","1","56","56","true","false","false","false","","res"
 "idol_grand_melee_afterimage","+X Afterimage(s) on Melee Attacks (each repeats the blow for 40% of its damage; past 3 from all sources, each adds 10% instead)","Prefix","IdolGrand","IdolGrand","4","1","84","84","true","false","false","false","","melee"
 "idol_grand_skeleton_wizard_plus","+X to the maximum number of Skeletal Mages (adds to your Minions from all sources; army max 28 minions in all)","Prefix","IdolGrand","IdolGrand","4","1","84","84","true","false","false","false","","minion"
