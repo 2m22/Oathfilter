@@ -57,6 +57,7 @@ const MAX_RULES=200;
 const EASY_PACK_LIMIT=MAX_RULES;
 /* Shared copy: one wording for messages that appear in several places */
 const COPY={
+ salvage:"Salvage (action 5) comes from a game export. What exactly it salvages and which items it works on is not confirmed. The Drop Test treats Salvage like Sell: the item is not shown and counts as Sell.",
  sell:"Sell is known from the game files for gems: a gem under a Gems Sell rule is sold when it lands. For other items the exact behaviour is not confirmed. The Drop Test treats Sell like Hide and counts it as Sell.",
  never:"Uniques, runes, Dwarven Runes, the Cube, currency, gold and flasks always stay visible, even when a Hide rule matches. Gems show unless a Gems rule hides or sells them.",
  undo:"Undo (Ctrl+Z) brings it back.",
@@ -74,7 +75,7 @@ const T={
  line:[[0,"Any line"],[1,"Life"],[2,"Resistance"],[3,"Minion"],[4,"Move speed"],[5,"+Skill levels"],[6,"Spell"],[7,"Critical"],[8,"Attack speed"],[9,"Cast speed"],[10,"Mana"],[11,"Fire damage"],[12,"Cold damage"],[13,"Lightning damage"],[14,"Physical damage"],[15,"Poison and ignite"],[16,"Fire res"],[17,"Cold res"],[18,"Lightning res"],[19,"Poison res"],[20,"Attributes"],[21,"Defence"],[22,"Leech and recovery"],[23,"Area"],[24,"Bleed and DoT"],[25,"Curses"],[26,"Cooldown recovery"],[27,"Vow effect"]] /* 27 = Vow effect: confirmed in game (import of ...1,0,1,0,27,0,... shows "Vow effect" in HAS A LINE, 22.11.2026) */,
  quality:[[0,"Any roll"],[1,"Good roll"],[2,"Top roll"]],
  count:[[0,"1+ lines"],[1,"2+ lines"],[2,"3+ lines"]],
- action:[[0,"Hide"],[1,"Show"],[2,"Highlight"],[3,"Highlight + beam"],[4,"Sell"]],
+ action:[[0,"Hide"],[1,"Show"],[2,"Highlight"],[3,"Highlight + beam"],[4,"Sell"],[5,"Salvage"]],
  sound:[[255,"Auto (game default)"],[0,"Silent"],[1,"Chime"],[2,"Soft"],[3,"Jewel"],[4,"Wind"]]
 };
 const COLOURS=[[0,"Ember","#e8901c"],[1,"Jade","#4deb85"],[2,"Frost","#5cc7ff"],[3,"Bone","#fff2d6"],[4,"Gold","#ff990d"],[5,"Blood","#d4382f"],[6,"Ash","#9a9a9a"],[7,"White","#ffffff"]];
@@ -262,7 +263,7 @@ function evaluate(it){
   for(let i=0;i<RL.length;i++){
     const r=RL[i];if(!r.on)continue;
     if(matches(r,it)){
-      if((r.action===0||r.action===4)&&NEVER_HIDDEN(it))return{v:1,i,guard:true,col:r.colour};
+      if((r.action===0||r.action===4||r.action===5)&&NEVER_HIDDEN(it))return{v:1,i,guard:true,col:r.colour};
       return{v:r.action,i,col:r.colour};
     }
   }
@@ -1200,7 +1201,7 @@ function gaRules(){
 }
 const isGaRule=r=>r.type===0&&r.rarity===4&&r.action===2&&!r.line&&!r.quality&&!r.count&&!r.level&&r.m.length===1&&r.m[0][0]==="b"&&mlist(r,"b").length>0&&mlist(r,"b").every(i=>GA_IDS.has(i));
 /* a Hide / Sell rule that could swallow a Rare Ashen or Gnome-made base: gear types only, no base list that leaves them out */
-const hidesGaRares=r=>(r.action===0||r.action===4)&&r.on!==0&&!!RAR[r.rarity]&&RAR[r.rarity].includes("R")&&![14,17,33].includes(r.type)&&(()=>{const b=mlist(r,"b");return !b.length||mval(r,"nb")==="1"||b.some(i=>GA_IDS.has(i));})();
+const hidesGaRares=r=>(r.action===0||r.action===4||r.action===5)&&r.on!==0&&!!RAR[r.rarity]&&RAR[r.rarity].includes("R")&&![14,17,33].includes(r.type)&&(()=>{const b=mlist(r,"b");return !b.length||mval(r,"nb")==="1"||b.some(i=>GA_IDS.has(i));})();
 const affixHighlight=r=>r.on!==0&&(r.action===2||r.action===3)&&!!RAR[r.rarity]&&RAR[r.rarity].includes("R")&&!isGaRule(r)&&(!!mlist(r,"a").length||!!mval(r,"t")||!!r.line||!!r.quality||!!r.count);
 /* what the compilers and the export check guarantee. level "error" = never export as it is; "warn" = tell the person. Nothing here deletes or edits a rule. */
 function rulesIssues(rules){
@@ -1210,7 +1211,7 @@ function rulesIssues(rules){
     if(anOnBasesOrReds(r))out.push({i,level:"error",code:"an-list",text:"Rule "+(i+1)+": Any N works on named lines only, not on bases or reds."});
     if(r.on!==0&&r.action===4&&r.type===33)out.push({i,level:"error",code:"sell-33",text:"Rule "+(i+1)+": Sell does not work on Normal or Magic Dwarven Runes (in game, 25.11.2026). Use Hide for them."});
     if(r.on!==0&&r.action===4&&r.type===17)out.push({i,level:"warn",code:"sell-17",text:"Rule "+(i+1)+": this Sell rule sells gems, also the ones you could still use."});
-    if(r.on!==0&&(r.action===0||r.action===4)&&r.rarity===0&&![14,17,33].includes(r.type)&&!(r.m&&r.m.length))out.push({i,level:"warn",code:"rarity0",text:"Rule "+(i+1)+": "+(r.action===4?"Sell":"Hide")+" with Any rarity also catches Rare gear."});
+    if(r.on!==0&&(r.action===0||r.action===4||r.action===5)&&r.rarity===0&&![14,17,33].includes(r.type)&&!(r.m&&r.m.length))out.push({i,level:"warn",code:"rarity0",text:"Rule "+(i+1)+": "+(r.action===4?"Sell":"Hide")+" with Any rarity also catches Rare gear."});
   });
   if(ga.length){
     const first=ga[0],last=ga[ga.length-1];

@@ -73,7 +73,7 @@ function summary(r){
   moreParts(r).forEach(x=>p.push(x));
   return p.length?p.join(" · "):"All items";
 }
-const actWord=a=>["Hide","Show","Highlight","Highlight + beam","Sell"][a]||"Action "+a;
+const actWord=a=>["Hide","Show","Highlight","Highlight + beam","Sell","Salvage"][a]||"Action "+a;
 const isHl=a=>a===2||a===3;
 
 /* ---- view ---- */
@@ -112,6 +112,7 @@ function sampleName(r){const t={31:"Hoarfrost Staff",32:"Ember Wand",18:"Gravewi
 function labelHTML(r){
   if(r.action===0)return`<span class="hint"><i>Hidden: no label on the ground</i></span>`;
   if(r.action===4)return`<span class="hint"><i>Sold: no label on the ground</i></span>`;
+  if(r.action===5)return`<span class="hint"><i>Salvage: no label on the ground (not confirmed)</i></span>`;
   const c=colOf(r.colour)[2],col=isHl(r.action);
   return `${r.action===3?`<span class="beam" style="--c:${c}"></span>`:""}<span class="lbl" style="--c:${col?c:"#d9d2c0"}">${esc(sampleName(r))}</span>`;
 }
@@ -367,9 +368,9 @@ function syncEditor(){
   $$("#editor [data-set]").forEach(b=>{const[k,v]=b.dataset.set.split(",");b.setAttribute("aria-pressed",r[k]===+v);});
   $$("#editor [data-col]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.col===r.colour));
   {const nm=r.rarity===1;$("#qcGrid").classList.toggle("dim",nm);$("#qcNote").hidden=!nm;}
-  $("#lookBox").hidden=r.action===1;const dim=r.action===0||r.action===4;$("#lookWrap").classList.toggle("dim",dim);$("#lkNote").hidden=!dim;
+  $("#lookBox").hidden=r.action===1;const dim=r.action===0||r.action===4||r.action===5;$("#lookWrap").classList.toggle("dim",dim);$("#lkNote").hidden=!dim;
   {const c=condParts(r),sm=$("#rsum");if(sm)sm.textContent=actWord(r.action)+": "+(c.length?c.join(" · "):"all items")+(r.on?"":" (rule is off)");}
-  $("#actHint").textContent=["Matching items are hidden, except the always-visible items (see ?).","Matching items are shown as normal.","The item name is drawn in the chosen colour.","Colour plus a light beam on the ground.",COPY.sell][r.action]||"";
+  $("#actHint").textContent=["Matching items are hidden, except the always-visible items (see ?).","Matching items are shown as normal.","The item name is drawn in the chosen colour.","Colour plus a light beam on the ground.",COPY.sell,COPY.salvage][r.action]||"";
   $("#addRule").disabled=F.rules.length>=MAX_RULES;$("#dupRule").disabled=F.rules.length>=MAX_RULES;
   $("#ground").innerHTML=`<div style="display:flex;align-items:center;gap:14px">${labelHTML(r)}</div>`;
 }
@@ -396,9 +397,9 @@ function dropHTML(it,e,anim){
   const rule=e.i>=0?`<span class="rn"><b>Rule #${e.i+1}</b>${(DROPR[e.i].name||"").trim()?` “${esc(DROPR[e.i].name.trim())}”`:""} ${e.guard?"matched, but the game never hides this item, so it is shown":WD[DROPR[e.i].action]} · ${esc(summary(DROPR[e.i]))}</span>`:`<span class="rn">No matching rule, so it is shown normally</span>`;
   return `<li class="drop ${anim?"in":""}" data-r="${it.rar}" data-v="${e.v}" style="--hc:${hc}"><span class="rar"></span>
    <div style="min-width:0"><div class="nm">${esc(dItemName(it))}</div><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":"item level "+it.lvl+" · "}${esc(mods)}${fl}</div>${rule}</div>
-   <span class="vd" title="${e.guard?"never hidden":e.v===4?COPY.sell:""}">${e.guard?"SHOW*":["HIDE","SHOW","HIGHLIGHT","HIGHLIGHT + BEAM","SELL"][e.v]}</span></li>`;
+   <span class="vd" title="${e.guard?"never hidden":e.v===4?COPY.sell:e.v===5?COPY.salvage:""}">${e.guard?"SHOW*":["HIDE","SHOW","HIGHLIGHT","HIGHLIGHT + BEAM","SELL","SALVAGE"][e.v]}</span></li>`;
 }
-const sellRel=n=>n>0||DROPR.some(r=>r.on&&r.action===4);
+const sellRel=n=>n>0||DROPR.some(r=>r.on&&(r.action===4||r.action===5));
 function renderSimNote(sr){
   const el=$("#simNote");if(!el)return;
   let m;
@@ -410,9 +411,9 @@ function renderSimNote(sr){
 function renderDrops(animId){
   const sr=simRules();DROPR=sr.rules;renderSimNote(sr);
   const t={all:S.items.length,hl:0,show:0,hide:0,sell:0},ev=S.items.map(it=>evalC(it));
-  ev.forEach(e=>{if(e.v===0)t.hide++;else if(e.v===4)t.sell++;else if(isHl(e.v))t.hl++;else t.show++;});
+  ev.forEach(e=>{if(e.v===0)t.hide++;else if(e.v===4||e.v===5)t.sell++;else if(isHl(e.v))t.hl++;else t.show++;});
   $("#drops").innerHTML=S.items.map((it,k)=>dropHTML(it,ev[k],it.id===animId)).join("");
-  const dps=S.items.slice(0,15).map((it,k)=>({it,e:ev[k]})).filter(o=>o.e.v!==0&&o.e.v!==4&&(!S.hlOnly||isHl(o.e.v))).reverse().map(({it,e})=>{const c=colOf(e.col)[2],col=isHl(e.v);
+  const dps=S.items.slice(0,15).map((it,k)=>({it,e:ev[k]})).filter(o=>o.e.v!==0&&o.e.v!==4&&o.e.v!==5&&(!S.hlOnly||isHl(o.e.v))).reverse().map(({it,e})=>{const c=colOf(e.col)[2],col=isHl(e.v);
     return `<div class="dp">${e.v===3?`<span class="beam" style="--c:${c}"></span>`:""}<span class="lbl" style="--c:${col?c:"#d9d2c0"}">${esc(dItemName(it))}</span></div>`;}).join("");
   $("#scene").innerHTML=dps||`<p class="empty">${S.items.length?"No highlights or beams in the latest drops.":"Press “Drop 1”, “Drop 25” or a Quick spawn button."}</p>`;
   $$("#sceneMode button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.sm==="hl")===S.hlOnly));
@@ -1547,7 +1548,7 @@ function dcCheck(d){
   const res={d,win:null,maybe:[],stated:null,notes:[],none:false};
   if(d.rune||d.dwarven||d.jewel){res.notes.push((d.jewel?"Jewels":"Runes")+" are not checked here. Only gear, idols and rune bases (Normal items with an Oathword line) are.");return res;}
   F.rules.forEach((r,i)=>{if(!r.on)return;const c=dcRule(r,d);if(res.win)return;if(c.s==="yes"){res.win={i,c};}else if(c.s==="maybe")res.maybe.push({i,c});});
-  const guard=i=>(F.rules[i].action===0||F.rules[i].action===4)&&(d.rar==="U"||d.dwarven);
+  const guard=i=>(F.rules[i].action===0||F.rules[i].action===4||F.rules[i].action===5)&&(d.rar==="U"||d.dwarven);
   if(res.win){res.win.guard=guard(res.win.i);}
   if(d.ruleNo!==null){
     const i=d.ruleNo-1;

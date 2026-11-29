@@ -849,6 +849,17 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(en.filter(r=>/^Everything else/.test(r.name)).length>0&&en.filter(r=>/^Everything else/.test(r.name)).every(r=>mval(r,"i")===""),"without Leveling the catch-all hide has no item level start");
 }
 
+/* Salvage (action 5) is a game action: known on import, kept on export, treated like Sell in the Drop Test */
+{
+  const c="BOFILTER:1,-1|1,0,4,0,0,5,0,0,0,255",d=decode(c);
+  ok(!d.notes.some(x=>/does not know|values this page/.test(x)),"Salvage action 5 is not reported as an unknown value");
+  eq(encode(d.filter),c,"Salvage rule round trips");
+  ok(T.action.some(o=>o[0]===5&&o[1]==="Salvage"),"action list has Salvage");
+  ok(rulesIssues(d.filter.rules).length===0,"a Rare Salvage rule on any gear has no issue");
+  const w=decode("BOFILTER:1,-1|1,0,0,0,0,5,0,0,0,255").filter.rules;
+  ok(rulesIssues(w).some(x=>x.code==="rarity0"),"Salvage on any rarity gets the same warning as Hide and Sell");
+}
+
 /* a saved imported build must not break the page start (ezLoad ran before BZ_TYPES existed) */
 {
   const had=globalThis.localStorage;
