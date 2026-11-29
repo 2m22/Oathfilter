@@ -606,7 +606,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(!ezOwnedChanged(ezPreset("endgame",ezSane({})),sb),"picks do not change what the preset owns");
   /* changing something the preset owns */
   const base=ezPreset("endgame",ezSane({}));
-  ["rl","tk","hl","hn","hm","hs","ga","hr","st","gems"].forEach(k=>ok(ezOwnedChanged(base,{...base,[k]:k==="rl"?60:k==="tk"?1:k==="gems"?1:base[k]?0:1,keep:base.keep}),"Endgame owns "+k));
+  ["rl","tk","hl","hn","hm","hs","ga","hr","st","gems"].forEach(k=>ok(ezOwnedChanged(base,{...base,[k]:k==="rl"?60:k==="tk"?(base.tk===1?2:1):k==="gems"?1:base[k]?0:1,keep:base.keep}),"Endgame owns "+k));
   ok(ezOwnedChanged(base,{...base,keep:{...base.keep,core:0}}),"Endgame owns the Always keep switches");
   ok(ezBadge({...base,pre:"custom"},true,true).custom,"the custom marker shows Custom");
   /* each preset really differs */
@@ -770,9 +770,11 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   /* rules */
   const R=md=>bzEzRules(p.bld,ezPreset(md,{arch:{},bld:p.bld})).rules;
   const eg=R("endgame"),ub=R("uber"),lv=R("leveling");
+  const eg2=bzEzRules(p.bld,Object.assign(ezPreset("endgame",{arch:{},bld:p.bld}),{tk:2})).rules; /* tk 2 = the looser "keep one more tier" setting; Endgame itself is tk 1 */
   const typed=rs=>rs.filter(x=>/^Build (?!uniques|bases)/.test(x.name));
   ok(typed(eg).every(x=>x.type!==0&&mlist(x,"a").length<=6&&mval(x,"n")===(mlist(x,"a").length>1?"2":"1")),"build rules are per item type, need two lines (6 at most)");
-  ok(typed(eg).some(x=>x.type===10&&mval(x,"t")==="5"),"Endgame: where the build wears a worse tier on that item type, that tier (+1) counts");
+  ok(typed(eg2).some(x=>x.type===10&&mval(x,"t")==="5"),"Keep tier 2: where the build wears a worse tier on that item type, that tier (+1) counts");
+  ok(!typed(eg).some(x=>x.type===10&&mval(x,"t")==="5"),"Endgame (tk 1): the build's worse tier does not loosen the rule");
   ok(typed(ub).every(x=>mval(x,"t")==="1"),"Uber Strict: best tier only, the build's tier does not loosen it");
   ok(typed(lv).every(x=>!mval(x,"t")||+mval(x,"t")>=2)&&typed(lv).some(x=>x.level===2)&&!typed(lv).some(x=>x.type===10&&mval(x,"t")==="5"&&!x.level),"Leveling: the Easy Mode steps, not the build's tier");
   ok(!lv.some(x=>mlist(x,"a").includes("skill_level"))&&eg.some(x=>mlist(x,"a").includes("skill_level"))&&!eg.concat(lv).some(x=>mlist(x,"a").some(i=>/^max_.*res91$/.test(i))),"skill levels (Leveling) and max resistances have rules of their own");
@@ -782,7 +784,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(mlist(eg.find(x=>mlist(x,"rn").length),"rn").join()==="adders_kiss"&&!bzEzRules(Object.assign({},p.bld,{ou:0}),ezPreset("endgame",{arch:{}})).rules.some(x=>mlist(x,"rn").length),"uniques get a red rule unless switched off");
   ok(bzEzRules(Object.assign({},p.bld,{g:[[10,[["gone_line_x",1,1],["life_large",1,1],["es_global",1,1]]]]}),ezPreset("endgame",{arch:{}})).notes.some(x=>x.includes("gone_line_x")),"stored lines the game data no longer knows are dropped with a note");
   /* the ladder: a rung holds every line whose own limit is at most the rung's tier, so a line may be looser than its own limit by the spread of its type (at most 2 tiers here). Every hit has enough lines within the rung's tier. */
-  { const fx=JSON.parse(readFileSync(new URL("./fixtures/builds/0-warrior-real.json",import.meta.url)));const q=bzParse(fx).bld,s=ezPreset("endgame",{arch:{},bld:q}),rs=typed(bzEzRules(q,s).rules);
+  { const fx=JSON.parse(readFileSync(new URL("./fixtures/builds/0-warrior-real.json",import.meta.url)));const q=bzParse(fx).bld,s=Object.assign(ezPreset("endgame",{arch:{},bld:q}),{tk:2}),rs=typed(bzEzRules(q,s).rules);
     const caps=new Map();q.g.forEach(([t,ls])=>ls.forEach(([id,tr])=>{const l=LINEN[id];caps.set(t+"|"+l,Math.max(ezThr(id,75,2),Math.min(8,tr+1)));}));
     const untiedOK=rs.filter(x=>!mval(x,"t")).every(x=>mlist(x,"a").every(l=>!caps.has(x.type+"|"+LINEN[l])||caps.get(x.type+"|"+LINEN[l])>=99));
     const overs=rs.filter(x=>mval(x,"t")).flatMap(x=>mlist(x,"a").map(l=>(+mval(x,"t"))-(caps.get(x.type+"|"+LINEN[l])??-99)));

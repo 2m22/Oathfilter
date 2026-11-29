@@ -620,6 +620,149 @@ elemental_pen95_amulet|S|ElementalPen95|Amulet||30|4|84|44|84;70;56;44
 entropy_multi_wpn|P|EntropyMulti|Weapon;Tome;Quiver||40|4|84|32|84;60;44;32
 entropy_multi_jwl|S|EntropyMulti|Amulet;Ring||30|3|84|44|84;60;44`;
 const AFF=AFF_SRC.split("\n").map(l=>{const p=l.split("|");return{id:p[0],type:p[1],group:p[2],tags:p[3].split(";"),ex:p[4]?p[4].split(";"):[],w:+p[5],n:+p[6],hi:+p[7],lo:+p[8],lv:p[9]?p[9].split(";").map(Number):null};});
+/* tier weights per affix (local game files, Build 96, Items/affixes.json Tiers[].Weight): T1 first, the same order as the item levels above. The top tiers are rare: T1 250, T2 450, T3 700, the rest 1000. Idol lines (not listed) use the same scheme. */
+const TIERW_SRC=`life_large|250;450;700;1000;1000;1000;1000;1000
+life|250;450;700;1000;1000;1000;1000
+mana|250;450;700;1000;1000;1000;1000
+es_global|250;450;700;1000;1000;1000;1000
+armour_local|250;450;700;1000;1000;1000;1000;1000
+armour_local_small|250;450;700;1000;1000;1000;1000;1000
+evasion_local|250;450;700;1000;1000;1000;1000;1000
+evasion_local_small|250;450;700;1000;1000;1000;1000;1000
+es_local|250;450;700;1000;1000;1000;1000;1000
+es_local_small|250;450;700;1000;1000;1000;1000;1000
+defence_inc|250;450;700;1000;1000;1000;1000;1000
+phys_inc_local|250;450;700;1000;1000;1000;1000;1000
+phys_added_local|250;450;700;1000;1000;1000;1000;1000
+fire_added_local|250;450;700;1000;1000;1000;1000;1000
+fire_spell_added|250;450;700;1000;1000;1000;1000;1000
+fire_dmg_inc|250;450;700;1000;1000;1000;1000;1000
+fire_spell_added_2h|250;450;700;1000;1000;1000;1000;1000
+fire_dmg_inc_2h|250;450;700;1000;1000;1000;1000;1000
+cold_added_local|250;450;700;1000;1000;1000;1000;1000
+cold_spell_added|250;450;700;1000;1000;1000;1000;1000
+cold_dmg_inc|250;450;700;1000;1000;1000;1000;1000
+cold_spell_added_2h|250;450;700;1000;1000;1000;1000;1000
+cold_dmg_inc_2h|250;450;700;1000;1000;1000;1000;1000
+lightning_added_local|250;450;700;1000;1000;1000;1000;1000
+lightning_spell_added|250;450;700;1000;1000;1000;1000;1000
+lightning_dmg_inc|250;450;700;1000;1000;1000;1000;1000
+lightning_spell_added_2h|250;450;700;1000;1000;1000;1000;1000
+lightning_dmg_inc_2h|250;450;700;1000;1000;1000;1000;1000
+poison_spell_added|250;450;700;1000;1000;1000;1000;1000
+poison_dmg_inc|250;450;700;1000;1000;1000;1000;1000
+poison_spell_added_2h|250;450;700;1000;1000;1000;1000;1000
+poison_dmg_inc_2h|250;450;700;1000;1000;1000;1000;1000
+spell_inc|250;450;700;1000;1000;1000;1000;1000
+spell_inc_2h|250;450;700;1000;1000;1000;1000;1000
+skill_level|250;450
+skill_level_bow|250;450
+skill_level_2h|250;450;700
+attack_added_phys|250;450;700;1000;1000;1000;1000
+attack_added_fire|250;450;700;1000;1000;1000;1000
+attack_added_cold|250;450;700;1000;1000;1000;1000
+vow_effect98|250;450;700;1000
+attack_added_lightning|250;450;700;1000;1000;1000;1000
+fire_res|250;450;700;1000;1000;1000;1000;1000
+cold_res|250;450;700;1000;1000;1000;1000;1000
+lightning_res|250;450;700;1000;1000;1000;1000;1000
+poison_res|250;450;700;1000;1000;1000;1000;1000
+all_res|250;450;700;1000;1000;1000
+phys_as_elem|250;450;700;1000
+str_flat|250;450;700;1000;1000;1000;1000;1000
+dex_flat|250;450;700;1000;1000;1000;1000;1000
+int_flat|250;450;700;1000;1000;1000;1000;1000
+all_attr|250;450;700;1000;1000;1000;1000
+attack_speed_local|250;450;700;1000;1000;1000;1000;1000
+attack_speed|250;450;700;1000
+cast_speed|250;450;700;1000;1000;1000;1000;1000
+cast_speed_2h|250;450;700;1000;1000;1000;1000;1000
+cast_speed_jewel|250;450;700;1000
+cooldown_recovery|250;450;700
+crit_local|250;450;700;1000;1000;1000
+crit_global|250;450;700;1000;1000;1000
+crit_multi|250;450;700;1000;1000;1000
+move_speed|250;450;700;1000;1000;1000
+life_regen|250;450;700;1000;1000;1000;1000;1000
+mana_regen|250;450;700;1000;1000;1000;1000
+life_on_kill|250;450;700;1000;1000;1000
+ring_life_on_kill|250;450;700;1000;1000;1000
+mana_on_kill|250;450;700;1000;1000;1000
+ring_mana_on_kill|250;450;700;1000;1000;1000
+mana_leech|250;450;700
+ring_mana_leech|250;450;700
+es_leech|250;450;700;1000
+ring_es_leech|250;450;700;1000
+life_leech|250;450;700;1000
+ring_life_leech|250;450;700;1000
+area|250;450;700;1000;1000
+ignite_chance|250;450;700;1000
+shock_chance|250;450;700;1000
+ignite_effect|250;450;700;1000
+poison_effect|250;450;700;1000
+shock_effect|250;450;700;1000
+freeze_duration|250;450;700;1000
+bleed_chance|250;450;700;1000
+bleed_effect|250;450;700;1000
+dot_multi|250;450;700;1000
+chill_effect|250;450;700;1000
+minion_dmg|250;450;700;1000;1000;1000;1000;1000
+minion_dmg_2h|250;450;700;1000;1000;1000;1000;1000
+minion_dmg_jewel|250;450;700;1000;1000;1000;1000
+minion_life|250;450;700;1000;1000;1000;1000
+minion_speed|250;450;700;1000
+minion_crit|250;450;700;1000;1000;1000
+minion_crit_multi|250;450;700;1000;1000
+curse_effect|250;450;700;1000
+curse_limit|250
+es_recharge|250;450;700;1000
+max_fire_res91|250;450
+max_cold_res91|250;450
+max_lightning_res91|250;450
+max_poison_res91|250;450
+req_reduce|250;450;700;1000;1000;1000
+ring_move_speed|250;450;700
+gloves_cast_speed|250;450;700;1000
+ring_attack_speed|450;700;1000
+ring_cast_speed|450;700;1000
+poison_pen85_2h|250;450;700;1000
+poison_pen85_1h|250;450;700;1000
+fire_pen95_2h|250;450;700;1000
+fire_pen95_1h|250;450;700;1000
+cold_pen95_2h|250;450;700;1000
+cold_pen95_1h|250;450;700;1000
+lightning_pen95_2h|250;450;700;1000
+lightning_pen95_1h|250;450;700;1000
+elemental_pen95_amulet|250;450;700;1000
+entropy_multi_wpn|250;450;700;1000
+entropy_multi_jwl|250;450;700
+idol_grand_chain_plus|250
+idol_grand_ballista_plus|250
+idol_grand_orbit_plus|250
+idol_grand_skeleton_plus|250
+idol_grand_slam_spike|250
+idol_grand_bow_projectile|250
+idol_grand_channel_ramp|250;450
+idol_grand_phys_as_fire|250;450
+idol_grand_phys_as_cold|250;450
+idol_grand_phys_as_lightning|250;450
+idol_grand_elemental_pen|250;450
+idol_grand_life_inc|250;450
+idol_grand_max_res|250
+idol_grand_max_poison_res|250
+idol_grand_melee_afterimage|250
+idol_grand_skeleton_wizard_plus|250
+idol_grand_eng_totem|250;450
+idol_grand_eng_afterimage|250;450
+idol_grand_eng_orbit|250;450
+idol_grand_eng_trap|250;450
+idol_grand_eng_minion|250;450
+idol_grand_eng_brand|250;450
+idol_grand_eng_slam|250;450
+idol_grand_trap_plus|250
+idol_grand_spark_plus|250`;
+const TIERW=new Map(TIERW_SRC.split("\n").map(l=>{const p=l.split("|");return[p[0],p[1].split(";").map(Number)];}));
+AFF.forEach(a=>{a.tw=TIERW.get(a.id)||null;});
 /* idol affixes: group|P or S|sizes (s,m,l,x = Idol1-4)|tiers; "x" suffixes also fit grand idols */
 const IDOL_G="IdolLife|P|smlx|4;IdolMana|P|smlx|4;IdolEs|P|smlx|4;IdolArmour|P|smlx|4;IdolEvasion|P|smlx|4;IdolPhys|P|smlx|4;IdolElemental|P|smlx|4;IdolSpell|P|smlx|4;IdolMelee|P|smlx|4;IdolMinion|P|smlx|4;IdolFireRes|S|smlx|4;IdolColdRes|S|smlx|4;IdolLightningRes|S|smlx|4;IdolPoisonRes|S|smlx|4;IdolMove|S|smlx|3;IdolRegen|S|smlx|3;IdolAttackSpeed|S|smlx|3;IdolCastSpeed|S|smlx|3;IdolCrit|S|smlx|4;IdolCritMulti|S|smlx|4;IdolLifeKill|S|smlx|3;IdolManaRegen|S|smlx|4;IdolArea|S|smlx|3;IdolStr|S|smlx|4;IdolDex|S|smlx|4;IdolInt|S|smlx|4;IdolTotemSpeed|P|mlx|4;IdolTotemLife|S|mlx|4;IdolMinionLife|S|mlx|4;IdolMinionSpeed|S|mlx|4;IdolChannelArea|P|mlx|4;IdolChannelCost|S|mlx|4;IdolSlam|P|mlx|4;IdolSlamArea|S|mlx|4;IdolChain|P|mlx|4;IdolOrbit|P|mlx|4;IdolBowArea|S|mlx|4;IdolProjectile|P|mlx|4;IdolHoly|P|mlx|4;IdolPoison|P|mlx|4;IdolFire|P|mlx|4;IdolCold|P|mlx|4;IdolLightning|P|mlx|4;IdolMovement|P|mlx|4;IdolTrap|P|mlx|4;IdolShield|P|mlx|4;IdolBleed|P|mlx|4;IdolManaLeech|S|lx|4;IdolEntropyMulti|S|sm|3;IdolEntropySooner|S|l|2;IdolChaospen|S|x|1";
 const IDOL_LV={"IdolEntropyMulti_s":"84;70;56","IdolEntropyMulti_m":"84;70;56","IdolEntropySooner_l":"84;70","IdolChaospen_x":"84","IdolLife_s":"84;70;56;20","IdolLife_m":"84;70;56;20","IdolLife_l":"84;70;56;20","IdolLife_x":"84;70;56;20","IdolMana_s":"84;70;56;20","IdolMana_m":"84;70;56;20","IdolMana_l":"84;70;56;20","IdolMana_x":"84;70;56;20","IdolEs_s":"84;70;56;20","IdolEs_m":"84;70;56;20","IdolEs_l":"84;70;56;20","IdolEs_x":"84;70;56;20","IdolArmour_s":"84;70;56;20","IdolArmour_m":"84;70;56;20","IdolArmour_l":"84;70;56;20","IdolArmour_x":"84;70;56;20","IdolEvasion_s":"84;70;56;20","IdolEvasion_m":"84;70;56;20","IdolEvasion_l":"84;70;56;20","IdolEvasion_x":"84;70;56;20","IdolPhys_s":"84;70;56;20","IdolPhys_m":"84;70;56;20","IdolPhys_l":"84;70;56;20","IdolPhys_x":"84;70;56;20","IdolElemental_s":"84;70;56;20","IdolElemental_m":"84;70;56;20","IdolElemental_l":"84;70;56;20","IdolElemental_x":"84;70;56;20","IdolSpell_s":"84;70;56;20","IdolSpell_m":"84;70;56;20","IdolSpell_l":"84;70;56;20","IdolSpell_x":"84;70;56;20","IdolMelee_s":"84;70;56;20","IdolMelee_m":"84;70;56;20","IdolMelee_l":"84;70;56;20","IdolMelee_x":"84;70;56;20","IdolMinion_s":"84;70;56;20","IdolMinion_m":"84;70;56;20","IdolMinion_l":"84;70;56;20","IdolMinion_x":"84;70;56;20","IdolFireRes_s":"84;70;56;20","IdolFireRes_m":"84;70;56;20","IdolFireRes_l":"84;70;56;20","IdolFireRes_x":"84;70;56;20","IdolColdRes_s":"84;70;56;20","IdolColdRes_m":"84;70;56;20","IdolColdRes_l":"84;70;56;20","IdolColdRes_x":"84;70;56;20","IdolLightningRes_s":"84;70;56;20","IdolLightningRes_m":"84;70;56;20","IdolLightningRes_l":"84;70;56;20","IdolLightningRes_x":"84;70;56;20","IdolPoisonRes_s":"84;70;56;20","IdolPoisonRes_m":"84;70;56;20","IdolPoisonRes_l":"84;70;56;20","IdolPoisonRes_x":"84;70;56;20","IdolMove_s":"84;70;56","IdolMove_m":"84;70;56;20","IdolMove_l":"84;70;56;20","IdolMove_x":"84;70;56;20","IdolRegen_s":"84;70;56","IdolRegen_m":"84;70;56;20","IdolRegen_l":"84;70;56;20","IdolRegen_x":"84;70;56;20","IdolAttackSpeed_s":"84;70;56","IdolAttackSpeed_m":"84;70;56;20","IdolAttackSpeed_l":"84;70;56;20","IdolAttackSpeed_x":"84;70;56;20","IdolCastSpeed_s":"84;70;56","IdolCastSpeed_m":"84;70;56;20","IdolCastSpeed_l":"84;70;56;20","IdolCastSpeed_x":"84;70;56;20","IdolCrit_s":"84;70;56;20","IdolCrit_m":"84;70;56;20","IdolCrit_l":"84;70;56;20","IdolCrit_x":"84;70;56;20","IdolCritMulti_s":"84;70;56;20","IdolCritMulti_m":"84;70;56;20","IdolCritMulti_l":"84;70;56;20","IdolCritMulti_x":"84;70;56;20","IdolLifeKill_s":"84;70;56","IdolLifeKill_m":"84;70;56;20","IdolLifeKill_l":"84;70;56;20","IdolLifeKill_x":"84;70;56;20","IdolManaRegen_s":"84;70;56;20","IdolManaRegen_m":"84;70;56;20","IdolManaRegen_l":"84;70;56;20","IdolManaRegen_x":"84;70;56;20","IdolArea_s":"84;70;56","IdolArea_m":"84;70;56;20","IdolArea_l":"84;70;56;20","IdolArea_x":"84;70;56;20","IdolStr_s":"84;70;56;20","IdolStr_m":"84;70;56;20","IdolStr_l":"84;70;56;20","IdolStr_x":"84;70;56;20","IdolDex_s":"84;70;56;20","IdolDex_m":"84;70;56;20","IdolDex_l":"84;70;56;20","IdolDex_x":"84;70;56;20","IdolInt_s":"84;70;56;20","IdolInt_m":"84;70;56;20","IdolInt_l":"84;70;56;20","IdolInt_x":"84;70;56;20","IdolTotemSpeed_m":"84;70;56;20","IdolTotemSpeed_l":"84;70;56;20","IdolTotemSpeed_x":"84;70;56;20","IdolTotemLife_m":"84;70;56;20","IdolTotemLife_l":"84;70;56;20","IdolTotemLife_x":"84;70;56;20","IdolMinionLife_m":"84;70;56;20","IdolMinionLife_l":"84;70;56;20","IdolMinionLife_x":"84;70;56;20","IdolMinionSpeed_m":"84;70;56;20","IdolMinionSpeed_l":"84;70;56;20","IdolMinionSpeed_x":"84;70;56;20","IdolChannelArea_m":"84;70;56;20","IdolChannelArea_l":"84;70;56;20","IdolChannelArea_x":"84;70;56;20","IdolChannelCost_m":"84;70;56;20","IdolChannelCost_l":"84;70;56;20","IdolChannelCost_x":"84;70;56;20","IdolSlam_m":"84;70;56;20","IdolSlam_l":"84;70;56;20","IdolSlam_x":"84;70;56;20","IdolSlamArea_m":"84;70;56;20","IdolSlamArea_l":"84;70;56;20","IdolSlamArea_x":"84;70;56;20","IdolChain_m":"84;70;56;20","IdolChain_l":"84;70;56;20","IdolChain_x":"84;70;56;20","IdolOrbit_m":"84;70;56;20","IdolOrbit_l":"84;70;56;20","IdolOrbit_x":"84;70;56;20","IdolBowArea_m":"84;70;56;20","IdolBowArea_l":"84;70;56;20","IdolBowArea_x":"84;70;56;20","IdolProjectile_m":"84;70;56;20","IdolProjectile_l":"84;70;56;20","IdolProjectile_x":"84;70;56;20","IdolHoly_m":"84;70;56;20","IdolHoly_l":"84;70;56;20","IdolHoly_x":"84;70;56;20","IdolPoison_m":"84;70;56;20","IdolPoison_l":"84;70;56;20","IdolPoison_x":"84;70;56;20","IdolFire_m":"84;70;56;20","IdolFire_l":"84;70;56;20","IdolFire_x":"84;70;56;20","IdolCold_m":"84;70;56;20","IdolCold_l":"84;70;56;20","IdolCold_x":"84;70;56;20","IdolLightning_m":"84;70;56;20","IdolLightning_l":"84;70;56;20","IdolLightning_x":"84;70;56;20","IdolMovement_m":"84;70;56;20","IdolMovement_l":"84;70;56;20","IdolMovement_x":"84;70;56;20","IdolTrap_m":"84;70;56;20","IdolTrap_l":"84;70;56;20","IdolTrap_x":"84;70;56;20","IdolShield_m":"84;70;56;20","IdolShield_l":"84;70;56;20","IdolShield_x":"84;70;56;20","IdolBleed_m":"84;70;56;20","IdolBleed_l":"84;70;56;20","IdolBleed_x":"84;70;56;20","IdolManaLeech_l":"84;70;56;20","IdolManaLeech_x":"84;70;56;20"}; /* real tier item levels of idol affixes (game files) */
@@ -1098,14 +1241,16 @@ const CATKEYS=[];BASES.forEach(b=>{const k=b.kind+":"+b.sub;if(!CATKEYS.includes
 const MISC=["Rune of Reid","Gold","Currency","Flask","Skill Gem","Support Gem"];
 /* an affix tier needs an item level (the real levels per tier come from the game files) */
 function tierLvl(a,k){if(a.lv&&a.lv[k-1]!==undefined)return a.lv[k-1];return a.n===1?a.hi:Math.round(a.hi+(a.lo-a.hi)*(k-1)/(a.n-1));} /* real item levels from the game files; the even spread is only a fallback */
-/* tier choice for one affix; mode: any (lower tiers likelier, a guess), t1, t2 (T1-T2), bad (the two lowest tiers) */
+const TIERW_DEF=[250,450,700,1000,1000,1000,1000,1000];
+const tierW=(a,t)=>a.tw&&a.tw[t-1]!==undefined?a.tw[t-1]:TIERW_DEF[Math.min(t-1,7)]; /* game weight of tier t; an affix without a table uses the default scheme */
+/* tier choice for one affix; mode: any (by the game tier weights, T1 is the rarest), t1, t2 (T1-T2), bad (the two lowest tiers) */
 function tierPick(a,lvl,mode){
   const ok=[];for(let t=1;t<=a.n;t++)if(tierLvl(a,t)<=lvl)ok.push(t);
   if(!ok.length)ok.push(a.n);
   let c=ok;
   if(mode==="t1")c=ok.filter(t=>t===1);else if(mode==="t2")c=ok.filter(t=>t<=2);else if(mode==="bad")c=ok.filter(t=>t>=a.n-1);
   if(mode&&mode!=="any")return c.length?c[rnd(c.length)]:(mode==="bad"?a.n:ok[0]);
-  return wpick(ok,t=>t);
+  return wpick(ok,t=>tierW(a,t));
 }
 /* tp: {top:n lines forced to tiers[T1 or T1-T2], rest:mode for every other line} */
 function rollMods(tags,lvl,want,maxEach,tp){
@@ -1140,28 +1285,28 @@ const CLASSES={
 function genItem(f){
   f=f||{};const cl=f.cls?CLASSES[f.cls]:null;
   const x=Math.random()*100;
-  if(!cl&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:"never hidden"};}
-  const rar=cl?(cl.rar==="I"?(Math.random()<.5?"M":"R"):cl.rar):x<44?"N":x<72?"M":x<94?"R":"U";
+  if(!cl&&!f.real&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:"never hidden"};}
+  const rar=cl?(cl.rar==="I"?(Math.random()<.5?"M":"R"):cl.rar):f.real?(x<70?"N":x<95?"M":x<99.5?"R":"U"):x<44?"N":x<72?"M":x<94?"R":"U"; /* f.real: the game drop weights 70 / 25 / 4.5 / 0.5 (scaling.json DropRarityWeights); without it the old guess 44 / 28 / 22 / 6 keeps the Drop Test busy */
   if(rar==="U"){
     const u=pick(UNIQUES),b=u.base; /* every red is equally likely, so every named red can be tested */
     const sk=Math.random()<.06?4+rnd(3):rnd(4);
     return{id:uid(),name:u.name,def:defOf(b.tags),baseId:b.id,redId:u.id||redIdOf(u.name),kind:b.kind,sub:b.sub,rar:"U",lvl:u.lvl,mods:[],core:false,sock:sk,sockets4Plus:sk>=4,truesworn:false,runebase:false,grade:0,req:Math.max(1,Math.round(u.lvl*.8)),unsworn:Math.random()<.12,chase:CHASE.has(u.name),label:b.name+" · "+u.stats+(u.flag==="P"?" · primal":u.flag==="S"?" · signature":u.flag==="C"?" · chase":"")};
   }
   const key=cl?(cl.rar==="I"?"idol:":pick(CATKEYS.filter(k=>k!=="idol:"))):pick(CATKEYS);
-  let lvl=1+rnd(84);if(cl&&cl.hi)lvl=84;if(cl&&f.lvl)lvl=f.lvl; /* T1 and T2 of most affixes only roll at the top item level */
+  let lvl=1+rnd(84);if(cl&&cl.hi)lvl=84;if(f.lvl&&(cl||f.real))lvl=f.lvl; /* T1 and T2 of most affixes only roll at the top item level */
   let cand=BASES.filter(b=>b.kind+":"+b.sub===key&&b.lvl<=lvl&&b.lvl>=lvl-35);
   if(!cand.length)cand=BASES.filter(b=>b.kind+":"+b.sub===key&&b.lvl<=lvl);
   if(!cand.length)cand=BASES.filter(b=>b.kind+":"+b.sub===key).slice(0,1);
   const idolPool=f.size?BASES.filter(q=>q.kind==="idol"&&q.tags.includes("Idol"+f.size)):null;
   let b=key.startsWith("idol:")?wpick(idolPool&&idolPool.length?idolPool:BASES.filter(q=>q.kind==="idol"),q=>({idol_pebble:26,idol_chisel:15,idol_ingot:15,idol_pick:10,idol_seam:10,idol_pillar:7,idol_tunnel:7,idol_ancestor:10})[q.id]||10):pick(cand);
-  {const vs=VARIANTS[b.id];if(vs&&Math.random()<.08)b=pick(vs);else if(SPECIAL.length&&b.kind!=="idol"&&Math.random()<.02)b=pick(SPECIAL);}
+  {const vs=VARIANTS[b.id];if(!f.plain){if(vs&&Math.random()<.08)b=pick(vs);else if(SPECIAL.length&&b.kind!=="idol"&&Math.random()<.02)b=pick(SPECIAL);}} /* f.plain: no Ashen / Gnome / Core variants, no Truesworn, no extra Core-touched. Their real share is not in the game files, the percentages here are guesses */
   let mods=[];
   const tp=cl?{top:cl.top==="n"?f.n:cl.top,tiers:cl.tiers,rest:cl.rest}:null;
   if(rar==="M")mods=rollMods(b.tags,Math.max(lvl,b.lvl),1+rnd(2),1,tp);
   if(rar==="R")mods=rollMods(b.tags,Math.max(lvl,b.lvl),Math.min(6,Math.max(3+rnd(3),tp&&tp.top||0)),3,tp);
   const nm={N:"Normal",M:"Magic",R:"Rare"}[rar];
-  const sock=Math.random()<.06?4+rnd(3):rnd(4),tw=Math.random()<.05,il=Math.max(lvl,b.lvl);
-  return{id:uid(),name:nm+" "+b.name,def:defOf(b.tags),baseId:b.id,kind:b.kind,sub:b.sub,rar,lvl:il,mods,core:b.variant==="ct"||Math.random()<.04,cls:cl?(cl.rar==='I'?'Idol size '+f.size:cl.label+(cl.top==='n'?' '+mods.filter(m=>m.tier===1).length+'×T1'+(mods.filter(m=>m.tier===1).length<f.n?' (asked '+f.n+')':''):'')):'',sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90+rnd(11):1+rnd(89),req:Math.max(1,Math.round(il*.8)),unsworn:rar==="R"&&Math.random()<.12,runebase:rar==="N"&&Math.random()<.2,label:""};
+  const sock=Math.random()<.06?4+rnd(3):rnd(4),tw=!f.plain&&Math.random()<.05,il=Math.max(lvl,b.lvl);
+  return{id:uid(),name:nm+" "+b.name,def:defOf(b.tags),baseId:b.id,kind:b.kind,sub:b.sub,rar,lvl:il,mods,core:b.variant==="ct"||(!f.plain&&Math.random()<.04),cls:cl?(cl.rar==='I'?'Idol size '+f.size:cl.label+(cl.top==='n'?' '+mods.filter(m=>m.tier===1).length+'×T1'+(mods.filter(m=>m.tier===1).length<f.n?' (asked '+f.n+')':''):'')):'',sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90+rnd(11):1+rnd(89),req:Math.max(1,Math.round(il*.8)),unsworn:rar==="R"&&Math.random()<.12,runebase:!f.plain&&rar==="N"&&Math.random()<.2,label:""}; /* 20 % of Normal items are Rune bases: a guess, the real share is not in the game files */
 }
 
 
@@ -1388,7 +1533,7 @@ function easyGen(s,pack,merge){
   if(white){
     bz.rules.forEach(r=>R.push(r)); /* the build first: its rules are per item type with their own tier limits */
     if(!gearA.length)stTop(); /* Spec 4.8: the strictness rules apply without Gear picks; with picks the catch-all hides the other Rares */
-    gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);}))));
+    gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);if(s.st===2&&q.t&&q.p.length>=2)mset(r,"n","2");}))));
     if(s.lv&&LINEN[SKILL])mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Skill levels",r=>msetList(r,"a",[SKILL])); /* all skill levels (+1, +2, +3), whatever the tier or the item level */
     if(MAXRES.length)for(let i=0;i<MAXRES.length;i+=MAXL.a)mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Max resistances"+(MAXRES.length>MAXL.a?" "+(i/MAXL.a+1):""),r=>msetList(r,"a",MAXRES.slice(i,i+MAXL.a)));
     ga();if(!gearA.length)stHide();hideR(); /* below the tier highlights of the picks, above the hides */
@@ -1419,7 +1564,7 @@ const ezLinked=()=>!!EZ.h&&EZ.h===ezHashF(F);
    Changing anything the preset owns, or editing the filter outside Easy Mode, makes the state Custom. The presets are defined in EZ_PRESETS (id -> {name, short, vals}): Leveling, Endgame and Uber Strict. */
 const EZ_PRESETS={
   leveling:{name:"Leveling",short:"Shows basic gear, early bases, and progression items while leveling up.",vals:{lv:1,rl:0,tk:2,hl:1,idol:"match",hn:0,hm:0,hs:0,gems:0,ga:1,hr:0,st:0}},
-  endgame:{name:"Endgame",short:"Hides low-tier items; highlights optimal endgame bases and essential affixes.",vals:{lv:0,rl:75,tk:2,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:1}},
+  endgame:{name:"Endgame",short:"Hides low-tier items; highlights optimal endgame bases and essential affixes.",vals:{lv:0,rl:75,tk:1,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:1}},
   uber:{name:"Uber Strict",short:"Hides almost everything except absolute best-in-slot bases and top tier rolls.",vals:{lv:0,rl:84,tk:1,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:1,st:2}}
 };
 const EZ_PRE_IDS=Object.keys(EZ_PRESETS);
