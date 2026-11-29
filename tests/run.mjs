@@ -873,8 +873,5 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(m&&m.EZ.s.bld&&m.EZ.s.bld.g.length===1,"the saved build is restored on load");
 }
 
-{ const id=m=>easyGen(ezPreset(m,ezSane({}))).rules.find(r=>r.name==="Show T1 Idols");
-  ok(mval(id("uber"),"n")==="3"&&mval(id("uber"),"t")==="1"&&!mval(id("endgame"),"n")&&!mval(id("leveling"),"n"),"Uber Strict: T1 Idols need 3 T1 lines, the other presets keep one"); }
-
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);
