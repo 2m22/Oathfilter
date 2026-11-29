@@ -2,6 +2,15 @@
 
 All notable changes for players. Newest first.
 
+## 2026-11-29
+
+### Added
+- Salvage action (from the game's new filter option): the editor and the code import know it now. The Drop Test treats it like Sell. What it salvages exactly is not confirmed yet.
+- Game preset "Clear loot" in the preset list.
+
+### Changed
+- Game data checked against the local files of Patch 96 and the public API (Build 97): no new bases, affixes or uniques.
+
 ## 2026-11-28
 
 ### Added
