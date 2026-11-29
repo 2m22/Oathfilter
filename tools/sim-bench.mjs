@@ -34,8 +34,10 @@ function runChunk(o,n,seed){
   Math.random=rng(seed);
   const sc=scenarios(o),[lo,hi]=String(o.ilvl).split("-").map(Number);
   const stat=sc.map(()=>({N:{n:0,v:0,h:0},M:{n:0,v:0,h:0},R:{n:0,v:0,h:0},U:{n:0,v:0,h:0},names:{}}));
-  for(let i=0;i<n;i++){
-    const it=E.genItem(o.legacy?{}:{real:true,plain:!o.specials,lvl:lo+Math.floor(Math.random()*(hi-lo+1))});
+  const G=o.guardian?(+o.sure+ +o.extra):1; /* --guardian: n counts Guardian kills; a kill drops --sure sure Rares plus --extra ordinary drops (counts from the game log, 29.11.2026: "+6 Guardian drops", "+1 sure rare (now +4 items)"; the real numbers per kill are not confirmed) */
+  for(let i=0;i<n*G;i++){
+    const sureHit=o.guardian&&(i%G)<+o.sure;
+    const it=E.genItem(o.legacy?{}:{real:true,plain:!o.specials,forceRar:sureHit?"R":undefined,lvl:lo+Math.floor(Math.random()*(hi-lo+1))});
     if(it.kind==="misc"||it.kind==="idol")continue; /* gear only: Idols have their own rules */
     for(let s=0;s<sc.length;s++){
       const rules=sc[s].rules;let a=1,nm="(no rule)";
@@ -59,20 +61,21 @@ function merge(parts){
 
 const pc=(a,b)=>b?(100*a/b).toFixed(2).padStart(6)+"%":"   n/a ";
 function report(res,o,secs){
-  console.log("items generated: "+Number(o.n).toLocaleString("en")+" | model "+(o.legacy?"legacy (old guess)":"real drop weights")+" | "+(o.specials?"with special bases (guess)":"plain bases only")+" | item level "+o.ilvl+" | seed "+o.seed+" | "+secs.toFixed(1)+" s");
+  if(o.guardian)console.log("GUARDIAN mode: "+Number(o.n).toLocaleString("en")+" kills, each "+o.sure+" sure Rares + "+o.extra+" ordinary drops (guess, see header)");
+  console.log("items generated: "+Number(o.n).toLocaleString("en")+(o.guardian?" kills":"")+" | model "+(o.legacy?"legacy (old guess)":"real drop weights")+" | "+(o.specials?"with special bases (guess)":"plain bases only")+" | item level "+o.ilvl+" | seed "+o.seed+" | "+secs.toFixed(1)+" s");
   const gear=res.stat[0];const rn=gear.R.n;
   console.log("gear in sample: Normal "+gear.N.n+", Magic "+gear.M.n+", Rare "+gear.R.n+", Unique "+gear.U.n+"\n");
   console.log("scenario".padEnd(34)+"rules | Rare visible  Rare highlight | all gear: visible  highlight | highlights per 1000 gear drops");
   res.stat.forEach((st,i)=>{
     const tot=st.N.n+st.M.n+st.R.n+st.U.n,vis=st.N.v+st.M.v+st.R.v+st.U.v,hl=st.N.h+st.M.h+st.R.h+st.U.h;
-    console.log(res.names[i].padEnd(34)+String(res.rules[i]).padStart(5)+" | "+pc(st.R.v,st.R.n)+"      "+pc(st.R.h,st.R.n)+"      | "+pc(vis,tot)+"   "+pc(hl,tot)+"   | "+(1000*hl/Math.max(1,tot)).toFixed(1).padStart(6));
+    console.log(res.names[i].padEnd(34)+String(res.rules[i]).padStart(5)+" | "+pc(st.R.v,st.R.n)+"      "+pc(st.R.h,st.R.n)+"      | "+pc(vis,tot)+"   "+pc(hl,tot)+"   | "+(1000*hl/Math.max(1,tot)).toFixed(1).padStart(6)+(o.guardian?"  |  "+(vis/o.n).toFixed(2).padStart(6)+" "+(hl/o.n).toFixed(2).padStart(6):""));
   });
   if(o.names){console.log("\nwhich rules highlight the Rares (share of all Rares):");
     res.stat.forEach((st,i)=>{const top=Object.entries(st.names).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>k+" "+pc(v,st.R.n).trim()).join(", ");console.log("  "+res.names[i]+": "+top);});}
 }
 
 if(isMainThread){
-  const o={n:+arg("n",1000000),seed:+arg("seed",7),ilvl:arg("ilvl","70-84"),modes:arg("modes","endgame,uber"),picks:arg("picks","none;fire;fire+life;spell+es+cold+life"),code:arg("code",""),vals:arg("vals",""),legacy:arg("legacy",false)===true,specials:arg("specials",false)===true,names:arg("names",false)===true};
+  const o={guardian:!!arg("guardian",false),sure:arg("sure",2),extra:arg("extra",6),n:+arg("n",1000000),seed:+arg("seed",7),ilvl:arg("ilvl","70-84"),modes:arg("modes","endgame,uber"),picks:arg("picks","none;fire;fire+life;spell+es+cold+life"),code:arg("code",""),vals:arg("vals",""),legacy:arg("legacy",false)===true,specials:arg("specials",false)===true,names:arg("names",false)===true};
   const W=Math.max(1,Math.min(+arg("workers",os.cpus().length),32,Math.ceil(o.n/20000)));
   const t0=Date.now();
   const per=Math.ceil(o.n/W);
