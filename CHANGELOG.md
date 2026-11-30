@@ -2,6 +2,20 @@
 
 All notable changes for players. Newest first.
 
+## 2026-11-30
+
+### Changed
+- Easy Mode Endgame is stricter: with Build focus picks, tiered lines are now limited to the best tier (before: one tier more).
+- Easy Mode Uber Strict is stricter: tiered Gear pick rules that list two or more lines now need at least 2 of them.
+- Drop Test: affix tiers now roll with the game's tier weights, so T1 is the rarest.
+- Share in Easy Mode now sends the Easy preview, like Copy filter code. Your active filter stays unchanged.
+- Sell is described as confirmed behaviour: it hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.
+- The page text now names Patch 96 as its data version.
+
+### Fixed
+- An open share link is hidden when you switch between Easy Mode and Advanced or change Easy Mode settings, so you do not copy an outdated link.
+- Dim text is easier to read.
+
 ## 2026-11-29
 
 ### Added
