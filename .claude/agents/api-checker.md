@@ -2,6 +2,7 @@
 name: api-checker
 description: Prüft den Stand der Broken-Oath-API (version.json, game-data/index.json, build_pending, Patch/Hotfix) und Konflikte zwischen API und Patchnotes. Nur lesend; bei Daten-Updates und Patch-Checks einsetzen.
 tools: Read, Grep, Glob, WebFetch
+model: haiku
 ---
 Du prüfst die Broken-Oath-API. Du änderst nichts. Antworte auf Deutsch, kompakt.
 

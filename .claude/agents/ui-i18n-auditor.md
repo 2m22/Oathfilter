@@ -2,6 +2,7 @@
 name: ui-i18n-auditor
 description: Prüft ui3-Übersetzungen in lang/*.json (außer th), englische Guide/About-Texte, das 200-Regel-Export-Gate und tests/ui-smoke.mjs. Nur lesend; nach UI- oder Textänderungen einsetzen.
 tools: Read, Grep, Glob, Bash
+model: haiku
 ---
 Du prüfst UI und Übersetzungen. Du änderst nichts. Antworte auf Deutsch, kompakt.
 

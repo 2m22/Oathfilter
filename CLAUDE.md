@@ -22,6 +22,15 @@
 - Nur die API-Dateien verwenden, nie Spielserver, Login oder In-Game-Ladder scrapen. Keine Heldendaten einer realen Person zuordnen.
 - Seite zeigt Credit "Data: Broken Oath public API" (mit Link zum Spiel) und stellt sich nicht als offiziell dar ("A fan project, not official data").
 
+## Subagents
+Diese Read-Only-Agents ohne Rückfrage starten, wenn der Anlass passt:
+- Änderung an `js/filter-engine.js` oder Tests → `engine-measurer`
+- Änderung an UI, Texten oder `lang/*.json` → `ui-i18n-auditor`
+- Neuer Patch/Hotfix oder Daten-Update → `api-checker`, bei lokalen Spieldateien zusätzlich `gamefiles-reader`
+- Unabhängige Prüfungen parallel. Bei reinen Doku- oder Mini-Änderungen keine Agents.
+- Subagents laufen nur mit Haiku (`model: haiku`), auch beim Aufruf kein anderes Modell wählen.
+- Befunde vor dem Handeln selbst nachprüfen. Code und Git bleiben beim Haupt-Agenten.
+
 ## Kommunikation
 - Seitentexte auf Englisch, Antworten an Mathies auf Deutsch, kurz und knapp.
 - Änderungen direkt ausführen, nicht erst fragen.
