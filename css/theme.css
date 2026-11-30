@@ -22,7 +22,7 @@
   --z-20:200; /* reserved: always on top */
   --bg-page:#0f1217;--bg-panel:#161b22;--bg-card:#1c222b;--bg-card-hover:#222934;--bg-subtle:#12161c;
   --border:#2b3340;--border-strong:#3d4859;
-  --text-main:#e6edf3;--text-muted:#9aa7b8;--text-dim:#6e7b8b;
+  --text-main:#e6edf3;--text-muted:#9aa7b8;--text-dim:#8491a1;
   --accent-gold:#e5a93c;--accent-gold-soft:rgba(229,169,60,.14);
   --beam-bg:rgba(245,158,11,.16);--beam-fg:#fbbf24;
   --hl-bg:rgba(56,189,248,.15);--hl-fg:#38bdf8;

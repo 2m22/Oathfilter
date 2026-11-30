@@ -26,6 +26,8 @@ jobs:
           if git rev-parse --verify -q origin/test >/dev/null; then
             git archive origin/test | tar -x -C _site/test
             sed -i 's#<title>#<title>[TEST] #' _site/test/index.html
+            # the test page stays out of search engines; main is not touched
+            sed -i 's#<meta charset="utf-8">#&\n<meta name="robots" content="noindex, nofollow">#' _site/test/index.html
           fi
           rm -rf _site/.github _site/test/.github _site/test/test
           # version.json + build id per site (each branch has its own commit id)

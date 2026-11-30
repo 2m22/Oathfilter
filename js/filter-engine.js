@@ -58,7 +58,7 @@ const EASY_PACK_LIMIT=MAX_RULES;
 /* Shared copy: one wording for messages that appear in several places */
 const COPY={
  salvage:"Salvage (action 5) comes from a game export. What exactly it salvages and which items it works on is not confirmed. The Drop Test treats Salvage like Sell: the item is not shown and counts as Sell.",
- sell:"Sell is known from the game files for gems: a gem under a Gems Sell rule is sold when it lands. For other items the exact behaviour is not confirmed. The Drop Test treats Sell like Hide and counts it as Sell.",
+ sell:"Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. A gem under a Gems Sell rule is sold when it lands. The Drop Test counts it as Sell.",
  never:"Uniques, runes, Dwarven Runes, the Cube, currency, gold and flasks always stay visible, even when a Hide rule matches. Gems show unless a Gems rule hides or sells them.",
  undo:"Undo (Ctrl+Z) brings it back.",
  limit:"The game takes "+MAX_RULES+" rules.",

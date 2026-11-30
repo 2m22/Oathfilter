@@ -8,7 +8,7 @@
    It runs four passes: with Lucide, without Lucide (the built-in SVG icons), with a Lucide that throws, and a 420px-wide pass for the top bar and the Organizer modal.
    Checked per pass: no script errors, no icon placeholders or empty icons, no leftover text arrows,
    fold toggling by mouse and keyboard (Advanced folds, "More conditions", Easy Mode "Details", Guide and About cards),
-   fold chevrons turning with the state, the Module Organizer (fold chevrons, re-render, Esc, focus return), the inline notes (game code vs share link, SHOW*, Sell not confirmed), the separate Clear filter button and the 420px layout. */
+   fold chevrons turning with the state, the Module Organizer (fold chevrons, re-render, Esc, focus return), the inline notes (game code vs share link, SHOW*, Sell caution), the separate Clear filter button and the 420px layout. */
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -95,7 +95,7 @@ async function run(name,mode){
   await page.click('#rows .pickb');await page.waitForTimeout(200); /* make sure a rule is selected */
   await page.click('button[data-set="action,4"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#cautionHost [role=alertdialog]"),"choosing Sell opens the caution dialog");
-  ok(/Not confirmed/.test(await page.textContent("#cautionHost [role=alertdialog]")),"the Sell caution says the in-game behaviour is not confirmed");
+  ok(/Dwarven Runes give no gold/.test(await page.textContent("#cautionHost [role=alertdialog]")),"the Sell caution says what Sell does in the game");
   await page.click("#cautionHost [role=alertdialog] button:has-text('Cancel')");await page.waitForTimeout(250);
   ok(!(await page.isVisible("#cautionHost [role=alertdialog]")),"Cancel closes the Sell caution");
   { /* named lines: show only the mods that fit the rule's item type */
@@ -197,7 +197,7 @@ async function run(name,mode){
   const guarded=await page.$$eval(".vd",v=>v.some(x=>x.textContent.trim()==="SHOW*"));
   ok(!guarded||await page.isVisible("#guardNote"),"SHOW* samples are explained by a visible note");
   ok(await page.$eval("#guardNote",e=>e.hidden)===!guarded||guarded,"the SHOW* note stays hidden when no SHOW* sample exists");
-  ok(/unconfirmed/.test(await page.$eval("#stSell",e=>e.textContent)),"the Sell result tile says unconfirmed");
+  ok(!/unconfirmed/.test(await page.$eval("#stSell",e=>e.textContent)),"the Sell result tile has no unconfirmed note");
   await icons(page,"Drop Test");
   await page.click("[data-view=edit]");await page.waitForTimeout(300);
 
@@ -238,6 +238,28 @@ async function run(name,mode){
   ok(/\d+ \/ 200/.test(await page.$eval("#cap",e=>e.textContent)),"the header shows the one rule counter, X / 200");
   ok(/\d+ \/ 200 rules/.test(await page.$eval("#ezOut",e=>e.textContent)),"the Easy Mode status bar shows the rule count");
   ok(!/\d+ \/ 200/.test(await page.$eval("#ezDetS",e=>e.textContent)),"the collapsed details do not repeat it");
+
+  /* Share in Easy Mode uses the Easy preview and leaves the active filter alone */
+  { await page.route("**/oathfilter-share.mathiesjng.workers.dev/**",r=>r.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:'{"id":"smoke123"}'}));
+    await page.click('#ezCtl [data-ez="pre,endgame"]');await page.waitForTimeout(500);
+    await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(200);
+    await page.click("#clearF");await page.waitForTimeout(200); /* own filter: empty, so not linked to Easy Mode */
+    await page.click('#ezMode [data-ezm="easy"]');await page.waitForTimeout(500);
+    const active=()=>page.evaluate(()=>localStorage.getItem("oathfilter4"));
+    const before=await active();
+    const sent=page.waitForRequest(q=>q.method()==="POST"&&/\/s$/.test(q.url()),{timeout:5000}).then(q=>JSON.parse(q.postData())).catch(()=>null);
+    await page.click("#shMake");
+    if(await page.isVisible("#gateGo"))await page.click("#gateGo");
+    const body=await sent;await page.waitForTimeout(500);
+    ok(!!body&&body.bofilter.split("|").length>1,"Share in Easy Mode sends the Easy preview rules");
+    ok(await active()===before,"Share in Easy Mode does not change the active filter");
+    ok(await page.isVisible("#shRes")&&/#f=smoke123$/.test(await page.inputValue("#shUrl")),"the share link is shown");
+    await page.click('#ezCtl [data-ez="pre,uber"]');await page.waitForTimeout(500);
+    ok(!(await page.isVisible("#shRes")),"changing the Easy preview hides the outdated link");
+    await page.$eval("#shPanel",e=>{e.hidden=true;});
+    await page.click('#ezCtl [data-ez="pre,leveling"]');await page.waitForTimeout(400);
+    await page.click('#ezBox [data-ezact="apply"]');await page.waitForTimeout(300); /* fill the active filter again for the checks below */
+  }
 
   /* Language selector translates the page, also text the app renders later, and restores English */
   { const txt=()=>page.evaluate(()=>document.body.textContent);

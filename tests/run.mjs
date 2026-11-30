@@ -873,5 +873,27 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(m&&m.EZ.s.bld&&m.EZ.s.bld.g.length===1,"the saved build is restored on load");
 }
 
+/* page texts, colours and SEO tags */
+{ const rd=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
+  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=rd("js/filter-engine.js"),mui=rd("js/module-ui.js"),yml=rd(".github/workflows/pages.yml");
+  const sellTexts=[html,app,mui,eng.split("\n").filter(l=>/^\s*sell:/.test(l)).join("\n")].join("\n");
+  ok(!/\(unconfirmed\)|Sell behaviour is not confirmed|exact behaviour is not confirmed|known only for gems|How the Sell action behaves/i.test(sellTexts),"no outdated Sell 'unconfirmed' text");
+  ok(/Dwarven Runes give no gold/.test(eng)&&/Dwarven Runes give no gold/.test(app)&&/Dwarven Runes give no gold/.test(mui)&&/Dwarven Runes give no gold/.test(html),"Sell texts say that Dwarven Runes give no gold");
+  ok(!html.includes("patch "+"92"),"no patch 92 left on the page");
+  eq((html.match(new RegExp("patch "+DATA_BUILD.build,"g"))||[]).length,3,"the three patch mentions match DATA_BUILD");
+  const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+  const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);};
+  const dim=css.match(/--text-dim:(#[0-9a-f]{6})/i)[1];
+  const bgs=[...css.matchAll(/--bg-[a-z-]+:(#[0-9a-f]{6})/gi)].map(m=>m[1]);
+  ok(bgs.length>=5,"background colours found");
+  bgs.forEach(bg=>ok(ratio(dim,bg)>=4.5,"--text-dim "+dim+" on "+bg+" is "+ratio(dim,bg).toFixed(2)+":1"));
+  eq(html.match(/--color-ink-dim:(#[0-9a-f]{6})/i)[1],dim,"Tailwind ink-dim equals --text-dim");
+  ok(/<meta name="description" content="[^"]{50,160}">/.test(html),"meta description (50-160 characters)");
+  ok(html.includes('<link rel="canonical" href="https://2m22.github.io/Oathfilter/">'),"canonical link to the main site");
+  ok(!/name="robots"/.test(html),"index.html itself is indexable");
+  const sed=yml.split("\n").filter(l=>/sed -i/.test(l)&&/noindex, nofollow/.test(l));
+  ok(sed.length===1&&sed[0].includes("_site/test/index.html"),"only the /test/ build gets noindex");
+}
+
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);
