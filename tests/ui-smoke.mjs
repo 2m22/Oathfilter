@@ -7,7 +7,7 @@
    Without these variables the real CDN files are used. If Playwright is installed outside the project, OF_PLAYWRIGHT=/path/to/playwright/index.js.
    It runs four passes: with Lucide, without Lucide (the built-in SVG icons), with a Lucide that throws, and a 420px-wide pass for the top bar and the Organizer modal.
    Checked per pass: no script errors, no icon placeholders or empty icons, no leftover text arrows,
-   fold toggling by mouse and keyboard (Advanced folds, "More conditions", Easy Mode "Details", Guide and About cards),
+   fold toggling by mouse and keyboard (Advanced folds, "More conditions", Easy Mode "Details"), landing hero, calm Build focus, Guide topic tabs, About cards,
    fold chevrons turning with the state, the Module Organizer (fold chevrons, re-render, Esc, focus return), the inline notes (game code vs share link, SHOW*, Sell caution), the separate Clear filter button and the 420px layout. */
 import http from "node:http";
 import fs from "node:fs";
@@ -235,7 +235,7 @@ async function run(name,mode){
   ok(await page.$eval('#ezCtl [data-ez="hr"]',b=>b.getAttribute("aria-pressed"))==="true","Uber Strict turns Hide Dwarven Runes on");
   await page.click('#ezCtl [data-ez="pre,leveling"]');await page.waitForTimeout(150);
   ok(await page.$eval('#ezCtl [data-ez="hn"]',b=>b.getAttribute("aria-pressed"))==="false"&&await page.$eval('#ezCtl [data-ez="hm"]',b=>b.getAttribute("aria-pressed"))==="false","Leveling hides no Normal or Magic gear");
-  await page.click('#ezCtl [data-ez="clear,all"]');await page.waitForTimeout(150);
+  if(await page.isEnabled('#ezCtl [data-ez="clear,all"]'))await page.click('#ezCtl [data-ez="clear,all"]');await page.waitForTimeout(150);
   ok(!await bb()&&JSON.stringify(await pressed())==='["Leveling"]',"Clear all removes + builds and keeps the strictness");
   ok(/\d+ \/ 200/.test(await page.$eval("#cap",e=>e.textContent)),"the header shows the one rule counter, X / 200");
   ok(/\d+ \/ 200 rules/.test(await page.$eval("#ezOut",e=>e.textContent)),"the Easy Mode status bar shows the rule count");
@@ -279,22 +279,44 @@ async function run(name,mode){
     ok(await page.$eval("#langSel",e=>e.value)==="en","the selector shows English again");
   }
 
-  /* Guide and About cards: the heading is a role=button */
-  for(const v of ["info","about"]){
-    await page.click(`[data-view=${v}]`);await page.waitForTimeout(300);
-    const card=`#p-${v} .plate.fold.shut`;
-    const n=await page.$$eval(`#p-${v} .plate.fold`,c=>c.length);
-    ok(n>=2,`${v}: collapsible cards exist (${n})`);
-    const head=`${card}>.coltitle`;
-    ok(await page.$eval(head,h=>h.getAttribute("role")==="button"&&h.tabIndex===0&&h.getAttribute("aria-expanded")==="false"),`${v}: heading is a focusable button, collapsed`);
-    ok(await page.$eval(head,h=>h.querySelector("svg.li,i[data-lucide]")!==null),`${v}: heading has a chevron`);
-    await page.focus(head);await page.keyboard.press("Enter");await page.waitForTimeout(200);
-    ok(await page.evaluate(v2=>[...document.querySelectorAll(`#p-${v2} .plate.fold`)].some((c,i)=>i>0&&!c.classList.contains("shut")),v),`${v}: Enter opens a collapsed card`);
-    await page.keyboard.press("Space");await page.waitForTimeout(200);
-    ok(await page.evaluate(v2=>[...document.querySelectorAll(`#p-${v2} .plate.fold`)].filter((c,i)=>i>0).every(c=>c.classList.contains("shut")),v),`${v}: Space closes it again`);
-    await page.keyboard.press("Enter");await page.waitForTimeout(200);
-    ok(await page.evaluate(v2=>{const c=[...document.querySelectorAll(`#p-${v2} .plate.fold`)].find((c,i)=>i>0&&!c.classList.contains("shut"));return !!c&&getComputedStyle(c.children[1]).display!=="none";},v),`${v}: an opened card shows its content`);
-    await icons(page,v);
+  /* Guide: key cards, five topic tabs, accordions. About: privacy card and status badges. */
+  { await page.click("[data-view=info]");await page.waitForTimeout(300);
+    ok((await page.$$("#p-info .gkey .gcard")).length===4,"Guide shows four key cards");
+    const tabs=await page.$$eval("#p-info [role=tab][data-gtab]",t=>t.map(x=>x.textContent.trim()));
+    eq(tabs.join("|"),"Quick start & Easy Mode|Rule order & 200-rule limit|Conditions & MORE|Drop Test & screenshot OCR|Shortcuts","Guide topic tabs");
+    const shown=()=>page.$$eval("#p-info [data-gpanel]",p=>p.filter(x=>!x.hidden).map(x=>x.dataset.gpanel));
+    eq((await shown()).join(),"start","one Guide topic is visible");
+    await page.click('#p-info [data-gtab="more"]');eq((await shown()).join(),"more","a click switches the topic");
+    ok((await page.$$("#p-info [data-gpanel=more] table.gtable tr")).length>=6,"MORE fields are a table");
+    await page.focus('#p-info [data-gtab="more"]');await page.keyboard.press("ArrowRight");eq((await shown()).join(),"drop","arrow keys move between topics");
+    await page.click('#p-info [data-gtab="keys"]');ok((await page.$$("#p-info [data-gpanel=keys] table.gtable tr")).length>=7,"shortcuts are a table");
+    await page.click('#p-info [data-gtab="start"]');const acc="#p-info [data-gpanel=start] details.gacc";
+    await page.focus(acc+">summary");await page.keyboard.press("Enter");await page.waitForTimeout(150);ok(await page.$eval(acc,d=>d.open),"accordions open by keyboard");
+    ok(/SHOW\*/.test(await page.textContent("#p-info .gkey"))&&/200/.test(await page.textContent("#p-info .gkey"))&&/Copy filter code/.test(await page.textContent("#p-info .gkey")),"key cards cover SHOW*, the limit and the Easy preview");
+    ok((await page.$$eval("#p-info [data-copy]",e=>e.every(x=>x.textContent.length>20))),"shared texts are filled in");
+    await icons(page,"info");
+    await page.click("[data-view=about]");await page.waitForTimeout(300);
+    const card=await page.textContent("#p-about .aproj");
+    ok(/screenshots/i.test(card)&&/patch 96/.test(card)&&/GPL-3\.0/.test(card)&&/Lilshrimper/.test(card)&&/Crater Studios/.test(card)&&/Share/.test(card),"About: project and privacy card");
+    eq((await page.$$eval("#p-about .abadge",b=>b.map(x=>x.textContent))).join("|"),"Verified|From data|Assumed|Assumed|Unchecked","About: status badges");
+    await icons(page,"about");
+  }
+
+  /* Build focus: calm by default, nothing lost */
+  { await page.click("[data-view=edit]");await page.click('#ezMode [data-ezm="easy"]');await page.waitForTimeout(300);
+    if(await page.isEnabled('#ezCtl [data-ez="clear,all"]'))await page.click('#ezCtl [data-ez="clear,all"]');await page.waitForTimeout(150);
+    const vis=()=>page.$$eval('#ezCtl .ezg [data-ez^="arch,"]',b=>b.filter(x=>x.offsetParent!==null).length);
+    const all=await page.$$eval('#ezCtl .ezg [data-ez^="arch,"]',b=>b.length);
+    eq(all,30,"all focus chips are still there");eq(await vis(),19,"only the core chips show at first");
+    eq((await page.$$("#ezCtl .ezmb")).length,3,"three groups have More");
+    const mb='#ezCtl .ezg:nth-child(4) .ezmb';
+    await page.click(mb);ok(await page.isVisible('#ezCtl [data-ez="arch,orbit"]')&&await page.$eval(mb,b=>b.getAttribute("aria-expanded")==="true"&&/Less/.test(b.textContent)),"More shows the rest");
+    await page.click('#ezCtl [data-ez="arch,orbit"]');await page.waitForTimeout(150);await page.click(mb);
+    ok(await page.isVisible('#ezCtl [data-ez="arch,orbit"]')&&!(await page.isVisible('#ezCtl [data-ez="arch,chain"]')),"a picked chip stays visible after Less");
+    ok(/1 picked/.test(await page.textContent("#ezPicked"))&&/Orbiting/.test(await page.textContent("#ezTags")),"counter and active tags");
+    await page.click('#ezTags [data-eztag="orbit"]');await page.waitForTimeout(150);
+    ok((await page.textContent("#ezTags")).trim()===""&&await page.$eval('#ezCtl [data-ez="arch,orbit"]',b=>b.getAttribute("aria-pressed")==="false"),"a tag removes its pick");
+    await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(150);
   }
 
   /* Module Organizer (needs Vue; the local/CDN copy is served above) */
@@ -404,6 +426,33 @@ try{
   await run("lucide throws","throwing");
   await runBuildz();
   await runNarrow();
+/* ---- landing hero: open on the first visit, slim bar later; three one-click entries ---- */
+{ pass="hero";
+  const {browser,page,errors}=await openPage("normal");
+  const open=()=>page.$eval("#hero",e=>e.dataset.state==="open");
+  ok(await open()&&await page.isVisible("#hero .hcards"),"first visit: the hero is open");
+  ok((await box(page,"#hero")).b<=(await box(page,"#nav")).t+1,"the hero sits above the tabs");
+  ok((await box(page,"#hero")).h<260,"the open hero stays compact ("+Math.round((await box(page,"#hero")).h)+"px)");
+  eq((await page.$$("#hero .hcards [data-hero]")).length,3,"three entries");
+  ok(/200 rules/.test(await page.textContent("#hero"))&&/share link/.test(await page.textContent("#hero")),"value line names the limit and the one thing that leaves the browser");
+  await page.click("#heroHide");ok(!(await open())&&(await box(page,"#hero")).h<60,"Hide intro shrinks it to a slim bar");
+  await page.reload();await page.waitForTimeout(900);ok(!(await open()),"it stays collapsed after a reload");
+  await page.click("#heroShow");ok(await open(),"Show intro opens it again");
+  await page.click('#hero .hcards [data-hero="easy"]');await page.waitForTimeout(300);
+  ok(await page.isVisible("#ezBox")&&!(await open()),"Quick Filter switches to Easy Mode and collapses");
+  await page.click('#hero .hmini [data-hero="drop"]');await page.waitForTimeout(300);
+  ok(await page.isVisible("#p-test")&&await page.isVisible("#h-dc"),"Drop Test entry opens the Drop Test");
+  await page.click('#hero .hmini [data-hero="build"]');await page.waitForTimeout(300);
+  ok(await page.isVisible("#p-edit")&&await page.isVisible("#bzIn"),"Import Build Link opens the build dialog");
+  await page.keyboard.press("Escape");
+  await page.evaluate(()=>localStorage.removeItem("oathfilter-hero"));await page.reload();await page.waitForTimeout(900);
+  ok(!(await open()),"a returning visitor with a saved filter gets the slim bar");
+  await page.selectOption("#langSel","de");await page.waitForTimeout(700);
+  eq((await page.textContent("#heroShow")).trim(),"Einführung anzeigen","the hero is translated");
+  ok(errors.length===0,"no script errors: "+errors.join(" | "));
+  await browser.close();
+}
+
 /* ---- full-width rule list: slim rows, editor under the row, sections, style themes, Test a drop ---- */
 for(const mode of ["normal","none"]){
   pass="rule list ("+mode+")";

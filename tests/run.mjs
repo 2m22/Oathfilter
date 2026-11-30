@@ -895,6 +895,26 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(sed.length===1&&sed[0].includes("_site/test/index.html"),"only the /test/ build gets noindex");
 }
 
+
+/* ---- landing hero, calmer Build focus, tabbed Guide, About badges ---- */
+{ const I=await import("../js/intro.js"),{EZ_ARCH}=await import("../js/filter-engine.js");
+  eq(I.heroState(null,false),"open","first visit: the hero is open");
+  eq(I.heroState(null,true),"min","a saved filter: the hero starts as a slim bar");
+  eq(I.heroState("min",false),"min","a collapsed hero stays collapsed");
+  eq(I.heroState("open",true),"open","a hero opened by hand stays open");
+  eq(I.heroState("junk",false),"open","an unknown flag is ignored");
+  const keys=EZ_ARCH.map(a=>a.k);
+  ok(I.EZ_MORE.every(k=>keys.includes(k)),"every extra focus chip exists");
+  eq(I.EZ_MORE.join(),"slam,trap,totem,holy,bleed,ign,chaos,aoe,chain,channel,orbit","extra focus chips");
+  eq(keys.length-I.EZ_MORE.length,19,"all other chips are core chips");
+  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+  eq((html.match(/data-gtab="/g)||[]).length,5,"the Guide has five topic tabs");
+  eq((html.match(/data-gpanel="/g)||[]).length,5,"one panel per Guide tab");
+  ["Verified","From data","Assumed","Unchecked"].forEach(b=>ok(html.includes(">"+b+"</span>"),"About has the status badge "+b));
+  const de=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3;
+  I.HERO_KEYS.forEach(k=>ok(!!de[k],"German translates: "+k));
+}
+
 /* ---- rule list ergonomics: virtual sections, style themes, Test a drop (js/ergo.js) ---- */
 { const E=await import("../js/ergo.js");
   const game=n=>decode(GAME_PRESETS[n][1]).filter.rules;

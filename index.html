@@ -57,6 +57,7 @@
       <div id="cap" class="count"></div>
     </div>
   </div>
+  <section id="hero" class="hero" aria-label="Broken Oath Loot Filter Builder" data-state="min"></section>
   <nav class="nav header-nav" role="tablist" aria-label="Views" id="nav">
   <button type="button" role="tab" id="t-edit" aria-controls="p-edit" aria-selected="true" data-view="edit">Editor</button>
   <button type="button" role="tab" id="t-test" aria-controls="p-test" aria-selected="false" data-view="test" tabindex="-1">Drop Test</button>
@@ -136,17 +137,60 @@
     <p class="hint" style="margin:8px 0 0">Copy the code from the game's loot filter window.</p></section>
 </div></div>
 
-<div class="panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden><div class="cols">
-  <section class="plate" style="flex:1 1 100%" aria-labelledby="h-g1"><h2 id="h-g1" class="coltitle">Quick start</h2>
-    <ul class="pl">
+<div class="panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden><div class="guide">
+ <div class="gkey">
+  <div class="gcard"><h2>First match wins</h2><p>The game checks the rules from top to bottom. The first rule that matches an item decides, and the rules below it never see that item.</p></div>
+  <div class="gcard"><h2>Never hidden</h2><p><span data-copy="never"></span> The Drop Test marks them <b>SHOW*</b>.</p></div>
+  <div class="gcard"><h2>200 rules at most</h2><p>The counter at the top shows how many you use. An item that no rule matches is shown as normal.</p></div>
+  <div class="gcard"><h2>Easy preview</h2><p>In Easy Mode, “Copy filter code” and “Share” use the Easy preview. Share leaves your active filter unchanged.</p></div>
+ </div>
+ <div class="gtabs" role="tablist" aria-label="Guide topics">
+  <button type="button" role="tab" id="gt-start" aria-controls="g-start" aria-selected="true" data-gtab="start">Quick start &amp; Easy Mode</button>
+  <button type="button" role="tab" id="gt-order" aria-controls="g-order" aria-selected="false" data-gtab="order">Rule order &amp; 200-rule limit</button>
+  <button type="button" role="tab" id="gt-more" aria-controls="g-more" aria-selected="false" data-gtab="more">Conditions &amp; MORE</button>
+  <button type="button" role="tab" id="gt-drop" aria-controls="g-drop" aria-selected="false" data-gtab="drop">Drop Test &amp; screenshot OCR</button>
+  <button type="button" role="tab" id="gt-keys" aria-controls="g-keys" aria-selected="false" data-gtab="keys">Shortcuts</button>
+ </div>
+ <div class="gpanel" role="tabpanel" id="g-start" aria-labelledby="gt-start" data-gpanel="start" tabindex="0">
+   <h2 class="coltitle">Quick start</h2>
+   <ul class="pl">
      <li><b>1. Choose a mode.</b> Easy builds a whole filter from a few picks. Advanced starts from a game preset and lets you edit every rule.</li>
      <li><b>2. Set it up.</b> Easy: pick a filter strictness (Leveling, Endgame or Uber Strict), then optionally pick your build focus. Advanced: select a rule, set what it checks and does, and drag rules into order.</li>
      <li><b>3. Test it.</b> Open Drop Test and press Drop 25 or a Quick spawn button. Each sample shows which rule caught it. In Easy Mode it tests the Easy preview.</li>
      <li><b>4. Copy it.</b> Press “Copy filter code” in the bar at the top, then paste the code into the game’s loot filter window.</li>
-    </ul></section>
-  <section class="plate" style="flex:1 1 100%" aria-labelledby="h-g2"><h2 id="h-g2" class="coltitle">How rules work</h2>
-    <p class="callout"><b>Order is the most important part of a filter.</b> The game checks the rules from top to bottom. The first rule that matches an item decides, and the rules below it never see that item.</p>
-    <h3 class="subtitle">The basics</h3>
+    </ul>
+   <details class="gacc"><summary>Easy Mode</summary><div class="gbody">
+    <ul class="pl">
+     <li><b>Filter strictness.</b> Leveling keeps basic gear and early bases. Endgame hides low-tier items and highlights good bases and affixes. Uber Strict hides almost everything except the best bases and top rolls.</li>
+     <li><b>Custom.</b> If you change any option after choosing a strictness, the badge switches to Custom. Your choices stay as they are.</li>
+     <li><b>Build focus.</b> Each pick keeps its gear lines and the matching Idols, and hides the other Idols. A damage type (Physical, Fire, Cold, Lightning, Poison) or ailment (Bleed, Ignite) narrows Attacks and Spells: with Spells + Cold, Fire and Lightning spell lines are not kept. An item that also has another picked line (for example Spell Damage) stays visible. A line that two picks share is listed once. Choose at least one pick.</li>
+     <li><b>Preview.</b> Easy Mode shows the result first. Applying it replaces the rules in your Editor (Ctrl+Z brings them back).</li>
+    </ul>
+   </div></details>
+   <details class="gacc"><summary>Import</summary><div class="gbody">
+    <ul class="pl">
+     <li><b>The code.</b> The game’s BOFILTER 1 code, for example <code>BOFILTER:1,…</code>. Copy it in the game’s loot filter window and paste it in the Import tab.</li>
+     <li><b>MORE options.</b> They follow the ten numbers of a rule as <code>,3:key=value;key=value</code>. The page reads them and you can change them in the Editor.</li>
+     <li><b>Unknown fields.</b> <span data-copy="unknown"></span></li>
+    </ul>
+   </div></details>
+   <details class="gacc"><summary>Export, share and saving</summary><div class="gbody">
+    <ul class="pl">
+     <li><b>Game code.</b> “Copy filter code” in the bar at the top copies the code you paste into the game. In Easy Mode it copies the Easy preview, otherwise your active filter.</li>
+     <li><b>Share.</b> “Share” in the bar at the top makes a short link to your active filter with its rule names. In Easy Mode it shares the Easy preview, like Copy filter code; your active filter stays unchanged. Whoever opens it sees a preview first and can load it or save it as a module.</li>
+     <li><b>Saved in your browser.</b> Your current filter is kept automatically. Modules stay in this browser only. For a backup or another device, use Copy filter code.</li>
+    </ul>
+   </div></details>
+ </div>
+ <div class="gpanel" role="tabpanel" id="g-order" aria-labelledby="gt-order" data-gpanel="order" tabindex="0" hidden>
+   <h2 class="coltitle">Rule order</h2>
+   <p class="callout">Order is the most important part of a filter.</p>
+   <ul class="pl">
+     <li><b>1. Valuable first.</b> Put the most precious rules (high rolls, top tiers, named reds) at the top, with Highlight + beam and their own colour and sound.</li>
+     <li><b>2. Then wider highlights.</b> Rules for good but common items, with a plain highlight or no sound.</li>
+     <li><b>3. Hide last.</b> Rules that hide junk (low item level, normal or bad magic items) go near the bottom, so they cannot catch something above them.</li>
+    </ul>
+   <details class="gacc" open><summary>Working with the rule list</summary><div class="gbody">
     <ul class="pl">
      <li><b>Up to 200 rules.</b> The counter at the top shows how many you use.</li>
      <li><b>No match.</b> An item that no rule matches is shown as normal.</li>
@@ -157,121 +201,97 @@
      <li><b>One line group per rule.</b> To look for two line groups, use two rules.</li>
      <li><b>Clear filter.</b> The button next to Share removes all rules (Advanced Mode). Ctrl+Z brings them back.</li>
     </ul>
-    <h3 class="subtitle">Easy Mode</h3>
-    <ul class="pl">
-     <li><b>Filter strictness.</b> Leveling keeps basic gear and early bases. Endgame hides low-tier items and highlights good bases and affixes. Uber Strict hides almost everything except the best bases and top rolls.</li>
-     <li><b>Custom.</b> If you change any option after choosing a strictness, the badge switches to Custom. Your choices stay as they are.</li>
-     <li><b>Build focus.</b> Each pick keeps its gear lines and the matching Idols, and hides the other Idols. A damage type (Physical, Fire, Cold, Lightning, Poison) or ailment (Bleed, Ignite) narrows Attacks and Spells: with Spells + Cold, Fire and Lightning spell lines are not kept. An item that also has another picked line (for example Spell Damage) stays visible. A line that two picks share is listed once. Choose at least one pick.</li>
-     <li><b>Preview.</b> Easy Mode shows the result first. Applying it replaces the rules in your Editor (Ctrl+Z brings them back).</li>
-    </ul>
-    <h3 class="subtitle">Never hidden</h3>
-    <p class="hint" style="margin:0"><span data-copy="never"></span> The Drop Test marks them <b>SHOW*</b>.</p></section>
-  <section class="plate" style="flex:1 1 100%" aria-labelledby="h-g3"><h2 id="h-g3" class="coltitle">What a rule can check</h2>
-    <p class="callout">Everything you set on one rule must fit at the same time.</p>
-    <ul class="pl">
-     <li><b>Rarity.</b> Any, normal, magic, normal and magic, rare, or rare and unique.</li>
-     <li><b>Item type.</b> Any gear, weapons or one weapon kind, armour slots, rings, amulets, belts, idols, gems, rune bases, core-touched, 4+ sockets or Truesworn.</li>
-     <li><b>Item level.</b> One step: below 20, 40, 60 or 75, or 60, 75 or 82 and up. MORE adds a from–to range.</li>
-     <li><b>Line group.</b> One group of affix lines, such as life, resistance, critical, minion or fire damage.</li>
-     <li><b>Roll quality.</b> Any roll, good roll or top roll.</li>
-     <li><b>Lines needed.</b> How many matching lines the item needs: 1+, 2+ or 3+.</li>
-    </ul></section>
-  <section class="plate" style="flex:1 1 100%" aria-labelledby="h-g4"><h2 id="h-g4" class="coltitle">More conditions (the MORE button)</h2>
-    <p class="callout">All MORE options must fit together with the options above.</p>
-    <h3 class="subtitle">Item options</h3>
-    <ul class="pl">
-     <li><b>Tier.</b> A tier, and how many lines of that tier or better the item needs.</li>
-     <li><b>Sockets and levels.</b> Sockets, item level and required level, as from–to ranges.</li>
-     <li><b>Grade.</b> Base grade (50+, 70+, Truesworn) and top grade.</li>
-     <li><b>Reds and unsworn.</b> Reds only, chase reds only, and unsworn or not.</li>
-     <li><b>Runes.</b> Runes up to a chosen tier.</li>
-    </ul>
-    <h3 class="subtitle">Named entries</h3>
-    <ul class="pl">
-     <li><b>List limits.</b> Name up to 6 lines, 12 bases and 12 reds in one rule. “Not these lines” takes up to 6 more.</li>
-     <li><b>Any or all.</b> A named line matches when the item has an affix of that line. With several named lines, “Any of them” (default) needs one, “All of them” needs every one, and “Any N” needs that many of them.</li>
-     <li><b>None of these.</b> Bases and reds can be turned around: the rule then matches every base or red that is not in the list. This cannot be combined with “All of them” or “Any N”.</li>
-    </ul></section>
-  <section class="plate" style="flex:1 1 100%" aria-labelledby="h-g5"><h2 id="h-g5" class="coltitle">Actions, colours and sounds</h2>
-    <h3 class="subtitle">Actions</h3>
-    <ul class="pl">
-     <li><b>Hide.</b> The item is not shown, except the items under “Never hidden”.</li>
-     <li><b>Show.</b> The item is shown as normal.</li>
-     <li><b>Highlight.</b> The item name is drawn in the chosen colour.</li>
-     <li><b>Highlight + beam.</b> Colour plus a light beam on the ground.</li>
-     <li><b>Sell.</b> <span data-copy="sell"></span></li>
-    </ul>
-    <h3 class="subtitle">Look and sound</h3>
-    <ul class="pl">
-     <li><b>Colours.</b> Ember, Jade, Frost, Bone, Gold, Blood, Ash and White.</li>
-     <li><b>Sounds.</b> Auto (game default), Silent, Chime, Soft, Jewel and Wind.</li>
-    </ul></section>
-  <section class="plate" style="flex:1 1 100%" aria-labelledby="h-g6"><h2 id="h-g6" class="coltitle">Building a good filter</h2>
-    <h3 class="subtitle">A good order</h3>
-    <ul class="pl">
-     <li><b>1. Valuable first.</b> Put the most precious rules (high rolls, top tiers, named reds) at the top, with Highlight + beam and their own colour and sound.</li>
-     <li><b>2. Then wider highlights.</b> Rules for good but common items, with a plain highlight or no sound.</li>
-     <li><b>3. Hide last.</b> Rules that hide junk (low item level, normal or bad magic items) go near the bottom, so they cannot catch something above them.</li>
-    </ul>
-    <h3 class="subtitle">Tips</h3>
+   </div></details>
+   <details class="gacc"><summary>Tips for a good filter</summary><div class="gbody">
     <ul class="pl">
      <li><b>Start from a preset.</b> Load Tidy or Strict and change only what you need.</li>
      <li><b>Reuse your work.</b> Save a few rules as a module in the Editor and insert them into other filters. Save your whole filter as a module to keep a base filter and press “Replace filter” to start from it. “Share” on a module makes a link. Whoever opens it can insert the rules into their own filter.</li>
      <li><b>Check the order.</b> A broad rule above a narrow one means the narrow one never fires. The rule list warns “May be caught by rule N” when it is sure. “Check rule order” in the Editor also runs sample items through your filter and lists rules that never decide anything.</li>
      <li><b>Confirm in the game.</b> Always check the finished filter in the game.</li>
-    </ul></section>
-  <section class="plate" style="flex:1 1 100%" aria-labelledby="h-g7"><h2 id="h-g7" class="coltitle">Using the Drop Test</h2>
-    <p class="callout"><b>The Drop Test checks your rules, not drop rates.</b> It makes up sample items across many rarities, bases and tiers, so you can see which rule catches each one and in what order. How often an item really drops is not tested.</p>
-    <h3 class="subtitle">Controls</h3>
+    </ul>
+   </div></details>
+ </div>
+ <div class="gpanel" role="tabpanel" id="g-more" aria-labelledby="gt-more" data-gpanel="more" tabindex="0" hidden>
+   <h2 class="coltitle">What a rule can check</h2>
+   <p class="callout">Everything you set on one rule must fit at the same time.</p>
+   <table class="gtable"><caption class="sr">Rule conditions</caption><thead><tr><th scope="col">Condition</th><th scope="col">What it checks</th></tr></thead><tbody>
+     <tr><th scope="row">Rarity</th><td>Any, normal, magic, normal and magic, rare, or rare and unique.</td></tr>
+     <tr><th scope="row">Item type</th><td>Any gear, weapons or one weapon kind, armour slots, rings, amulets, belts, idols, gems, rune bases, core-touched, 4+ sockets or Truesworn.</td></tr>
+     <tr><th scope="row">Item level</th><td>One step: below 20, 40, 60 or 75, or 60, 75 or 82 and up. MORE adds a from–to range.</td></tr>
+     <tr><th scope="row">Line group</th><td>One group of affix lines, such as life, resistance, critical, minion or fire damage.</td></tr>
+     <tr><th scope="row">Roll quality</th><td>Any roll, good roll or top roll.</td></tr>
+     <tr><th scope="row">Lines needed</th><td>How many matching lines the item needs: 1+, 2+ or 3+.</td></tr>
+    </tbody></table>
+   <h2 class="coltitle">More conditions (the MORE button)</h2>
+   <p class="callout">All MORE options must fit together with the options above.</p>
+   <table class="gtable"><caption class="sr">MORE options</caption><thead><tr><th scope="col">MORE field</th><th scope="col">What it does</th></tr></thead><tbody>
+     <tr><th scope="row">Tier</th><td>A tier, and how many lines of that tier or better the item needs.</td></tr>
+     <tr><th scope="row">Sockets and levels</th><td>Sockets, item level and required level, as from–to ranges.</td></tr>
+     <tr><th scope="row">Grade</th><td>Base grade (50+, 70+, Truesworn) and top grade.</td></tr>
+     <tr><th scope="row">Reds and unsworn</th><td>Reds only, chase reds only, and unsworn or not.</td></tr>
+     <tr><th scope="row">Runes</th><td>Runes up to a chosen tier.</td></tr>
+     <tr><th scope="row">List limits</th><td>Name up to 6 lines, 12 bases and 12 reds in one rule. “Not these lines” takes up to 6 more.</td></tr>
+     <tr><th scope="row">Any or all</th><td>A named line matches when the item has an affix of that line. With several named lines, “Any of them” (default) needs one, “All of them” needs every one, and “Any N” needs that many of them.</td></tr>
+     <tr><th scope="row">None of these</th><td>Bases and reds can be turned around: the rule then matches every base or red that is not in the list. This cannot be combined with “All of them” or “Any N”.</td></tr>
+    </tbody></table>
+   <details class="gacc"><summary>Actions, colours and sounds</summary><div class="gbody">
+    <table class="gtable"><caption class="sr">Actions</caption><thead><tr><th scope="col">Action</th><th scope="col">Result</th></tr></thead><tbody>
+     <tr><th scope="row">Hide</th><td>The item is not shown, except the items under “Never hidden”.</td></tr>
+     <tr><th scope="row">Show</th><td>The item is shown as normal.</td></tr>
+     <tr><th scope="row">Highlight</th><td>The item name is drawn in the chosen colour.</td></tr>
+     <tr><th scope="row">Highlight + beam</th><td>Colour plus a light beam on the ground.</td></tr>
+     <tr><th scope="row">Sell</th><td><span data-copy="sell"></span></td></tr>
+    </tbody></table>
+    <ul class="pl">
+     <li><b>Colours.</b> Ember, Jade, Frost, Bone, Gold, Blood, Ash and White.</li>
+     <li><b>Sounds.</b> Auto (game default), Silent, Chime, Soft, Jewel and Wind.</li>
+    </ul>
+   </div></details>
+ </div>
+ <div class="gpanel" role="tabpanel" id="g-drop" aria-labelledby="gt-drop" data-gpanel="drop" tabindex="0" hidden>
+   <h2 class="coltitle">Drop Test</h2>
+   <p class="callout"><b>The Drop Test checks your rules, not drop rates.</b> It makes up sample items across many rarities, bases and tiers, so you can see which rule catches each one and in what order. How often an item really drops is not tested.</p>
+   <div class="gcard wide"><h3>Check a drop screenshot</h3><p>Paste (Ctrl+V), drop or choose a screenshot of a drop or tooltip. The text is read on your device and you can fix it before checking. The first matching rule is found top to bottom from what the screenshot shows: rarity, type, item level, tiers and lines. Details it cannot show (for example an unexpanded Alt tooltip) are listed as open points.</p></div>
+   <details class="gacc" open><summary>Controls</summary><div class="gbody">
     <ul class="pl">
      <li><b>Drop 1 / Drop 25 / Auto-drop.</b> Varied sample items. Reset clears the log and the counters.</li>
      <li><b>Easy Mode.</b> While Easy Mode is active, the Drop Test runs the Easy preview (up to 200 rules). A note above the result says so.</li>
      <li><b>Quick spawn.</b> Targeted items: White, Magic good or bad, Rare valuable, decent, bad or mid, Unique / Red and Idol. Use them to test a rule that random samples rarely hit.</li>
-     <li><b>Check a drop screenshot.</b> Paste (Ctrl+V), drop or choose a screenshot of a drop or tooltip. The text is read on your device and you can fix it before checking. The first matching rule is found top to bottom from what the screenshot shows: rarity, type, item level, tiers and lines. Details it cannot show (for example an unexpanded Alt tooltip) are listed as open points.</li>
      <li><b>Sliders.</b> “Lines at T1” sets how many T1 lines Rare valuable has (1–6), “Item level” the item level, “Idol size” the idol size (1–4) and “Per click” how many items one press creates.</li>
     </ul>
-    <h3 class="subtitle">Reading the result</h3>
+   </div></details>
+   <details class="gacc"><summary>Reading the result</summary><div class="gbody">
     <ul class="pl">
      <li><b>Counters and bar.</b> How many samples are shown, highlighted, hidden or sold. Hidden and sold samples stay in the log with a dashed border.</li>
      <li><b>Ground view and log.</b> The ground view shows what you would see in the game. Each log entry names the rule that caught the item, or says that no rule matched.</li>
      <li><b>What the samples are.</b> They use real bases, affixes and uniques from the Broken Oath data (patch 96). How they are rolled (mods per item, tiers) only needs to be varied enough to exercise your rules. It is not the game’s roll logic.</li>
-    </ul></section>
-  <section class="plate" style="flex:1 1 100%" aria-labelledby="h-g8"><h2 id="h-g8" class="coltitle">Import and export</h2>
-    <h3 class="subtitle">Import</h3>
-    <ul class="pl">
-     <li><b>The code.</b> The game’s BOFILTER 1 code, for example <code>BOFILTER:1,…</code>. Copy it in the game’s loot filter window and paste it in the Import tab.</li>
-     <li><b>MORE options.</b> They follow the ten numbers of a rule as <code>,3:key=value;key=value</code>. The page reads them and you can change them in the Editor.</li>
-     <li><b>Unknown fields.</b> <span data-copy="unknown"></span></li>
     </ul>
-    <h3 class="subtitle">Export</h3>
-    <ul class="pl">
-     <li><b>Game code.</b> “Copy filter code” in the bar at the top copies the code you paste into the game. In Easy Mode it copies the Easy preview, otherwise your active filter.</li>
-     <li><b>Share.</b> “Share” in the bar at the top makes a short link to your active filter with its rule names. In Easy Mode it shares the Easy preview, like Copy filter code; your active filter stays unchanged. Whoever opens it sees a preview first and can load it or save it as a module.</li>
-     <li><b>Saved in your browser.</b> Your current filter is kept automatically. Modules stay in this browser only. For a backup or another device, use Copy filter code.</li>
-    </ul></section>
-  <section class="plate" style="flex:1 1 100%" aria-labelledby="h-g9"><h2 id="h-g9" class="coltitle">Keyboard shortcuts</h2>
-    <ul class="pl">
-     <li><b>Ctrl+Z</b> undo the last change.</li>
-     <li><b>Ctrl+D</b> duplicate the selected rule (Advanced Mode, Editor tab).</li>
-     <li><b>Alt+Up / Alt+Down</b> select the previous or next rule (Advanced Mode, Editor tab).</li>
-     <li><b>Alt+Shift+Up / Alt+Shift+Down</b> move the focused rule up or down in the list (Advanced Mode).</li>
-     <li><b>Esc</b> close a help popover, or clear the rule search.</li>
-     <li><b>Tab to a ? button</b> to read its help. Hover, focus or click/tap opens it.</li>
-     <li><b>Left / Right arrow</b> move between the tabs when a tab is focused.</li>
-    </ul></section>
+   </div></details>
+ </div>
+ <div class="gpanel" role="tabpanel" id="g-keys" aria-labelledby="gt-keys" data-gpanel="keys" tabindex="0" hidden>
+   <h2 class="coltitle">Keyboard shortcuts</h2>
+   <table class="gtable"><caption class="sr">Keyboard shortcuts</caption><thead><tr><th scope="col">Keys</th><th scope="col">Action</th></tr></thead><tbody>
+     <tr><th scope="row">Ctrl+Z</th><td>Undo the last change.</td></tr>
+     <tr><th scope="row">Ctrl+D</th><td>Duplicate the selected rule (Advanced Mode, Editor tab).</td></tr>
+     <tr><th scope="row">Alt+Up / Alt+Down</th><td>Select the previous or next rule (Advanced Mode, Editor tab).</td></tr>
+     <tr><th scope="row">Alt+Shift+Up / Alt+Shift+Down</th><td>Move the focused rule up or down in the list (Advanced Mode).</td></tr>
+     <tr><th scope="row">Esc</th><td>Close a help popover, or clear the rule search.</td></tr>
+     <tr><th scope="row">Tab to a ? button</th><td>To read its help. Hover, focus or click/tap opens it.</td></tr>
+     <tr><th scope="row">Left / Right arrow</th><td>Move between the tabs when a tab is focused.</td></tr>
+    </tbody></table>
+ </div>
 </div></div>
 <div class="panel" id="p-about" role="tabpanel" aria-labelledby="t-about" hidden><div class="cols ab">
-  <section class="plate" aria-labelledby="h-ab"><h2 id="h-ab" class="coltitle">About Oathfilter</h2>
-    <h3 class="subtitle">What it is</h3>
-    <ul class="bl">
-     <li>A free, unofficial fan tool for Broken Oath. It has no connection to Crater Studios.</li>
-     <li>Names and game data belong to their owners.</li></ul>
-    <h3 class="subtitle">Open source</h3>
-    <ul class="bl">
-     <li>The code is under the GPL-3.0, on <a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">GitHub</a>. Game content is not covered by it.</li>
-     <li>Found a bug or have an idea? Open an issue on <a href="https://github.com/2m22/Oathfilter/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</li>
-     <li>No warranty, provided as it is. Check every filter in the game.</li></ul>
-    <p class="callout" style="margin:12px 0 0"><b>Planned:</b> archetype modules, for example Caster Cold, Caster Lightning, Melee Physical, Melee Cold and Bow Physical.</p></section>
+  <section class="plate aproj" aria-labelledby="h-ab"><h2 id="h-ab" class="coltitle">About Oathfilter</h2>
+    <p class="callout">A free, unofficial fan tool for Broken Oath. It has no connection to Crater Studios. A fan project, not official data.</p>
+    <dl class="afacts">
+     <div><dt>In your browser</dt><dd>Building rules, the Drop Test and reading screenshots run on your device. Your filter and modules are saved in this browser.</dd></div>
+     <div><dt>Screenshots</dt><dd>Drop screenshots never leave your device.</dd></div>
+     <div><dt>What is sent</dt><dd>Your data is only sent when you use “Share”: the filter or module you share, with its rule names, goes to the Oathfilter share server to make the link. Page libraries and the screenshot reader are downloaded from a public CDN.</dd></div>
+     <div><dt>Data version</dt><dd>Broken Oath data, patch 96.</dd></div>
+     <div><dt>Source</dt><dd>GPL-3.0 on <a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">GitHub</a>.</dd></div>
+     <div><dt>Credits</dt><dd><a href="https://builder.lilshrimper.dev/lootfilter/" target="_blank" rel="noopener noreferrer">Lilshrimper</a> and Crater Studios.</dd></div>
+    </dl></section>
   <section class="plate" aria-labelledby="h-cr"><h2 id="h-cr" class="coltitle">Credits &amp; sources</h2>
     <h3 class="subtitle">Thanks</h3>
     <ul class="bl">
@@ -279,20 +299,22 @@
      <li><b>Crater Studios:</b> the developer file <code>loot_filter.md</code> (code format).</li></ul>
     <h3 class="subtitle">Data</h3>
     <ul class="bl">
-     <li><b>Broken Oath data</b> (patch 96): item bases, affixes, uniques, loot filter texts, lists of bases, named reds and named lines.</li>
-     <li>Data: Broken Oath public API (<a href="https://api.playbrokenoath.com/v1/" target="_blank" rel="noopener noreferrer">api.playbrokenoath.com</a>), cached in this page, not fetched live.</li>
-     <li>A fan project, not official data.</li></ul></section>
-  <section class="plate" aria-labelledby="h-rg"><h2 id="h-rg" class="coltitle">Real vs. guessed</h2>
-    <h3 class="subtitle">Real</h3>
-    <ul class="bl"><li>BOFILTER 1 code format.</li><li>Rule order: the first match wins.</li><li>Limit of 200 rules.</li><li>Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.</li><li>The five game presets.</li><li>Bases, levels and tags; affix groups; unique names and bases (patch 96).</li></ul>
-    <h3 class="subtitle">From Broken Oath data</h3>
-    <ul class="bl"><li>MORE options and their keys (read from exported codes).</li><li>Lists of bases, named reds and named lines.</li><li>Item level of each affix tier.</li></ul>
-    <h3 class="subtitle">Drop Test samples</h3>
-    <ul class="bl"><li>Sample items are made up on purpose: they cover many rarities, bases and tiers to exercise your rules.</li><li>Drop rates are not simulated and not tested. The Drop Test checks rule matching and order only.</li><li>Mods per item and tier rolls are varied for coverage. They are not the game’s roll logic.</li></ul>
-    <h3 class="subtitle">Guessed</h3>
-    <ul class="bl"><li>Which affix belongs to which line group. Good roll is read as T1 or T2 and top roll as T1, from the game text.</li><li>Uniques: their mods are ignored by line rules.</li><li>How a Gems rule reads.</li><li>Random sample flags: core-touched, 4+ sockets, truesworn, rune base, grade, required level, unsworn, chase red, sample runes.</li><li>Left out: bases that never drop at random (core-touched, ashen, gnome-made) and uniques with drop weight 0.</li></ul>
-    <h3 class="subtitle">Not checked</h3>
-    <ul class="bl"><li>Whether newer builds changed the code format. The developer file <code>loot_filter.md</code> is older than the game: it still says 12 rules. Oathfilter allows up to 200.</li><li>If a game export does not load, please report it on GitHub.</li></ul></section>
+     <li><b>Broken Oath data</b>: item bases, affixes, uniques, loot filter texts, lists of bases, named reds and named lines.</li>
+     <li>Data: Broken Oath public API (<a href="https://api.playbrokenoath.com/v1/" target="_blank" rel="noopener noreferrer">api.playbrokenoath.com</a>), cached in this page, not fetched live.</li></ul>
+    <h3 class="subtitle">Open source</h3>
+    <ul class="bl">
+     <li>Names and game data belong to their owners.</li>
+     <li>The code is under the GPL-3.0, on <a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">GitHub</a>. Game content is not covered by it.</li>
+     <li>Found a bug or have an idea? Open an issue on <a href="https://github.com/2m22/Oathfilter/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</li>
+     <li>No warranty, provided as it is. Check every filter in the game.</li></ul>
+    <p class="callout" style="margin:12px 0 0"><b>Planned:</b> archetype modules, for example Caster Cold, Caster Lightning, Melee Physical, Melee Cold and Bow Physical.</p></section>
+  <section class="plate areal" aria-labelledby="h-rg"><h2 id="h-rg" class="coltitle">Real vs. guessed</h2>
+   <div class="astat"><h3><span class="abadge ok">Verified</span><span>Real</span></h3><ul class="bl"><li>BOFILTER 1 code format.</li><li>Rule order: the first match wins.</li><li>Limit of 200 rules.</li><li>Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.</li><li>The five game presets.</li><li>Bases, levels and tags; affix groups; unique names and bases (patch 96).</li></ul></div>
+   <div class="astat"><h3><span class="abadge data">From data</span><span>From Broken Oath data</span></h3><ul class="bl"><li>MORE options and their keys (read from exported codes).</li><li>Lists of bases, named reds and named lines.</li><li>Item level of each affix tier.</li></ul></div>
+   <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Drop Test samples</span></h3><ul class="bl"><li>Sample items are made up on purpose: they cover many rarities, bases and tiers to exercise your rules.</li><li>Drop rates are not simulated and not tested. The Drop Test checks rule matching and order only.</li><li>Mods per item and tier rolls are varied for coverage. They are not the game’s roll logic.</li></ul></div>
+   <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Guessed</span></h3><ul class="bl"><li>Which affix belongs to which line group. Good roll is read as T1 or T2 and top roll as T1, from the game text.</li><li>Uniques: their mods are ignored by line rules.</li><li>How a Gems rule reads.</li><li>Random sample flags: core-touched, 4+ sockets, truesworn, rune base, grade, required level, unsworn, chase red, sample runes.</li><li>Left out: bases that never drop at random (core-touched, ashen, gnome-made) and uniques with drop weight 0.</li></ul></div>
+   <div class="astat"><h3><span class="abadge open">Unchecked</span><span>Not checked</span></h3><ul class="bl"><li>Whether newer builds changed the code format. The developer file <code>loot_filter.md</code> is older than the game: it still says 12 rules. Oathfilter allows up to 200.</li><li>If a game export does not load, please report it on GitHub.</li></ul></div>
+  </section>
 </div></div>
 </main>
 <footer class="site-footer">
