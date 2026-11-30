@@ -31,6 +31,8 @@ const BASE="http://127.0.0.1:"+server.address().port+"/index.html";
 let failed=0,passed=0,pass="";
 const ok=(c,msg)=>{if(c){passed++;}else{failed++;console.error(`FAIL [${pass}]: ${msg}`);}};
 
+const eq=(a,b,msg)=>ok(a===b,msg+" (got "+String(a).slice(0,120)+", want "+String(b).slice(0,120)+")");
+
 const localFile=n=>process.env[n]&&fs.existsSync(process.env[n])?fs.readFileSync(process.env[n],"utf8"):null;
 async function cdnBody(route,envName){const f=localFile(envName);if(f!==null)return f;const r=await route.fetch();return r.text();}
 
@@ -90,9 +92,8 @@ async function run(name,mode){
   {const sh=await box(page,"#shMake"),cl=await box(page,"#clearF");
    ok(cl.l-sh.r>=60,"Clear filter sits well apart from Copy and Share ("+Math.round(cl.l-sh.r)+"px)");
    ok(await page.$eval("#clearF",e=>e.classList.contains("danger")),"Clear filter has the danger style");}
-  await page.click('details.fold[data-fold=act]>summary').catch(()=>{});await page.waitForTimeout(100);
+  await page.click('#rows .pickb');await page.waitForTimeout(200); /* open the editor under the first rule */
   if(!(await page.$eval("details.fold[data-fold=act]",d=>d.open)))await page.click('details.fold[data-fold=act]>summary');
-  await page.click('#rows .pickb');await page.waitForTimeout(200); /* make sure a rule is selected */
   await page.click('button[data-set="action,4"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#cautionHost [role=alertdialog]"),"choosing Sell opens the caution dialog");
   ok(/Dwarven Runes give no gold/.test(await page.textContent("#cautionHost [role=alertdialog]")),"the Sell caution says what Sell does in the game");
@@ -176,6 +177,7 @@ async function run(name,mode){
   await page.reload();await page.waitForTimeout(900);await page.click("[data-view=edit]");await page.waitForTimeout(300);
   ok(!(await page.$eval(det,d=>d.open)),"a closed fold stays closed after a reload");
   await page.click(sum);await page.waitForTimeout(150);
+  await page.click('#rows .pickb');await page.waitForTimeout(200); /* the reload closed the editor */
 
   /* a fold that the editor redraws (What happens) keeps its state and its icon */
   const act="details.fold[data-fold=act]>summary";
@@ -402,6 +404,87 @@ try{
   await run("lucide throws","throwing");
   await runBuildz();
   await runNarrow();
+/* ---- full-width rule list: slim rows, editor under the row, sections, style themes, Test a drop ---- */
+for(const mode of ["normal","none"]){
+  pass="rule list ("+mode+")";
+  const {browser,page,errors}=await openPage(mode);
+  await page.click("[data-view=edit]");await page.waitForTimeout(400);
+  const codes=()=>page.evaluate(()=>localStorage.getItem("oathfilter4"));
+  const ids=()=>page.$$eval("#rows .rc",r=>r.map(x=>x.dataset.rid));
+  const N=(await ids()).length,start=await codes();
+  {const list=await box(page,"#edCols>.plate.l"),all=await box(page,"#edCols");ok(all.w-list.w<2,"the rule list takes the full width ("+Math.round(list.w)+" of "+Math.round(all.w)+"px)");}
+  ok(await page.$eval("#edWrap",e=>e.hidden),"the editor is closed at first");
+  eq(await page.$$eval("#rows .rc .nb",n=>n.map(x=>x.textContent).join()),Array.from({length:N},(_,i)=>"#"+(i+1)).join(),"every row shows its real rule number");
+  ok(await page.$$eval("#rows .rc",r=>r.every(x=>x.querySelectorAll("button,input").length<=4&&x.getBoundingClientRect().height<=90)),"rows stay slim: toggle, name, at most two quick actions");
+  ok(!(await page.$("#rows .rc [data-rm]")),"no remove button in the row");
+  /* open under the row, close again */
+  await page.click("#rows .rc:nth-of-type(1) .pickb").catch(()=>{});
+  const second=(await ids())[1];
+  await page.click(`#rows .rc[data-rid="${second}"] .pickb`);await page.waitForTimeout(200);
+  ok(await page.$eval("#edWrap",(e,id)=>!e.hidden&&e.previousElementSibling.dataset.rid===id,second),"the editor opens directly under the clicked row");
+  await page.click("#f-name");await page.keyboard.type("My rule",{delay:20});await page.waitForTimeout(150);
+  ok(await page.evaluate(()=>document.activeElement.id==="f-name"&&document.activeElement.value==="My rule"),"typing a rule name keeps the focus while the list redraws");
+  eq(await page.textContent(`#rows .rc[data-rid="${second}"] .rname`),"My rule","the row shows the name");
+  await page.click(`#rows .rc[data-rid="${second}"] .pickb`);await page.waitForTimeout(150);
+  ok(await page.$eval("#edWrap",e=>e.hidden),"clicking the row again closes the editor");
+  /* sections */
+  const heads=await page.$$("#rows .sech");ok(heads.length>=2,"section headers are there ("+heads.length+")");
+  eq((await ids()).length,N,"headers add no rules");
+  await heads[0].click();await page.waitForTimeout(150);
+  ok(await page.$eval("#rows .rc",e=>e.hidden&&getComputedStyle(e).display==="none"),"a collapsed section hides its rows");
+  ok(!(await page.$eval("#rows",e=>e.classList.contains("canmove")))&&/Open all sections/.test(await page.textContent("#rhint")),"no reordering while a section is collapsed");
+  eq((await ids()).length,N,"collapsed rows stay in the list");
+  await page.click("#secAll");await page.waitForTimeout(150);
+  ok(await page.$$eval("#rows .rc",r=>r.every(x=>!x.hidden)),"Open all sections");
+  await page.click("#secAll");await page.waitForTimeout(150);
+  ok(await page.$$eval("#rows .rc",r=>r.every(x=>x.hidden)),"Collapse all sections");
+  await page.fill("#rq","a");await page.waitForTimeout(150);
+  ok(await page.$$eval("#rows .rc",r=>r.every(x=>!x.hidden)),"a search shows its hits even in collapsed sections");
+  await page.fill("#rq","");await page.waitForTimeout(100);await page.click("#secAll");await page.waitForTimeout(150);
+  /* reorder by handle and keyboard */
+  {const a=await ids(),h=await box(page,`#rows .rc[data-rid="${a[0]}"] .grip`),t=await box(page,`#rows .rc[data-rid="${a[2]}"]`);
+   await page.mouse.move(h.l+h.w/2,h.t+h.h/2);await page.mouse.down();await page.mouse.move(h.l+h.w/2,t.t+t.h*.8,{steps:20});await page.waitForTimeout(200);await page.mouse.up();await page.waitForTimeout(400);
+   const b=await ids();ok(b.indexOf(a[0])>0&&b.length===N,"dragging the handle moves the rule (now #"+(b.indexOf(a[0])+1)+")");
+   const nm=await box(page,`#rows .rc[data-rid="${b[0]}"] .pickb`);
+   await page.mouse.move(nm.l+40,nm.t+nm.h/2);await page.mouse.down();await page.mouse.move(nm.l+40,nm.t+160,{steps:10});await page.mouse.up();await page.waitForTimeout(300);
+   eq((await ids()).join(),b.join(),"dragging the row body does not move it");
+   await page.focus(`#rows .rc[data-rid="${b[0]}"] .pickb`);await page.keyboard.press("Alt+Shift+ArrowDown");await page.waitForTimeout(200);
+   eq((await ids())[1],b[0],"Alt+Shift+Down moves the focused rule");}
+  /* quick actions */
+  {const id=await page.$eval("#rows [data-qbeam]",e=>e.dataset.qbeam),sel=`#rows [data-qbeam="${id}"]`,was=await page.getAttribute(sel,"aria-pressed");
+   await page.click(sel);await page.waitForTimeout(150);ok(await page.getAttribute(sel,"aria-pressed")!==was,"the beam button toggles the beam");
+   await page.click(`#rows [data-qcol="${id}"]`);await page.waitForTimeout(150);ok(await page.isVisible("#rows .qpal"),"the colour dot opens the swatches");
+   await page.click(`#rows .qpal [data-qset="${id},2"]`);await page.waitForTimeout(150);
+   ok(!(await page.$("#rows .qpal"))&&/Frost/.test(await page.getAttribute(`#rows [data-qcol="${id}"]`,"title")),"a swatch sets the colour and closes");
+   await page.click(`#rows [data-qcol="${id}"]`);await page.keyboard.press("Escape");await page.waitForTimeout(150);ok(!(await page.$("#rows .qpal")),"Esc closes the swatches");}
+  /* style themes */
+  {const before=await codes();await page.selectOption("#theme","quiet");await page.waitForTimeout(200);
+   const after=await codes();ok(after!==before&&after.split("|").length===before.split("|").length,"a theme changes the look, not the number of rules");
+   eq(await page.inputValue("#theme"),"quiet","the select shows the active theme");
+   await page.selectOption("#theme","orig");await page.waitForTimeout(200);eq(await codes(),before,"Original look restores the export");}
+  /* Test a drop */
+  await page.click("#tdBox>summary");await page.waitForTimeout(200);
+  ok(/Rule #\d+|No rule matches/.test(await page.textContent("#tdHost .tdres")),"Test a drop answers at once");
+  await page.selectOption("#td-cat","ring");await page.selectOption("#td-rar","R");await page.fill("#td-lvl","84");await page.click("#tdHost [data-tdadd]");await page.waitForTimeout(150);
+  ok(!!(await page.$("#tdHost [data-tdtier]")),"a line with a tier can be added");
+  {const go=await page.$("#tdHost [data-tdshow]");ok(!!go,"the result links to a rule");
+   const id=await go.getAttribute("data-tdshow");await page.click("#secAll");await page.click(`#tdHost [data-tdshow="${id}"]`);await page.waitForTimeout(500);
+   ok(await page.$eval("#edWrap",(e,id)=>!e.hidden&&e.previousElementSibling.dataset.rid===id&&!e.previousElementSibling.hidden,id),"Show rule opens that rule, also in a collapsed section");}
+  /* editing a rule updates the drawer */
+  {await page.click("#clearF");await page.waitForTimeout(250);
+   ok(/No rule matches/.test(await page.textContent("#tdHost .tdres")),"the result follows the rules");
+   ok(await page.isVisible("#addRule"),"an empty filter offers Add new rule");
+   await page.click("#addRule");await page.waitForTimeout(250);
+   ok(await page.isVisible("#f-name")&&/Rule #1/.test(await page.textContent("#tdHost .tdres")),"a new rule opens its editor and catches the drop");}
+  {const many="BOFILTER:1,-1"+"|1,0,4,0,0,3,0,0,0,255|1,0,1,0,0,0,0,0,0,255".repeat(100);
+   await page.click("[data-view=io]");await page.fill("#codeIn",many);await page.click("#load");await page.waitForTimeout(200);
+   if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(500);
+   await page.click("[data-view=edit]");await page.waitForTimeout(400);
+   eq((await ids()).length,200,"200 rules render");await page.click("#newRule");await page.waitForTimeout(300);eq((await ids()).length,200,"the 200 rule limit holds");}
+  ok(errors.length===0,"no script errors: "+errors.join(" / "));
+  await browser.close();
+}
+
 }finally{server.close();}
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed?1:0);

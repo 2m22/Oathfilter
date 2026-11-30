@@ -144,12 +144,6 @@ textarea.field{height:auto;min-height:104px;padding:10px 12px;font-family:ui-mon
 .tabs button[aria-selected="true"]{background:var(--accent-gold-soft);border-color:var(--accent-gold);color:var(--text-main)}
 
 /* rule list */
-@media (min-width:1100px){#rows{max-height:calc(100vh - 300px);overflow-y:auto;padding-right:4px}
-/* Advanced Mode: the RULES column stays in view while the rule editor scrolls (same 8px offset as the Drop Test bar; the header is not sticky). The column never grows past the viewport and scrolls on its own if its content does. */
-#edCols>.plate.l{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;display:flex;flex-direction:column}
-/* the rule list takes the height that is left in the column, so a long list (up to 200 rules) scrolls in one place only */
-#edCols>.plate.l>*{flex:none}
-#edCols>.plate.l>#rows{flex:0 1 auto;min-height:160px;max-height:none}}
 #rows{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .rc{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--bg-card);border:1px solid var(--border);border-left:3px solid transparent;border-radius:8px;transition:background-color .15s,border-color .15s}
 .rc:hover{background:var(--bg-card-hover);border-color:var(--border-strong)}
@@ -166,12 +160,7 @@ textarea.field{height:auto;min-height:104px;padding:10px 12px;font-family:ui-mon
 #rtip .tm{margin-top:3px;color:var(--text-muted);overflow-wrap:anywhere}
 #rtip .tc{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 #rtip .tc span{padding:1px 7px;border-radius:5px;background:var(--bg-subtle);border:1px solid var(--border);font-size:.76rem}
-.rc{position:relative;min-height:66px}
-.xb{position:absolute;left:10px;bottom:8px;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:1px solid rgba(248,113,113,.4);border-radius:5px;background:transparent;color:var(--hide-fg);cursor:pointer}
-.xb:hover,.xb:focus-visible{background:var(--hide-bg);border-color:var(--hide-fg)}
-#rows.canmove .rc{cursor:grab}
-#rows.canmove .rc *{-webkit-user-select:none;user-select:none}
-#rows.canmove .rc .xb,#rows.canmove .rc .sw{cursor:pointer}
+.rc{position:relative;flex-wrap:wrap;align-items:center;min-height:52px;cursor:pointer}
 .rc.drag{z-index:var(--z-3);transition:none;pointer-events:none;border-color:var(--accent-gold);background:var(--bg-card-hover);box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 0 1px var(--accent-gold);opacity:.97}
 .rc.shift{transition:transform .16s ease;will-change:transform}
 body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
@@ -379,7 +368,7 @@ ul.bl{margin:0 0 4px;padding:0;list-style:none}ul.bl li{padding:6px 0;border-bot
 #rows .sort-fallback,.rc.sort-fallback{z-index:var(--z-3);box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 0 1px var(--accent-gold);border-color:var(--accent-gold);background:var(--bg-card-hover);opacity:.97!important;cursor:grabbing}
 
 /* Lucide icons */
-.xb .li{width:12px;height:12px}.chosen button .li{width:13px;height:13px}
+.chosen button .li{width:13px;height:13px}
 
 /* Advanced editor refinements */
 /* 1. the three pick columns share their rows (head, chips, saved lists, search, list), so the search boxes and scroll boxes line up */
@@ -618,3 +607,49 @@ body.mdm-lock{overflow:hidden}
 .pkfitrow:empty{display:none}
 .pkfitrow .lab{margin:0}
 .pkchk{display:inline-flex;align-items:center;gap:8px;font-size:.8125rem;cursor:pointer}
+
+/* ---- full-width rule list: one row per rule, the editor opens under its row ---- */
+#edCols>.plate.l{flex:1 1 100%;max-width:none;min-width:0}
+.ergobar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-card);align-items:stretch}.ergobar>*{margin:0!important}.ergobar>div.sub{display:flex;align-items:center;flex-wrap:wrap}
+@media (max-width:900px){.ergobar{grid-template-columns:minmax(0,1fr)}}
+#tdHost{text-transform:none;letter-spacing:normal;font-weight:400}
+.ergotools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.ergotools .ergotheme{flex:0 1 280px;margin-left:auto}
+.rc[hidden],.edwrap[hidden]{display:none}
+.grip{display:inline-flex;align-items:center;justify-content:center;flex:none;align-self:stretch;width:28px;margin:-8px 0 -8px -8px;color:var(--text-dim);touch-action:none}
+.grip .li{width:18px;height:18px}
+#rows.canmove .grip{cursor:grab}#rows.canmove .grip:hover{color:var(--accent-gold)}
+#rows:not(.canmove) .grip{opacity:.3}
+#rows .rc .nb{flex:none;min-width:40px;padding:0;font-size:.875rem;color:var(--text-muted)}
+#rows .rc .pickb{align-items:center;cursor:pointer}
+.conds{flex:1}.bd .b{white-space:nowrap}
+.qa{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+.qa .action-badge{min-width:92px;text-align:center}
+.qb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--bg-subtle);color:var(--text-dim);cursor:pointer}
+.qb:hover,.qb[aria-expanded="true"]{border-color:var(--accent-gold)}
+.qb.gap{border-color:transparent;background:none;cursor:inherit}
+.qb .color-dot{width:16px;height:16px}
+.qbeam[aria-pressed="true"]{background:var(--beam-bg);border-color:var(--beam-fg);color:var(--beam-fg)}
+.rchev{display:inline-flex;width:18px;color:var(--text-dim)}.rchev .li{transition:transform .15s}.rc.open .rchev .li{transform:rotate(90deg)}
+.qpal{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:1 1 100%;padding:6px 26px 2px 0}.qpal .swc{width:32px;height:32px}
+.sech{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;margin-top:8px;padding:4px 10px;border:0;border-bottom:1px solid var(--border-strong);background:none;color:var(--text-main);text-align:left;cursor:pointer}
+.sech:first-of-type{margin-top:0}
+.sech:disabled{cursor:default}.sech:disabled .li{visibility:hidden}
+.sech .li{width:16px;height:16px;color:var(--accent-gold);transition:transform .15s}.sech[aria-expanded="true"] .li{transform:rotate(90deg)}
+.sech b{font-family:var(--font-display);letter-spacing:.06em;color:var(--accent-gold)}
+.secn{margin-left:auto;font-size:.78rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.rc.open{border-bottom-left-radius:0;border-bottom-right-radius:0}
+#rows .edwrap{margin:-6px 0 6px;border-color:var(--accent-gold);border-top-style:dashed;border-radius:0 0 var(--r-card) var(--r-card)}
+#rows .edwrap .coltitle{font-size:.95rem}
+body.dragging #rows .edwrap{display:none}
+.tdgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap-card);margin-bottom:10px}.tdf{min-width:0}.tdf .field{width:100%;height:40px}
+.tdlines{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:10px}
+.tdline{display:flex;gap:8px;width:100%;max-width:640px}.tdline .tdl{flex:1 1 auto;min-width:0}.tdline .tdt{flex:0 0 92px}.tdx{padding:0 12px}
+.tdflags{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:10px;font-size:.875rem}
+.tdchk{display:inline-flex;align-items:center;gap:6px}.tdchk input{width:18px;height:18px;accent-color:var(--accent-gold)}
+.tdchk select{background:var(--bg-card);color:var(--text-main);border:1px solid var(--border-strong);border-radius:6px;height:30px}
+.tdhit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border:1px solid var(--accent-gold);border-radius:8px;background:var(--bg-card)}
+.tdhit.none{border-style:dashed;border-color:var(--border-strong)}
+.tdnear{margin:4px 0 0;padding:0;list-style:none}.tdnear li{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 0;border-bottom:1px solid var(--border);font-size:.8125rem}.tdnear span{color:var(--text-muted)}
+.tdnh{margin:8px 0 0}.tdwarn{color:var(--warn-fg)}
+@media (max-width:900px){.tdgrid{grid-template-columns:repeat(2,minmax(0,1fr))}#rows .rc .pickb{flex:1 1 100%;order:5}.secn{display:none}}
+@media (prefers-reduced-motion:reduce){.rchev .li,.sech .li{transition:none}}

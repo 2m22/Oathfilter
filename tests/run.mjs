@@ -895,5 +895,64 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(sed.length===1&&sed[0].includes("_site/test/index.html"),"only the /test/ build gets noindex");
 }
 
+/* ---- rule list ergonomics: virtual sections, style themes, Test a drop (js/ergo.js) ---- */
+{ const E=await import("../js/ergo.js");
+  const game=n=>decode(GAME_PRESETS[n][1]).filter.rules;
+  const easy=easyGen(ezPreset("endgame",Object.assign(ezSane({}),{arch:{attack:1,fire:1}}))).rules;
+  /* sections: a view on the flat array */
+  const before=JSON.stringify(easy),sec=E.sectionsOf(easy);
+  eq(JSON.stringify(easy),before,"sections do not touch the rules");
+  eq(sec.reduce((n,s)=>n+s.count,0),easy.length,"every rule is in exactly one section");
+  ok(sec.every((s,i)=>s.from===(i?sec[i-1].to+1:0)&&s.to-s.from+1===s.count),"sections are contiguous runs in rule order");
+  eq(sec.map(s=>s.kind).join(","),"bases,idols,gear,ashen,hide","Easy Mode endgame reads as five sections");
+  eq(new Set(sec.map(s=>s.key)).size,sec.length,"section keys are unique");
+  eq(E.sectionsOf([]).length,0,"no rules, no sections");
+  eq(E.sectionsOf([newRule({action:0}),newRule({action:2,line:1}),newRule({action:0})]).map(s=>s.key).join(","),"hide#1,gear#1,hide#2","a split kind keeps the real order and gets two headers");
+  eq(E.sectionKind(newRule({action:2,colour:4,m:[["rn","adders_kiss"]]})),"uniques","named reds are the uniques section");
+  /* themes: only the look of highlight rules changes */
+  const strip=r=>[r.on,r.type,r.rarity,r.level,r.line,r.quality,r.count,JSON.stringify(r.m),r.name,r.id].join("|");
+  for(const th of E.THEMES){
+    const rs=easy.map((r,i)=>Object.assign({},r,{id:"r"+i,m:r.m.slice()})),orig=rs.map(r=>Object.assign({},r));
+    const changed=E.applyTheme(rs,th.id);
+    eq(rs.length,orig.length,th.id+": no rule added or removed");
+    ok(changed>0,th.id+": changes something");
+    ok(rs.every((r,i)=>strip(r)===strip(orig[i])),th.id+": conditions, order and names stay");
+    ok(rs.every((r,i)=>orig[i].action===2||orig[i].action===3?r.action===2||r.action===3:r.action===orig[i].action&&r.colour===orig[i].colour&&r.sound===orig[i].sound),th.id+": hide, sell and show rules are untouched");
+    ok(rs.filter(isGaRule).every(r=>r.colour===GA_COLOUR),th.id+": the Ashen block stays Ash");
+    ok(rs.filter((r,i)=>r.type===14&&mval(orig[i],"t")==="1"&&(r.action===2||r.action===3)).every(r=>r.colour===5),th.id+": T1 Idols stay Blood");
+    eq(rulesIssues(rs).filter(x=>x.level==="error").length,0,th.id+": no rule errors");
+    eq(E.applyTheme(rs,th.id),0,th.id+": applying twice changes nothing");
+  }
+  { const rs=easy.map((r,i)=>Object.assign({},r,{id:"r"+i,m:r.m.slice()})),enc=encode({preset:"-1",rules:rs}),base=E.lookSnapshot(rs,new Map());
+    E.applyTheme(rs,E.THEMES[0].id);E.lookSnapshot(rs,base);E.applyTheme(rs,E.THEMES[1].id);E.restoreLooks(rs,base);
+    eq(encode({preset:"-1",rules:rs}),enc,"Original restores the exact export after switching themes");
+    E.applyTheme(rs,"quiet");rs.forEach((r,i)=>r.id="new"+i);E.restoreLooks(rs,base);
+    eq(encode({preset:"-1",rules:rs}),enc,"Original still works when Undo gave the rules new ids");
+    eq(E.activeTheme(rs),"","no theme is active on the original look");E.applyTheme(rs,"quiet");eq(E.activeTheme(rs),"quiet","the active theme is recognised"); }
+  eq(E.applyTheme([newRule({action:2})],"nope"),0,"unknown theme does nothing");
+  /* test drop */
+  const ring=BASES.find(b=>b.kind==="ring"&&!b.variant),life=E.linesForBase(ring.id).find(a=>/Life/.test(a.label));
+  const it=E.testItem({base:ring.id,rar:"R",lvl:84,lines:[{id:life.id,tier:1}]});
+  eq([it.kind,it.rar,it.lvl,it.mods.length,it.mods[0].tier].join(","),"ring,R,84,1,1","test item carries the picks");
+  eq(E.testItem({base:ring.id,rar:"N",lvl:10,lines:[{id:life.id,tier:1}]}).mods.length,0,"Normal items have no lines");
+  const rules=[newRule({on:0,type:10,action:3}),newRule({type:11,action:2}),newRule({type:10,rarity:4,level:7,action:2,m:[["a",life.id],["t","1"]]}),newRule({rarity:4,action:0})];
+  let r=E.testDrop(rules,it);
+  eq([r.i,r.v,r.offAbove.join("")].join(","),"2,2,0","first active match wins; a matching rule that is off is reported");
+  r=E.testDrop(rules,E.testItem({base:ring.id,rar:"R",lvl:60,lines:[{id:life.id,tier:1}]}));
+  eq(r.i,3,"below 82 the next rule takes it");
+  r=E.testDrop(rules.slice(0,3),E.testItem({base:ring.id,rar:"R",lvl:60,lines:[{id:life.id,tier:2}]}));
+  eq([r.i,r.v].join(","),"-1,1","no match: shown as normal");
+  eq(r.near[0].i,1,"closest rule first");
+  eq(r.near[0].misses.join(","),"item type","it names the failing condition");
+  eq(r.near.find(x=>x.i===2).misses.join(","),"item level,named lines","all failing conditions of a rule");
+  { const u=E.testDrop([newRule({action:0})],E.testItem({base:ring.id,rar:"U",lvl:60}));
+    eq([u.i,u.v,u.guard].join(","),"0,1,true","a unique is never hidden"); }
+  /* the explanation never disagrees with the engine */
+  { let bad=0;const pool=easy.concat(game(2),game(4));
+    for(let k=0;k<600;k++){const g=genItem();if(g.rune||g.gem)continue;for(const x of pool)if(matches(x,g)!==(E.ruleMisses(x,g).length===0))bad++;}
+    eq(bad,0,"ruleMisses is empty exactly when the engine matches"); }
+  eq(MAX_RULES,200,"rule limit unchanged");
+}
+
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

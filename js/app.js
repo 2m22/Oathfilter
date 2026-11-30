@@ -1,11 +1,13 @@
 import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules} from "./modules.js";
 import {createI18n} from "./i18n.js";
+import {THEMES,SECTION_NAMES,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks} from "./ergo.js";
+import {mountTestDrop} from "./testdrop-ui.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,redIdOf,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 /* SortableJS instance for the rule list (null while the library is not loaded: the built-in pointer drag below then stays active) */
 let rowSortable=null;
 /* Lucide icons: <i data-lucide> placeholders are swapped for SVG by lucide.createIcons(). Without the library the same shapes come from this map, so no control ends up without an icon. */
-const LI={x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',"chevron-right":'<path d="m9 18 6-6-6-6"/>',"volume":'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>',"volume-1":'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',"play":'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',"arrow-up":'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',"arrow-down":'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',"layers":'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',"package":'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',"flag":'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',"sliders-horizontal":'<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',"zap":'<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/>',"gem":'<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',"palette":'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',"copy":'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',"plus":'<path d="M5 12h14"/><path d="M12 5v14"/>'};
+const LI={"grip-vertical":'<circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>',sparkles:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4"/><path d="M17 17h4"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',"chevron-right":'<path d="m9 18 6-6-6-6"/>',"volume":'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>',"volume-1":'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',"play":'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',"arrow-up":'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',"arrow-down":'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',"layers":'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',"package":'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',"flag":'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',"sliders-horizontal":'<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',"zap":'<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/>',"gem":'<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',"palette":'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',"copy":'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',"plus":'<path d="M5 12h14"/><path d="M12 5v14"/>'};
 const li=(n,c="")=>window.lucide?`<i data-lucide="${n}" class="li ${c}" aria-hidden="true"></i>`:`<svg class="li ${c}" viewBox="0 0 24 24" aria-hidden="true">${LI[n]}</svg>`;
 /* collapsible areas of the Advanced Mode (<details class="fold" data-fold="key">): the state is remembered in this browser, also across editor redraws */
 const FOLD=(()=>{try{const o=JSON.parse(localStorage.getItem("oathfilter-fold")||"{}");return o&&typeof o==="object"?o:{};}catch(e){return {};}})();
@@ -14,7 +16,7 @@ const foldClose="</div></details>";
 document.addEventListener("toggle",e=>{const d=e.target,k=d&&d.dataset&&d.dataset.fold;if(!k)return;if(d.open)delete FOLD[k];else FOLD[k]=1;try{localStorage.setItem("oathfilter-fold",JSON.stringify(FOLD));}catch(x){}},true);
 document.querySelectorAll("details.fold[data-fold]").forEach(d=>{d.open=!FOLD[d.dataset.fold];});
 document.querySelectorAll("details.fold[data-fold]>summary,details.ezdet>summary").forEach(sm=>{if(!sm.querySelector(".fold-chev"))sm.insertAdjacentHTML("beforeend",li("chevron-right","fold-chev"));});
-const HELP={"modules": ["Modules", "A module is a group of rules saved in this browser. You can save one rule, several rules or your whole filter. The Modules button opens the organizer: modules on the left, your rules on the right. Tick one or more modules and press the insert button, or drag them into the rule list. Several modules go in as one block in the order you ticked them, and you can drag rules to reorder them. Replace filter starts a new filter from one of your modules. Share makes a link, and whoever opens it can insert the rules into their own filter. If an insert would go over 200 rules, it is blocked. Ctrl+Z takes it back. Nothing is uploaded, and clearing the site data deletes them. For a backup or another device, use Copy filter code."], "ezMode": ["Easy Mode", "Builds the whole filter from a few choices. The result is a normal game filter code. Your choices stay in this browser. Use Advanced Mode to edit single rules."], "ezPre": ["Filter strictness", "Leveling: nothing is hidden by rarity. Endgame: hides Normal and Magic gear and Rares under item level 75, and limits your picks to the tiers that drop at Rupture Level 75 (best 2). Uber Strict: also hides every Rare that is not a top roll from item level 82, and limits picks to the best tier at Rupture Level 84. Change any switch below and the label turns to Custom."], "ezWant": ["Build focus", "Each pick keeps gear with its lines and the matching Idols. A damage type or ailment narrows Attacks and Spells: with Spells + Cold, only Cold spell lines stay. With picks, gear without a picked line is hidden. Idols without a picked line are hidden too."], "copyAdv": ["Copy filter code", "Copies the code for the game's loot filter window. In Easy Mode it copies the Easy preview, otherwise your active filter. Nothing changes until you paste it in the game."], "share": ["Share", "Makes a link to your active filter with its rule names. In Easy Mode it shares the Easy preview; your active filter stays unchanged. The game code never contains names."], "order": ["Rule order", "The game checks rules from top to bottom and the first match decides. Drag rules, or use Alt+Shift+Up/Down, to reorder. Check rule order runs sample items through your filter."], "hide": ["Hide", "Hide never works on uniques, runes, Dwarven Runes, the Cube, gems, currency, gold and flasks. The Drop Test marks them SHOW*."], "sell": ["Sell", "Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. The Drop Test counts it as Sell."], "more": ["More conditions", "Extra conditions from the game's MORE window. All of them must fit together with the options above. Up to 6 named lines, 12 bases and 12 reds per rule (plus 6 not-these lines)."], "dcOcr": ["Screenshot reader", "The text is read on your device and your image is never uploaded. The first scan downloads the text reader (tesseract.js, about 10 MB) from a public CDN."], "dcTier": ["Tier marker", "The bar “│” separates the item text from its tier marker, for example “… Life │ T2 [21-28]”."], "dcSell": ["Sold samples", "Samples caught by a Sell rule. In the game they are hidden like with Hide, and gear is turned into gold. Dwarven Runes give no gold."]};
+const HELP={theme:["Style theme","Changes colour, beam and sound of your highlight rules, by section. It adds no rules and changes no conditions. Ashen bases stay Ash and T1 Idols stay Blood. Original look brings back the look from before the first theme (until the page is reloaded or another filter is loaded)."],"modules": ["Modules", "A module is a group of rules saved in this browser. You can save one rule, several rules or your whole filter. The Modules button opens the organizer: modules on the left, your rules on the right. Tick one or more modules and press the insert button, or drag them into the rule list. Several modules go in as one block in the order you ticked them, and you can drag rules to reorder them. Replace filter starts a new filter from one of your modules. Share makes a link, and whoever opens it can insert the rules into their own filter. If an insert would go over 200 rules, it is blocked. Ctrl+Z takes it back. Nothing is uploaded, and clearing the site data deletes them. For a backup or another device, use Copy filter code."], "ezMode": ["Easy Mode", "Builds the whole filter from a few choices. The result is a normal game filter code. Your choices stay in this browser. Use Advanced Mode to edit single rules."], "ezPre": ["Filter strictness", "Leveling: nothing is hidden by rarity. Endgame: hides Normal and Magic gear and Rares under item level 75, and limits your picks to the tiers that drop at Rupture Level 75 (best 2). Uber Strict: also hides every Rare that is not a top roll from item level 82, and limits picks to the best tier at Rupture Level 84. Change any switch below and the label turns to Custom."], "ezWant": ["Build focus", "Each pick keeps gear with its lines and the matching Idols. A damage type or ailment narrows Attacks and Spells: with Spells + Cold, only Cold spell lines stay. With picks, gear without a picked line is hidden. Idols without a picked line are hidden too."], "copyAdv": ["Copy filter code", "Copies the code for the game's loot filter window. In Easy Mode it copies the Easy preview, otherwise your active filter. Nothing changes until you paste it in the game."], "share": ["Share", "Makes a link to your active filter with its rule names. In Easy Mode it shares the Easy preview; your active filter stays unchanged. The game code never contains names."], "order": ["Rule order", "The game checks rules from top to bottom and the first match decides. Drag rules, or use Alt+Shift+Up/Down, to reorder. Check rule order runs sample items through your filter."], "hide": ["Hide", "Hide never works on uniques, runes, Dwarven Runes, the Cube, gems, currency, gold and flasks. The Drop Test marks them SHOW*."], "sell": ["Sell", "Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. The Drop Test counts it as Sell."], "more": ["More conditions", "Extra conditions from the game's MORE window. All of them must fit together with the options above. Up to 6 named lines, 12 bases and 12 reds per rule (plus 6 not-these lines)."], "dcOcr": ["Screenshot reader", "The text is read on your device and your image is never uploaded. The first scan downloads the text reader (tesseract.js, about 10 MB) from a public CDN."], "dcTier": ["Tier marker", "The bar “│” separates the item text from its tier marker, for example “… Life │ T2 [21-28]”."], "dcSell": ["Sold samples", "Samples caught by a Sell rule. In the game they are hidden like with Hide, and gear is turned into gold. Dwarven Runes give no gold."]};
 const hb=k=>`<button type="button" class="hlp" data-help="${k}" aria-label="Help: ${HELP[k][0]}" aria-expanded="false">?</button>`;
 (function(){
   const pop=document.createElement("div");pop.id="hlpPop";pop.setAttribute("role","tooltip");pop.hidden=true;document.body.appendChild(pop);
@@ -40,7 +42,7 @@ const hb=k=>`<button type="button" class="hlp" data-help="${k}" aria-label="Help
   new MutationObserver(()=>{if(cur&&!cur.isConnected)hide();}).observe(document.body,{childList:true,subtree:true});
 })();
 document.querySelectorAll("[data-copy]").forEach(e=>{e.textContent=COPY[e.dataset.copy]||"";});
-const S={hlOnly:false,cur:null,items:[],tab:"code"};
+const S={hlOnly:false,open:false,pal:null,shut:new Set(),looks:new Map(),cur:null,items:[],tab:"code"};
 let timer=null;
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -121,22 +123,61 @@ function visibleRules(){const q=V.q.trim().toLowerCase();return F.rules.map((r,i
   if(V.act&&!r.on)return false;
   if(V.filter==="hide"&&r.action!==0)return false;if(V.filter==="show"&&r.action!==1)return false;if(V.filter==="mark"&&!isHl(r.action))return false;if(V.filter==="sell"&&r.action!==4)return false;
   if(q&&!(summary(r)+" "+actWord(r.action)+" "+(r.name||"")).toLowerCase().includes(q))return false;return true;});}
-function renderRows(){const rw=$("#rows"),rst=rw?rw.scrollTop:0;renderRowsRaw();if(rw)rw.scrollTop=rst;}
+let tdUi=null;
+function renderRows(){renderRowsRaw();}
+const TAGMAX=4;
+function rowBadges(r){const t=document.createElement("template");t.innerHTML=badges(r);const all=[...t.content.children];
+  return all.slice(0,TAGMAX).map(x=>x.outerHTML).join("")+(all.length>TAGMAX?`<span class="b any">+${all.length-TAGMAX} more</span>`:"");}
+function rowHTML(r,i,free,hidden){
+  const sh=shadowOf(i),AC=["hide","show","highlight","beam","sell"][r.action]||"show",hex=colOf(r.colour)[2],hl=isHl(r.action),open=S.open&&r.id===S.cur,nm=(r.name||"").trim(),n=i+1;
+  const warn=sh>=0?(()=>{const e=F.rules[sh],same=e.action===r.action&&(!isHl(r.action)||e.colour===r.colour);return `<span class="shadow ${same?"":"conf"}" title="Rule ${sh+1} is active, comes first and matches at least these items, so this rule may never apply. ${same?"Both do the same, so this rule is redundant.":"The two rules do different things, so this one is probably not working as you intend."} Check the order.">${same?"Redundant: rule "+(sh+1)+" does the same":"Overridden by rule "+(sh+1)+" (different action)"}</span>`;})():"";
+  return `<div class="rc ${r.id===S.cur?"sel":""} ${open?"open":""} ${r.on?"":"off"}" data-rid="${r.id}" ${hidden?"hidden":""}>
+   <span class="grip" ${free?`title="Drag to reorder (Alt+Shift+Up or Down)"`:`title="Reordering is off in this view"`} aria-hidden="true">${li("grip-vertical")}</span>
+   <span class="nb">#${n}</span>
+   <input class="sw sm" type="checkbox" data-on="${r.id}" ${r.on?"checked":""} aria-label="Rule ${n} active">
+   <button type="button" class="pickb" data-pick="${r.id}" aria-expanded="${open}" aria-label="Edit rule ${n}${nm?" ("+esc(nm)+")":""}: ${esc(summary(r))}"><span class="conds">${nm?`<span class="rname">${esc(nm)}</span>`:""}<span class="bd">${rowBadges(r)}</span>${warn}</span></button>
+   <span class="qa"><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${hl?`<button type="button" class="qb qcol" data-qcol="${r.id}" aria-expanded="${S.pal===r.id}" aria-label="Rule ${n}: highlight colour ${colOf(r.colour)[1]}" title="Highlight colour: ${colOf(r.colour)[1]}"><span class="color-dot" style="background:${hex}"></span></button><button type="button" class="qb qbeam" data-qbeam="${r.id}" aria-pressed="${r.action===3}" aria-label="Rule ${n}: light beam" title="Light beam">${li("sparkles")}</button>`:`<span class="qb gap"></span><span class="qb gap"></span>`}<span class="rchev" aria-hidden="true">${li("chevron-right")}</span></span>
+   ${hl&&S.pal===r.id?`<div class="qpal" role="group" aria-label="Highlight colour">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-qset="${r.id},${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}</div>`:""}</div>`;
+}
+const secHTML=(s,shut,free,shown)=>`<button type="button" class="sech" data-sec="${s.key}" aria-expanded="${!shut}" ${free?"":"disabled"}>${li("chevron-right")}<b>${SECTION_NAMES[s.kind]}</b><span class="secn">${free?s.count+(s.count===1?" rule":" rules"):shown+" of "+s.count+" shown"} · ${s.active} active · #${s.from+1}${s.to>s.from?"–#"+(s.to+1):""}</span></button>`;
+let SECS=[];
 function renderRowsRaw(){
   if(window.hideRuleTip)window.hideRuleTip();
   {const o=$("#chkOut");if(o)o.innerHTML="";}
-  const list=visibleRules(),free=V.filter==="all"&&!V.q.trim()&&!V.act;$("#rows").classList.toggle("canmove",free&&F.rules.length>1);if(rowSortable)rowSortable.option("disabled",!(free&&F.rules.length>1));
-  $("#rows").innerHTML=list.length?list.map(([r,i])=>{
-    const sh=shadowOf(i),AC=["hide","show","highlight","beam","sell"][r.action]||"show",hex=colOf(r.colour)[2];
-    return `<div class="rc ${r.id===S.cur?"sel":""} ${r.on?"":"off"}" data-rid="${r.id}">
-     <button type="button" class="pickb" data-pick="${r.id}" aria-pressed="${r.id===S.cur}" aria-label="Edit rule ${i+1}${(r.name||"").trim()?" ("+esc(r.name.trim())+")":""}: ${esc(summary(r))}">
-      <span class="nb">${i+1}</span><span class="conds">${(r.name||"").trim()?`<span class="rname">${esc(r.name.trim())}</span>`:""}<span class="bd">${badges(r)}</span>${sh>=0?(()=>{const e=F.rules[sh],same=e.action===r.action&&(!isHl(r.action)||e.colour===r.colour);return `<span class="shadow ${same?"":"conf"}" title="Rule ${sh+1} is active, comes first and matches at least these items, so this rule may never apply. ${same?"Both do the same, so this rule is redundant.":"The two rules do different things, so this one is probably not working as you intend."} Check the order.">${same?"Redundant: rule "+(sh+1)+" does the same":"Overridden by rule "+(sh+1)+" (different action)"}</span>`;})():""}</span></button>
-     <button type="button" class="xb" data-rm="${r.id}" aria-label="Remove rule ${i+1}" title="Remove rule ${i+1} (Ctrl+Z brings it back)">${li("x")}</button>
-     <div class="rr"><span class="act"><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${r.action===3?`<span class="beam-ico" title="Light beam" style="--c:${hex}"></span>`:""}${isHl(r.action)?`<span class="color-dot" title="Highlight colour: ${colOf(r.colour)[1]}" style="background:${hex}"></span>`:""}${r.action>0&&r.sound!==0?`<span class="spk" title="Sound on">${SPKI(true)}</span>`:""}</span>
-      <span class="ctl"><input class="sw sm" type="checkbox" data-on="${r.id}" ${r.on?"checked":""} aria-label="Rule ${i+1} active"></span></div></div>`;
-  }).join(""):`<div class="hint" style="padding:18px;text-align:center">${F.rules.length?'No rules match. <div style="margin-top:12px"><button type="button" class="btn" data-clearf="1">Clear search and filters</button></div>':"No rules. The game shows everything."}</div>`;
+  const list=visibleRules(),free=V.filter==="all"&&!V.q.trim()&&!V.act,box=$("#rows"),wrap=$("#edWrap");
+  SECS=sectionsOf(F.rules);
+  S.shut.forEach(k=>{if(!SECS.some(s=>s.key===k))S.shut.delete(k);});
+  const anyShut=free&&S.shut.size>0,canMove=free&&!anyShut&&F.rules.length>1;
+  box.classList.toggle("canmove",canMove);if(rowSortable)rowSortable.option("disabled",!canMove);
+  const shownSet=new Set(list.map(x=>x[1]));
+  let html="",edVisible=false;
+  SECS.forEach(s=>{
+    const inSec=list.filter(([,i])=>i>=s.from&&i<=s.to);if(!inSec.length)return;
+    const shut=free&&S.shut.has(s.key);
+    html+=secHTML(s,shut,free,inSec.length);
+    for(let i=s.from;i<=s.to;i++)if(shownSet.has(i)){const r=F.rules[i];if(!shut&&S.open&&r.id===S.cur)edVisible=true;html+=rowHTML(r,i,canMove,shut);}
+  });
+  if(!list.length)html=`<div class="hint norules" style="padding:18px;text-align:center">${F.rules.length?'No rules match. <div style="margin-top:12px"><button type="button" class="btn" data-clearf="1">Clear search and filters</button></div>':"No rules. The game shows everything."}</div>`;
+  /* the editor node never leaves the list: rows are rebuilt around it, so a field in it keeps its focus */
+  const tpl=document.createElement("template");tpl.innerHTML=html;
+  [...box.children].forEach(c=>{if(c!==wrap)c.remove();});
+  const nodes=[...tpl.content.children],at=edVisible?nodes.findIndex(c=>c.dataset.rid===S.cur):nodes.length-1;
+  wrap.before(...nodes.slice(0,at+1));wrap.after(...nodes.slice(at+1));
+  wrap.hidden=!(edVisible||!F.rules.length);
   $("#actCount").textContent=F.rules.filter(r=>r.on).length+" of "+F.rules.length+" rules active";
-  $("#rhint").textContent=free?"The numbers show the order the game checks the rules. The top matching rule decides.":"Filtered view. Clear the search and choose All to reorder rules.";
+  $("#rhint").textContent=canMove?"The numbers show the order the game checks the rules. The top matching rule decides.":anyShut?"Open all sections to reorder rules.":free?"The numbers show the order the game checks the rules. The top matching rule decides.":"Filtered view. Clear the search and choose All to reorder rules.";
+  {const b=$("#secAll");b.textContent=S.shut.size?"Open all sections":"Collapse all sections";b.disabled=!free||!F.rules.length;}
+  {const t=$("#theme"),cur=activeTheme(F.rules);t.innerHTML=`<option value="">Style theme…</option>`+THEMES.map(x=>`<option value="${x.id}" ${x.id===cur?"selected":""}>${esc(x.name)}</option>`).join("")+(S.looks.size?`<option value="orig">Original look</option>`:"");t.disabled=!F.rules.some(r=>isHl(r.action));}
+  if(tdUi)tdUi.refresh();
+}
+/* open the section a rule sits in */
+function revealRule(id){const i=F.rules.findIndex(r=>r.id===id);if(i<0)return;const s=sectionsOf(F.rules).find(x=>i>=x.from&&i<=x.to);if(s)S.shut.delete(s.key);}
+/* open or close the editor under a row; the clicked row keeps its place on screen */
+function openRule(id,open){
+  const row=()=>document.querySelector('#rows .rc[data-rid="'+id+'"]'),before=row(),top=before?before.getBoundingClientRect().top:null;
+  const had=document.activeElement&&before&&before.contains(document.activeElement);
+  S.cur=id;S.open=open;S.pal=null;renderRows();renderEditor();
+  const after=row();if(after&&top!==null){window.scrollBy(0,after.getBoundingClientRect().top-top);if(had)after.querySelector(".pickb").focus({preventScroll:true});}
 }
 /* ---- rule hover preview: which named lines / mods / conditions one rule covers (fixed box, ignores the pointer, never moves the page) ---- */
 const TIPMAX=8;
@@ -183,7 +224,7 @@ function ruleTipHTML(r,i){
   const cardOf=e=>e.target&&e.target.closest?e.target.closest("#rows .rc"):null;
   function over(e){
     if(e.pointerType==="touch"||quiet||document.querySelector("#rows .rc.drag"))return;
-    const c=cardOf(e);if(!c||c===card)return;
+    const c=cardOf(e);if(!c||c===card||c.classList.contains("open"))return;
     hide();card=c;timer=setTimeout(()=>show(c),350);
   }
   document.addEventListener("pointerover",over);
@@ -200,7 +241,7 @@ function ruleTipHTML(r,i){
   document.addEventListener("focusin",e=>{
     const c=e.target.closest?e.target.closest("#rows .rc"):null;
     let fv=true;try{fv=e.target.matches(":focus-visible");}catch(_){}
-    if(!c||!fv)return;
+    if(!c||!fv||c.classList.contains("open"))return;
     hide();kb=c;timer=setTimeout(()=>show(c),120);
   });
   document.addEventListener("focusout",e=>{if(kb){kb=null;hide();}});
@@ -452,13 +493,14 @@ function save(){snap();try{const c=encode(F);localStorage.setItem("oathfilter4",
     if(F.rules.some(r=>r.name))localStorage.setItem("oathfilter-names",JSON.stringify({c,n:F.rules.map(r=>r.name||"")}));else localStorage.removeItem("oathfilter-names");}catch(e){if(!save.warned){save.warned=1;toast(COPY.storage+" Copy the filter code to keep it.",true);}}}
 
 /* ---- orchestration ---- */
-function setFilter(f){setF(f);F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}
+function setFilter(f){setF(f);S.open=false;S.pal=null;S.shut.clear();S.looks.clear();F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}
 function fullRender(){bumpRev();renderHead();renderRows();renderEditor();if(V.view==="test")renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();if(window.shSync)window.shSync();}
 function touch(){bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(V.view==="test")renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();if(window.shSync)window.shSync();}
 
 /* ---- events ---- */
 document.addEventListener("click",e=>{
-  const rc=e.target.closest(".rc");if(rc&&!e.target.closest("button,input,label")){S.cur=rc.dataset.rid;renderRows();renderEditor();return;}
+  if(S.pal&&!e.target.closest(".qpal,[data-qcol]")){S.pal=null;renderRows();if(!e.target.isConnected)return;}
+  const rc=e.target.closest(".rc");if(rc&&!e.target.closest("button,input,label,.grip,.qpal")){openRule(rc.dataset.rid,!(S.open&&S.cur===rc.dataset.rid));return;}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.view){setView(d.view);return;}
   if(t.id==="undo"){undo();return;}
@@ -467,13 +509,18 @@ document.addEventListener("click",e=>{
   if(d.sm){S.hlOnly=d.sm==="hl";renderDrops();return;}
   if(d.rf){V.filter=d.rf;renderRows();return;}
   if(d.moretoggle){S.moreOpen=!S.moreOpen;renderEditor();return;}
-  if(d.pick){S.cur=d.pick;renderRows();renderEditor();return;}
-  if(d.rm){const i=F.rules.findIndex(x=>x.id===d.rm);if(i>=0){F.preset="-1";F.rules.splice(i,1);if(S.cur===d.rm){const n=F.rules[Math.min(i,F.rules.length-1)];S.cur=n?n.id:null;}fullRender();toast("Rule removed. "+COPY.undo);}return;}
-  if(t.id==="newRule"||t.id==="addRule"){if(F.rules.length<MAX_RULES){F.preset="-1";const r=newRule();r.id=uid();F.rules.push(r);S.cur=r.id;V.filter="all";V.q="";$("#rq").value="";V.view==="edit"||setView("edit");fullRender();}else toast(COPY.limit,true);return;}
+  if(d.pick){if(t.classList.contains("chkb"))dcShowRule(d.pick);else openRule(d.pick,!(S.open&&S.cur===d.pick));return;}
+  if(d.sec){S.shut.has(d.sec)?S.shut.delete(d.sec):S.shut.add(d.sec);renderRows();const h=document.querySelector('#rows [data-sec="'+d.sec+'"]');if(h)h.focus({preventScroll:true});return;}
+  if(t.id==="secAll"){if(S.shut.size)S.shut.clear();else sectionsOf(F.rules).forEach(x=>S.shut.add(x.key));renderRows();return;}
+  if(d.qcol){S.pal=S.pal===d.qcol?null:d.qcol;renderRows();const b=document.querySelector(S.pal?'#rows .qpal [aria-pressed="true"],#rows .qpal button':'#rows [data-qcol="'+d.qcol+'"]');if(b)b.focus({preventScroll:true});return;}
+  if(d.qset){const[id,v]=d.qset.split(","),x=F.rules.find(y=>y.id===id);S.pal=null;if(x){x.colour=+v;touch();const b=document.querySelector('#rows [data-qcol="'+id+'"]');if(b)b.focus({preventScroll:true});}return;}
+  if(d.qbeam){const x=F.rules.find(y=>y.id===d.qbeam);if(x&&isHl(x.action)){x.action=x.action===3?2:3;touch();const b=document.querySelector('#rows [data-qbeam="'+d.qbeam+'"]');if(b)b.focus({preventScroll:true});}return;}
+  if(d.rm){const i=F.rules.findIndex(x=>x.id===d.rm);if(i>=0){F.preset="-1";F.rules.splice(i,1);if(S.cur===d.rm){const n=F.rules[Math.min(i,F.rules.length-1)];S.cur=n?n.id:null;S.open=false;}fullRender();toast("Rule removed. "+COPY.undo);}return;}
+  if(t.id==="newRule"||t.id==="addRule"){if(F.rules.length<MAX_RULES){F.preset="-1";const r=newRule();r.id=uid();F.rules.push(r);S.cur=r.id;S.open=true;revealRule(r.id);V.filter="all";V.q="";$("#rq").value="";V.view==="edit"||setView("edit");fullRender();}else toast(COPY.limit,true);return;}
   const r=curRule();
   if(t.id==="sndPlay"&&r){playRuleSound(r.sound);return;}
-  if(t.id==="dupRule"&&r){if(F.rules.length<MAX_RULES){F.preset="-1";const c=JSON.parse(JSON.stringify(r));c.id=uid();F.rules.splice(F.rules.indexOf(r)+1,0,c);S.cur=c.id;fullRender();toast("Rule duplicated.");}return;}
-  if(t.id==="delRule"&&r){F.preset="-1";const i=F.rules.indexOf(r);F.rules.splice(i,1);const n=F.rules[Math.min(i,F.rules.length-1)];S.cur=n?n.id:null;fullRender();toast("Rule removed. "+COPY.undo);return;}
+  if(t.id==="dupRule"&&r){if(F.rules.length<MAX_RULES){F.preset="-1";const c=JSON.parse(JSON.stringify(r));c.id=uid();F.rules.splice(F.rules.indexOf(r)+1,0,c);S.cur=c.id;S.open=true;revealRule(c.id);fullRender();toast("Rule duplicated.");}return;}
+  if(t.id==="delRule"&&r){F.preset="-1";const i=F.rules.indexOf(r);F.rules.splice(i,1);const n=F.rules[Math.min(i,F.rules.length-1)];S.cur=n?n.id:null;S.open=false;fullRender();toast("Rule removed. "+COPY.undo);return;}
   if(!r)return;
   if(d.plsave){const k=d.plsave,ids=mlist(r,k);if(!ids.length)return;const n=(prompt("Name for this list",PK[k].title+" list")||"").trim();if(!n)return;const o=PL.load();(o[k]=o[k]||[]).push({n:n.slice(0,40),ids:ids.slice()});PL.save(o);renderEditor();toast("List saved in this browser.");return;}
   if(d.pldel){const k=d.pldel,sel=$("#pls-"+k),o=PL.load();if(!sel||sel.value===""||!(o[k]||[])[+sel.value]){toast("Pick a saved list first.",true);return;}const n=o[k][+sel.value].n;o[k].splice(+sel.value,1);PL.save(o);renderEditor();toast("List \""+n+"\" deleted.");return;}
@@ -493,8 +540,9 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="d"&&V.view==="edit"&&EZ.m!=="easy"){e.preventDefault();const b=$("#dupRule");if(b&&!b.disabled)b.click();return;}
-  if(e.altKey&&!e.shiftKey&&/^Arrow(Up|Down)$/.test(e.key)&&V.view==="edit"&&EZ.m!=="easy"&&F.rules.length){e.preventDefault();const i=Math.max(0,F.rules.findIndex(r=>r.id===S.cur)),j=Math.min(F.rules.length-1,Math.max(0,i+(e.key==="ArrowDown"?1:-1)));S.cur=F.rules[j].id;renderRows();renderEditor();return;}
+  if(e.altKey&&!e.shiftKey&&/^Arrow(Up|Down)$/.test(e.key)&&V.view==="edit"&&EZ.m!=="easy"&&F.rules.length){e.preventDefault();const i=Math.max(0,F.rules.findIndex(r=>r.id===S.cur)),j=Math.min(F.rules.length-1,Math.max(0,i+(e.key==="ArrowDown"?1:-1)));S.cur=F.rules[j].id;revealRule(S.cur);renderRows();renderEditor();{const el=document.querySelector('#rows .rc[data-rid="'+S.cur+'"]');if(el)el.scrollIntoView({block:"nearest"});}return;}
   if(e.key==="Escape"&&e.target.matches&&e.target.matches("input[data-pk]")&&e.target.value){const k=e.target.dataset.pk;S.pk[k]="";e.target.value="";renderPickList(k);e.preventDefault();return;}
+  if(e.key==="Escape"&&S.pal){const id=S.pal;S.pal=null;renderRows();const b=document.querySelector('#rows [data-qcol="'+id+'"]');if(b)b.focus();return;}
   if(e.key==="Escape"&&V.q){V.q="";$("#rq").value="";renderRows();return;}
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"&&V.view==="edit"&&!e.target.matches("textarea,select,[contenteditable],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button])")){e.preventDefault();undo();return;}
   if(!e.target.matches("#nav button")||!/^Arrow(Left|Right)$/.test(e.key))return;
@@ -504,6 +552,7 @@ document.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.on){const r=F.rules.find(x=>x.id===t.dataset.on);if(r){const want=t.checked;t.checked=!!r.on;setRuleOn(r,want);}return;}
   if(t.id==="f-on"){const r=curRule();if(r){r.on=t.checked?1:0;touch();}return;}
+  if(t.id==="theme"){const v=t.value;if(!v)return;if(v!=="orig")lookSnapshot(F.rules,S.looks);const n=v==="orig"?restoreLooks(F.rules,S.looks):applyTheme(F.rules,v);if(n){touch();renderEditor();toast("Changed the look of "+n+" rule"+(n===1?"":"s")+". "+COPY.undo);}else renderRows();return;}
   if(t.id==="preset"){const p=PRESETS[+t.value];if(p){setFilter(p.build());toast("Loaded preset: "+p.label+".");}t.value="";return;}
   if(t.dataset.m&&t.tagName==="SELECT"){const r=curRule();if(r){mset(r,t.dataset.m,t.value);chgMark(t);touch();if(t.dataset.m==="rt")renderEditor();if(t.dataset.m==="d")refreshFit();}return;}
   if(t.dataset.mr&&t.tagName==="SELECT"){const r=curRule(),k=t.dataset.mr.split(",")[0];if(r){msetRng(r,k,+$("#m-"+k+"0").value||0,+$("#m-"+k+"1").value||0);chgMark(t);touch();}return;}
@@ -524,7 +573,7 @@ document.addEventListener("input",e=>{
   if(t.id==="rq"){V.q=t.value;clearTimeout(rqT);rqT=setTimeout(renderRows,100);return;}
   if(t.dataset.pk){S.pk[t.dataset.pk]=t.value;renderPickList(t.dataset.pk);}
 });
-$("#clearF").onclick=()=>{if(!F.rules.length){toast("The filter is already empty.");return;}F.preset="-1";F.rules=[];S.cur=null;fullRender();toast("Filter cleared. "+COPY.undo);};
+$("#clearF").onclick=()=>{if(!F.rules.length){toast("The filter is already empty.");return;}F.preset="-1";F.rules=[];S.cur=null;S.open=false;fullRender();toast("Filter cleared. "+COPY.undo);};
 /* the 200 rule limit is checked only when the filter leaves the page (Copy / Share), never while editing. The game cuts a pasted filter silently at rule 200. */
 async function copyFilter(rules,preset,adv){const out=await exportGate(rules,"copy");if(!out)return;copyCode(encode({preset,rules:out}),adv);}
 $("#copyAdv").onclick=()=>{if(EZ.m==="easy"&&V.view==="edit")ezCopy();else copyFilter(F.rules,F.preset,true);};
@@ -554,7 +603,7 @@ function mdPlace(rs,name,pos="after"){ /* pos: "top" | "after" | "end" | a rule 
   const fit=fitRules(rs);rs=fit.rules;
   const at=placeAt(F.rules,pos,S.cur);
   rs.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
-  F.preset="-1";F.rules.splice(at,0,...rs);S.cur=rs[0].id;V.filter="all";V.q="";$("#rq").value="";
+  F.preset="-1";F.rules.splice(at,0,...rs);S.cur=rs[0].id;S.open=true;S.shut.clear();V.filter="all";V.q="";$("#rq").value="";
   fullRender();toast("Inserted "+rs.length+" rule"+(rs.length===1?"":"s")+(name?" from “"+name+"”":"")+". "+COPY.undo);
   if(fit.notes.length)toast(fit.notes[0],true);
   return true;
@@ -1612,7 +1661,7 @@ function dcRun(){
 }
 function dcShowRule(id){
   if(!F.rules.some(r=>r.id===id))return;
-  V.filter="all";V.q="";const q=$("#rq");if(q)q.value="";S.cur=id;
+  V.filter="all";V.q="";V.act=false;const q=$("#rq");if(q)q.value="";S.cur=id;S.open=true;revealRule(id);
   ezMode("adv");setView("edit");renderRows();renderEditor();
   requestAnimationFrame(()=>{const el=document.querySelector('.rc[data-rid="'+id+'"]');if(!el)return;
     el.scrollIntoView({block:"center",behavior:(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)?"auto":"smooth"});
@@ -1828,6 +1877,7 @@ async function setLang(code,quiet){
   try{const nm=JSON.parse(localStorage.getItem("oathfilter-names")||"null");if(nm&&Array.isArray(nm.n)&&nm.c===localStorage.getItem("oathfilter4"))F.rules.forEach((r,i)=>{r.name=String(nm.n[i]||"").slice(0,NAME_MAX);});}catch(e){}
   S.cur=F.rules[0]?F.rules[0].id:null;
   for(let k=0;k<14;k++){const it=genItem();it.x=8+Math.random()*84;it.y=12+Math.random()*230;S.items.push(it);}
+  tdUi=mountTestDrop($("#tdHost"),{esc,li,onShow:dcShowRule});
   fullRender();setView("edit");
   if(initWarn)toast(initWarn,true);
   setTimeout(shOpenFromHash,0);
@@ -1854,11 +1904,11 @@ async function setLang(code,quiet){
   function begin(){
     if(!dr||dr.on)return;
     const els=[...rows.querySelectorAll(".rc")];if(els.length<2){end(false);return;}
+    document.body.classList.add("dragging"); /* closes the editor before the rows are measured */
     dr.rects=els.map(el=>{const b=el.getBoundingClientRect();return{el,id:el.dataset.rid,top:b.top+sy(),h:b.height};});
     dr.from=dr.rects.findIndex(r=>r.id===dr.id);if(dr.from<0){end(false);return;}
-    const g=dr.rects.length>1?dr.rects[1].top-dr.rects[0].top-dr.rects[0].h:8;dr.step=dr.rects[dr.from].h+Math.max(0,g);
+    const g=6;dr.step=dr.rects[dr.from].h+Math.max(0,g);
     dr.s0=sy();dr.on=true;dr.to=dr.from;
-    document.body.classList.add("dragging");
     dr.rects.forEach((r,i)=>{r.el.classList.add(i===dr.from?"drag":"shift");});
     dr.scroll=setInterval(function(){if(!dr||!dr.on)return;const h=window.innerHeight,y=dr.lastY;if(y<70)window.scrollBy(0,-14);else if(y>h-70)window.scrollBy(0,14);place();},40);
   }
@@ -1894,7 +1944,7 @@ async function setLang(code,quiet){
   function key(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end(false);}}
   if(!window.Sortable)rows.addEventListener("pointerdown",function(e){
     if(!rows.classList.contains("canmove")||(e.button!==undefined&&e.button>0))return;
-    if(e.target.closest&&e.target.closest("input,.xb,.sw,label,a"))return;
+    if(!(e.target.closest&&e.target.closest(".grip")))return;
     const row=e.target.closest&&e.target.closest(".rc");if(!row)return;
     dr={id:row.dataset.rid,x0:e.clientX,y0:e.clientY,lastY:e.clientY,on:false,touch:e.pointerType==="touch"};
     window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",cancel);window.addEventListener("keydown",key,true);
@@ -1915,9 +1965,8 @@ async function setLang(code,quiet){
   if(window.Sortable){
     let swallow=false;
     rowSortable=Sortable.create(rows,{
-      draggable:".rc",animation:150,forceFallback:true,fallbackTolerance:5,
+      draggable:".rc",handle:".grip",animation:150,forceFallback:true,fallbackTolerance:5,
       delay:320,delayOnTouchOnly:true,touchStartThreshold:8,
-      filter:"input,.xb,.sw,label,a",preventOnFilter:false,
       chosenClass:"sort-chosen",ghostClass:"sort-ghost",dragClass:"sort-drag",fallbackClass:"sort-fallback",
       disabled:!rows.classList.contains("canmove"),
       onStart(){document.body.classList.add("dragging");},
