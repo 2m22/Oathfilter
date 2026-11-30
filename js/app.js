@@ -1,6 +1,6 @@
 import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules} from "./modules.js";
 import {createI18n} from "./i18n.js";
-import {THEMES,SECTION_NAMES,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks} from "./ergo.js";
+import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,redIdOf,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
@@ -139,6 +139,7 @@ function rowHTML(r,i,free,hidden){
    <span class="qa"><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${hl?`<button type="button" class="qb qcol" data-qcol="${r.id}" aria-expanded="${S.pal===r.id}" aria-label="Rule ${n}: highlight colour ${colOf(r.colour)[1]}" title="Highlight colour: ${colOf(r.colour)[1]}"><span class="color-dot" style="background:${hex}"></span></button><button type="button" class="qb qbeam" data-qbeam="${r.id}" aria-pressed="${r.action===3}" aria-label="Rule ${n}: light beam" title="Light beam">${li("sparkles")}</button>`:`<span class="qb gap"></span><span class="qb gap"></span>`}<span class="rchev" aria-hidden="true">${li("chevron-right")}</span></span>
    ${hl&&S.pal===r.id?`<div class="qpal" role="group" aria-label="Highlight colour">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-qset="${r.id},${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}</div>`:""}</div>`;
 }
+const secIds=s=>F.rules.slice(s.from,s.to+1).map(r=>r.id),isShut=s=>secIds(s).every(id=>S.shut.has(id));
 const secHTML=(s,shut,free,shown)=>`<button type="button" class="sech" data-sec="${s.key}" aria-expanded="${!shut}" ${free?"":"disabled"}>${li("chevron-right")}<b>${SECTION_NAMES[s.kind]}</b><span class="secn">${free?s.count+(s.count===1?" rule":" rules"):shown+" of "+s.count+" shown"} · ${s.active} active · #${s.from+1}${s.to>s.from?"–#"+(s.to+1):""}</span></button>`;
 let SECS=[];
 function renderRowsRaw(){
@@ -146,14 +147,13 @@ function renderRowsRaw(){
   {const o=$("#chkOut");if(o)o.innerHTML="";}
   const list=visibleRules(),free=V.filter==="all"&&!V.q.trim()&&!V.act,box=$("#rows"),wrap=$("#edWrap");
   SECS=sectionsOf(F.rules);
-  S.shut.forEach(k=>{if(!SECS.some(s=>s.key===k))S.shut.delete(k);});
-  const anyShut=free&&S.shut.size>0,canMove=free&&!anyShut&&F.rules.length>1;
+  const anyShut=free&&SECS.some(isShut),canMove=free&&F.rules.length>1;
   box.classList.toggle("canmove",canMove);if(rowSortable)rowSortable.option("disabled",!canMove);
   const shownSet=new Set(list.map(x=>x[1]));
   let html="",edVisible=false;
   SECS.forEach(s=>{
     const inSec=list.filter(([,i])=>i>=s.from&&i<=s.to);if(!inSec.length)return;
-    const shut=free&&S.shut.has(s.key);
+    const shut=free&&isShut(s);
     html+=secHTML(s,shut,free,inSec.length);
     for(let i=s.from;i<=s.to;i++)if(shownSet.has(i)){const r=F.rules[i];if(!shut&&S.open&&r.id===S.cur)edVisible=true;html+=rowHTML(r,i,canMove,shut);}
   });
@@ -165,13 +165,13 @@ function renderRowsRaw(){
   wrap.before(...nodes.slice(0,at+1));wrap.after(...nodes.slice(at+1));
   wrap.hidden=!(edVisible||!F.rules.length);
   $("#actCount").textContent=F.rules.filter(r=>r.on).length+" of "+F.rules.length+" rules active";
-  $("#rhint").textContent=canMove?"The numbers show the order the game checks the rules. The top matching rule decides.":anyShut?"Open all sections to reorder rules.":free?"The numbers show the order the game checks the rules. The top matching rule decides.":"Filtered view. Clear the search and choose All to reorder rules.";
-  {const b=$("#secAll");b.textContent=S.shut.size?"Open all sections":"Collapse all sections";b.disabled=!free||!F.rules.length;}
+  $("#rhint").textContent=free?"The numbers show the order the game checks the rules. The top matching rule decides.":"Filtered view. Clear the search and choose All to reorder rules.";
+  {const b=$("#secAll");b.textContent=anyShut?"Open all sections":"Collapse all sections";b.disabled=!free||!F.rules.length;}
   {const t=$("#theme"),cur=activeTheme(F.rules);t.innerHTML=`<option value="">Style theme…</option>`+THEMES.map(x=>`<option value="${x.id}" ${x.id===cur?"selected":""}>${esc(x.name)}</option>`).join("")+(S.looks.size?`<option value="orig">Original look</option>`:"");t.disabled=!F.rules.some(r=>isHl(r.action));}
   if(tdUi)tdUi.refresh();
 }
 /* open the section a rule sits in */
-function revealRule(id){const i=F.rules.findIndex(r=>r.id===id);if(i<0)return;const s=sectionsOf(F.rules).find(x=>i>=x.from&&i<=x.to);if(s)S.shut.delete(s.key);}
+function revealRule(id){const i=F.rules.findIndex(r=>r.id===id);if(i<0)return;const s=sectionsOf(F.rules).find(x=>i>=x.from&&i<=x.to);if(s)secIds(s).forEach(x=>S.shut.delete(x));}
 /* open or close the editor under a row; the clicked row keeps its place on screen */
 function openRule(id,open){
   const row=()=>document.querySelector('#rows .rc[data-rid="'+id+'"]'),before=row(),top=before?before.getBoundingClientRect().top:null;
@@ -510,8 +510,8 @@ document.addEventListener("click",e=>{
   if(d.rf){V.filter=d.rf;renderRows();return;}
   if(d.moretoggle){S.moreOpen=!S.moreOpen;renderEditor();return;}
   if(d.pick){if(t.classList.contains("chkb"))dcShowRule(d.pick);else openRule(d.pick,!(S.open&&S.cur===d.pick));return;}
-  if(d.sec){S.shut.has(d.sec)?S.shut.delete(d.sec):S.shut.add(d.sec);renderRows();const h=document.querySelector('#rows [data-sec="'+d.sec+'"]');if(h)h.focus({preventScroll:true});return;}
-  if(t.id==="secAll"){if(S.shut.size)S.shut.clear();else sectionsOf(F.rules).forEach(x=>S.shut.add(x.key));renderRows();return;}
+  if(d.sec){const s=sectionsOf(F.rules).find(x=>x.key===d.sec);if(s){const was=isShut(s);secIds(s).forEach(x=>was?S.shut.delete(x):S.shut.add(x));}renderRows();const h=document.querySelector('#rows [data-sec="'+d.sec+'"]');if(h)h.focus({preventScroll:true});return;}
+  if(t.id==="secAll"){if(sectionsOf(F.rules).some(isShut))S.shut.clear();else F.rules.forEach(x=>S.shut.add(x.id));renderRows();return;}
   if(d.qcol){S.pal=S.pal===d.qcol?null:d.qcol;renderRows();const b=document.querySelector(S.pal?'#rows .qpal [aria-pressed="true"],#rows .qpal button':'#rows [data-qcol="'+d.qcol+'"]');if(b)b.focus({preventScroll:true});return;}
   if(d.qset){const[id,v]=d.qset.split(","),x=F.rules.find(y=>y.id===id);S.pal=null;if(x){x.colour=+v;touch();const b=document.querySelector('#rows [data-qcol="'+id+'"]');if(b)b.focus({preventScroll:true});}return;}
   if(d.qbeam){const x=F.rules.find(y=>y.id===d.qbeam);if(x&&isHl(x.action)){x.action=x.action===3?2:3;touch();const b=document.querySelector('#rows [data-qbeam="'+d.qbeam+'"]');if(b)b.focus({preventScroll:true});}return;}
@@ -1900,12 +1900,14 @@ async function setLang(code,quiet){
 (function(){
   const rows=document.getElementById("rows");let dr=null,suppress=false;
   const sy=()=>window.pageYOffset||0;
-  function reset(){rows.querySelectorAll(".rc").forEach(e=>{e.classList.remove("drag","shift");e.style.transform="";});document.body.classList.remove("dragging");}
+  function drop(id,next){const out=moveRule(F.rules,id,next);if(out.every((r,i)=>r===F.rules[i])){renderRows();return;}F.rules.splice(0,F.rules.length,...out);touch();}
+  function reset(){rows.querySelectorAll(".rc,.sech").forEach(e=>{e.classList.remove("drag","shift");e.style.transform="";});document.body.classList.remove("dragging");}
   function begin(){
     if(!dr||dr.on)return;
-    const els=[...rows.querySelectorAll(".rc")];if(els.length<2){end(false);return;}
+    const els=[...rows.querySelectorAll(".rc:not([hidden]),.sech")]; /* section headers are drop targets too */
+    if(els.length<2){end(false);return;}
     document.body.classList.add("dragging"); /* closes the editor before the rows are measured */
-    dr.rects=els.map(el=>{const b=el.getBoundingClientRect();return{el,id:el.dataset.rid,top:b.top+sy(),h:b.height};});
+    dr.rects=els.map(el=>{const b=el.getBoundingClientRect();return{el,id:el.dataset.rid,sec:el.dataset.sec,top:b.top+sy(),h:b.height};});
     dr.from=dr.rects.findIndex(r=>r.id===dr.id);if(dr.from<0){end(false);return;}
     const g=6;dr.step=dr.rects[dr.from].h+Math.max(0,g);
     dr.s0=sy();dr.on=true;dr.to=dr.from;
@@ -1928,9 +1930,9 @@ async function setLang(code,quiet){
     if(!dr)return;const d=dr;dr=null;stop();clearTimeout(d.hold);clearInterval(d.scroll);
     if(!d.on){reset();return;}
     suppress=true;setTimeout(()=>{suppress=false;},0);
-    const from=F.rules.findIndex(r=>r.id===d.id);
-    if(!save||from<0||d.to===d.from||d.to>=F.rules.length){reset();return;}
-    reset();const[r]=F.rules.splice(from,1);F.rules.splice(d.to,0,r);touch();
+    if(!save||d.to===d.from){reset();return;}
+    const below=d.rects.filter((r,i)=>i!==d.from)[d.to];
+    reset();drop(d.id,below?(below.sec?{sec:below.sec}:{rule:below.id}):null);
   }
   function move(e){
     if(!dr)return;dr.lastY=e.clientY;
@@ -1957,7 +1959,8 @@ async function setLang(code,quiet){
   rows.addEventListener("keydown",function(e){
     if(!e.altKey||!e.shiftKey||(e.key!=="ArrowUp"&&e.key!=="ArrowDown")||!rows.classList.contains("canmove"))return;
     const row=e.target.closest&&e.target.closest(".rc");if(!row)return;
-    const i=F.rules.findIndex(r=>r.id===row.dataset.rid),j=i+(e.key==="ArrowUp"?-1:1);if(i<0||j<0||j>=F.rules.length)return;
+    const i=F.rules.findIndex(r=>r.id===row.dataset.rid),step=e.key==="ArrowUp"?-1:1;let j=i+step;if(i<0||j<0||j>=F.rules.length)return;
+    {const s=sectionsOf(F.rules).find(x=>j>=x.from&&j<=x.to);if(s&&(i<s.from||i>s.to)&&F.rules.slice(s.from,s.to+1).every(r=>S.shut.has(r.id)))j=step>0?s.to:s.from;}
     e.preventDefault();const id=row.dataset.rid;const[r]=F.rules.splice(i,1);F.rules.splice(j,0,r);touch();
     const b=rows.querySelector('.rc[data-rid="'+id+'"] .pickb');if(b)b.focus();
   });
@@ -1965,19 +1968,17 @@ async function setLang(code,quiet){
   if(window.Sortable){
     let swallow=false;
     rowSortable=Sortable.create(rows,{
-      draggable:".rc",handle:".grip",animation:150,forceFallback:true,fallbackTolerance:5,
+      draggable:".rc,.sech",handle:".grip",animation:150,forceFallback:true,fallbackTolerance:5,
       delay:320,delayOnTouchOnly:true,touchStartThreshold:8,
       chosenClass:"sort-chosen",ghostClass:"sort-ghost",dragClass:"sort-drag",fallbackClass:"sort-fallback",
       disabled:!rows.classList.contains("canmove"),
       onStart(){document.body.classList.add("dragging");},
-      onEnd(){
+      onEnd(ev){
         document.body.classList.remove("dragging");swallow=true;setTimeout(()=>{swallow=false;},0);
-        const ids=[...rows.querySelectorAll(".rc")].map(e=>e.dataset.rid),cur=F.rules.map(r=>r.id);
-        const same=ids.length===cur.length&&ids.every((id,i)=>id===cur[i]);
-        if(same)return;
-        const by=new Map(F.rules.map(r=>[r.id,r]));
-        if(ids.length!==cur.length||ids.some(id=>!by.has(id))||new Set(ids).size!==ids.length){renderRows();return;}   /* anything unexpected: redraw from the state, change nothing */
-        F.rules.splice(0,F.rules.length,...ids.map(id=>by.get(id)));touch();
+        const el=ev.item;let n=el.nextElementSibling;while(n&&(n.id==="edWrap"||n.hidden))n=n.nextElementSibling;
+        /* the order in the state is the truth: work out the new place from what is visibly below the dropped row, then redraw */
+        if(ev.oldIndex===ev.newIndex){renderRows();return;}
+        drop(el.dataset.rid,n?(n.dataset.sec?{sec:n.dataset.sec}:{rule:n.dataset.rid}):null);
       }
     });
     rows.addEventListener("click",function(e){if(swallow){e.stopPropagation();e.preventDefault();}},true);

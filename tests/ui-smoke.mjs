@@ -432,7 +432,7 @@ for(const mode of ["normal","none"]){
   eq((await ids()).length,N,"headers add no rules");
   await heads[0].click();await page.waitForTimeout(150);
   ok(await page.$eval("#rows .rc",e=>e.hidden&&getComputedStyle(e).display==="none"),"a collapsed section hides its rows");
-  ok(!(await page.$eval("#rows",e=>e.classList.contains("canmove")))&&/Open all sections/.test(await page.textContent("#rhint")),"no reordering while a section is collapsed");
+  ok(await page.$eval("#rows",e=>e.classList.contains("canmove")),"rules stay movable while a section is collapsed");
   eq((await ids()).length,N,"collapsed rows stay in the list");
   await page.click("#secAll");await page.waitForTimeout(150);
   ok(await page.$$eval("#rows .rc",r=>r.every(x=>!x.hidden)),"Open all sections");
@@ -450,6 +450,23 @@ for(const mode of ["normal","none"]){
    eq((await ids()).join(),b.join(),"dragging the row body does not move it");
    await page.focus(`#rows .rc[data-rid="${b[0]}"] .pickb`);await page.keyboard.press("Alt+Shift+ArrowDown");await page.waitForTimeout(200);
    eq((await ids())[1],b[0],"Alt+Shift+Down moves the focused rule");}
+  /* drag past collapsed sections */
+  {const secOf=()=>page.$$eval("#rows .sech",h=>h.map(x=>x.dataset.sec));
+   const drag=async(id,toSel,frac)=>{const h=await box(page,`#rows .rc[data-rid="${id}"] .grip`);await page.mouse.move(h.l+h.w/2,h.t+h.h/2);await page.mouse.down();await page.mouse.move(h.l+h.w/2,h.t+h.h/2-8,{steps:3});
+     const t=await box(page,toSel);await page.mouse.move(h.l+h.w/2,t.t+t.h*frac,{steps:30});await page.waitForTimeout(300);await page.mouse.up();await page.waitForTimeout(400);};
+   const keys=await secOf(),lastKey=keys[keys.length-1];
+   /* close every section but the last one */
+   for(const k of keys.slice(0,-1))await page.click(`#rows [data-sec="${k}"]`);
+   await page.waitForTimeout(150);
+   const before=await ids(),vis=await page.$$eval("#rows .rc:not([hidden])",r=>r.map(x=>x.dataset.rid)),mover=vis[vis.length-1];
+   await drag(mover,`#rows [data-sec="${keys[0]}"]`,.2);
+   const after=await ids();
+   ok(after.indexOf(mover)===0&&after.length===N,"drag a rule above a collapsed section (now #"+(after.indexOf(mover)+1)+")");
+   eq(after.filter(x=>x!==mover).join(),before.filter(x=>x!==mover).join(),"the other rules keep their order");
+   ok((await page.$$eval("#rows .rc[hidden]",r=>r.length))>0,"closed sections stay closed after the drop");
+   await page.focus(`#rows .rc[data-rid="${mover}"] .pickb`);await page.keyboard.press("Alt+Shift+ArrowDown");await page.waitForTimeout(200);
+   ok((await ids()).indexOf(mover)>1&&await page.isVisible(`#rows .rc[data-rid="${mover}"]`),"Alt+Shift+Down jumps over a collapsed section");
+   await page.click("#secAll");await page.waitForTimeout(150);ok(await page.$$eval("#rows .rc",r=>r.every(x=>!x.hidden)),"open again");}
   /* quick actions */
   {const id=await page.$eval("#rows [data-qbeam]",e=>e.dataset.qbeam),sel=`#rows [data-qbeam="${id}"]`,was=await page.getAttribute(sel,"aria-pressed");
    await page.click(sel);await page.waitForTimeout(150);ok(await page.getAttribute(sel,"aria-pressed")!==was,"the beam button toggles the beam");

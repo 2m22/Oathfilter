@@ -4,11 +4,12 @@
 import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,redIdOf,tierLvl} from "./filter-engine.js";
 
 /* ---- sections ---- */
-export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques & reds",gear:"Gear highlights",ashen:"Rare Ashen & Gnome-made",hide:"Hide & sell"};
+export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques & reds",gear:"Gear highlights",runes:"Dwarven Runes",ashen:"Rare Ashen & Gnome-made",hide:"Hide & sell"};
 const isHlAct=a=>a===2||a===3;
 export function sectionKind(r){
   if(isGaRule(r))return "ashen";
   if(r.type===14)return "idols";
+  if(r.type===33)return "runes";
   if(r.action===0||r.action===4||r.action===5)return "hide";
   if(mlist(r,"rn").length||mval(r,"r"))return "uniques";
   if(isHlAct(r.action)&&(r.line||r.quality||r.count||mlist(r,"a").length||mval(r,"t")||mval(r,"n")))return "gear";
@@ -26,12 +27,28 @@ export function sectionsOf(rules){
   return out;
 }
 
+/* A dropped row goes before whatever is visibly below it: a rule ({rule:id}), a section header ({sec:key}, collapsed or not) or nothing (end).
+   Returns a new array. */
+export function moveRule(rules,movedId,next){
+  const out=rules.slice(),from=out.findIndex(r=>r.id===movedId);if(from<0)return out;
+  let target=null;
+  if(next&&next.rule)target=out.find(r=>r.id===next.rule);
+  else if(next&&next.sec){
+    const s=sectionsOf(rules).find(x=>x.key===next.sec);if(!s)return out;
+    target=rules.slice(s.from,s.to+1).find(r=>r.id!==movedId);
+    if(!target)return out; /* the section holds only the moved rule: it stays */
+  }
+  const[m]=out.splice(from,1),at=target?out.indexOf(target):out.length;
+  out.splice(at<0?from:at,0,m);
+  return out;
+}
+
 /* ---- style themes ---- */
 /* per section: [action (2 highlight, 3 beam), colour, sound (0 silent, 255 auto, 1-4)] */
 export const THEMES=[
-  {id:"beacon",name:"Beacon (beams and sounds)",look:{uniques:[3,5,1],idols:[3,7,3],gear:[3,4,1],bases:[2,1,255],ashen:[2,6,255]}},
-  {id:"quiet",name:"Quiet (no beams, silent)",look:{uniques:[2,5,255],idols:[2,7,0],gear:[2,4,0],bases:[2,3,0],ashen:[2,6,0]}},
-  {id:"sections",name:"Colour per section",look:{uniques:[3,5,3],idols:[2,2,2],gear:[3,0,1],bases:[2,1,0],ashen:[2,6,0]}}
+  {id:"beacon",name:"Beacon (beams and sounds)",look:{uniques:[3,5,1],idols:[3,7,3],gear:[3,4,1],bases:[2,1,255],runes:[2,1,255],ashen:[2,6,255]}},
+  {id:"quiet",name:"Quiet (no beams, silent)",look:{uniques:[2,5,255],idols:[2,7,0],gear:[2,4,0],bases:[2,3,0],runes:[2,3,0],ashen:[2,6,0]}},
+  {id:"sections",name:"Colour per section",look:{uniques:[3,5,3],idols:[2,2,2],gear:[3,0,1],bases:[2,1,0],runes:[2,7,0],ashen:[2,6,0]}}
 ];
 export function themeLook(id,r){
   const th=THEMES.find(t=>t.id===id);

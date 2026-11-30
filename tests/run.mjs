@@ -951,6 +951,23 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   { let bad=0;const pool=easy.concat(game(2),game(4));
     for(let k=0;k<600;k++){const g=genItem();if(g.rune||g.gem)continue;for(const x of pool)if(matches(x,g)!==(E.ruleMisses(x,g).length===0))bad++;}
     eq(bad,0,"ruleMisses is empty exactly when the engine matches"); }
+  /* Dwarven Runes have their own section, so an early rune hide does not read as a second "Hide & sell" */
+  { const rs=[newRule({type:13,action:3}),newRule({type:33,rarity:3,action:0}),newRule({type:14,action:2}),newRule({rarity:4,action:0})];
+    eq(E.sectionsOf(rs).map(s=>s.kind).join(","),"bases,runes,idols,hide","rune rules are the runes section");
+    eq(E.SECTION_NAMES.runes,"Dwarven Runes","section name");
+    const hl=[newRule({type:33,action:2,colour:4})];for(const th of E.THEMES)ok(!!E.themeLook(th.id,hl[0]),th.id+": themes cover rune highlights");
+    eq(typeof E.activeTheme(hl),"string","active theme works with rune highlights"); }
+  /* dropping a row: it goes before whatever is visibly below it */
+  { const mk=(id,o)=>Object.assign(newRule(o),{id}),rs=[mk("a",{type:13,action:3}),mk("b",{type:33,action:0}),mk("c",{type:14,action:2}),mk("d",{type:14,action:2}),mk("e",{action:0})];
+    const key=k=>E.sectionsOf(rs).find(s=>s.kind===k).key,order=(m,n)=>E.moveRule(rs,m,n).map(r=>r.id).join("");
+    eq(order("e",{rule:"b"}),"aebcd","before a visible row");
+    eq(order("e",{sec:key("idols")}),"abecd","above a collapsed header: before that section");
+    eq(order("b",{sec:key("hide")}),"acdbe","below a collapsed section, above the next header: after that section");
+    eq(order("b",null),"acdeb","nothing below: to the end");
+    eq(order("c",{sec:key("idols")}),"abcde","above the own section header: the first rule stays");
+    eq(order("e",{sec:key("hide")}),"abcde","a section of only the moved rule: no change");
+    eq(order("zz",null),"abcde","unknown rule: no change");
+    eq(rs.map(r=>r.id).join(""),"abcde","the input array is not touched"); }
   eq(MAX_RULES,200,"rule limit unchanged");
 }
 
