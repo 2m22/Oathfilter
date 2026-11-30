@@ -617,7 +617,7 @@ body.mdm-lock{overflow:hidden}
 .rc[hidden],.edwrap[hidden]{display:none}
 .grip{display:inline-flex;align-items:center;justify-content:center;flex:none;align-self:stretch;width:28px;margin:-8px 0 -8px -8px;color:var(--text-dim);touch-action:none}
 .grip .li{width:18px;height:18px}
-#rows.canmove .grip{cursor:grab}#rows.canmove .grip:hover{color:var(--accent-gold)}
+#rows.canmove .rc{user-select:none}#rows.canmove .rc,#rows.canmove .rc .pickb,#rows.canmove .grip{cursor:grab}#rows.canmove .rc input,#rows.canmove .rc .qb,#rows.canmove .rc .swc{cursor:pointer}#rows.canmove .grip:hover{color:var(--accent-gold)}
 #rows:not(.canmove) .grip{opacity:.3}
 #rows .rc .nb{flex:none;min-width:40px;padding:0;font-size:.875rem;color:var(--text-muted)}
 #rows .rc .pickb{align-items:center;cursor:pointer}

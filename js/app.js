@@ -1899,7 +1899,7 @@ async function setLang(code,quiet){
 /* drag and drop reordering: the whole rule row follows the pointer and the other rows make room (mouse, pen; touch needs a short press and hold). Alt+Shift+Up/Down moves the focused rule. */
 (function(){
   const rows=document.getElementById("rows");let dr=null,suppress=false;
-  const sy=()=>window.pageYOffset||0;
+  const sy=()=>window.pageYOffset||0,NODRAG="input,.qb,.qpal";
   function drop(id,next){const out=moveRule(F.rules,id,next);if(out.every((r,i)=>r===F.rules[i])){renderRows();return;}F.rules.splice(0,F.rules.length,...out);touch();}
   function reset(){rows.querySelectorAll(".rc,.sech").forEach(e=>{e.classList.remove("drag","shift");e.style.transform="";});document.body.classList.remove("dragging");}
   function begin(){
@@ -1946,7 +1946,7 @@ async function setLang(code,quiet){
   function key(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end(false);}}
   if(!window.Sortable)rows.addEventListener("pointerdown",function(e){
     if(!rows.classList.contains("canmove")||(e.button!==undefined&&e.button>0))return;
-    if(!(e.target.closest&&e.target.closest(".grip")))return;
+    if(!e.target.closest||e.target.closest(NODRAG))return; /* the whole row drags, its controls do not */
     const row=e.target.closest&&e.target.closest(".rc");if(!row)return;
     dr={id:row.dataset.rid,x0:e.clientX,y0:e.clientY,lastY:e.clientY,on:false,touch:e.pointerType==="touch"};
     window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",cancel);window.addEventListener("keydown",key,true);
@@ -1964,11 +1964,11 @@ async function setLang(code,quiet){
     e.preventDefault();const id=row.dataset.rid;const[r]=F.rules.splice(i,1);F.rules.splice(j,0,r);touch();
     const b=rows.querySelector('.rc[data-rid="'+id+'"] .pickb');if(b)b.focus();
   });
-  /* SortableJS: mouse, pen and touch (short press and hold). The DOM order after a drop is read back by rule id, so the rule list in the state is always rebuilt from what the user sees: no lost rules, no index drift. */
+  /* SortableJS: mouse, pen and touch (short press and hold). Rows drag from anywhere but their controls; headers are only drop targets. The DOM order after a drop is read back by rule id, so the rule list in the state is always rebuilt from what the user sees: no lost rules, no index drift. */
   if(window.Sortable){
     let swallow=false;
     rowSortable=Sortable.create(rows,{
-      draggable:".rc,.sech",handle:".grip",animation:150,forceFallback:true,fallbackTolerance:5,
+      draggable:".rc,.sech",filter:NODRAG+",.sech",preventOnFilter:false,animation:150,forceFallback:true,fallbackTolerance:5,
       delay:320,delayOnTouchOnly:true,touchStartThreshold:8,
       chosenClass:"sort-chosen",ghostClass:"sort-ghost",dragClass:"sort-drag",fallbackClass:"sort-fallback",
       disabled:!rows.classList.contains("canmove"),

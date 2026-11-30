@@ -441,15 +441,21 @@ for(const mode of ["normal","none"]){
   await page.fill("#rq","a");await page.waitForTimeout(150);
   ok(await page.$$eval("#rows .rc",r=>r.every(x=>!x.hidden)),"a search shows its hits even in collapsed sections");
   await page.fill("#rq","");await page.waitForTimeout(100);await page.click("#secAll");await page.waitForTimeout(150);
-  /* reorder by handle and keyboard */
+  /* reorder by handle, row and keyboard */
   {const a=await ids(),h=await box(page,`#rows .rc[data-rid="${a[0]}"] .grip`),t=await box(page,`#rows .rc[data-rid="${a[2]}"]`);
    await page.mouse.move(h.l+h.w/2,h.t+h.h/2);await page.mouse.down();await page.mouse.move(h.l+h.w/2,t.t+t.h*.8,{steps:20});await page.waitForTimeout(200);await page.mouse.up();await page.waitForTimeout(400);
    const b=await ids();ok(b.indexOf(a[0])>0&&b.length===N,"dragging the handle moves the rule (now #"+(b.indexOf(a[0])+1)+")");
-   const nm=await box(page,`#rows .rc[data-rid="${b[0]}"] .pickb`);
-   await page.mouse.move(nm.l+40,nm.t+nm.h/2);await page.mouse.down();await page.mouse.move(nm.l+40,nm.t+160,{steps:10});await page.mouse.up();await page.waitForTimeout(300);
-   eq((await ids()).join(),b.join(),"dragging the row body does not move it");
    await page.focus(`#rows .rc[data-rid="${b[0]}"] .pickb`);await page.keyboard.press("Alt+Shift+ArrowDown");await page.waitForTimeout(200);
    eq((await ids())[1],b[0],"Alt+Shift+Down moves the focused rule");}
+  /* the whole row is draggable, its controls are not */
+  {const pull=async(sel,toId)=>{const h=await box(page,sel);await page.mouse.move(h.l+h.w/2,h.t+h.h/2);await page.mouse.down();await page.mouse.move(h.l+h.w/2,h.t+h.h/2+8,{steps:3});
+     const t=await box(page,`#rows .rc[data-rid="${toId}"]`);await page.mouse.move(h.l+h.w/2,t.t+t.h*.85,{steps:30});await page.waitForTimeout(300);await page.mouse.up();await page.waitForTimeout(400);};
+   let a=await ids();await pull(`#rows .rc[data-rid="${a[0]}"] .pickb`,a[1]);let b=await ids();
+   ok(b.indexOf(a[0])>0&&b.length===N,"drag a row by its middle");
+   ok(!(await page.isVisible("#edWrap")),"dragging a row does not open it");
+   a=b;await pull(`#rows .rc[data-rid="${a[0]}"] input[data-on]`,a[2]);eq((await ids()).join(),a.join(),"pulling the switch does not move the row");
+   await page.click(`#rows .rc[data-rid="${a[0]}"] .pickb`);ok(await page.isVisible("#edWrap"),"a plain click still opens the rule");
+   await page.click(`#rows .rc[data-rid="${a[0]}"] .pickb`);}
   /* drag past collapsed sections */
   {const secOf=()=>page.$$eval("#rows .sech",h=>h.map(x=>x.dataset.sec));
    const drag=async(id,toSel,frac)=>{const h=await box(page,`#rows .rc[data-rid="${id}"] .grip`);await page.mouse.move(h.l+h.w/2,h.t+h.h/2);await page.mouse.down();await page.mouse.move(h.l+h.w/2,h.t+h.h/2-8,{steps:3});
