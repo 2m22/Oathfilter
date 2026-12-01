@@ -213,6 +213,11 @@ eq(DATA_BUILD.build,98,"data build is 98");eq(DATA_BUILD.apiChecked,100,"public 
    ok(t0({st:2,arch:{fire:1}}).length===1&&mval(t0({st:2,arch:{fire:1}})[0],"t")==="6"&&t0({st:2,arch:{fire:1}})[0].rarity===4,"Uber Strict keeps T0 Rares (t=6 is the game's T0 lines entry)");
    ok(t0({st:0,arch:{fire:1}}).length===0,"no T0 Rares rule below Uber Strict");
    ok(!easyGen(ezSane({lv:1,tk:2,arch:{fire:1,cold:1,spell:1}})).rules.some(r=>+mval(r,"t")>=6),"no generated rule uses t>=6 except the T0 rule (6 = T0 lines in game)");}
+  {const nm=g=>easyGen(ezSane(g)).rules.map(r=>r.name),ub={st:2,arch:{fire:1}};
+   ok(nm(ub).includes("Top-roll Idols")&&!nm(ub).includes("Show T1 Idols"),"Uber Strict: one Idol identity (Top-roll Idols), no second T1 Idol rule");
+   ok(nm({arch:{fire:1}}).includes("Show T1 Idols")&&!nm({arch:{fire:1}}).includes("Top-roll Idols"),"other presets keep Show T1 Idols");
+   const rr=easyGen(ezSane({st:2,hr:1,arch:{fire:1}})).rules.filter(r=>r.type===33);
+   ok(rr.some(r=>r.rarity===3&&r.action===0)&&rr.some(r=>r.rarity===4&&r.action===0)&&!rr.some(r=>r.rarity===0),"Uber Strict hides Normal/Magic and Rare Dwarven Runes (never rarity Any)");}
   const off=easyGen(ezSane({arch:{fire:1}})),hide=easyGen(ezSane({gems:1,arch:{fire:1}})),sell=easyGen(ezSane({gems:2,arch:{fire:1}}));
   eq(ezSane({}).gems,0,"Easy Mode: gems default is untouched");eq(ezSane({gems:9}).gems,2,"Easy Mode: gems value is clamped");
   ok(!off.rules.some(r=>r.type===17),"Easy Mode default writes no Gems rule (old saves and codes do not change)");
@@ -731,8 +736,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const rn=id=>easyGen(ezPreset(id,ezSane({}))).rules.map(r=>r.name);
   ok(!rn("leveling").some(n=>/^(Hide|Keep)/.test(n)||/Normal and magic gear/.test(n)),"Leveling without picks hides nothing");
   ok(rn("endgame").includes("Hide Rare gear under item level 75")&&rn("endgame").includes("Normal and magic gear"),"Endgame without picks: hides Rares under 75 and Normal/Magic");
-  const u=easyGen(ezPreset("uber",ezSane({}))).rules,ki=u.findIndex(r=>r.name==="Keep top-roll Rares (item level 82+)"),hi=u.findIndex(r=>r.name==="Hide other Rare gear");
-  ok(ki>=0&&hi>ki&&u[ki].quality===2&&u[ki].level===7&&u[ki].rarity===4&&u[hi].rarity===4,"Uber Strict: top-roll Rares are kept above the Rare hide");
+  const u=easyGen(ezPreset("uber",ezSane({}))).rules,ki=u.findIndex(r=>r.name==="Keep top-roll Rares (3+ lines, 82+)"),hi=u.findIndex(r=>r.name==="Hide other Rare gear");
+  ok(ki>=0&&hi>ki&&u[ki].quality===2&&u[ki].level===7&&u[ki].count===2&&u[ki].rarity===4&&u[hi].rarity===4,"Uber Strict: top-roll Rares are kept above the Rare hide");
   ok(u.some(r=>r.type===33&&r.action===0),"Uber Strict hides Normal and Magic Dwarven Runes");
   /* builds on top of a preset: label stays, + builds chip */
   const sb=ezPreset("endgame",ezSane({arch:{attack:1,fire:1}}));const bb=ezBadge(sb,true,true);

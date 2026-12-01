@@ -118,11 +118,13 @@ function easyGen(s,pack,merge){
   if(s.keep.runes&&anyHide)mk({type:4,rarity:1,action:1},"Rune bases");
   if(s.keep.tsw&&anyHide){mk({type:16,rarity:3,level:6,action:2,colour:0},"Truesworn bases");mk({type:16,rarity:4,level:6,action:2,colour:0},"Truesworn bases Rare");} /* Rare Truesworn bases need their own rule: rarity 3 is Normal and Magic only */
   if(s.gems)mk({type:17,action:s.gems===2?4:0},s.gems===2?"Sell gems":"Hide gems"); /* a Gems rule only catches gems, so its place in the list does not matter */
-  if(s.hr)mk({type:33,rarity:3,action:0},"Hide Normal and Magic Dwarven Runes"); /* Sell does not work on Dwarven Runes (in game, 25.11.2026), so Hide; it costs Dwarven Carving material. A rune rule only catches runes, so its place does not matter */
+  if(s.hr)mk({type:33,rarity:3,action:0},"Hide Normal and Magic Dwarven Runes");
+  if(s.hr&&s.st===2)mk({type:33,rarity:4,action:0},"Hide Rare Dwarven Runes"); /* Uber Strict hides every Dwarven Rune; a rule per rarity (never Hide with Any rarity). Rare runes are not Carving material. */ /* Sell does not work on Dwarven Runes (in game, 25.11.2026), so Hide; it costs Dwarven Carving material. A rune rule only catches runes, so its place does not matter */
   /* 2 Idols: Type 0 does not cover Idols, so they get their own rules. Picks come first, the hide of the other Idols after them. */
   if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.parts.forEach((p,i)=>mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col},"Idols: "+x.a.n+(x.parts.length>1?" "+(i+1)+"/"+x.parts.length:""),r=>msetList(r,"a",p))));
-  if(s.st===2&&s.idol!=="none")mk({type:14,rarity:0,quality:2,action:3,colour:4,sound:1},"Top-roll Idols"); /* Uber Strict: an Idol with a top-roll line gets the gold beam and Chime. Quality on Idols is not measured in game yet (idea from two Uber Strict streamers, 01.12.2026) */
-  mk({type:14,rarity:0,action:s.hl?3:2,colour:5},"Show T1 Idols",r=>mset(r,"t","1")); /* T1 Idols stay shown before any Idol hide. The tier limit on Idol rules works in game (confirmed 28.11.2026). */
+  const idolTop=s.st===2&&s.idol!=="none";
+  if(idolTop)mk({type:14,rarity:0,quality:2,action:3,colour:4,sound:1},"Top-roll Idols"); /* Uber Strict: an Idol with a top-roll line gets the gold beam and Chime. Quality on Idols is not measured in game yet (idea from two Uber Strict streamers, 01.12.2026) */
+  if(!idolTop)mk({type:14,rarity:0,action:s.hl?3:2,colour:5},"Show T1 Idols",r=>mset(r,"t","1")); /* T1 Idols stay shown before any Idol hide. The tier limit on Idol rules works in game (confirmed 28.11.2026). */
   if(s.idol==="none"){mk({type:14,action:0},"Idols");if(act.some(a=>!a.ids.length))notes.push("Idol-only picks do nothing while all Idols are hidden.");}
   else if(idolWhite)mk({type:14,action:0},"Other idols");
   else if(s.idol==="all"&&!s.hl&&idolA.length)notes.push("Idols stay shown and Highlight is off, so Idol picks change nothing. Turn Highlight on or use Match my picks.");
@@ -131,7 +133,7 @@ function easyGen(s,pack,merge){
   const hideR=()=>{if(rarHide){const w=s.hn&&s.hm?"Normal and magic gear":s.hn?"Normal gear":"Magic gear";mk({type:0,rarity:s.hn&&s.hm?3:s.hn?1:2,action:s.hs?4:0},s.hs?"Sell "+w[0].toLowerCase()+w.slice(1):w);}};
   const ga=()=>{if(s.ga)gaRules().forEach(r=>R.push(r));};
   /* strictness extras (filters without gear picks; with picks the catch-all below already hides every other Rare). Always an explicit Rare rarity, never Any. */
-  const stTop=()=>{if(s.st===2)mk({type:0,rarity:4,level:7,quality:2,action:s.hl?3:1,colour:4},"Keep top-roll Rares (item level 82+)");}; /* a tier highlight: it sits above the Ashen block */
+  const stTop=()=>{if(s.st===2)mk({type:0,rarity:4,level:7,quality:2,count:2,action:s.hl?3:1,colour:4},"Keep top-roll Rares (3+ lines, 82+)");}; /* a tier highlight: it sits above the Ashen block */
   const stT0=()=>{if(s.st===2)mk({type:0,rarity:4,action:3,colour:4,sound:1},"Keep T0 (Riven) Rares",r=>mset(r,"t","6"));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026) */
   const stHide=()=>{
     if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");
