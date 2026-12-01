@@ -152,7 +152,16 @@ eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(def
   ["BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:s=4;g=70;r=1","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:q=0-75;u=1;rt=2","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:gx=90;i=60-75;s=2"].forEach(c=>eq(encode(decode(c).filter),c,"unverified-position keys round trip: "+c.split(",3:")[1]));
 }
 /* ---- data version ---- */
-eq(DATA_BUILD.build,96,"data build is 96");eq(DATA_BUILD.apiChecked,97,"public API was last checked at build 97");
+eq(DATA_BUILD.build,98,"data build is 98");eq(DATA_BUILD.apiChecked,100,"public API was last checked at build 100");
+{ const M=await import("../js/filter-engine.js"),red=id=>(M.DATA.reds.find(x=>x[0]===id)||[])[1];
+  eq(M.DATA.reds.length,460,"460 named reds (playtest files, patch 98)");
+  eq(red("sr29_nugiyens_bladebrew"),"Nugiyen's Bladebrew","new red: Bladebrew");
+  eq(red("sr29_milky_way_kote"),"Milky Bushido Kote","new red: Kote");
+  eq(red("the_kindled_ward"),"The Kindled Ward","new red: Kindled Ward");
+  eq(red("signet_of_the_lost_order_elemental_overload"),"Signet of the Lost Order (Sworn Surge)","renamed signet");
+  const src=readFileSync(new URL("../js/filter-engine.js",import.meta.url),"utf8");
+  ["Gravesong|scythe_5|54|25|S|","Gravetithe|scythe_6|62|45||","Nugiyen's Bladebrew|oathbound_girdle|78|30||","Milky Bushido Kote|leather_gloves_7|82|30||","The Kindled Ward|shield_12|70|20|S|","Signet of the Lost Order (Sworn Surge)|diamond_ring|68|0|P|"].forEach(l=>ok(src.includes("\n"+l),"drop sample entry: "+l));
+}
 /* ---- Easy Mode gems setting ---- */
 {
   const off=easyGen(ezSane({arch:{fire:1}})),hide=easyGen(ezSane({gems:1,arch:{fire:1}})),sell=easyGen(ezSane({gems:2,arch:{fire:1}}));
