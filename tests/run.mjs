@@ -1081,6 +1081,33 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(/roll:\["Roll quality"/.test(app)&&/segRow\("quality",r,"Roll quality","roll"\)/.test(app),"Roll quality has a ? help in the editor");
   ok(/new URL\("assets\/sounds\/"/.test(app)&&/document\.baseURI/.test(app)&&!/new Audio\("assets\/sounds/.test(app),"sound files resolve against the page (GitHub Pages sub-paths)");
   ok(/NotAllowedError/.test(app),"blocked autoplay gets its own message"); }
+/* ---- 7B: rule check (ergo.js ruleIssues / applyRuleFix): shadowed, contradiction, dead, duplicate, budget ---- */
+{ const G=await import("../js/ergo.js"),{BUILTIN,builtinRules}=await import("../js/modules.js");
+  const R=c=>decode("BOFILTER:1,-1"+c).filter.rules;
+  /* #1 sells all Magic gear, #2 shows Magic weapons: #2 never decides */
+  let rs=R("|1,0,2,0,0,4,0,0,0,255|1,1,2,0,0,1,0,0,0,255"),x=G.ruleIssues(rs);
+  eq(x.map(i=>i.kind+":"+i.a+">"+i.b+":"+i.sev+":"+i.fix).join(),"shadow:1>0:error:move","a broad Sell rule above a narrow Show rule shadows it");
+  eq(G.applyRuleFix(rs,x[0]).map(r=>r.action).join(),"1,4","Move above puts the shadowed rule first");
+  eq(G.ruleIssues(G.applyRuleFix(rs,x[0])).length,0,"after the fix the check is clean");
+  x=G.ruleIssues(R("|1,0,4,0,0,0,0,0,0,255|1,0,4,0,0,2,0,0,0,255"));eq(x.map(i=>i.kind).join(),"contradiction","same conditions, opposite results: contradiction");
+  x=G.ruleIssues(R("|1,0,4,0,0,2,0,0,0,255|1,0,4,0,0,2,0,0,0,255"));eq(x.map(i=>i.kind+":"+i.fix).join(),"duplicate:remove","an exact copy is a duplicate");
+  eq(G.applyRuleFix(R("|1,0,4,0,0,2,0,0,0,255|1,0,4,0,0,2,0,0,0,255"),x[0]).length,1,"Remove drops the duplicate");
+  x=G.ruleIssues(R("|1,17,4,0,0,1,0,0,0,255"));eq(x.map(i=>i.kind+":"+i.fix).join(),"dead:off","a Gems rule with a rarity never matches");
+  eq(G.applyRuleFix(R("|1,17,4,0,0,1,0,0,0,255"),x[0])[0].on,0,"Switch off turns the dead rule off");
+  x=G.ruleIssues(R("|1,0,1,0,1,1,0,0,0,255"));eq(x.map(i=>i.kind+":"+i.sev).join(),"dead:warn","Normal rarity with affix conditions: a note, marked as not checked in the game");
+  ok(/not checked in the game/.test(x[0].why),"the Normal-items note says it is the page's reading");
+  x=G.ruleIssues(R("|1,10,1,0,0,1,0,0,0,255,3:rn=kingbreaker"));eq(x.map(i=>i.kind).join(),"dead","a red with a rarity that leaves out uniques never matches");
+  x=G.ruleIssues(R("|1,0,4,0,0,2,0,0,0,255|1,0,4,7,0,2,0,0,0,255"));eq(x.map(i=>i.kind+":"+i.sev+":"+i.fix).join(),"shadow:warn:remove","a narrower rule below with the same kind of result is a note, not a conflict");
+  ok(G.ruleIssues(R("|1,0,4,7,0,3,0,0,0,255|1,0,4,0,0,0,0,0,0,255")).length===0,"narrow above broad is fine");
+  ok(G.ruleIssues(R("|0,0,2,0,0,4,0,0,0,255|1,1,2,0,0,1,0,0,0,255")).length===0,"rules that are off are ignored");
+  const big=Array.from({length:185},(_,i)=>Object.assign(newRule(),{type:5+(i%8),rarity:4,level:i%8,action:2,on:1}));
+  ok(G.ruleIssues(big).some(i=>i.kind==="budget"&&i.sev==="warn"),"185 rules: a budget warning");
+  const huge=Array.from({length:201},()=>Object.assign(newRule(),{on:0}));ok(G.ruleIssues(huge).some(i=>i.kind==="budget"&&i.sev==="error"),"201 rules: a budget error");
+  /* the built-in presets and Easy Mode outputs are clean, and every reported cover holds on sample items */
+  const sets=GAME_PRESETS.map(p=>decode(p[1]).filter.rules).concat(EZ_PRE_IDS.map(id=>easyGen(ezPreset(id,ezSane({}))).rules));
+  ok(sets.every(s=>G.ruleIssues(s).length===0),"game presets and Easy Mode presets: no issues");
+  const allMods=BUILTIN.flatMap(b=>builtinRules(b).rules),iss=G.ruleIssues(allMods),items=[];for(let i=0;i<3000;i++)items.push(genItem(i%3?{}:{real:1}));
+  ok(iss.filter(i=>i.b>=0).every(i=>items.every(it=>!matches(allMods[i.a],it)||matches(allMods[i.b],it))),"every reported cover holds on 3000 sample items"); }
 /* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
 { const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
   const maps=[...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];

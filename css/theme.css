@@ -239,7 +239,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .dcrule{padding:10px 12px;border:1px solid var(--accent-gold);border-radius:8px;background:var(--bg-card)}.dcrule .btn{margin-top:8px}
 .dcsum,.dcsrc{font-size:.88em;opacity:.85;margin-top:3px}.dcok{color:var(--show-fg,#7ec77e);margin:0}.dcwarn{color:var(--hide-fg);margin:0}.dcnote{margin:0;opacity:.9}
 .dcmay ul,.dcnotes{margin:4px 0 0;padding-left:20px;font-size:.88em}.dcnotes{opacity:.85}
-.rc.flash{animation:rcflash 1.6s ease-out}@keyframes rcflash{0%,40%{box-shadow:0 0 0 3px var(--accent-gold)}100%{box-shadow:0 0 0 0 transparent}}
+.rc.flash,.rc.highlight-flash{animation:rcflash 1.6s ease-out}@keyframes rcflash{0%,40%{box-shadow:0 0 0 3px var(--accent-gold)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.rc.flash{animation:none;outline:2px solid var(--accent-gold)}}
 .drop.in{animation:landin .5s ease-out}
 @keyframes landin{0%{transform:translateX(18px);opacity:0}100%{transform:none;opacity:1}}
@@ -718,3 +718,19 @@ body.dragging #rows .edwrap{display:none}
 .abadge{padding:2px 9px;border-radius:999px;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .abadge.ok{background:var(--show-bg);color:var(--show-fg)}.abadge.data{background:var(--hl-bg);color:var(--hl-fg)}
 .abadge.guess{background:var(--beam-bg);color:var(--beam-fg)}.abadge.open{background:var(--hide-bg);color:var(--hide-fg)}
+
+/* Rule check dialog (js/check-ui.js): a smaller centred .mdm */
+.chk-dlg{width:min(860px,100%);height:auto;max-height:min(860px,100%);overflow:auto}
+.chk-status{font-weight:700;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:999px;border:1px solid var(--border-strong);white-space:nowrap}
+.chk-status.ok{color:var(--show-fg,#7fd38a)}.chk-status.warn{color:var(--accent-gold)}.chk-status.bad{color:var(--hide-fg)}
+.chk-intro{margin:10px 0}
+.chk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.chk-card{border:1px solid var(--border);border-left:3px solid var(--accent-gold);border-radius:10px;padding:10px 12px;background:var(--bg-card)}
+.chk-card.error{border-left-color:var(--hide-fg)}
+.chk-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.chk-kind{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.78rem;color:var(--accent-gold)}
+.chk-card.error .chk-kind{color:var(--hide-fg)}
+.chk-rule{font-weight:700}.chk-name{font-weight:400;color:var(--text-dim)}
+.chk-why{margin:6px 0 8px}
+.chk-acts{display:flex;flex-wrap:wrap;gap:8px}
+.chk-none{margin:16px 0;font-weight:700;color:var(--show-fg,#7fd38a)}

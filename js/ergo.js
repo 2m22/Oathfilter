@@ -1,7 +1,8 @@
 /* Rule list ergonomics. Pure logic on top of the engine, no DOM:
    virtual sections (a view on the flat rule array, no extra rules), style themes (look of existing highlight rules)
    and "Test a drop" (which rule catches a hand-picked item, and why the others do not). */
-import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl} from "./filter-engine.js";
+import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType} from "./filter-engine.js";
+import {covers} from "./modules.js";
 
 /* ---- sections ---- */
 export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques & reds",gear:"Gear highlights",runes:"Dwarven Runes",ashen:"Rare Ashen & Gnome-made",hide:"Hide & sell"};
@@ -128,4 +129,52 @@ export function testDrop(rules,it){
   if(hit<0){near.sort((a,b)=>a.misses.length-b.misses.length||a.i-b.i);}
   const r=rules[hit],guard=!!r&&(r.action===0||r.action===4||r.action===5)&&NEVER_HIDDEN(it);
   return{i:hit,v:r?(guard?1:r.action):1,guard,offAbove,near:hit<0?near.slice(0,5):[]};
+}
+
+/* ---- rule check: four stages, all provable from the rules alone (no sample items) ----
+   1 shadowed: a rule higher up catches every item a lower rule would (covers() from modules.js, conservative: when it cannot prove it, it says nothing)
+   2 contradiction: two rules with the same conditions and opposite results (show vs. hide / sell)
+   3 dead: a rule whose own conditions cannot be met (under the page's model; marked where the game was not checked)
+   4 duplicates and the rule budget (MAX_RULES; a warning from 90 %)
+   Each issue: {kind, sev ("error" | "warn"), a (index of the rule it is about), b (other rule or -1), why, fix ("move" | "remove" | "off" | "")}. */
+const HIDE_ACT=new Set([0,4,5]);
+const actClass=a=>HIDE_ACT.has(a)?"hide":"show";
+const sameRule=(x,y)=>x.type===y.type&&x.rarity===y.rarity&&x.level===y.level&&x.line===y.line&&x.quality===y.quality&&x.count===y.count&&JSON.stringify(x.m||[])===JSON.stringify(y.m||[]);
+const ACT_WORD={0:"hides",1:"shows",2:"highlights",3:"highlights (beam)",4:"sells",5:"salvages"};
+export function ruleIssues(rules,{maxRules=200}={}){
+  const out=[],on=rules.map(r=>!!r.on);
+  rules.forEach((r,i)=>{
+    if(!on[i])return;
+    /* 3: conditions that cannot be met inside one rule */
+    const reds=mlist(r,"rn"),bases=mlist(r,"b");
+    if(r.type===17&&r.rarity!==0){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"Gems are only handled with Any rarity, so this rule never matches.",fix:"off"});return;}
+    if(reds.length&&mval(r,"nr")!=="1"&&[1,2,3,4].includes(r.rarity)){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"It names reds, but its rarity leaves out uniques, so it never matches.",fix:"off"});return;}
+    if((mval(r,"nb")==="1"||mval(r,"nr")==="1")&&mval(r,"all")==="1"){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"\"None of these\" cannot be combined with \"All of them\" (game rule).",fix:"off"});return;}
+    if(bases.length&&mval(r,"nb")!=="1"&&r.type!==0&&bases.every(id=>BASE_BY_ID[id]&&!baseInType(r.type,id,0,0))){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"None of its bases belongs to its item type, so it never matches.",fix:"off"});return;}
+    if(reds.length&&mval(r,"nr")!=="1"&&r.type!==0&&reds.every(id=>UNIQUES.some(u=>u.id===id)&&!redInType(r.type,id,0,0))){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"None of its reds is of its item type, so it never matches.",fix:"off"});return;}
+    if(r.rarity===1&&(r.line||r.quality||r.count||mlist(r,"a").length||mval(r,"t")||mval(r,"n"))){out.push({kind:"dead",sev:"warn",a:i,b:-1,why:"Normal items have no affixes, so its affix conditions can never be met. (How the page reads it; not checked in the game.)",fix:"off"});return;}
+    /* 1, 2, 4: the first rule above that catches everything this one would */
+    for(let j=0;j<i;j++){
+      if(!on[j]||!covers(rules[j],r))continue;
+      const A=rules[j],same=sameRule(A,r),opp=actClass(A.action)!==actClass(r.action);
+      if(same&&A.action===r.action&&A.colour===r.colour&&A.sound===r.sound)out.push({kind:"duplicate",sev:"warn",a:i,b:j,why:"Same conditions and the same result as rule #"+(j+1)+": it adds nothing.",fix:"remove"});
+      else if(same&&opp)out.push({kind:"contradiction",sev:"error",a:i,b:j,why:"Same conditions as rule #"+(j+1)+", but the opposite result: rule #"+(j+1)+" "+ACT_WORD[A.action]+" these items, this one "+ACT_WORD[r.action]+" them. The higher rule wins.",fix:"move"});
+      else if(opp)out.push({kind:"shadow",sev:"error",a:i,b:j,why:"Rule #"+(j+1)+" above catches every item this rule would and "+ACT_WORD[A.action]+" it first, so this rule never decides. Move it above rule #"+(j+1)+" if it should win.",fix:"move"});
+      else out.push({kind:"shadow",sev:"warn",a:i,b:j,why:"Rule #"+(j+1)+" above already catches every item this rule would, with a similar result ("+ACT_WORD[A.action]+"). This rule never decides.",fix:"remove"});
+      break;
+    }
+  });
+  /* 4: budget */
+  const n=rules.length;
+  if(n>maxRules)out.push({kind:"budget",sev:"error",a:-1,b:-1,why:"The filter has "+n+" rules; the game takes "+maxRules+" and drops the rest.",fix:""});
+  else if(n>=Math.ceil(maxRules*0.9))out.push({kind:"budget",sev:"warn",a:-1,b:-1,why:"The filter has "+n+" of "+maxRules+" rules. The game drops everything after rule "+maxRules+".",fix:""});
+  return out;
+}
+/* the rule list after one fix; returns a new array (rules keep their objects) */
+export function applyRuleFix(rules,issue){
+  const out=rules.slice();
+  if(issue.fix==="remove"&&issue.a>=0)out.splice(issue.a,1);
+  else if(issue.fix==="off"&&issue.a>=0)out[issue.a]=Object.assign({},out[issue.a],{on:0});
+  else if(issue.fix==="move"&&issue.a>issue.b&&issue.b>=0){const [r]=out.splice(issue.a,1);out.splice(issue.b,0,r);}
+  return out;
 }

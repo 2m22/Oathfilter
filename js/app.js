@@ -6,6 +6,7 @@ import {EZ_MORE,mountHero,mountGuideTabs} from "./intro.js";
 import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
+import {mountCheckUi} from "./check-ui.js";
 import {bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
@@ -256,19 +257,6 @@ function ruleTipHTML(r,i){
   window.addEventListener("blur",hide);window.addEventListener("resize",hide);
 })();
 /* order check: runs sample drops (random ones plus every quick-spawn class) through the rules and reports rules that never decide anything */
-function checkOrder(){
-  const items=[];for(let k=0;k<1500;k++)items.push(genItem());
-  Object.keys(CLASSES).forEach(c=>{for(let k=0;k<60;k++)items.push(genItem({cls:c,n:1+k%6,size:1+k%4}));});
-  const R=F.rules,N=items.length,m=R.map(()=>0),w=R.map(()=>0),by=R.map(()=>({}));
-  items.forEach(it=>{let win=-1;R.forEach((r,i)=>{if(!r.on||!matches(r,it))return;m[i]++;if(win<0)win=i;else by[i][win]=(by[i][win]||0)+1;});if(win>=0)w[win]++;});
-  const out=[];
-  R.forEach((r,i)=>{if(!r.on)return;
-    if(!m[i])out.push([i,"matches none of "+N+" sample items"]);
-    else if(!w[i]){const k=Object.keys(by[i]).sort((a,b)=>by[i][b]-by[i][a])[0];out.push([i,"never decides: its "+m[i]+" matching items are caught by rule "+(+k+1)+" first"]);}
-  });
-  const o=$("#chkOut");
-  o.innerHTML=out.length?`<div class="chk">${out.map(([i,t])=>`<button type="button" class="chkb" data-pick="${R[i].id}"><b>Rule ${i+1}</b> ${esc(t)}</button>`).join("")}</div><p class="hint" style="margin:8px 0 0">Based on ${N} sample items. A rare item can be missed. Click a rule to open it.</p>`:`<p class="hint" style="margin:8px 0 0">Every active rule decides at least one of ${N} sample items.</p>`;
-}
 function renderAdvExport(){
   const b=$("#copyAdv");if(!b)return;
   const em=typeof EZ!=="undefined"&&!!EZ&&EZ.m==="easy",n=em?(simRules().n||F.rules.length):F.rules.length,over=n>MAX_RULES;
@@ -678,7 +666,18 @@ let impLimT=null;function impLimit(){const w=$("#impLim"),t=importLimitNote($("#
   $("#sN").oninput=e=>{sp.n=+e.target.value;upd();};$("#sI").oninput=e=>{sp.sz=+e.target.value;upd();};$("#sC").oninput=e=>{sp.c=+e.target.value;upd();};$("#sL").oninput=e=>{sp.lv=+e.target.value;upd();};
   $("#qs").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b)addDrops(sp.c,{cls:b.dataset.q,n:sp.n,size:sp.sz,lvl:sp.lv});});
 })();
-$("#chkOrder").onclick=checkOrder;
+/* Rule check dialog (js/check-ui.js): conflicts found from the rules alone, Jump to rule, one-click fixes */
+function jumpToRule(id){
+  if(V.view!=="edit")setView("edit");
+  revealRule(id);S.cur=id;renderRows();renderEditor();
+  const row=document.querySelector('#rows .rc[data-rid="'+id+'"]');if(!row)return;
+  row.scrollIntoView({behavior:"smooth",block:"center"});
+  row.classList.remove("highlight-flash");void row.offsetWidth;row.classList.add("highlight-flash");setTimeout(()=>row.classList.remove("highlight-flash"),1800);
+}
+let chkUi=null;
+if(Vue){chkUi=mountCheckUi(Vue,{rules:()=>F.rules,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",describe:r=>mdDescribe(r),icon:n=>li(n),jump:jumpToRule,
+  apply:(rs,what)=>{F.rules.splice(0,F.rules.length,...rs);touch();toast(what+". "+COPY.undo);}},$("#chkHost"));}
+$("#chkOrder").onclick=()=>{if(chkUi)chkUi.open();else toast("The rule check needs the Vue library, which could not be loaded. Check your connection and reload the page.",true);};
 $("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#clear").onclick=()=>{S.items=[];renderDrops();};
 $("#auto").onclick=()=>{const b=$("#auto");if(timer){clearInterval(timer);timer=null;b.textContent="Auto-drop: off";b.setAttribute("aria-pressed","false");}else{timer=setInterval(()=>{if(!document.hidden&&V.view==="test")addDrops(1);},1100);b.textContent="Auto-drop: on";b.setAttribute("aria-pressed","true");}};
 $("#preset").innerHTML=`<option value="" disabled selected>Game presets…</option>`+PRESETS.map((p,i)=>[i,p.label]).sort(ALPHA).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");

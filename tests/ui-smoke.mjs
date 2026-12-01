@@ -607,10 +607,36 @@ async function runRules(mode){
   ok(errors.length===0,"no script errors: "+errors.join(" / "));
   await browser.close();
 }
+
+/* ---- rule check dialog: status, Jump to rule (scroll + gold flash), one-click fix, Escape and focus return ---- */
+async function runCheck(){
+  const {browser,page,errors}=await openPage("normal");
+  await page.click("[data-view=io]");await page.fill("#codeIn","BOFILTER:1,-1|1,0,2,0,0,4,0,0,0,255|1,1,2,0,0,1,0,0,0,255|1,0,4,0,0,2,0,0,0,255");await page.click("#load");await page.waitForTimeout(200);
+  if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(300);
+  await page.click("[data-view=edit]");await page.waitForTimeout(300);
+  await page.click("#chkOrder");await page.waitForTimeout(250);
+  ok(await page.isVisible(".chk-dlg"),"rule check: the dialog opens");
+  ok(/1 conflict found/.test(await page.textContent("#chkS")),"rule check: status names one conflict ("+(await page.textContent("#chkS"))+")");
+  ok(/Shadowed/i.test(await page.textContent(".chk-card"))&&/Rule #1 above catches every item/.test(await page.textContent(".chk-card")),"rule check: the shadowed rule and why");
+  const box=await page.$eval(".chk-dlg",e=>{const r=e.getBoundingClientRect();return{c:Math.abs((r.left+r.right)/2-innerWidth/2),w:r.width};});
+  ok(box.c<4,"rule check: the dialog is centred");
+  await page.click(".chk-card .btn:has-text('Jump to rule #2')");await page.waitForTimeout(250);
+  ok(!(await page.isVisible(".chk-dlg")),"rule check: Jump closes the dialog");
+  ok(await page.$$eval("#rows .rc",l=>l.length>1&&l[1].classList.contains("highlight-flash")&&l.filter(x=>x.classList.contains("highlight-flash")).length===1),"rule check: rule #2's row flashes gold");
+  await page.click("#chkOrder");await page.waitForTimeout(250);
+  await page.click(".chk-card .btn.gold");await page.waitForTimeout(300);
+  ok(/0 conflicts/.test(await page.textContent("#chkS")),"rule check: after Move above the filter is valid");
+  ok(await page.isVisible(".chk-none"),"rule check: the empty state is shown");
+  await page.keyboard.press("Escape");await page.waitForTimeout(200);
+  ok(!(await page.isVisible(".chk-dlg"))&&await page.evaluate(()=>document.activeElement&&document.activeElement.id)==="chkOrder","rule check: Escape closes and focus returns to the button");
+  eq((await page.$$eval("#rows .rc",r=>r.length)),3,"rule check: the fix keeps every rule");
+  ok(errors.length===0,"no script errors: "+errors.join(" | "));
+  await browser.close();
+}
 /* Passes run side by side (each in its own browser): most of the time is spent waiting, so this cuts the run time.
    Default 4 at a time (about 45 s instead of about 2 min 20 s one after another); OF_SMOKE_JOBS=1 runs them one after another. Each pass keeps its own label for the FAIL lines. */
 const PASSES=[["lucide",()=>run("lucide","on")],["no lucide (built-in icons)",()=>run("no lucide (built-in icons)","nolucide")],["lucide throws",()=>run("lucide throws","throwing")],
-  ["build link",runBuildz],["420px",runNarrow],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")]];
+  ["build link",runBuildz],["420px",runNarrow],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}]];
 const JOBS=Math.max(1,+process.env.OF_SMOKE_JOBS||4);
 try{
   const queue=PASSES.slice(),t0=Date.now();
