@@ -206,6 +206,9 @@ eq(DATA_BUILD.build,98,"data build is 98");eq(DATA_BUILD.apiChecked,100,"public 
 }
 /* ---- Easy Mode gems setting ---- */
 {
+  {const top=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Top-roll Idols");
+   ok(top({st:2,arch:{fire:1}}).length===1&&top({st:2,arch:{fire:1}})[0].quality===2&&top({st:2,arch:{fire:1}})[0].type===14,"Uber Strict adds one Top-roll Idols rule (type 14, Top roll)");
+   ok(top({st:0,arch:{fire:1}}).length===0&&top({st:2,idol:"none",arch:{fire:1}}).length===0,"no Top-roll Idols rule without Uber Strict or when Idols are hidden");}
   const off=easyGen(ezSane({arch:{fire:1}})),hide=easyGen(ezSane({gems:1,arch:{fire:1}})),sell=easyGen(ezSane({gems:2,arch:{fire:1}}));
   eq(ezSane({}).gems,0,"Easy Mode: gems default is untouched");eq(ezSane({gems:9}).gems,2,"Easy Mode: gems value is clamped");
   ok(!off.rules.some(r=>r.type===17),"Easy Mode default writes no Gems rule (old saves and codes do not change)");

@@ -121,6 +121,7 @@ function easyGen(s,pack,merge){
   if(s.hr)mk({type:33,rarity:3,action:0},"Hide Normal and Magic Dwarven Runes"); /* Sell does not work on Dwarven Runes (in game, 25.11.2026), so Hide; it costs Dwarven Carving material. A rune rule only catches runes, so its place does not matter */
   /* 2 Idols: Type 0 does not cover Idols, so they get their own rules. Picks come first, the hide of the other Idols after them. */
   if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.parts.forEach((p,i)=>mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col},"Idols: "+x.a.n+(x.parts.length>1?" "+(i+1)+"/"+x.parts.length:""),r=>msetList(r,"a",p))));
+  if(s.st===2&&s.idol!=="none")mk({type:14,rarity:0,quality:2,action:3,colour:4,sound:1},"Top-roll Idols"); /* Uber Strict: an Idol with a top-roll line gets the gold beam and Chime. Quality on Idols is not measured in game yet (idea from two Uber Strict streamers, 01.12.2026) */
   mk({type:14,rarity:0,action:s.hl?3:2,colour:5},"Show T1 Idols",r=>mset(r,"t","1")); /* T1 Idols stay shown before any Idol hide. The tier limit on Idol rules works in game (confirmed 28.11.2026). */
   if(s.idol==="none"){mk({type:14,action:0},"Idols");if(act.some(a=>!a.ids.length))notes.push("Idol-only picks do nothing while all Idols are hidden.");}
   else if(idolWhite)mk({type:14,action:0},"Other idols");
