@@ -1,5 +1,5 @@
 {
- "_doc": "Easy Mode groups. Edit here: k = id, n = label, el = 1 for element groups, col = column, ids = gear line ids, idol = Idol line ids. Lines match by their text, so a line also covers every line with the same text (variants such as _2h or ring_, and the same line on Idols). A line that several groups list (Increased Defences, all Attributes) is used once, under the first picked group. st = style-bound lines: a line tagged attack or spell only stays when that style is picked (or none is). excluded = lines that are deliberately in no group (on-kill, cooldown recovery, attribute requirements); they are dropped from every group even if someone adds them. Unknown ids are ignored with a console warning. Run node tests/run.mjs after changes.",
+ "_doc": "Easy Mode data, the one source for the Quick Filter. groups: k = id, n = label, el = 1 for element groups, col = column, ids = gear line ids, idol = Idol line ids. Lines match by their text, so a line also covers every line with the same text (variants such as _2h or ring_, and the same line on Idols). A line that several groups list (Increased Defences, all Attributes) is used once, under the first picked group. st = style-bound lines: a line tagged attack or spell only stays when that style is picked (or none is). excluded = lines that are deliberately in no group (on-kill, cooldown recovery, attribute requirements); they are dropped from every group even if someone adds them. Unknown ids are ignored with a console warning. Run node tests/run.mjs after changes. layout = the chip picker: sections (k, n) with rows (n = row label, chips = group ids in order); every group needs exactly one chip. more = chips that sit behind \"More\" (a picked one stays visible). presets = the strictness cards (id: name, short text, vals = the settings a preset sets). Ids must stay stable: saved filters and share links store them.",
  "groups": [
   {
    "k": "attack",
@@ -409,5 +409,17 @@
   "idol_life_kill_s",
   "cooldown_recovery",
   "req_reduce"
- ]
+ ],
+ "layout": [
+  {"k":"play","n":"Playstyle","rows":[{"n":"","chips":["attack","spell","minion","melee","slam","bow","trap","totem"]}]},
+  {"k":"dmg","n":"Damage","rows":[{"n":"Damage types","chips":["phys","fire","cold","light","pois","holy"]},{"n":"Ailments","chips":["bleed","ign","chaos"]}]},
+  {"k":"def","n":"Defences","rows":[{"n":"","chips":["life","armour","evasion","es","res"]}]},
+  {"k":"util","n":"Utility","rows":[{"n":"","chips":["aoe","chain","channel","orbit","curse","move","mana","leech"]}]}
+ ],
+ "more": ["slam","trap","totem","holy","bleed","ign","chaos","aoe","chain","channel","orbit"],
+ "presets": {
+  "leveling": {"name":"Leveling","short":"Shows basic gear, early bases, and progression items while leveling up.","vals":{"lv":1,"rl":0,"tk":2,"hl":1,"idol":"match","hn":0,"hm":0,"hs":0,"gems":0,"ga":1,"hr":0,"st":0}},
+  "endgame": {"name":"Endgame","short":"Hides low-tier items; highlights optimal endgame bases and essential affixes.","vals":{"lv":0,"rl":75,"tk":1,"hl":1,"idol":"match","hn":1,"hm":1,"hs":0,"gems":0,"ga":1,"hr":0,"st":1}},
+  "uber": {"name":"Uber Strict","short":"Hides almost everything except absolute best-in-slot bases and top tier rolls.","vals":{"lv":0,"rl":84,"tk":1,"hl":1,"idol":"match","hn":1,"hm":1,"hs":0,"gems":0,"ga":1,"hr":1,"st":2}}
+ }
 }

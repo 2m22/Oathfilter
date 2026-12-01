@@ -1,4 +1,4 @@
-import EZ_JSON from "../data/easy-mode-groups.json" with {type:"json"};
+import EZ_JSON from "../data/easy-mode.json" with {type:"json"};
 import {MAX_RULES,MAXL,DATA_BUILD,BUILD_RULES,LVSTEPS,EZ_TMAX,NAME_MAX} from "./config.js";
 import {fill,LIMITS,LIMIT_TEXTS,LIST_LIMITS} from "./texts.js";
 /* Oathfilter filter engine: game data, BOFILTER encode/decode, rule matching, drop simulation, presets and Easy Mode generation.
@@ -1373,16 +1373,16 @@ function rulesIssues(rules){
 }
 const EZ_KEY="oathfilter-easy";
 /* g: gear lines (type 0). Idol rules use the gear lines whose text also exists on Idols, plus the Idol-only lines in "idol". */
-/* The group lines live in data/easy-mode-groups.json (editable on GitHub). Ids the game data does not know are dropped with a console warning, so a typo cannot break the page. */
+/* Groups, chip layout, More chips and presets live in data/easy-mode.json (editable on GitHub). Ids the game data does not know are dropped with a console warning, so a typo cannot break the page. */
 const EZ_DATA=EZ_JSON;
 const EZ_KNOWN=new Set(DATA.lines.map(x=>x[1]));
 const EZ_EXCLUDED=EZ_DATA.excluded||[];
 const EZ_EXCL=new Set(EZ_EXCLUDED);
-const EZ_ARCH=EZ_DATA.groups.map(g=>{const ok=id=>(EZ_KNOWN.has(id)||/^idol_/.test(id))&&!EZ_EXCL.has(id);const bad=g.ids.concat(g.idol).filter(id=>!ok(id));if(bad.length&&typeof console!=="undefined")console.warn("easy-mode-groups.json: unknown or excluded line id(s) in "+g.k+": "+bad.join(", "));return{...g,ids:g.ids.filter(ok),idol:g.idol.filter(ok)};});
+const EZ_ARCH=EZ_DATA.groups.map(g=>{const ok=id=>(EZ_KNOWN.has(id)||/^idol_/.test(id))&&!EZ_EXCL.has(id);const bad=g.ids.concat(g.idol).filter(id=>!ok(id));if(bad.length&&typeof console!=="undefined")console.warn("easy-mode.json: unknown or excluded line id(s) in "+g.k+": "+bad.join(", "));return{...g,ids:g.ids.filter(ok),idol:g.idol.filter(ok)};});
 /* Style-bound element lines. A line tagged "spell" or "attack" only stays when that style is picked (or no style is picked). Everything else of a picked element stays. */
 const EZ_ST=EZ_DATA.st;
 const EZ_ATK=["attack","melee","slam","bow"];
-const EZ_GRP=[["Playstyle","play",[["",["attack","spell","minion","melee","slam","bow","trap","totem"]]]],["Damage","dmg",[["Damage types",["phys","fire","cold","light","pois","holy"]],["Ailments",["bleed","ign","chaos"]]]],["Defences","def",[["",["life","armour","evasion","es","res"]]]],["Utility","util",[["",["aoe","chain","channel","orbit","curse","move","mana","leech"]]]]]; /* every chip id stays; only the grouping changed */
+const EZ_GRP=EZ_DATA.layout.map(x=>[x.n,x.k,x.rows.map(r=>[r.n,r.chips])]); /* [section label, id, [[row label, chip ids]]], from layout in data/easy-mode.json */
 const EZ_RL=[["0","Any"]].concat(LVSTEPS.filter(v=>v<=84).map(v=>[String(v),String(v)])); /* Rupture Level = monster level = drop (item) level; it decides which affix tiers can drop */
 const EZ_KEEP=[["1","Best tier only"],["2","Best 2 tiers"],["3","Best 3 tiers"]]; /* how many of the tiers that can drop at that level a rule keeps */
 const EZ_LINEIDS=new Set(DATA.lines.map(x=>x[1]));
@@ -1564,11 +1564,8 @@ const ezLinked=()=>!!EZ.h&&EZ.h===ezHashF(F);
 /* ---- state label: preset name, "+ builds" chip, Custom ----
    A preset owns the hides, the tier limits, the level, the rule order and the Ashen block. The build buttons (arch) only add lines to keep, so they never change the label; they show as a "+ builds" chip.
    Changing anything the preset owns, or editing the filter outside Easy Mode, makes the state Custom. The presets are defined in EZ_PRESETS (id -> {name, short, vals}): Leveling, Endgame and Uber Strict. */
-const EZ_PRESETS={
-  leveling:{name:"Leveling",short:"Shows basic gear, early bases, and progression items while leveling up.",vals:{lv:1,rl:0,tk:2,hl:1,idol:"match",hn:0,hm:0,hs:0,gems:0,ga:1,hr:0,st:0}},
-  endgame:{name:"Endgame",short:"Hides low-tier items; highlights optimal endgame bases and essential affixes.",vals:{lv:0,rl:75,tk:1,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:1}},
-  uber:{name:"Uber Strict",short:"Hides almost everything except absolute best-in-slot bases and top tier rolls.",vals:{lv:0,rl:84,tk:1,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:1,st:2}}
-};
+/* Strictness presets, from presets in data/easy-mode.json. A fresh copy, so the data file object stays untouched. */
+const EZ_PRESETS=JSON.parse(JSON.stringify(EZ_DATA.presets));
 const EZ_PRE_IDS=Object.keys(EZ_PRESETS);
 const EZ_OWNED=["lv","rl","tk","hl","idol","hn","hm","hs","gems","ga","hr","st"];
 /* the state after choosing a preset: everything the preset owns is reset, the build picks stay */

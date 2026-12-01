@@ -216,7 +216,7 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 
 ## Deliberately excluded (4)
 
-These lines are in no group on purpose (`excluded` in data/easy-mode-groups.json).
+These lines are in no group on purpose (`excluded` in data/easy-mode.json).
 
 - X% increased Cooldown Recovery Rate
 - Gain X Life per Enemy Killed

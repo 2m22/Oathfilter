@@ -43,7 +43,7 @@ for(const [t,v] of [...g].sort((a,b)=>a[0].localeCompare(b[0]))){
 }
 const none=[...g].filter(([t,v])=>!v.some(r=>r.easy_mode.length)&&!v.some(r=>r.excluded)).map(([t])=>t);
 const exl=[...g].filter(([t,v])=>v.some(r=>r.excluded)).map(([t])=>t);
-md+="\n## Not in any group ("+none.length+")\n\n"+(none.map(t=>"- "+t).join("\n")||"- none")+"\n\n## Deliberately excluded ("+exl.length+")\n\nThese lines are in no group on purpose (`excluded` in data/easy-mode-groups.json).\n\n"+exl.map(t=>"- "+t).join("\n")+"\n";
+md+="\n## Not in any group ("+none.length+")\n\n"+(none.map(t=>"- "+t).join("\n")||"- none")+"\n\n## Deliberately excluded ("+exl.length+")\n\nThese lines are in no group on purpose (`excluded` in data/easy-mode.json).\n\n"+exl.map(t=>"- "+t).join("\n")+"\n";
 fs.writeFileSync(new URL("easy-mode-matrix.md",out),md);
 const idolNone=[...new Set(rows.filter(r=>r.idol&&!r.easy_mode.length&&!r.excluded).map(r=>r.text||r.id))];
 console.log(rows.length+" affixes, "+none.length+" gear lines without a group, "+exl.length+" excluded, "+idolNone.length+" idol lines without a group"+(idolNone.length?": "+idolNone.join("; "):""));

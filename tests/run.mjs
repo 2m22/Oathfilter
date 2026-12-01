@@ -396,15 +396,52 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(app.includes("ATTACK_LINE=")&&app.includes('class="qm"'),"picker shows a ? for the Attack Damage variants");
   ok(/quivers/.test(lw)&&/bow/.test(lw),"the hints mention bows and quivers"); }
 
-{ const fsx=await import("node:fs"),g=JSON.parse(fsx.readFileSync(new URL("../data/easy-mode-groups.json",import.meta.url),"utf8"));
-  const known=new Set(DATA.lines.map(x=>x[1]));
+/* ---- Easy Mode: data/easy-mode.json is the one source for groups, chip layout, More chips and presets ---- */
+{ const fsx=await import("node:fs"),g=JSON.parse(fsx.readFileSync(new URL("../data/easy-mode.json",import.meta.url),"utf8"));
+  const I=await import("../js/intro.js");
+  const known=new Set(DATA.lines.map(x=>x[1])),gk=g.groups.map(a=>a.k),excl=new Set(g.excluded);
+  ok(!fsx.existsSync(new URL("../data/easy-mode-groups.json",import.meta.url)),"Easy Mode: the old groups file is gone (one source of truth)");
+  ok(["groups","st","excluded","layout","more","presets"].every(k=>k in g),"Easy Mode data: groups, st, excluded, layout, more and presets are in one file");
   eq(g.groups.length,EZ_ARCH.length,"Easy Mode groups: none dropped on load");
   ok(g.groups.every(a=>a.k&&a.n&&Array.isArray(a.ids)&&Array.isArray(a.idol)),"Easy Mode groups: every group has k, n, ids, idol");
-  eq(new Set(g.groups.map(a=>a.k)).size,g.groups.length,"Easy Mode groups: keys are unique");
+  eq(new Set(gk).size,gk.length,"Easy Mode groups: keys are unique");
   ok(g.groups.every(a=>a.ids.every(id=>known.has(id))),"Easy Mode groups: every gear id exists in the game data");
-  ok(g.groups.every(a=>a.idol.every(id=>/^idol_/.test(id))),"Easy Mode groups: every Idol id starts with idol_");
+  ok(g.groups.every(a=>a.idol.every(id=>/^idol_/.test(id)&&id in LINEN)),"Easy Mode groups: every Idol id starts with idol_ and exists");
+  ok(g.groups.every(a=>a.ids.concat(a.idol).every(id=>!excl.has(id))),"Easy Mode groups: no group lists an excluded line");
+  ok(g.excluded.every(id=>known.has(id)||id in LINEN),"Easy Mode: every excluded id is a known line");
   ok(Object.keys(g.st).every(id=>known.has(id))&&Object.values(g.st).every(v=>v==="attack"||v==="spell"),"Easy Mode groups: style lines are known and attack or spell");
-  ok(EZ_GRP.flatMap(x=>x[2].flatMap(y=>y[1])).every(k=>g.groups.some(a=>a.k===k)),"Easy Mode groups: every group the picker shows exists"); }
+  /* chip layout */
+  const chips=g.layout.flatMap(x=>x.rows.flatMap(r=>r.chips));
+  ok(g.layout.every(x=>x.k&&x.n&&Array.isArray(x.rows)&&x.rows.every(r=>typeof r.n==="string"&&Array.isArray(r.chips)&&r.chips.length)),"Easy Mode layout: every section has k, n and rows of chips");
+  eq(new Set(g.layout.map(x=>x.k)).size,g.layout.length,"Easy Mode layout: section ids are unique");
+  eq(new Set(chips).size,chips.length,"Easy Mode layout: chip ids are unique");
+  ok(chips.every(k=>gk.includes(k)),"Easy Mode layout: every chip is a group");
+  eq(gk.filter(k=>!chips.includes(k)).join(),"","Easy Mode layout: no orphan group (every group has a chip)");
+  eq(JSON.stringify(EZ_GRP),JSON.stringify(g.layout.map(x=>[x.n,x.k,x.rows.map(r=>[r.n,r.chips])])),"EZ_GRP is derived from the layout");
+  ok(EZ_GRP.flatMap(x=>x[2].flatMap(y=>y[1])).every(k=>g.groups.some(a=>a.k===k)),"Easy Mode groups: every group the picker shows exists");
+  /* group ids the engine names in code (EZ_ATK, attack/spell style lines, res/bow in build picks, orbit save migration) */
+  ok(["attack","melee","slam","bow","spell","res","orbit"].every(k=>gk.includes(k)),"Easy Mode: every group id the engine uses by name exists");
+  /* More chips */
+  eq(new Set(g.more).size,g.more.length,"Easy Mode More: chip ids are unique");
+  ok(g.more.every(k=>chips.includes(k)),"Easy Mode More: every More chip is in the layout");
+  eq(JSON.stringify(I.EZ_MORE),JSON.stringify(g.more),"EZ_MORE (intro.js) is derived from the data file");
+  /* presets */
+  const pk=Object.keys(g.presets),own=Object.keys(ezSane({})).filter(k=>!["pre","arch","keep","bld"].includes(k)).sort().join();
+  eq(EZ_PRE_IDS.join(),pk.join(),"EZ_PRE_IDS follows the data file order");
+  eq(new Set(pk.map(k=>k.toLowerCase())).size,pk.length,"Easy Mode presets: ids are unique");
+  ok(pk.every(k=>g.presets[k].name&&g.presets[k].short),"Easy Mode presets: every preset has a name and a short text");
+  eq(new Set(pk.map(k=>g.presets[k].name)).size,pk.length,"Easy Mode presets: names are unique");
+  pk.forEach(k=>{const v=g.presets[k].vals,sv=ezSane(v);
+    eq(Object.keys(v).sort().join(),own,"preset "+k+": sets exactly the preset-owned settings");
+    ok(Object.keys(v).every(x=>sv[x]===v[x]),"preset "+k+": every value is valid (ezSane keeps it)");
+    eq(JSON.stringify(EZ_PRESETS[k]),JSON.stringify(g.presets[k]),"EZ_PRESETS."+k+" is derived from the data file");});
+  /* limits: every preset, with no picks, one pick each and all picks, stays in MAX_RULES / MAXL */
+  const all=Object.fromEntries(gk.map(k=>[k,1]));
+  pk.forEach(k=>[{},all].concat(gk.map(x=>({[x]:1}))).forEach(arch=>{
+    const r=easyGen(ezPreset(k,ezSane({arch}))).rules,lab=k+" with "+(Object.keys(arch).length===gk.length?"all picks":Object.keys(arch).join()||"no picks");
+    ok(r.length>0&&r.length<=MAX_RULES,"Easy Mode "+lab+": 1.."+MAX_RULES+" rules ("+r.length+")");
+    eq(rulesIssues(r).filter(x=>/^limit-/.test(x.code)).map(x=>x.code).join(),"","Easy Mode "+lab+": no list over MAXL");
+  })); }
 
 { const G=k=>EZ_ARCH.find(a=>a.k===k),txt=i=>LINEN_[i];
   const pick=ks=>easyGen(ezSane({arch:Object.fromEntries(ks.map(k=>[k,1]))})).rules.map(r=>mval(r,"a")||"").join("+").split("+");
@@ -965,7 +1002,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     for(const m of src.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"']+)["']/g)){
       const p=new URL(m[1],"http://x/js/"+f).pathname.slice(1);want.add(p);}
   });
-  ok(want.size>=10&&want.has("js/config.js")&&want.has("data/easy-mode-groups.json"),"the import scan finds the modules and the data file ("+want.size+")");
+  ok(want.size>=10&&want.has("js/config.js")&&want.has("data/easy-mode.json"),"the import scan finds the modules and the data file ("+want.size+")");
   want.forEach(p=>eq(im["./"+p],"./"+p+"?v=__BUILD__","import map: ./"+p+" -> ?v=__BUILD__"));
   Object.keys(im).filter(k=>k.startsWith("./")).forEach(k=>ok(want.has(k.slice(2)),"import map entry is still imported somewhere: "+k));
   ok(/<script type="module" src="js\/app\.js\?v=__BUILD__"><\/script>/.test(html),"the entry script carries ?v=__BUILD__");

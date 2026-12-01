@@ -3,7 +3,7 @@ export const HERO_KEY="oathfilter-hero";
 /* flag: what the user chose ("min" / "open"); without a choice, a saved filter means a returning visitor */
 export const heroState=(flag,hadFilter)=>flag==="min"||flag==="open"?flag:hadFilter?"min":"open";
 /* Build focus chips that sit behind "More" (a picked one stays visible) */
-export const EZ_MORE=["slam","trap","totem","holy","bleed","ign","chaos","aoe","chain","channel","orbit"];
+export const EZ_MORE=EZ_DATA.more.slice(); /* from more in data/easy-mode.json */
 
 const ENTRIES=[
   ["easy","sliders-horizontal","Quick Filter (Easy Mode)","A few clicks build a whole filter."],
@@ -11,6 +11,7 @@ const ENTRIES=[
   ["drop","image","Drop Test / Screenshot Check","See which rule catches an item."]
 ];
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
+import EZ_DATA from "../data/easy-mode.json" with {type:"json"};
 const TITLE="Broken Oath Loot Filter Builder";
 /* the value line, with the rule limit from config.js */
 export const heroValue=()=>fill(LIMIT_TEXTS.hero,LIMITS);
