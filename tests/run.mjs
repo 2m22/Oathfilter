@@ -953,6 +953,35 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(rulesIssues(w).some(x=>x.code==="rarity0"),"Salvage on any rarity gets the same warning as Hide and Sell");
 }
 
+/* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
+{ const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
+  const maps=[...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];
+  eq(maps.length,1,"index.html has exactly one import map");
+  let im={};try{im=JSON.parse(maps[0][1]).imports||{};}catch(e){ok(false,"the import map is valid JSON");}
+  /* every relative import in js/*.js, resolved to a path from the site root */
+  const want=new Set();
+  readdirSync(new URL("../js/",import.meta.url)).filter(f=>f.endsWith(".js")).forEach(f=>{
+    const src=rdf("js/"+f);
+    for(const m of src.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"']+)["']/g)){
+      const p=new URL(m[1],"http://x/js/"+f).pathname.slice(1);want.add(p);}
+  });
+  ok(want.size>=10&&want.has("js/config.js")&&want.has("data/easy-mode-groups.json"),"the import scan finds the modules and the data file ("+want.size+")");
+  want.forEach(p=>eq(im["./"+p],"./"+p+"?v=__BUILD__","import map: ./"+p+" -> ?v=__BUILD__"));
+  Object.keys(im).filter(k=>k.startsWith("./")).forEach(k=>ok(want.has(k.slice(2)),"import map entry is still imported somewhere: "+k));
+  ok(/<script type="module" src="js\/app\.js\?v=__BUILD__"><\/script>/.test(html),"the entry script carries ?v=__BUILD__");
+  ok(html.indexOf('type="importmap"')<html.indexOf('type="module"'),"the import map comes before the first module script");
+  /* the deploy stamps every __BUILD__, not only the first one on a line */
+  ok(/sed -i "s\/__BUILD__\/\$v\/g"/.test(yml),"the deploy replaces every __BUILD__ (sed /g)");
+  /* CDN versions are fixed, no open major tags */
+  const cdn=[...html.matchAll(/https:\/\/cdn\.jsdelivr\.net\/npm\/(@?[^"'@\s]+)@([^/"'\s]+)/g)].map(m=>[m[1],m[2]]);
+  ok(cdn.length>=4,"CDN libraries found: "+cdn.map(c=>c.join("@")).join(" "));
+  cdn.forEach(([n,v])=>ok(/^\d+\.\d+\.\d+$/.test(v),"CDN "+n+" is pinned to an exact version ("+v+")"));
+  ok(/^https:\/\/cdn\.jsdelivr\.net\/npm\/[^@]+@\d+\.\d+\.\d+\//.test(CFG.CDN.tesseract),"Tesseract (loaded on demand) is pinned too");
+  /* Sortable and Lucide do not block parsing; the module script still runs after them */
+  ["sortablejs","lucide"].forEach(n=>ok(new RegExp('<script defer src="https://cdn\\.jsdelivr\\.net/npm/'+n+'@').test(html),n+" loads with defer"));
+  ok(/<script>performance\.mark\("of:html"\)<\/script>/.test(html),"the page sets the first timing mark");
+}
+
 /* a saved imported build must not break the page start (ezLoad ran before BZ_TYPES existed) */
 {
   const had=globalThis.localStorage;

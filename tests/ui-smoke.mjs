@@ -437,6 +437,16 @@ try{
 /* ---- landing hero: open on the first visit, slim bar later; three one-click entries ---- */
 { pass="hero";
   const {browser,page,errors}=await openPage("normal");
+  /* cache busting and timing: every own module / data file loads once, through the import map (?v=), and the start-up marks exist */
+  { const res=await page.evaluate(()=>performance.getEntriesByType("resource").map(r=>r.name).filter(n=>/\/(js|data)\/[^/]+\.(js|json)(\?|$)/.test(n)));
+    const bare=res.filter(n=>!/\?v=/.test(n)),seen={};res.forEach(n=>{const k=n.split("?")[0];seen[k]=(seen[k]||0)+1;});
+    eq(bare.join(" "),"","every own module and data file is loaded with ?v=");
+    eq(Object.entries(seen).filter(([k,n])=>n>1).map(([k])=>k).join(" "),"","no module is loaded twice");
+    ok(Object.keys(seen).length>=11,"all own modules come through the import map ("+Object.keys(seen).length+")");
+    const t=await page.evaluate(()=>Object.fromEntries(["of:modules","of:init","of:boot"].map(n=>{const e=performance.getEntriesByName(n)[0];return[n,e?Math.round(e.duration):null];})));
+    ok(t["of:modules"]!==null&&t["of:init"]!==null&&t["of:boot"]!==null&&t["of:boot"]>=t["of:init"],"start-up is measured (of:modules / of:init / of:boot)");
+    console.log("  timing (local, CDN files from disk): modules "+t["of:modules"]+" ms, init "+t["of:init"]+" ms, boot "+t["of:boot"]+" ms");
+  }
   const open=()=>page.$eval("#hero",e=>e.dataset.state==="open");
   ok(await open()&&await page.isVisible("#hero .hcards"),"first visit: the hero is open");
   ok((await box(page,"#hero")).b<=(await box(page,"#nav")).t+1,"the hero sits above the tabs");

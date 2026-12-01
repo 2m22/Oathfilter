@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- first timing mark: app.js measures module load and start-up from here (performance entries "of:*") -->
+<script>performance.mark("of:html")</script>
 <title>Oathfilter: loot filter builder for Broken Oath</title>
 <meta name="description" content="Free loot filter builder and drop tester for Broken Oath. Build rules, test them on sample drops and copy the filter code into the game.">
 <link rel="canonical" href="https://2m22.github.io/Oathfilter/">
@@ -12,7 +14,7 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/theme.css">
 <!-- Tailwind CSS (Play CDN, v4 browser build). Only the utilities are generated: no preflight reset, so the existing component styles in css/theme.css are not touched. Tokens = the colours of the existing :root variables. -->
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
 <style type="text/tailwindcss">
 @theme {
   --spacing:.25rem;--breakpoint-sm:40rem;--breakpoint-md:48rem;--breakpoint-lg:64rem;--breakpoint-xl:80rem;
@@ -33,9 +35,11 @@
   :is(html,body,h1,h2,h3,h4,h5,h6,hr,abbr,b,strong,code,kbd,samp,pre,small,sub,sup,table,button,input,select,optgroup,textarea,a,img,svg,video,canvas,audio,iframe,embed,object,ol,ul,menu,p,blockquote,dl,dd,figure,fieldset,legend,summary,progress,dialog,label,option,span,div,li){all:revert-layer}
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lucide@1.77.0/dist/umd/lucide.min.js"></script>
-<script type="importmap">{"imports":{"vue":"https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js"}}</script>
+<!-- defer: they no longer block the page from being parsed; deferred scripts still run in this order before the module script below -->
+<script defer src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lucide@1.77.0/dist/umd/lucide.min.js"></script>
+<!-- one import map: Vue (fixed version) and every own module / data file with ?v=__BUILD__ (the deploy writes the build id, so a new release is never served from an old cache). tests/run.mjs checks that every relative import is listed here. -->
+<script type="importmap">{"imports":{"vue":"https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.esm-browser.prod.js","./js/config.js":"./js/config.js?v=__BUILD__","./js/texts.js":"./js/texts.js?v=__BUILD__","./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__","./js/modules.js":"./js/modules.js?v=__BUILD__","./js/i18n.js":"./js/i18n.js?v=__BUILD__","./js/intro.js":"./js/intro.js?v=__BUILD__","./js/ergo.js":"./js/ergo.js?v=__BUILD__","./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__","./js/module-ui.js":"./js/module-ui.js?v=__BUILD__","./data/easy-mode-groups.json":"./data/easy-mode-groups.json?v=__BUILD__"}}</script>
 </head>
 <body>
 <header class="site-header">
@@ -327,7 +331,7 @@
 <div class="upd" id="shr" hidden><div class="updbox shbox" role="alertdialog" aria-modal="true" aria-labelledby="shrT" aria-describedby="shrD"><div><b id="shrT"></b><span id="shrD"></span></div><div id="shrBody" style="width:100%"></div><div class="bt" id="shrBt"></div></div></div>
 <!-- the deploy workflow stamps the build id and the newest changelog heading into the two placeholders below -->
 <script>window.__OF={build:"__BUILD__",rel:"__REL__"};</script>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=__BUILD__"></script>
 <div id="mdHost"></div>
 <div id="cautionHost"></div>
 </body>

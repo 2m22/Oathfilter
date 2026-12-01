@@ -7,6 +7,8 @@ import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnap
 import {mountTestDrop} from "./testdrop-ui.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,redIdOf,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
+/* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
+try{performance.mark("of:app");performance.measure("of:modules","of:html","of:app");}catch(e){}
 /* limit numbers in the static page come from config.js: {maxRules} etc. are filled in before anything else reads or translates the page */
 fillPage(document.body);
 /* SortableJS instance for the rule list (null while the library is not loaded: the built-in pointer drag below then stays active) */
@@ -1905,6 +1907,7 @@ async function setLang(code,quiet){
     if(k==="easy"){ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}else bzAsk();
   }});
   fullRender();setView("edit");
+  try{performance.mark("of:ready");performance.measure("of:init","of:app","of:ready");performance.measure("of:boot","of:html","of:ready");}catch(e){}
   if(initWarn)toast(initWarn,true);
   setTimeout(shOpenFromHash,0);
 })();
