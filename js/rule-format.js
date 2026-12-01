@@ -23,9 +23,9 @@ const T={
  type:[[0,"Any gear"],[1,"Weapons"],[2,"Armour"],[3,"Jewellery"],[4,"Rune bases"],[5,"Helms"],[6,"Body armour"],[7,"Gloves"],[8,"Boots"],[9,"Shields, foci & quivers"],[10,"Rings"],[11,"Amulets"],[12,"Belts"],[13,"Core-touched"],[14,"Idols"],[15,"4+ sockets"],[16,"Truesworn"],[17,"Gems"],[18,"Bows"],[19,"Claws"],[20,"Daggers"],[21,"Dual blades"],[22,"Fist weapons"],[23,"2H swords"],[24,"2H axes"],[25,"2H maces"],[26,"Mace and shield"],[27,"1H axes"],[28,"1H maces"],[29,"1H swords"],[30,"Scythes"],[31,"Staves"],[32,"Wands"],[33,"Dwarven Runes"],[34,"Quivers"]],
  rarity:[[0,"Any rarity"],[1,"Normal"],[2,"Magic"],[3,"Normal and magic"],[4,"Rare"],[5,"Rare and unique"]],
  level:[[0,"Any level"],[1,"Below 20"],[2,"Below 40"],[3,"Below 60"],[4,"Below 75"],[5,"60 and up"],[6,"75 and up"],[7,"82 and up"]],
- line:[[0,"Any line"],[1,"Life"],[2,"Resistance"],[3,"Minion"],[4,"Move speed"],[5,"+Skill levels"],[6,"Spell"],[7,"Critical"],[8,"Attack speed"],[9,"Cast speed"],[10,"Mana"],[11,"Fire damage"],[12,"Cold damage"],[13,"Lightning damage"],[14,"Physical damage"],[15,"Poison and ignite"],[16,"Fire res"],[17,"Cold res"],[18,"Lightning res"],[19,"Poison res"],[20,"Attributes"],[21,"Defence"],[22,"Leech and recovery"],[23,"Area"],[24,"Bleed and DoT"],[25,"Curses"],[26,"Cooldown recovery"],[27,"Vow effect"]] /* 27 = Vow effect: confirmed in game (import of ...1,0,1,0,27,0,... shows "Vow effect" in HAS A LINE, 22.11.2026) */,
+ line:[[0,"Any affix"],[1,"Life"],[2,"Resistance"],[3,"Minion"],[4,"Move speed"],[5,"+Skill levels"],[6,"Spell"],[7,"Critical"],[8,"Attack speed"],[9,"Cast speed"],[10,"Mana"],[11,"Fire damage"],[12,"Cold damage"],[13,"Lightning damage"],[14,"Physical damage"],[15,"Poison and ignite"],[16,"Fire res"],[17,"Cold res"],[18,"Lightning res"],[19,"Poison res"],[20,"Attributes"],[21,"Defence"],[22,"Leech and recovery"],[23,"Area"],[24,"Bleed and DoT"],[25,"Curses"],[26,"Cooldown recovery"],[27,"Vow effect"]] /* 27 = Vow effect: confirmed in game (import of ...1,0,1,0,27,0,... shows "Vow effect" in HAS A LINE, 22.11.2026) */,
  quality:[[0,"Any roll"],[1,"Good roll"],[2,"Top roll"]],
- count:[[0,"1+ lines"],[1,"2+ lines"],[2,"3+ lines"]],
+ count:[[0,"1+ affixes"],[1,"2+ affixes"],[2,"3+ affixes"]],
  action:[[0,"Hide"],[1,"Show"],[2,"Highlight"],[3,"Highlight + beam"],[4,"Sell"],[5,"Salvage"]],
  sound:[[255,"Auto (game default)"],[0,"Silent"],[1,"Chime"],[2,"Soft"],[3,"Jewel"],[4,"Wind"]]
 };
@@ -92,8 +92,8 @@ function decode(text){
   const noAn=[];f.rules.forEach((r,i)=>{if(mval(r,"an")&&!mlist(r,"a").length)noAn.push(i+1);});
   const clash=[];f.rules.forEach((r,i)=>{if((mval(r,"nb")==="1"||mval(r,"nr")==="1")&&(mval(r,"all")==="1"||mval(r,"an")))clash.push(i+1);});
   if(wide.length)notes.push("Rule "+wide.slice(0,6).join(", ")+(wide.length>6?" …":"")+" goes over a list limit ("+fill(LIST_LIMITS,LIMITS)+"). The Editor keeps to these limits, so check how the game reads the extra entries.");
-  if(noAn.length)notes.push("Rule "+noAn.slice(0,6).join(", ")+" has Any N but no named lines. Any N only works with named lines, so the game may ignore it.");
-  if(clash.length)notes.push("Rule "+clash.slice(0,6).join(", ")+" combines a \"none of these\" bases or reds list with All or Any N of the lines. The game does not allow that.");
+  if(noAn.length)notes.push("Rule "+noAn.slice(0,6).join(", ")+" has Any N but no named affixes. Any N only works with named affixes, so the game may ignore it.");
+  if(clash.length)notes.push("Rule "+clash.slice(0,6).join(", ")+" combines a \"none of these\" bases or reds list with All or Any N of the affixes. The game does not allow that.");
   if(f.rules.some(r=>r.extra.length||hasRaw(r)))notes.push("Some rules carry fields this page does not know. They are kept as they are.");
   const warn=[];if(f.rules.length>MAX_RULES)warn.push("Your saved filter has "+f.rules.length+" rules. "+COPY.limit);
   if(wide.length)warn.push("A saved rule goes over a list limit ("+fill(LIST_LIMITS,LIMITS)+").");if(bad)warn.push("A saved rule had unreadable fields and was filled with defaults.");

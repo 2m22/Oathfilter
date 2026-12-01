@@ -44,7 +44,7 @@ function rulesIssues(rules){
   rules.forEach((r,i)=>{
     if(ruleClash(r))out.push({i,level:"error",code:"clash",text:"Rule "+(i+1)+": none of these (nb / nr) cannot be combined with All of them or Any N."});
     LIST_LIMIT_KEYS.forEach(k=>{const n=mlist(r,k).length;if(n>MAXL[k])out.push({i,level:"error",code:"limit-"+k,key:k,n,max:MAXL[k],text:fill(LIMIT_TEXTS.issue[k],{n:i+1,m:n,...LIMITS})});});
-    if(anOnBasesOrReds(r))out.push({i,level:"error",code:"an-list",text:"Rule "+(i+1)+": Any N works on named lines only, not on bases or reds."});
+    if(anOnBasesOrReds(r))out.push({i,level:"error",code:"an-list",text:"Rule "+(i+1)+": Any N works on named affixes only, not on bases or reds."});
     if(r.on!==0&&r.action===4&&r.type===33)out.push({i,level:"error",code:"sell-33",text:"Rule "+(i+1)+": Sell does not work on Normal or Magic Dwarven Runes (in game, 25.11.2026). Use Hide for them."});
     if(r.on!==0&&r.action===4&&r.type===17)out.push({i,level:"warn",code:"sell-17",text:"Rule "+(i+1)+": this Sell rule sells gems, also the ones you could still use."});
     if(r.on!==0&&(r.action===0||r.action===4||r.action===5)&&r.rarity===0&&![14,17,33].includes(r.type)&&!(r.m&&r.m.length))out.push({i,level:"warn",code:"rarity0",text:"Rule "+(i+1)+": "+(r.action===4?"Sell":"Hide")+" with Any rarity also catches Rare gear."});

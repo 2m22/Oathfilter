@@ -713,6 +713,7 @@ body.dragging #rows .edwrap{display:none}
 .afacts dd{margin:4px 0 0;font-size:.875rem;line-height:1.5;color:var(--text-main)}.afacts a{color:var(--accent-gold)}
 .areal{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
 .areal>.coltitle{grid-column:1/-1;margin:0}
+.gpanel .areal{margin-top:14px}
 .astat h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:.875rem;color:var(--text-main)}
 .abadge{padding:2px 9px;border-radius:999px;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .abadge.ok{background:var(--show-bg);color:var(--show-fg)}.abadge.data{background:var(--hl-bg);color:var(--hl-fg)}

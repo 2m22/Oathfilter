@@ -180,7 +180,7 @@ eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(def
   mset(r,"a","life+fire_res+cast_speed+mana");mset(r,"an","4");fixAn(r);eq(mval(r,"an"),"3","an is kept below the number of lines");
   const it={id:"x",name:"t",kind:"helm",sub:"",rar:"R",lvl:80,def:1,baseId:"bow_1",redId:"",sock:0,grade:1,req:60,mods:[]};
   ok(matches(decode("BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:b=bow_1;an=2").filter.rules[0],it),"an without named lines does not change a base rule");
-  ok(decode("BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:b=bow_1;an=2").notes.some(x=>x.includes("Any N but no named lines")),"an without named lines is noted on import");
+  ok(decode("BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:b=bow_1;an=2").notes.some(x=>x.includes("Any N but no named affixes")),"an without named affixes is noted on import");
 }
 /* ---- key order: only pairs seen in game exports are fixed; the rest stays free and import keeps any order ---- */
 {
@@ -950,7 +950,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
       ok(all.length<=MAX_RULES,"build "+f+" "+md+" with every pill: "+all.length+" rules");}}
   /* a build without rolled lines (the simulator exports bases only): its Rare bases are highlighted from item level 82, nothing else changes */
   { const bo=JSON.parse(readFileSync(new URL("./fixtures/builds/8-bases-only.json",import.meta.url))),q=bzParse(bo);
-    ok(q.bld&&!q.bld.g.length&&q.bld.b.length===8&&q.notes.some(x=>/no rolled lines/.test(x)),"bases-only build: kept with its bases and a note");
+    ok(q.bld&&!q.bld.g.length&&q.bld.b.length===8&&q.notes.some(x=>/no rolled affixes/.test(x)),"bases-only build: kept with its bases and a note");
     for(const md of ["leveling","endgame","uber"]){const rs=bzEzRules(q.bld,ezPreset(md,{arch:{},bld:q.bld})).rules,g=easyGen(ezPreset(md,{arch:{},bld:q.bld}));
       ok(rs.length&&rs.every(x=>x.level===7&&x.rarity===4&&x.action===3&&mlist(x,"b").length&&!mlist(x,"a").length)&&mlist(rs.find(x=>x.type===10),"b").includes("gm_mainspring_ring"),"bases-only build "+md+": Rare bases 82+ highlighted");
       ok(g.mode==="black"&&!g.rules.some(x=>/^Everything else/.test(x.name)),"bases-only build "+md+": no whitelist, only the preset hides");}
@@ -1027,13 +1027,18 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(g.data.lines.every(x=>x[1] in C.LINEN),"game.json: every picker line has a text");
   /* filter-engine.js holds no game data of its own and passes the catalog on unchanged */
   /* the engine modules (filter-engine.js re-exports them) hold no game data of their own */
-  const ENG=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-gen","easy-state","build-import"];
+  const ENG=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"];
   ENG.forEach(m=>{const t=readFileSync(new URL("../js/"+m+".js",import.meta.url),"utf8");ok(!/const (DATA|AFF|UNIQUES|BASES|CHASE|PRIMAL_IDS)\s*=|_SRC\s*=\s*`|\|Projectiles\.Flat/.test(t)&&t.length<40000,m+".js has no embedded game data ("+t.length+" bytes)");});
   /* filter-engine.js is only the barrel: re-exports and the one EZ start-up call */
   const barrel=readFileSync(new URL("../js/filter-engine.js",import.meta.url),"utf8").replace(/\/\*[^]*?\*\//g,"");
   ok(barrel.split("\n").filter(l=>l.trim()).every(l=>/^(export \{[^}]+\} from "\.\/[a-z-]+\.js";|import \{initEz\} from "\.\/easy-state\.js";|initEz\(\);)$/.test(l.trim())),"filter-engine.js only re-exports the engine modules");
   ok(ENG.slice(1).every(m=>barrel.includes("\"./"+m+".js\"")),"filter-engine.js re-exports every engine module");
   ok(E.EZ&&E.EZ.s&&E.EZ.m,"EZ (Easy Mode state) is loaded once the engine is loaded");
+  /* no import cycles between the engine modules (easy-gen and build-import used to import each other) */
+  const IMP={};ENG.slice(1).forEach(m=>{IMP[m]=[...readFileSync(new URL("../js/"+m+".js",import.meta.url),"utf8").matchAll(/^import [^\n]*from "\.\/([a-z-]+)\.js"/gm)].map(x=>x[1]).filter(x=>ENG.includes(x));});
+  const cyc=[];const walk=(m,path)=>{if(path.includes(m)){cyc.push(path.concat(m).join(" -> "));return;}(IMP[m]||[]).forEach(n=>walk(n,path.concat(m)));};Object.keys(IMP).forEach(m=>walk(m,[]));
+  eq(cyc.slice(0,3).join(" | "),"","engine modules import each other in one direction only (no cycle)");
+  ok(!IMP["easy-gen"].includes("build-import")&&!IMP["build-import"].includes("easy-gen")||!IMP["easy-gen"].includes("build-import"),"easy-gen.js does not import build-import.js");
   ["DATA","BASES","BASE_BY_ID","UNIQUES","REDN","AFF","TIERW","IDOL","CHASE","PRIMAL","PRIMAL_IDS","GA","GA_GM","GA_ASH","GA_IDS","LINEN","VARIANTS","SPECIAL","CATKEYS","redIdOf","idolLineId"].forEach(k=>ok(E[k]!==undefined&&E[k]===C[k],"filter-engine.js re-exports "+k+" from catalog.js"));
   eq(E.redIdOf("Kingbreaker (Primal)"),"kingbreaker_primal","redIdOf still reads old names (share data, module texts)"); }
 /* ---- screenshot reader, text side (js/drop-check.js): loads without a page, reads tooltip text, checks it against the rules ---- */
@@ -1067,6 +1072,15 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const fr3=fsx.readFileSync(px.join(tmp,"fr.json"),"utf8");threw=false;try{T.applyTranslations({fr:{"Zz test {n}":"Zz nouvel essai {n}"},de:{"Zz test {n}":"kaputt"}},tmp);}catch(e){threw=true;}
   ok(threw&&fsx.readFileSync(px.join(tmp,"fr.json"),"utf8")===fr3,"apply writes nothing when one language fails");
   fsx.rmSync(tmp,{recursive:true}); }
+/* ---- 7A: wording, Guide, module names, sound paths ---- */
+{ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8"),app=readFileSync(new URL("../js/app.js",import.meta.url),"utf8"),M=await import("../js/modules.js"),RF=await import("../js/rule-format.js");
+  eq(RF.T.line[0][1],"Any affix","the affix group list starts with Any affix");eq(RF.T.count.map(x=>x[1]).join("|"),"1+ affixes|2+ affixes|3+ affixes","Affixes needed options say affixes");
+  ok(/>Affix group</.test(app)&&!/>Line group</.test(app),"the editor field is called Affix group");
+  ok(M.BUILTIN.every(b=>!/patch\s*\d/i.test(b.name+" "+(b.tags||[]).join(" ")+" "+b.desc)&&M.builtinRules(b).rules.every(r=>!/patch\s*\d/i.test(r.name||""))),"built-in modules carry no patch number in names, tags, texts or rule names");
+  ok(/id="g-real"/.test(html)&&/Good roll/.test(html.slice(html.indexOf('id="g-real"')))&&!/id="h-rg"/.test(html),"Real vs. guessed and the roll quality table are in the Guide, not in About");
+  ok(/roll:\["Roll quality"/.test(app)&&/segRow\("quality",r,"Roll quality","roll"\)/.test(app),"Roll quality has a ? help in the editor");
+  ok(/new URL\("assets\/sounds\/"/.test(app)&&/document\.baseURI/.test(app)&&!/new Audio\("assets\/sounds/.test(app),"sound files resolve against the page (GitHub Pages sub-paths)");
+  ok(/NotAllowedError/.test(app),"blocked autoplay gets its own message"); }
 /* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
 { const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
   const maps=[...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];
@@ -1109,7 +1123,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 
 /* page texts, colours and SEO tags */
 { const rd=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
-  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js"),yml=rd(".github/workflows/pages.yml");
+  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js"),yml=rd(".github/workflows/pages.yml");
   const sellTexts=[html,app,mui,eng.split("\n").filter(l=>/^\s*sell:/.test(l)).join("\n")].join("\n");
   ok(!/\(unconfirmed\)|Sell behaviour is not confirmed|exact behaviour is not confirmed|known only for gems|How the Sell action behaves/i.test(sellTexts),"no outdated Sell 'unconfirmed' text");
   ok(/Dwarven Runes give no gold/.test(eng)&&/Dwarven Runes give no gold/.test(app)&&/Dwarven Runes give no gold/.test(mui)&&/Dwarven Runes give no gold/.test(html),"Sell texts say that Dwarven Runes give no gold");
@@ -1142,8 +1156,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(I.EZ_MORE.join(),"slam,trap,totem,holy,bleed,ign,chaos,aoe,chain,channel,orbit","extra focus chips");
   eq(keys.length-I.EZ_MORE.length,19,"all other chips are core chips");
   const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
-  eq((html.match(/data-gtab="/g)||[]).length,5,"the Guide has five topic tabs");
-  eq((html.match(/data-gpanel="/g)||[]).length,5,"one panel per Guide tab");
+  eq((html.match(/data-gtab="/g)||[]).length,6,"the Guide has six topic tabs (Real vs. guessed included)");
+  eq((html.match(/data-gpanel="/g)||[]).length,6,"one panel per Guide tab");
   ["Verified","From data","Assumed","Unchecked"].forEach(b=>ok(html.includes(">"+b+"</span>"),"About has the status badge "+b));
   const de=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3;
   I.HERO_KEYS.forEach(k=>ok(!!de[k],"German translates: "+k));
@@ -1198,7 +1212,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq([r.i,r.v].join(","),"-1,1","no match: shown as normal");
   eq(r.near[0].i,1,"closest rule first");
   eq(r.near[0].misses.join(","),"item type","it names the failing condition");
-  eq(r.near.find(x=>x.i===2).misses.join(","),"item level,named lines","all failing conditions of a rule");
+  eq(r.near.find(x=>x.i===2).misses.join(","),"item level,named affixes","all failing conditions of a rule");
   { const u=E.testDrop([newRule({action:0})],E.testItem({base:ring.id,rar:"U",lvl:60}));
     eq([u.i,u.v,u.guard].join(","),"0,1,true","a unique is never hidden"); }
   /* the explanation never disagrees with the engine */

@@ -28,22 +28,22 @@ export function mountTestDrop(host,{esc,li,onShow}){
     const avail=linesForBase(st.base).sort((a,b)=>a.label.localeCompare(b.label));
     st.lines=st.lines.filter(l=>avail.some(a=>a.id===l.id)).slice(0,maxLines());
     const rows=st.lines.map((l,n)=>{const a=avail.find(x=>x.id===l.id);if(l.tier>a.tiers)l.tier=a.tiers;
-      return `<div class="tdline"><div class="selwrap tdl"><select data-tdline="${n}" aria-label="Line ${n+1}">${avail.map(x=>opt(x.id,x.label+" ("+(x.pre===1?"prefix":"suffix")+")",l.id)).join("")}</select></div><div class="selwrap tdt"><select data-tdtier="${n}" aria-label="Tier of line ${n+1}">${Array.from({length:a.tiers},(_,k)=>opt(k+1,"T"+(k+1),l.tier)).join("")}</select></div><button type="button" class="btn tdx" data-tddel="${n}" aria-label="Remove line ${n+1}">${li("x")}</button></div>`;}).join("");
+      return `<div class="tdline"><div class="selwrap tdl"><select data-tdline="${n}" aria-label="Affix ${n+1}">${avail.map(x=>opt(x.id,x.label+" ("+(x.pre===1?"prefix":"suffix")+")",l.id)).join("")}</select></div><div class="selwrap tdt"><select data-tdtier="${n}" aria-label="Tier of affix ${n+1}">${Array.from({length:a.tiers},(_,k)=>opt(k+1,"T"+(k+1),l.tier)).join("")}</select></div><button type="button" class="btn tdx" data-tddel="${n}" aria-label="Remove affix ${n+1}">${li("x")}</button></div>`;}).join("");
     const chk=(k,t)=>`<label class="tdchk"><input type="checkbox" data-td="${k}" ${st[k]?"checked":""}> ${t}</label>`;
     return `<div class="tdgrid">${field("td-cat","Item type",select("td-cat","cat",order.map(k=>opt(k,labelOf(k),st.cat)).join("")))}
       ${field("td-base","Base",select("td-base","base",cats.get(st.cat).map(b=>opt(b.id,BASED[b.id]||b.name,st.base)).join("")))}
       ${field("td-rar","Rarity",select("td-rar","rar",rars.map(r=>opt(r[0],r[1],st.rar)).join("")))}
       ${field("td-lvl","Item level",`<input id="td-lvl" class="field" type="number" min="1" max="100" data-td="lvl" value="${st.lvl}">`)}</div>
       ${st.rar==="U"?`<div class="tdgrid">${field("td-red","Unique",select("td-red","red",reds.map(r=>opt(r.id,REDD[r.id]||r.name,st.red)).join("")))}</div>`:""}
-      ${maxLines()?`<div class="tdlines"><span class="lab">Affix lines</span>${rows}<button type="button" class="btn" data-tdadd="1" ${st.lines.length>=maxLines()?"disabled":""}>${li("plus")}Add line</button></div>`:""}
+      ${maxLines()?`<div class="tdlines"><span class="lab">Affixes</span>${rows}<button type="button" class="btn" data-tdadd="1" ${st.lines.length>=maxLines()?"disabled":""}>${li("plus")}Add affix</button></div>`:""}
       <div class="tdflags">${chk("core","Core-touched")}${chk("truesworn","Truesworn")}${st.rar==="N"?chk("runebase","Rune base"):""}<label class="tdchk">Sockets <select data-td="sockets">${[0,1,2,3,4,5,6].map(v=>opt(v,String(v),st.sockets)).join("")}</select></label></div>`;
   }
   const ruleName=i=>{const n=(F.rules[i].name||"").trim();return "Rule #"+(i+1)+(n?" “"+n+"”":"");};
   function warnings(it){
     const w=[],avail=linesForBase(st.base);
     const pre=it.mods.filter(m=>m.pre===1).length,suf=it.mods.length-pre,cap=st.rar==="M"?1:3;
-    if(pre>cap||suf>cap)w.push("This item cannot drop like this: at most "+cap+" prefix and "+cap+" suffix lines.");
-    if(new Set(it.mods.map(m=>m.group)).size<it.mods.length)w.push("This item cannot drop like this: the same line group is picked twice.");
+    if(pre>cap||suf>cap)w.push("This item cannot drop like this: at most "+cap+" prefix and "+cap+" suffix affixes.");
+    if(new Set(it.mods.map(m=>m.group)).size<it.mods.length)w.push("This item cannot drop like this: the same affix group is picked twice.");
     it.mods.forEach(m=>{const a=avail.find(x=>x.id===m.id),min=a&&a.minLevel(m.tier);if(min>it.lvl)w.push(m.lineLabel+" T"+m.tier+" needs item level "+min+".");});
     return w;
   }

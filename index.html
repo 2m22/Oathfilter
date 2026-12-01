@@ -39,7 +39,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lucide@1.77.0/dist/umd/lucide.min.js"></script>
 <!-- one import map: Vue (fixed version) and every own module / data file with ?v=__BUILD__ (the deploy writes the build id, so a new release is never served from an old cache). tests/run.mjs checks that every relative import is listed here. -->
-<script type="importmap">{"imports":{"vue":"https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.esm-browser.prod.js","./js/config.js":"./js/config.js?v=__BUILD__","./js/texts.js":"./js/texts.js?v=__BUILD__","./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__","./js/modules.js":"./js/modules.js?v=__BUILD__","./js/i18n.js":"./js/i18n.js?v=__BUILD__","./js/intro.js":"./js/intro.js?v=__BUILD__","./js/ergo.js":"./js/ergo.js?v=__BUILD__","./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__","./js/module-ui.js":"./js/module-ui.js?v=__BUILD__","./data/easy-mode.json":"./data/easy-mode.json?v=__BUILD__","./js/catalog.js":"./js/catalog.js?v=__BUILD__","./js/drop-check.js":"./js/drop-check.js?v=__BUILD__","./js/display-lang.js":"./js/display-lang.js?v=__BUILD__","./js/rule-format.js":"./js/rule-format.js?v=__BUILD__","./js/rule-match.js":"./js/rule-match.js?v=__BUILD__","./js/rule-eval.js":"./js/rule-eval.js?v=__BUILD__","./js/drop-sim.js":"./js/drop-sim.js?v=__BUILD__","./js/presets.js":"./js/presets.js?v=__BUILD__","./js/easy-gen.js":"./js/easy-gen.js?v=__BUILD__","./js/easy-state.js":"./js/easy-state.js?v=__BUILD__","./js/build-import.js":"./js/build-import.js?v=__BUILD__","./data/game.json":"./data/game.json?v=__BUILD__"}}</script>
+<script type="importmap">{"imports":{"vue":"https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.esm-browser.prod.js","./js/config.js":"./js/config.js?v=__BUILD__","./js/texts.js":"./js/texts.js?v=__BUILD__","./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__","./js/modules.js":"./js/modules.js?v=__BUILD__","./js/i18n.js":"./js/i18n.js?v=__BUILD__","./js/intro.js":"./js/intro.js?v=__BUILD__","./js/ergo.js":"./js/ergo.js?v=__BUILD__","./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__","./js/module-ui.js":"./js/module-ui.js?v=__BUILD__","./data/easy-mode.json":"./data/easy-mode.json?v=__BUILD__","./js/catalog.js":"./js/catalog.js?v=__BUILD__","./js/drop-check.js":"./js/drop-check.js?v=__BUILD__","./js/display-lang.js":"./js/display-lang.js?v=__BUILD__","./js/rule-format.js":"./js/rule-format.js?v=__BUILD__","./js/rule-match.js":"./js/rule-match.js?v=__BUILD__","./js/rule-eval.js":"./js/rule-eval.js?v=__BUILD__","./js/drop-sim.js":"./js/drop-sim.js?v=__BUILD__","./js/presets.js":"./js/presets.js?v=__BUILD__","./js/easy-core.js":"./js/easy-core.js?v=__BUILD__","./js/easy-gen.js":"./js/easy-gen.js?v=__BUILD__","./js/easy-state.js":"./js/easy-state.js?v=__BUILD__","./js/build-import.js":"./js/build-import.js?v=__BUILD__","./data/game.json":"./data/game.json?v=__BUILD__"}}</script>
 </head>
 <body>
 <header class="site-header">
@@ -57,7 +57,7 @@
       <div class="brand-text"><h1 class="brand-title">OATHFILTER</h1><span class="brand-sub">Loot filter builder</span></div>
     </div>
     <div class="header-right">
-      <label class="langsel" title="Language of the page and of game texts (affix lines, item bases, unique names). Long help and guide texts stay English. The filter code and shared filters are always English."><span id="langLbl">Language</span><select id="langSel" aria-label="Language"></select></label>
+      <label class="langsel" title="Language of the page and of game texts (affixes, item bases, unique names). Long help and guide texts stay English. The filter code and shared filters are always English."><span id="langLbl">Language</span><select id="langSel" aria-label="Language"></select></label>
       <div id="cap" class="count"></div>
     </div>
   </div>
@@ -105,7 +105,7 @@
       <button type="button" class="btn" data-q="white">White</button><button type="button" class="btn" data-q="magicgood">Magic good</button><button type="button" class="btn" data-q="magicbad">Magic bad</button>
       <button type="button" class="btn gold" data-q="rarevaluable" id="qVal">Rare valuable 3×T1</button><button type="button" class="btn" data-q="raredecent">Rare decent</button><button type="button" class="btn" data-q="rarebad">Rare bad</button><button type="button" class="btn" data-q="raremid">Rare mid</button>
       <button type="button" class="btn" data-q="unique">Unique / Red</button><button type="button" class="btn" data-q="idol" id="qIdol">Idol size 1</button></div>
-      <div class="qsr"><label for="sN">Lines at T1<input id="sN" type="range" min="1" max="6" value="3"><output id="oN" aria-live="polite">3</output></label>
+      <div class="qsr"><label for="sN">Affixes at T1<input id="sN" type="range" min="1" max="6" value="3"><output id="oN" aria-live="polite">3</output></label>
       <label for="sI">Idol size<input id="sI" type="range" min="1" max="4" value="1"><output id="oI" aria-live="polite">1</output></label>
       <label for="sL">Item level<input id="sL" type="range" min="0" max="90" value="0"><output id="oL" aria-live="polite">auto</output></label>
       <label for="sC">Per click<input id="sC" type="range" min="1" max="25" value="1"><output id="oC" aria-live="polite">1</output></label></div></div>
@@ -154,6 +154,7 @@
   <button type="button" role="tab" id="gt-order" aria-controls="g-order" aria-selected="false" data-gtab="order">Rule order &amp; {maxRules}-rule limit</button>
   <button type="button" role="tab" id="gt-more" aria-controls="g-more" aria-selected="false" data-gtab="more">Conditions &amp; MORE</button>
   <button type="button" role="tab" id="gt-drop" aria-controls="g-drop" aria-selected="false" data-gtab="drop">Drop Test &amp; screenshot OCR</button>
+  <button type="button" role="tab" id="gt-real" aria-controls="g-real" aria-selected="false" data-gtab="real">Real vs. guessed</button>
   <button type="button" role="tab" id="gt-keys" aria-controls="g-keys" aria-selected="false" data-gtab="keys">Shortcuts</button>
  </div>
  <div class="gpanel" role="tabpanel" id="g-start" aria-labelledby="gt-start" data-gpanel="start" tabindex="0">
@@ -168,7 +169,7 @@
     <ul class="pl">
      <li><b>Filter strictness.</b> Leveling keeps basic gear and early bases. Endgame hides low-tier items and highlights good bases and affixes. Uber Strict hides almost everything except the best bases and top rolls.</li>
      <li><b>Custom.</b> If you change any option after choosing a strictness, the badge switches to Custom. Your choices stay as they are.</li>
-     <li><b>Build focus.</b> Each pick keeps its gear lines and the matching Idols, and hides the other Idols. A damage type (Physical, Fire, Cold, Lightning, Poison) or ailment (Bleed, Ignite) narrows Attacks and Spells: with Spells + Cold, Fire and Lightning spell lines are not kept. An item that also has another picked line (for example Spell Damage) stays visible. A line that two picks share is listed once. Choose at least one pick.</li>
+     <li><b>Build focus.</b> Each pick keeps its gear affixes and the matching Idols, and hides the other Idols. A damage type (Physical, Fire, Cold, Lightning, Poison) or ailment (Bleed, Ignite) narrows Attacks and Spells: with Spells + Cold, Fire and Lightning spell affixes are not kept. An item that also has another picked affix (for example Spell Damage) stays visible. An affix that two picks share is listed once. Choose at least one pick.</li>
      <li><b>Preview.</b> Easy Mode shows the result first. Applying it replaces the rules in your Editor (Ctrl+Z brings them back).</li>
     </ul>
    </div></details>
@@ -203,7 +204,7 @@
      <li><b>Rule list.</b> Drag a rule anywhere on its row to move it. Click it to open its settings below the row. The colour dot and the beam button change a highlight directly.</li>
      <li><b>Sections.</b> Headers group neighbouring rules of one kind. They only organise the view: no rules are added and the order stays. You can drag a rule past a closed section.</li>
      <li><b>Test a drop.</b> Pick an item above the list to see which rule catches it first, or why no rule does.</li>
-     <li><b>One line group per rule.</b> To look for two line groups, use two rules.</li>
+     <li><b>One affix group per rule.</b> To look for two affix groups, use two rules.</li>
      <li><b>Clear filter.</b> The button next to Share removes all rules (Advanced Mode). Ctrl+Z brings them back.</li>
     </ul>
    </div></details>
@@ -223,20 +224,20 @@
      <tr><th scope="row">Rarity</th><td>Any, normal, magic, normal and magic, rare, or rare and unique.</td></tr>
      <tr><th scope="row">Item type</th><td>Any gear, weapons or one weapon kind, armour slots, rings, amulets, belts, idols, gems, rune bases, core-touched, 4+ sockets or Truesworn.</td></tr>
      <tr><th scope="row">Item level</th><td>One step: below 20, 40, 60 or 75, or 60, 75 or 82 and up. MORE adds a from–to range.</td></tr>
-     <tr><th scope="row">Line group</th><td>One group of affix lines, such as life, resistance, critical, minion or fire damage.</td></tr>
-     <tr><th scope="row">Roll quality</th><td>Any roll, good roll or top roll.</td></tr>
-     <tr><th scope="row">Lines needed</th><td>How many matching lines the item needs: 1+, 2+ or 3+.</td></tr>
+     <tr><th scope="row">Affix group</th><td>One group of affixes, such as life, resistance, critical, minion or fire damage.</td></tr>
+     <tr><th scope="row">Roll quality</th><td>Any roll, good roll (T1 or T2) or top roll (T1). See Real vs. guessed.</td></tr>
+     <tr><th scope="row">Affixes needed</th><td>How many matching affixes the item needs: 1+, 2+ or 3+.</td></tr>
     </tbody></table>
    <h2 class="coltitle">More conditions (the MORE button)</h2>
    <p class="callout">All MORE options must fit together with the options above.</p>
    <table class="gtable"><caption class="sr">MORE options</caption><thead><tr><th scope="col">MORE field</th><th scope="col">What it does</th></tr></thead><tbody>
-     <tr><th scope="row">Tier</th><td>A tier, and how many lines of that tier or better the item needs.</td></tr>
+     <tr><th scope="row">Tier</th><td>A tier, and how many affixes of that tier or better the item needs.</td></tr>
      <tr><th scope="row">Sockets and levels</th><td>Sockets, item level and required level, as from–to ranges.</td></tr>
      <tr><th scope="row">Grade</th><td>Base grade (50+, 70+, Truesworn) and top grade.</td></tr>
      <tr><th scope="row">Reds and unsworn</th><td>Reds only, chase reds only, and unsworn or not.</td></tr>
      <tr><th scope="row">Runes</th><td>Runes up to a chosen tier.</td></tr>
-     <tr><th scope="row">List limits</th><td>Name up to {maxLines} lines, {maxBases} bases and {maxReds} reds in one rule. “Not these lines” takes up to {maxNotLines} more.</td></tr>
-     <tr><th scope="row">Any or all</th><td>A named line matches when the item has an affix of that line. With several named lines, “Any of them” (default) needs one, “All of them” needs every one, and “Any N” needs that many of them.</td></tr>
+     <tr><th scope="row">List limits</th><td>Name up to {maxLines} affixes, {maxBases} bases and {maxReds} reds in one rule. “Not these affixes” takes up to {maxNotLines} more.</td></tr>
+     <tr><th scope="row">Any or all</th><td>A named affix matches when the item has an affix of that affix. With several named affixes, “Any of them” (default) needs one, “All of them” needs every one, and “Any N” needs that many of them.</td></tr>
      <tr><th scope="row">None of these</th><td>Bases and reds can be turned around: the rule then matches every base or red that is not in the list. This cannot be combined with “All of them” or “Any N”.</td></tr>
     </tbody></table>
    <details class="gacc"><summary>Actions, colours and sounds</summary><div class="gbody">
@@ -256,13 +257,13 @@
  <div class="gpanel" role="tabpanel" id="g-drop" aria-labelledby="gt-drop" data-gpanel="drop" tabindex="0" hidden>
    <h2 class="coltitle">Drop Test</h2>
    <p class="callout"><b>The Drop Test checks your rules, not drop rates.</b> It makes up sample items across many rarities, bases and tiers, so you can see which rule catches each one and in what order. How often an item really drops is not tested.</p>
-   <div class="gcard wide"><h3>Check a drop screenshot</h3><p>Paste (Ctrl+V), drop or choose a screenshot of a drop or tooltip. The text is read on your device and you can fix it before checking. The first matching rule is found top to bottom from what the screenshot shows: rarity, type, item level, tiers and lines. Details it cannot show (for example an unexpanded Alt tooltip) are listed as open points.</p></div>
+   <div class="gcard wide"><h3>Check a drop screenshot</h3><p>Paste (Ctrl+V), drop or choose a screenshot of a drop or tooltip. The text is read on your device and you can fix it before checking. The first matching rule is found top to bottom from what the screenshot shows: rarity, type, item level, tiers and affixes. Details it cannot show (for example an unexpanded Alt tooltip) are listed as open points.</p></div>
    <details class="gacc" open><summary>Controls</summary><div class="gbody">
     <ul class="pl">
      <li><b>Drop 1 / Drop 25 / Auto-drop.</b> Varied sample items. Reset clears the log and the counters.</li>
      <li><b>Easy Mode.</b> While Easy Mode is active, the Drop Test runs the Easy preview (up to {maxRules} rules). A note above the result says so.</li>
      <li><b>Quick spawn.</b> Targeted items: White, Magic good or bad, Rare valuable, decent, bad or mid, Unique / Red and Idol. Use them to test a rule that random samples rarely hit.</li>
-     <li><b>Sliders.</b> “Lines at T1” sets how many T1 lines Rare valuable has (1–6), “Item level” the item level, “Idol size” the idol size (1–4) and “Per click” how many items one press creates.</li>
+     <li><b>Sliders.</b> “Affixes at T1” sets how many T1 affixes Rare valuable has (1–6), “Item level” the item level, “Idol size” the idol size (1–4) and “Per click” how many items one press creates.</li>
     </ul>
    </div></details>
    <details class="gacc"><summary>Reading the result</summary><div class="gbody">
@@ -272,6 +273,24 @@
      <li><b>What the samples are.</b> They use real bases, affixes and uniques from the Broken Oath data (patch 98). How they are rolled (mods per item, tiers) only needs to be varied enough to exercise your rules. It is not the game’s roll logic.</li>
     </ul>
    </div></details>
+ </div>
+ <div class="gpanel" role="tabpanel" id="g-real" aria-labelledby="gt-real" data-gpanel="real" tabindex="0" hidden>
+   <h2 class="coltitle">Real vs. guessed</h2>
+   <p>What this page knows for sure, what it reads from game data, and what it assumes. Moved here from About.</p>
+   <h3 id="g-roll">Roll quality: good roll vs. top roll</h3>
+   <table class="gtable"><caption class="sr">Roll quality</caption><thead><tr><th scope="col">Setting</th><th scope="col">Counts an affix when</th><th scope="col">Use it for</th></tr></thead><tbody>
+     <tr><th scope="row">Any roll</th><td>Any tier.</td><td>Affixes needed alone.</td></tr>
+     <tr><th scope="row">Good roll</th><td>The affix rolled in one of its two best tiers (T1 or T2).</td><td>Solid upgrades.</td></tr>
+     <tr><th scope="row">Top roll</th><td>The affix rolled in its best tier (T1, the top bracket).</td><td>Uber Strict farming.</td></tr>
+    </tbody></table>
+   <p class="hint">The page reads good roll and top roll this way from the game's own texts. It is not measured in the game.</p>
+   <div class="areal">
+   <div class="astat"><h3><span class="abadge ok">Verified</span><span>Real</span></h3><ul class="bl"><li>BOFILTER 1 code format.</li><li>Rule order: the first match wins.</li><li>Limit of {maxRules} rules.</li><li>Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.</li><li>The five game presets.</li><li>Bases, levels and tags; affix groups; unique names and bases (patch 98).</li></ul></div>
+   <div class="astat"><h3><span class="abadge data">From data</span><span>From Broken Oath data</span></h3><ul class="bl"><li>MORE options and their keys (read from exported codes).</li><li>Lists of bases, named reds and named affixes.</li><li>Item level of each affix tier.</li></ul></div>
+   <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Drop Test samples</span></h3><ul class="bl"><li>Sample items are made up on purpose: they cover many rarities, bases and tiers to exercise your rules.</li><li>Drop rates are not simulated and not tested. The Drop Test checks rule matching and order only.</li><li>Mods per item and tier rolls are varied for coverage. They are not the game’s roll logic.</li></ul></div>
+   <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Guessed</span></h3><ul class="bl"><li>Which affix belongs to which affix group. Good roll is read as T1 or T2 and top roll as T1, from the game text.</li><li>Uniques: their mods are ignored by affix rules.</li><li>How a Gems rule reads.</li><li>Random sample flags: core-touched, 4+ sockets, truesworn, rune base, grade, required level, unsworn, chase red, sample runes.</li><li>Left out: bases that never drop at random (core-touched, ashen, gnome-made) and uniques with drop weight 0.</li></ul></div>
+   <div class="astat"><h3><span class="abadge open">Unchecked</span><span>Not checked</span></h3><ul class="bl"><li>Whether newer builds changed the code format. The developer file <code>loot_filter.md</code> is older than the game: it still says 12 rules. Oathfilter allows up to {maxRules}.</li><li>If a game export does not load, please report it on GitHub.</li></ul></div>
+   </div>
  </div>
  <div class="gpanel" role="tabpanel" id="g-keys" aria-labelledby="gt-keys" data-gpanel="keys" tabindex="0" hidden>
    <h2 class="coltitle">Keyboard shortcuts</h2>
@@ -304,7 +323,7 @@
      <li><b>Crater Studios:</b> the developer file <code>loot_filter.md</code> (code format).</li></ul>
     <h3 class="subtitle">Data</h3>
     <ul class="bl">
-     <li><b>Broken Oath data</b>: item bases, affixes, uniques, loot filter texts, lists of bases, named reds and named lines.</li>
+     <li><b>Broken Oath data</b>: item bases, affixes, uniques, loot filter texts, lists of bases, named reds and named affixes.</li>
      <li>Data: Broken Oath public API (<a href="https://api.playbrokenoath.com/v1/" target="_blank" rel="noopener noreferrer">api.playbrokenoath.com</a>), cached in this page, not fetched live.</li></ul>
     <h3 class="subtitle">Open source</h3>
     <ul class="bl">
@@ -313,13 +332,6 @@
      <li>Found a bug or have an idea? Open an issue on <a href="https://github.com/2m22/Oathfilter/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</li>
      <li>No warranty, provided as it is. Check every filter in the game.</li></ul>
     <p class="callout" style="margin:12px 0 0"><b>Planned:</b> archetype modules, for example Caster Cold, Caster Lightning, Melee Physical, Melee Cold and Bow Physical.</p></section>
-  <section class="plate areal" aria-labelledby="h-rg"><h2 id="h-rg" class="coltitle">Real vs. guessed</h2>
-   <div class="astat"><h3><span class="abadge ok">Verified</span><span>Real</span></h3><ul class="bl"><li>BOFILTER 1 code format.</li><li>Rule order: the first match wins.</li><li>Limit of {maxRules} rules.</li><li>Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.</li><li>The five game presets.</li><li>Bases, levels and tags; affix groups; unique names and bases (patch 98).</li></ul></div>
-   <div class="astat"><h3><span class="abadge data">From data</span><span>From Broken Oath data</span></h3><ul class="bl"><li>MORE options and their keys (read from exported codes).</li><li>Lists of bases, named reds and named lines.</li><li>Item level of each affix tier.</li></ul></div>
-   <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Drop Test samples</span></h3><ul class="bl"><li>Sample items are made up on purpose: they cover many rarities, bases and tiers to exercise your rules.</li><li>Drop rates are not simulated and not tested. The Drop Test checks rule matching and order only.</li><li>Mods per item and tier rolls are varied for coverage. They are not the game’s roll logic.</li></ul></div>
-   <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Guessed</span></h3><ul class="bl"><li>Which affix belongs to which line group. Good roll is read as T1 or T2 and top roll as T1, from the game text.</li><li>Uniques: their mods are ignored by line rules.</li><li>How a Gems rule reads.</li><li>Random sample flags: core-touched, 4+ sockets, truesworn, rune base, grade, required level, unsworn, chase red, sample runes.</li><li>Left out: bases that never drop at random (core-touched, ashen, gnome-made) and uniques with drop weight 0.</li></ul></div>
-   <div class="astat"><h3><span class="abadge open">Unchecked</span><span>Not checked</span></h3><ul class="bl"><li>Whether newer builds changed the code format. The developer file <code>loot_filter.md</code> is older than the game: it still says 12 rules. Oathfilter allows up to {maxRules}.</li><li>If a game export does not load, please report it on GitHub.</li></ul></div>
-  </section>
 </div></div>
 </main>
 <footer class="site-footer">

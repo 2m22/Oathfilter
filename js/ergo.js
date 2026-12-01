@@ -101,7 +101,7 @@ export function testItem(s){
     kind:b.kind,sub:b.sub,rar,lvl,mods,core:b.variant==="ct"||!!s.core,sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90:1,req:Math.max(1,Math.round(lvl*.8)),unsworn:false,runebase:rar==="N"&&!!s.runebase,label:""};
 }
 /* Why a rule does not catch an item. Each condition is checked alone through the engine's own matches(), so the two cannot drift apart. */
-const MORE_GROUPS=[["named lines",["a","all","an","t","n","k"]],["bases",["b","nb"]],["named reds",["rn","nr"]],["excluded lines",["na"]],["sockets",["s"]],["item level",["i"]],
+const MORE_GROUPS=[["named affixes",["a","all","an","t","n","k"]],["bases",["b","nb"]],["named reds",["rn","nr"]],["excluded affixes",["na"]],["sockets",["s"]],["item level",["i"]],
   ["required level",["q"]],["grade",["g","gx"]],["reds",["r"]],["unsworn",["u"]],["defence type",["d"]],["rune tier",["rt"]]];
 export function ruleMisses(r,it){
   if(matches(r,it))return[];
@@ -112,7 +112,7 @@ export function ruleMisses(r,it){
     if(!alone({rarity:r.rarity}))add("rarity");
     if(!alone({type:r.type}))add("item type");
     if(!alone({level:r.level}))add("item level");
-    if((r.line||r.quality||r.count)&&!alone({line:r.line,quality:r.quality,count:r.count}))add("affix lines");
+    if((r.line||r.quality||r.count)&&!alone({line:r.line,quality:r.quality,count:r.count}))add("affixes");
     MORE_GROUPS.forEach(([name,keys])=>{const m=(r.m||[]).filter(p=>keys.includes(p[0]));if(m.length&&!alone({m}))add(name);});
   }
   if(!out.length)add("other conditions");

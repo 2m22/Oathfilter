@@ -24,7 +24,7 @@ const foldClose="</div></details>";
 document.addEventListener("toggle",e=>{const d=e.target,k=d&&d.dataset&&d.dataset.fold;if(!k)return;if(d.open)delete FOLD[k];else FOLD[k]=1;try{localStorage.setItem("oathfilter-fold",JSON.stringify(FOLD));}catch(x){}},true);
 document.querySelectorAll("details.fold[data-fold]").forEach(d=>{d.open=!FOLD[d.dataset.fold];});
 document.querySelectorAll("details.fold[data-fold]>summary,details.ezdet>summary").forEach(sm=>{if(!sm.querySelector(".fold-chev"))sm.insertAdjacentHTML("beforeend",li("chevron-right","fold-chev"));});
-const HELP={theme:["Style theme","Changes colour, beam and sound of your highlight rules, by section. It adds no rules and changes no conditions. Ashen bases stay Ash and T1 Idols stay Blood. Original look brings back the look from before the first theme (until the page is reloaded or another filter is loaded)."],"modules": ["Modules", "A module is a group of rules saved in this browser. You can save one rule, several rules or your whole filter. The Modules button opens the organizer: modules on the left, your rules on the right. Tick one or more modules and press the insert button, or drag them into the rule list. Several modules go in as one block in the order you ticked them, and you can drag rules to reorder them. Replace filter starts a new filter from one of your modules. Share makes a link, and whoever opens it can insert the rules into their own filter. If an insert would go over 200 rules, it is blocked. Ctrl+Z takes it back. Nothing is uploaded, and clearing the site data deletes them. For a backup or another device, use Copy filter code."], "ezMode": ["Easy Mode", "Builds the whole filter from a few choices. The result is a normal game filter code. Your choices stay in this browser. Use Advanced Mode to edit single rules."], "ezPre": ["Filter strictness", "Leveling: nothing is hidden by rarity. Endgame: hides Normal and Magic gear and Rares under item level 75, and limits your picks to the tiers that drop at Rupture Level 75 (best 2). Uber Strict: also hides every Rare that is not a top roll from item level 82, and limits picks to the best tier at Rupture Level 84. Change any switch below and the label turns to Custom."], "ezWant": ["Build focus", "Each pick keeps gear with its lines and the matching Idols. A damage type or ailment narrows Attacks and Spells: with Spells + Cold, only Cold spell lines stay. With picks, gear without a picked line is hidden. Idols without a picked line are hidden too."], "copyAdv": ["Copy filter code", "Copies the code for the game's loot filter window. In Easy Mode it copies the Easy preview, otherwise your active filter. Nothing changes until you paste it in the game."], "share": ["Share", "Makes a link to your active filter with its rule names. In Easy Mode it shares the Easy preview; your active filter stays unchanged. The game code never contains names."], "order": ["Rule order", "The game checks rules from top to bottom and the first match decides. Drag rules, or use Alt+Shift+Up/Down, to reorder. Check rule order runs sample items through your filter."], "hide": ["Hide", "Hide never works on uniques, runes, Dwarven Runes, the Cube, gems, currency, gold and flasks. The Drop Test marks them SHOW*."], "sell": ["Sell", "Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. The Drop Test counts it as Sell."], "more": ["More conditions", "Extra conditions from the game's MORE window. All of them must fit together with the options above. Up to 6 named lines, 12 bases and 12 reds per rule (plus 6 not-these lines)."], "dcOcr": ["Screenshot reader", "The text is read on your device and your image is never uploaded. The first scan downloads the text reader (tesseract.js, about 10 MB) from a public CDN."], "dcTier": ["Tier marker", "The bar “│” separates the item text from its tier marker, for example “… Life │ T2 [21-28]”."], "dcSell": ["Sold samples", "Samples caught by a Sell rule. In the game they are hidden like with Hide, and gear is turned into gold. Dwarven Runes give no gold."]};
+const HELP={roll:["Roll quality","Good roll: the affix rolled in one of its two best tiers (T1 or T2), for solid upgrades. Top roll: only its best tier (T1), for Uber Strict farming. Any roll: every tier. This reading comes from the game's own texts and is not measured in the game. More in the Guide, topic Real vs. guessed."],theme:["Style theme","Changes colour, beam and sound of your highlight rules, by section. It adds no rules and changes no conditions. Ashen bases stay Ash and T1 Idols stay Blood. Original look brings back the look from before the first theme (until the page is reloaded or another filter is loaded)."],"modules": ["Modules", "A module is a group of rules saved in this browser. You can save one rule, several rules or your whole filter. The Modules button opens the organizer: modules on the left, your rules on the right. Tick one or more modules and press the insert button, or drag them into the rule list. Several modules go in as one block in the order you ticked them, and you can drag rules to reorder them. Replace filter starts a new filter from one of your modules. Share makes a link, and whoever opens it can insert the rules into their own filter. If an insert would go over 200 rules, it is blocked. Ctrl+Z takes it back. Nothing is uploaded, and clearing the site data deletes them. For a backup or another device, use Copy filter code."], "ezMode": ["Easy Mode", "Builds the whole filter from a few choices. The result is a normal game filter code. Your choices stay in this browser. Use Advanced Mode to edit single rules."], "ezPre": ["Filter strictness", "Leveling: nothing is hidden by rarity. Endgame: hides Normal and Magic gear and Rares under item level 75, and limits your picks to the tiers that drop at Rupture Level 75 (best 2). Uber Strict: also hides every Rare that is not a top roll from item level 82, and limits picks to the best tier at Rupture Level 84. Change any switch below and the label turns to Custom."], "ezWant": ["Build focus", "Each pick keeps gear with its affixes and the matching Idols. A damage type or ailment narrows Attacks and Spells: with Spells + Cold, only Cold spell affixes stay. With picks, gear without a picked affix is hidden. Idols without a picked affix are hidden too."], "copyAdv": ["Copy filter code", "Copies the code for the game's loot filter window. In Easy Mode it copies the Easy preview, otherwise your active filter. Nothing changes until you paste it in the game."], "share": ["Share", "Makes a link to your active filter with its rule names. In Easy Mode it shares the Easy preview; your active filter stays unchanged. The game code never contains names."], "order": ["Rule order", "The game checks rules from top to bottom and the first match decides. Drag rules, or use Alt+Shift+Up/Down, to reorder. Check rule order runs sample items through your filter."], "hide": ["Hide", "Hide never works on uniques, runes, Dwarven Runes, the Cube, gems, currency, gold and flasks. The Drop Test marks them SHOW*."], "sell": ["Sell", "Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. The Drop Test counts it as Sell."], "more": ["More conditions", "Extra conditions from the game's MORE window. All of them must fit together with the options above. Up to 6 named affixes, 12 bases and 12 reds per rule (plus 6 not-these affixes)."], "dcOcr": ["Screenshot reader", "The text is read on your device and your image is never uploaded. The first scan downloads the text reader (tesseract.js, about 10 MB) from a public CDN."], "dcTier": ["Tier marker", "The bar “│” separates the item text from its tier marker, for example “… Life │ T2 [21-28]”."], "dcSell": ["Sold samples", "Samples caught by a Sell rule. In the game they are hidden like with Hide, and gear is turned into gold. Dwarven Runes give no gold."]};
 const hb=k=>`<button type="button" class="hlp" data-help="${k}" aria-label="Help: ${HELP[k][0]}" aria-expanded="false">?</button>`;
 (function(){
   const pop=document.createElement("div");pop.id="hlpPop";pop.setAttribute("role","tooltip");pop.hidden=true;document.body.appendChild(pop);
@@ -61,8 +61,8 @@ function moreParts(r,noLists){
   const o=[],t=+mval(r,"t")||0,n=+mval(r,"n")||0,s=+mval(r,"s")||0,g=+mval(r,"g")||0,gx=+mval(r,"gx")||0,rd=+mval(r,"r")||0,u=+mval(r,"u")||0,rt=+mval(r,"rt")||0;
   if(rt)o.push("Runes up to T"+rt);
   {const kk=+mval(r,"k")||0,dd=+mval(r,"d")||0;
-  if(t||n)o.push((n?n+"+ ":"A ")+(kk===1?"prefix ":kk===2?"suffix ":"")+(n?"lines":"line")+(t?" "+(t===1?"at T1":"at T"+t+" or better"):""));
-  else if(kk)o.push(kk===1?"Prefix lines only":"Suffix lines only");
+  if(t||n)o.push((n?n+"+ ":kk?"A ":"An ")+(kk===1?"prefix ":kk===2?"suffix ":"")+(n?"affixes":"affix")+(t?" "+(t===1?"at T1":"at T"+t+" or better"):""));
+  else if(kk)o.push(kk===1?"Prefix affixes only":"Suffix affixes only");
   if(dd)o.push(["","Armour","Evasion","Energy shield","Armour + Evasion","Armour + Energy shield","Evasion + Energy shield"][dd]||"defence "+dd);}
   if(s)o.push(s+"+ sockets");
   const i=rngText(...mrng(r,"i"),"item level"),q=rngText(...mrng(r,"q"),"needs level");
@@ -71,7 +71,7 @@ function moreParts(r,noLists){
   if(rd)o.push(["","Reds only","Chase reds"][rd]||"red "+rd);
   if(u)o.push(["","Not unsworn","Unsworn only"][u]||"unsworn "+u);
   const nm=(k,N,w)=>{const l=mlist(r,k);if(l.length&&!noLists)o.push(l.length===1?(N[l[0]]||l[0]):(k==="a"?(mval(r,"all")==="1"?"all of ":mval(r,"an")?"any "+mval(r,"an")+" of ":"any of "):k==="na"?"none of ":(k==="b"&&mval(r,"nb")==="1")||(k==="rn"&&mval(r,"nr")==="1")?"none of ":"")+l.length+" "+w);};
-  nm("b",BASED,"bases");nm("a",LINED,"named lines");nm("na",LINED,"excluded lines");nm("rn",REDD,"named reds");
+  nm("b",BASED,"bases");nm("a",LINED,"named affixes");nm("na",LINED,"excluded affixes");nm("rn",REDD,"named reds");
   return o;
 }
 function summary(r){
@@ -79,7 +79,7 @@ function summary(r){
   if(r.type)p.push(nameOf("type",r.type));
   if(r.rarity)p.push(nameOf("rarity",r.rarity));
   if(r.level)p.push("level "+nameOf("level",r.level).toLowerCase());
-  if(r.line||r.quality||r.count){const n=r.count+1;p.push(n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+"line"+(n>1?"s":"")+(r.quality?", "+nameOf("quality",r.quality).toLowerCase():""));}
+  if(r.line||r.quality||r.count){const n=r.count+1;p.push(n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+(n>1?"affixes":"affix")+(r.quality?", "+nameOf("quality",r.quality).toLowerCase():""));}
   moreParts(r).forEach(x=>p.push(x));
   return p.length?p.join(" · "):"All items";
 }
@@ -112,7 +112,7 @@ function setView(v){V.view=v;
 function shadowOf(i){for(let k=0;k<i;k++)if(covers(F.rules[k],F.rules[i]))return k;return -1;}
 function badges(r){
   const b=[];if(r.type)b.push(["cls",nameOf("type",r.type)]);if(r.rarity)b.push(["rar",nameOf("rarity",r.rarity)]);if(r.level)b.push(["lvl","Level "+nameOf("level",r.level).toLowerCase()]);
-  if(r.line||r.quality||r.count){const n=r.count+1;b.push(["afx",n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+"line"+(n>1?"s":"")+(r.quality?" · "+nameOf("quality",r.quality).toLowerCase():"")]);}
+  if(r.line||r.quality||r.count){const n=r.count+1;b.push(["afx",n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+(n>1?"affixes":"affix")+(r.quality?" · "+nameOf("quality",r.quality).toLowerCase():"")]);}
   moreParts(r).forEach(x=>b.push(["more",x]));
   if(!b.length)b.push(["any","All items"]);
   if((r.extra&&r.extra.length)||hasRaw(r))b.push(["more","Unknown fields (ignored in Drop Test)"]);
@@ -195,7 +195,7 @@ function condParts(r){
   if(r.type)p.push(nameOf("type",r.type));
   if(r.rarity)p.push(nameOf("rarity",r.rarity));
   if(r.level)p.push("Level "+nameOf("level",r.level).toLowerCase());
-  if(r.line||r.quality||r.count){const n=r.count+1;p.push(n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+"line"+(n>1?"s":"")+(r.quality?" · "+nameOf("quality",r.quality).toLowerCase():""));}
+  if(r.line||r.quality||r.count){const n=r.count+1;p.push(n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+(n>1?"affixes":"affix")+(r.quality?" · "+nameOf("quality",r.quality).toLowerCase():""));}
   return p.concat(moreParts(r,true));
 }
 function ruleTipHTML(r,i){
@@ -203,10 +203,10 @@ function ruleTipHTML(r,i){
   const lst=(title,items,note)=>{const shown=items.slice(0,TIPMAX),more=items.length-shown.length;
     return `<div class="tg"><div class="th">${title}${note?`<span class="tn">${note}</span>`:""}</div><ul>${shown.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${more>0?`<div class="tm">+ ${more} more. Open the rule to see all.</div>`:""}</div>`;};
   const na=tipList(r,"a",LINED),nb=tipList(r,"b",BASED),nr=tipList(r,"rn",REDD),sec=[];
-  if(na.length)sec.push(lst(na.length>1?"Named lines":"Named line",na,na.length>1?(all?"All of them":"Any of them"):""));
+  if(na.length)sec.push(lst(na.length>1?"Named affixes":"Named affix",na,na.length>1?(all?"All of them":"Any of them"):""));
   if(nb.length)sec.push(lst(nb.length>1?"Bases":"Base",nb));
   if(nr.length)sec.push(lst(nr.length>1?"Named reds":"Named red",nr));
-  if(!na.length&&!nb.length&&!nr.length)sec.push(`<div class="tg"><div class="th">Specific mods</div><div class="tm">None picked. No named line, base or red is required.</div></div>`);
+  if(!na.length&&!nb.length&&!nr.length)sec.push(`<div class="tg"><div class="th">Specific mods</div><div class="tm">None picked. No named affix, base or red is required.</div></div>`);
   const c=condParts(r);
   sec.push(`<div class="tg"><div class="th">Conditions</div>${c.length?`<div class="tc">${c.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:`<div class="tm">None. The rule applies to all items.</div>`}</div>`);
   if((r.extra&&r.extra.length)||hasRaw(r))sec.push(`<div class="tm">This rule also has fields this page does not know. They stay in the export; the drop test ignores them.</div>`);
@@ -279,7 +279,7 @@ function renderHead(){renderAdvExport();if(typeof renderMD==="function")renderMD
 
 /* ---- editor ---- */
 const chipRow=(k,r)=>`<div class="chips">${T[k].map(o=>`<button type="button" class="cb2" data-set="${k},${o[0]}" aria-pressed="${r[k]===o[0]}">${esc(o[1])}</button>`).join("")}</div>`;
-const segRow=(k,r,lab)=>`<div><span class="lab">${lab}</span><div class="seg" role="group" aria-label="${lab}">${T[k].map(o=>`<button type="button" data-set="${k},${o[0]}" aria-pressed="${r[k]===o[0]}">${esc(o[1])}</button>`).join("")}</div></div>`;
+const segRow=(k,r,lab,help)=>`<div><span class="lab">${lab}</span>${help?hb(help):""}<div class="seg" role="group" aria-label="${lab}">${T[k].map(o=>`<button type="button" data-set="${k},${o[0]}" aria-pressed="${r[k]===o[0]}">${esc(o[1])}</button>`).join("")}</div></div>`;
 function sel(k,r){return `<div class="selwrap"><select id="f-${k}" data-f="${k}">${T[k].map(o=>`<option value="${o[0]}" ${r[k]===o[0]?"selected":""}>${esc(o[1])}</option>`).join("")}${T[k].some(o=>o[0]===r[k])?"":`<option value="${r[k]}" selected>value ${r[k]}</option>`}</select></div>`;}
 const msel=(id,key,val,opts)=>{const has=opts.some(o=>String(o[0])===String(val));return `<div class="selwrap${val===""||String(val)==="0"?"":" chg"}"><select id="${id}" ${key}>${opts.map(o=>`<option value="${o[0]}" ${String(o[0])===String(val)?"selected":""}>${esc(o[1])}</option>`).join("")}${has?"":`<option value="${esc(val)}" selected>value ${esc(val)}</option>`}</select></div>`;};
 const chgMark=t=>{const w=t.closest(".selwrap");if(w)w.classList.toggle("chg",!(t.value===""||t.value==="0"));};
@@ -290,7 +290,7 @@ const LOCAL_LINE=id=>/(_added_local|^phys_inc_local)$/.test(id);
 const ATTACK_LINE=id=>/^attack_added_(phys|fire|cold|lightning)$/.test(id);
 const lineExtra=id=>LOCAL_LINE(id)?" (local)":"";
 const lineWhere=id=>{if(LOCAL_LINE(id))return "Local: rolls on the weapon itself, e.g. on a bow (not on quivers).";if(ATTACK_LINE(id)){const a=AFF.find(x=>x.id===id);const w=a?a.tags.filter(t=>/^(Gloves|Quiver|Ring|Amulet|Boots)$/.test(t)).map(t=>t.toLowerCase()+(t==="Boots"?"":"s")).join(", "):"gloves, quivers, rings, amulets";return "Applies to "+w+" (e.g. quivers for bows), not to the weapon itself.";}return "";};
-const PK={b:{title:"Base",list:()=>DATA.bases,name:BASEN,disp:BASED,ph:"Type a base name"},a:{title:"Named line",list:()=>DATA.lines.map(x=>[x[1],x[0]]),name:LINEN,disp:LINED,ph:"Type a line, like life or fire"},na:{title:"Not these lines",list:()=>DATA.lines.map(x=>[x[1],x[0]]),name:LINEN,disp:LINED,ph:"Type a line that must NOT be on the item"},rn:{title:"Named red",list:()=>DATA.reds,name:REDN,disp:REDD,ph:"Type a red name"}};
+const PK={b:{title:"Base",list:()=>DATA.bases,name:BASEN,disp:BASED,ph:"Type a base name"},a:{title:"Named affix",list:()=>DATA.lines.map(x=>[x[1],x[0]]),name:LINEN,disp:LINED,ph:"Type an affix, like life or fire"},na:{title:"Not these affixes",list:()=>DATA.lines.map(x=>[x[1],x[0]]),name:LINEN,disp:LINED,ph:"Type an affix that must NOT be on the item"},rn:{title:"Named red",list:()=>DATA.reds,name:REDN,disp:REDD,ph:"Type a red name"}};
 S.pk={b:"",a:"",na:"",rn:""};S.fit=1;S.baseFit=true;S.redBase=true;S.sc=""; /* named-line list (default 1, so choosing an item type filters at once): 0 all mods, 1 can roll on the rule's item type, 2 only on it */
 S.moreOpen=true;
 /* what the sample drops can produce: other bases and reds still go into the code, but the drop test never shows them */
@@ -300,7 +300,7 @@ const PL={load(){try{return JSON.parse(localStorage.getItem("oathfilter-lists")|
 /* Patch 87: "Any of them / All of them / Any N of them" for named lines; "In this list / None of these" for bases and reds (nb, nr). nb/nr cannot be combined with All or Any N (game rule). */
 function anyAllHTML(r){
   const all=mval(r,"all")==="1",an=+mval(r,"an")||0,n=mlist(r,"a").length,mode=all?"all":an?"an":"any";
-  return `<div class="seg sm" role="group" aria-label="Named lines: any, all or any N"><button type="button" data-allm="" aria-pressed="${mode==="any"}">Any of them</button><button type="button" data-allm="1" aria-pressed="${mode==="all"}">All of them</button><button type="button" data-allm="n" aria-pressed="${mode==="an"}" ${n<3&&mode!=="an"?'disabled title="Needs at least 3 named lines"':'title="Any N of the named lines, for example any 2 of 5"'}>Any N</button></div>${mode==="an"?msel("m-an","data-m=\"an\" aria-label=\"How many of the named lines\"",String(an),[2,3,4,5].filter(x=>x<Math.max(n,an+1)).map(x=>[x,"Any "+x+" of them"])):""}${mval(r,"nb")==="1"||mval(r,"nr")==="1"?'<small class="hint">Not available together with “None of these” bases or reds.</small>':""}`;
+  return `<div class="seg sm" role="group" aria-label="Named affixes: any, all or any N"><button type="button" data-allm="" aria-pressed="${mode==="any"}">Any of them</button><button type="button" data-allm="1" aria-pressed="${mode==="all"}">All of them</button><button type="button" data-allm="n" aria-pressed="${mode==="an"}" ${n<3&&mode!=="an"?'disabled title="Needs at least 3 named affixes"':'title="Any N of the named affixes, for example any 2 of 5"'}>Any N</button></div>${mode==="an"?msel("m-an","data-m=\"an\" aria-label=\"How many of the named affixes\"",String(an),[2,3,4,5].filter(x=>x<Math.max(n,an+1)).map(x=>[x,"Any "+x+" of them"])):""}${mval(r,"nb")==="1"||mval(r,"nr")==="1"?'<small class="hint">Not available together with “None of these” bases or reds.</small>':""}`;
 }
 function invHTML(r,k){
   const key=k==="b"?"nb":"nr",on=mval(r,key)==="1",blocked=!!(mval(r,"all")==="1"||mval(r,"an"));
@@ -336,7 +336,7 @@ function renderPickList(k){
   const tag=x=>{const on=(k==="a"||k==="na")?lineSel.has(x[1]):ids.includes(x[0]);
     if(on)return "<small>picked</small>";
     if((k==="a"||k==="na")&&ATTACK_LINE(x[0]))return `<small class="qm" title="${esc(lineWhere(x[0]))}" aria-label="${esc(lineWhere(x[0]))}">?</small>`;
-    if(k==="a"||k==="na"){const li=LINE_IDS[x[1]]||[];if(li.length&&li.every(i=>COND_LINE.has(i)))return '<small title="This line comes from game data that loads only while a game switch is on. It may not be live yet.">switch-dependent</small>';return "";}
+    if(k==="a"||k==="na"){const li=LINE_IDS[x[1]]||[];if(li.length&&li.every(i=>COND_LINE.has(i)))return '<small title="This affix comes from game data that loads only while a game switch is on. It may not be live yet.">switch-dependent</small>';return "";}
     return SAMPLE[k]&&!SAMPLE[k].has(x[0])?"<small>no test drop</small>":"";};
   const tip=x=>{if(k!=="a"&&k!=="na")return shw(x)+(shw(x)!==String(x[1])?"\n"+x[1]:"");const li=LINE_IDS[x[1]]||[x[0]];const wh=lineWhere(x[0]);return (wh?wh+"\n":"")+(shw(x)!==x[1]?shw(x)+"\n":"")+x[1]+"\nGame ids ("+li.length+"): "+li.slice(0,10).join(", ")+(li.length>10?", …":"");};
   box.innerHTML=res.length?res.map(x=>{const on=(k==="a"||k==="na")?lineSel.has(x[1]):ids.includes(x[0]);return `<button type="button" data-padd="${k},${esc(x[0])}" title="${esc(tip(x))}" ${on||full?"disabled":""}><span>${esc(shw(x))}</span>${tag(x)}</button>`;}).join(""):`<div class="hint" style="padding:12px">Nothing reads like that</div>`;
@@ -349,9 +349,9 @@ function moreHTML(r){
   return head+`<p class="hint" style="margin:0 0 14px">All of them must fit, together with the options above.${rt?" Runes up to a tier turns this rule into a rune rule.":""}</p>
    <div class="mgroups">
    <div class="mgrp"><h4 class="mgh">${li("layers")}Level &amp; tier</h4><div class="mgrid">
-    <div><label class="lab" for="m-t">Tier</label>${msel("m-t","data-m=\"t\"",mval(r,"t"),[["","Any tier"],[1,"T1 lines"]].concat([2,3,4,5,6,7,8].map(n=>[n,"T"+n+" or better"])))}</div>
-    <div><label class="lab" for="m-k">Count lines of type</label>${msel("m-k","data-m=\"k\"",mval(r,"k"),[["","Prefixes and suffixes"],[1,"Prefix lines only"],[2,"Suffix lines only"]])}</div>
-    <div><label class="lab" for="m-n">Lines of that tier</label>${msel("m-n","data-m=\"n\"",mval(r,"n"),nOpts("Any lines",n=>n+"+ lines"))}</div>
+    <div><label class="lab" for="m-t">Tier</label>${msel("m-t","data-m=\"t\"",mval(r,"t"),[["","Any tier"],[1,"T1 affixes"]].concat([2,3,4,5,6,7,8].map(n=>[n,"T"+n+" or better"])))}</div>
+    <div><label class="lab" for="m-k">Count affixes of type</label>${msel("m-k","data-m=\"k\"",mval(r,"k"),[["","Prefixes and suffixes"],[1,"Prefix affixes only"],[2,"Suffix affixes only"]])}</div>
+    <div><label class="lab" for="m-n">Affixes of that tier</label>${msel("m-n","data-m=\"n\"",mval(r,"n"),nOpts("Any affixes",n=>n+"+ affixes"))}</div>
     <div><label class="lab" for="m-i0">Item level from</label>${msel("m-i0","data-mr=\"i,0\"",il,lvOpts("Any item level",v=>"Item level "+v+"+"))}</div>
     <div><label class="lab" for="m-i1">Item level to</label>${msel("m-i1","data-mr=\"i,1\"",ih,lvOpts("No max item level",v=>"Item level "+v+" or lower"))}</div>
     <div><label class="lab" for="m-q0">Required level from</label>${msel("m-q0","data-mr=\"q,0\"",ql,lvOpts("Any required level",v=>"Requires level "+v+"+"))}</div>
@@ -395,8 +395,8 @@ function renderEditorRaw(){
    <p class="rsum" id="rsum" aria-live="polite"></p>${foldClose}
    <div class="divider"></div>
    ${foldOpen("cond","Item conditions","gem")}<span class="lab">Rarity</span>${chipRow("rarity",r)}
-   <div class="grid3" style="margin-top:12px"><div><label class="lab" for="f-type">Item type</label>${sel("type",r)}</div><div><label class="lab" for="f-level">Item level</label>${sel("level",r)}</div><div><label class="lab" for="f-line">Line group</label>${sel("line",r)}</div></div>
-   <div id="qcWrap" style="margin-top:12px"><p class="hint lknote" id="qcNote" hidden>${li("info")}Normal items have no affix lines, so Roll quality and Lines needed do not apply to them. Your settings stay saved.</p><div class="grid2" id="qcGrid">${segRow("quality",r,"Roll quality")}${segRow("count",r,"Lines needed")}</div></div>
+   <div class="grid3" style="margin-top:12px"><div><label class="lab" for="f-type">Item type</label>${sel("type",r)}</div><div><label class="lab" for="f-level">Item level</label>${sel("level",r)}</div><div><label class="lab" for="f-line">Affix group</label>${sel("line",r)}</div></div>
+   <div id="qcWrap" style="margin-top:12px"><p class="hint lknote" id="qcNote" hidden>${li("info")}Normal items have no affixes, so Roll quality and Affixes needed do not apply to them. Your settings stay saved.</p><div class="grid2" id="qcGrid">${segRow("quality",r,"Roll quality","roll")}${segRow("count",r,"Affixes needed")}</div></div>
    ${foldClose}
    <div class="divider"></div>
    ${moreHTML(r)}
@@ -585,17 +585,29 @@ $("#clearF").onclick=()=>{if(!F.rules.length){toast("The filter is already empty
 /* the 200 rule limit is checked only when the filter leaves the page (Copy / Share), never while editing. The game cuts a pasted filter silently at rule 200. */
 async function copyFilter(rules,preset,adv){const out=await exportGate(rules,"copy");if(!out)return;copyCode(encode({preset,rules:out}),adv);}
 $("#copyAdv").onclick=()=>{if(EZ.m==="easy"&&V.view==="edit")ezCopy();else copyFilter(F.rules,F.preset,true);};
-/* Sound preview: plays the file assets/sounds/<name>.ogg (or .mp3 / .wav) for the chosen sound. The game's own audio is not part of this repository; copy the files there to hear them. */
-const SND_FILE={1:"chime",2:"soft",3:"jewel",4:"wind"};
-function playRuleSound(v){
+/* Sound preview: plays assets/sounds/<name>.ogg (or .mp3 / .wav) for the chosen sound. The game's own audio is not part of this repository; copy the files there to hear them.
+   Paths resolve against the page (document.baseURI), so they work on GitHub Pages under /Oathfilter/ and /Oathfilter/test/. A found file is remembered per sound. */
+const SND_FILE={1:"chime",2:"soft",3:"jewel",4:"wind"},SND_EXT=["ogg","mp3","wav"],SND_URL={};
+const sndUrl=(n,ext)=>new URL("assets/sounds/"+n+"."+ext,document.baseURI).href;
+/* finds the first file that loads; resolves to an Audio element or null */
+function sndFind(n){
+  if(SND_URL[n]!==undefined)return Promise.resolve(SND_URL[n]?new Audio(SND_URL[n]):null);
+  return new Promise(done=>{let i=0;const next=()=>{if(i>=SND_EXT.length){SND_URL[n]=null;done(null);return;}
+    const u=sndUrl(n,SND_EXT[i++]),a=new Audio();let settled=false;
+    a.addEventListener("canplaythrough",()=>{if(settled)return;settled=true;SND_URL[n]=u;done(a);},{once:true});
+    a.addEventListener("error",()=>{if(settled)return;settled=true;next();},{once:true});
+    a.preload="auto";a.src=u;a.load();};next();});
+}
+async function playRuleSound(v){
   const msg=$("#sndMsg"),say=t=>{if(msg)msg.textContent=t;};
   if(v===255){say("Auto uses the game's default sound for the action. Pick a named sound to hear it here.");return;}
   if(v===0){say("Silent plays nothing.");return;}
   const n=SND_FILE[v];if(!n){say("No preview for this sound.");return;}
-  const ex=["ogg","mp3","wav"];let i=0;
-  const next=()=>{if(i>=ex.length){say("No sound file found. Put the game's “"+n+"” sound at assets/sounds/"+n+".ogg to hear it here.");return;}
-    const a=new Audio("assets/sounds/"+n+"."+ex[i++]);a.onerror=next;a.oncanplaythrough=()=>{say("");a.play().catch(()=>say("The browser blocked playback. Click Play again."));};a.load();};
-  next();
+  let a=null;try{a=await sndFind(n);}catch(e){a=null;}
+  if(!a){say("No sound file found. Put the game's “"+n+"” sound at assets/sounds/"+n+".ogg to hear it here.");return;}
+  say("");
+  try{a.currentTime=0;await a.play();}
+  catch(e){say(e&&e.name==="NotAllowedError"?"The browser blocked playback. Click Play again.":"The sound could not be played in this browser.");}
 }
 /* ---- modules: reusable groups of rules (localStorage only, same code format as local filters) ---- */
 const MD={key:"oathfilter-modules",max:MODULE_MAX,
@@ -846,7 +858,7 @@ function exportGate(rules,what){
       title="Too many rules to "+what;
       body=`<p class="shw">Your filter has ${plan.n} rules. The game takes ${MAX_RULES} and silently cuts everything after rule ${MAX_RULES}, so the Hide and Sell rules at the end would be lost.</p>`;
       if(plan.canMerge){
-        body+=`<p class="shw" style="margin-top:8px">Safe merge: neighbouring rules that differ only in one any-of list (named lines, bases or reds) become one rule. ${plan.n} rules become ${plan.after}, and every item is decided the same way. Your filter on this page is not changed; only the ${what==="share"?"shared":"copied"} filter is merged.</p>`;
+        body+=`<p class="shw" style="margin-top:8px">Safe merge: neighbouring rules that differ only in one any-of list (named affixes, bases or reds) become one rule. ${plan.n} rules become ${plan.after}, and every item is decided the same way. Your filter on this page is not changed; only the ${what==="share"?"shared":"copied"} filter is merged.</p>`;
         buttons.push({id:"gateGo",text:"Merge and "+what,cls:"gold",fn:()=>{fin(plan.rules);shrClose();}});
       }else body+=`<p class="shw" style="margin-top:8px">Merging neighbouring rules only gets it to ${plan.after} rules, still ${plan.after-MAX_RULES} too many. Remove or combine rules, then try again. Nothing was ${what==="share"?"shared":"copied"}.</p>`;
     }else{
@@ -885,7 +897,7 @@ function shBuild(pl){
   if(pl.ruleNames&&typeof pl.ruleNames==="object")f.rules.forEach((r,i)=>{r.name=shClean(pl.ruleNames[i],NAME_MAX);});
   const nt=(d.notes||[]).slice();
   if(typeof pl.d==="string"&&pl.d!==ezHash(pl.bofilter))nt.push("This link's code does not match the check hash it was shared with, so it may have been changed after it was shared.");
-  if(Number.isFinite(+pl.sv)&&+pl.sv&&+pl.sv!==DATA_BUILD.build)nt.push("It was made with game data build "+(+pl.sv)+"; this page has build "+DATA_BUILD.build+". Lines or bases may differ.");
+  if(Number.isFinite(+pl.sv)&&+pl.sv&&+pl.sv!==DATA_BUILD.build)nt.push("It was made with game data build "+(+pl.sv)+"; this page has build "+DATA_BUILD.build+". Affixes or bases may differ.");
   return{f,notes:nt,filterName:shClean(pl.filterName,SHARE.nameMax),authorName:shClean(pl.authorName,SHARE.byMax)};}
 const shErr={
   nf:["Share link not found","This link does not exist (any more). Check that it was copied completely."],
@@ -908,7 +920,7 @@ function shPreview(b,views){
     +(b.notes.length?`<p class="shw" style="margin-top:8px">${b.notes.map(esc).join(" ")}</p>`:"")
     +`<p class="shw" id="shrNote" style="margin-top:8px" role="status">${cur?"Loading it replaces your current filter ("+cur+" rule"+(cur===1?"":"s")+"). "+COPY.undo+" (Editor)":"Your current filter is empty."}</p>`
     +(moduleSaveError(b.f.rules)?`<p class="shw" id="shrLim" style="margin-top:6px;color:var(--hide-fg)" role="status">${esc(moduleSaveError(b.f.rules))}</p>`:"");
-  shrShow({title:b.bz?"Import this build?":"Open this shared filter?",desc:b.bz?"The rules highlight the lines on the gear of this build. With the hide switch on, other Normal, Magic and Rare gear is hidden too. Nothing changes until you choose.":"Nothing changes until you choose.",body,focus:"shrNo",buttons:[
+  shrShow({title:b.bz?"Import this build?":"Open this shared filter?",desc:b.bz?"The rules highlight the affixes on the gear of this build. With the hide switch on, other Normal, Magic and Rare gear is hidden too. Nothing changes until you choose.":"Nothing changes until you choose.",body,focus:"shrNo",buttons:[
     {id:"shrLoad",text:"Replace my filter",cls:"gold",fn:()=>{setFilter(b.f);setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
     {id:"shrIns",text:"Insert into my filter",fn:()=>{const n=$("#shrNote");
       if(EZ.m==="easy"){n.textContent="Switch to Advanced Mode first, then open the link again.";n.style.color="var(--hide-fg)";return;}
@@ -920,14 +932,14 @@ function shPreview(b,views){
 function bzEasy(j,mode){
   /* Easy Mode: the build becomes part of the Easy Mode state (its own rules per gear piece, every line at its own tier); the Build focus pills it suggests are an optional extra */
   mode=mode||(EZ_PRESETS[EZ.s.pre]?EZ.s.pre:"leveling");const p=bzParse(j),pk=bzPicks(j),nm=shClean(j.name,SHARE.nameMax);
-  if(!p.bld){bzAsk(p.items?"The build has no gear lines or uniques to highlight.":"The build wears no gear.");return;}
+  if(!p.bld){bzAsk(p.items?"The build has no gear affixes or uniques to highlight.":"The build wears no gear.");return;}
   const nl=p.bld.g.reduce((t,x)=>t+x[1].length,0),nu=p.bld.u.length;
-  const body=`<dl class="shl">${nm?`<dt>Build</dt><dd>${esc(nm)}</dd>`:""}<dt>Gear pieces</dt><dd>${p.items}</dd><dt>Gear lines</dt><dd>${nl}</dd>${nu?`<dt>Uniques</dt><dd>${nu}</dd>`:""}</dl>`
+  const body=`<dl class="shl">${nm?`<dt>Build</dt><dd>${esc(nm)}</dd>`:""}<dt>Gear pieces</dt><dd>${p.items}</dd><dt>Gear affixes</dt><dd>${nl}</dd>${nu?`<dt>Uniques</dt><dd>${nu}</dd>`:""}</dl>`
     +`<p style="margin-top:8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===mode?" selected":""}>${n}</option>`).join("")}</select></p>`
     +(nu?`<p style="margin-top:6px"><label class="pkchk"><input type="checkbox" id="bzU" checked> Highlight the build's uniques</label></p>`:"")
     +(pk.length?`<p class="shw" style="margin:8px 0 4px">Also pick these Build focus pills (optional)</p>${pk.map(x=>`<label class="pkchk" style="display:flex;margin:4px 0"><input type="checkbox" class="bzpk" value="${esc(x.k)}"${EZ.s.arch[x.k]?" checked":""}> ${esc(x.n)}</label>`).join("")}`:"")
     +(p.notes.length?`<p class="shw" style="margin-top:8px">${p.notes.map(esc).join(" ")}</p>`:"")
-    +`<p class="shw" style="margin-top:8px">Easy Mode writes rules for the lines on each gear piece of this build, every line at its own tier. Your Build focus pills stay.</p>`;
+    +`<p class="shw" style="margin-top:8px">Easy Mode writes rules for the affixes on each gear piece of this build, every affix at its own tier. Your Build focus pills stay.</p>`;
   shrShow({title:"Use this build in Easy Mode?",desc:"Nothing changes until you choose.",body,focus:"bzApply",buttons:[
     {id:"bzApply",text:"Apply",cls:"gold",fn:()=>{const arch=Object.assign({},EZ.s.arch);document.querySelectorAll(".bzpk").forEach(c=>{arch[c.value]=c.checked?1:0;});
       const u=$("#bzU"),bld=Object.assign({},p.bld,{ou:u&&!u.checked?0:1});
@@ -987,7 +999,7 @@ function dcRender(res){
   if(mb.length)h+=`<div class="dcmay"><b>${res.win||res.stated?"Earlier rules that might also catch it":"Possible rules"}</b><ul>${mb.slice(0,8).map(x=>`<li><button type="button" class="linkbtn" data-dcshow="${esc(F.rules[x.i].id)}">Rule #${x.i+1}</button> (${esc(actWord(F.rules[x.i].action))}): ${esc(x.c.why.join("; "))}</li>`).join("")}${mb.length>8?`<li>…and ${mb.length-8} more</li>`:""}</ul></div>`;
   const soft=[...new Set([...(res.win?res.win.c.soft:[]),...(res.stated?res.stated.c.soft:[])])];
   const notes=[...res.notes,...soft];
-  if(res.win&&res.win.c.s==="yes"&&!res.stated&&F.rules[res.win.i]&&Object.keys(F.rules[res.win.i].m||[]).length)notes.push("MORE conditions are checked only where the screenshot shows the value (item level, tiers, lines, base).");
+  if(res.win&&res.win.c.s==="yes"&&!res.stated&&F.rules[res.win.i]&&Object.keys(F.rules[res.win.i].m||[]).length)notes.push("MORE conditions are checked only where the screenshot shows the value (item level, tiers, affixes, base).");
   if(notes.length)h+=`<ul class="dcnotes">${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`;
   box.innerHTML=h;box.hidden=false;
 }

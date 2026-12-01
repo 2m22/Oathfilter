@@ -292,7 +292,7 @@ async function run(name,mode){
   { await page.click("[data-view=info]");await page.waitForTimeout(300);
     ok((await page.$$("#p-info .gkey .gcard")).length===4,"Guide shows four key cards");
     const tabs=await page.$$eval("#p-info [role=tab][data-gtab]",t=>t.map(x=>x.textContent.trim()));
-    eq(tabs.join("|"),"Quick start & Easy Mode|Rule order & 200-rule limit|Conditions & MORE|Drop Test & screenshot OCR|Shortcuts","Guide topic tabs");
+    eq(tabs.join("|"),"Quick start & Easy Mode|Rule order & 200-rule limit|Conditions & MORE|Drop Test & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
     const shown=()=>page.$$eval("#p-info [data-gpanel]",p=>p.filter(x=>!x.hidden).map(x=>x.dataset.gpanel));
     eq((await shown()).join(),"start","one Guide topic is visible");
     await page.click('#p-info [data-gtab="more"]');eq((await shown()).join(),"more","a click switches the topic");
@@ -303,8 +303,8 @@ async function run(name,mode){
     const cfg=await page.evaluate(async()=>{const c=await import("./js/config.js");return{r:c.MAX_RULES,l:c.MAXL};});
     ok((await page.textContent("#p-info .gkey")).includes(cfg.r+" rules at most"),"the Guide key card names the rule limit from config.js");
     const moreTxt=await page.$$eval("#p-info [data-gpanel=more] table.gtable",t=>t.map(x=>x.textContent).join(" "));
-    ok(moreTxt.includes("Name up to "+cfg.l.a+" lines, "+cfg.l.b+" bases and "+cfg.l.rn+" reds in one rule")&&moreTxt.includes("takes up to "+cfg.l.na+" more"),"the MORE table names the list limits from config.js");
-    ok((await page.textContent("#p-about")).includes("Limit of "+cfg.r+" rules."),"About names the rule limit from config.js");
+    ok(moreTxt.includes("Name up to "+cfg.l.a+" affixes, "+cfg.l.b+" bases and "+cfg.l.rn+" reds in one rule")&&moreTxt.includes("takes up to "+cfg.l.na+" more"),"the MORE table names the list limits from config.js");
+    ok((await page.textContent("#g-real")).includes("Limit of "+cfg.r+" rules."),"Guide (Real vs. guessed) names the rule limit from config.js");
     await page.focus('#p-info [data-gtab="more"]');await page.keyboard.press("ArrowRight");eq((await shown()).join(),"drop","arrow keys move between topics");
     await page.click('#p-info [data-gtab="keys"]');ok((await page.$$("#p-info [data-gpanel=keys] table.gtable tr")).length>=7,"shortcuts are a table");
     await page.click('#p-info [data-gtab="start"]');const acc="#p-info [data-gpanel=start] details.gacc";
@@ -315,7 +315,7 @@ async function run(name,mode){
     await page.click("[data-view=about]");await page.waitForTimeout(300);
     const card=await page.textContent("#p-about .aproj");
     ok(/screenshots/i.test(card)&&/patch 98/.test(card)&&/GPL-3\.0/.test(card)&&/Lilshrimper/.test(card)&&/Crater Studios/.test(card)&&/Share/.test(card),"About: project and privacy card");
-    eq((await page.$$eval("#p-about .abadge",b=>b.map(x=>x.textContent))).join("|"),"Verified|From data|Assumed|Assumed|Unchecked","About: status badges");
+    eq((await page.$$eval("#g-real .abadge",b=>b.map(x=>x.textContent))).join("|"),"Verified|From data|Assumed|Assumed|Unchecked","Guide, Real vs. guessed: status badges");
     await icons(page,"about");
   }
 
@@ -480,11 +480,11 @@ async function runHero(){ passBox().name="hero";
     if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(300);
     await page.click("[data-view=edit]");await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(300);
     await page.click("#copyAdv");await page.waitForTimeout(300);
-    ok(await page.isVisible("#gateGo")&&/Rule 1: 7 named lines, the game allows 6 per rule\./.test(await page.textContent("#shrBody")),"Copy: an over-long named-line list is reported before copying");
+    ok(await page.isVisible("#gateGo")&&/Rule 1: 7 named affixes, the game allows 6 per rule\./.test(await page.textContent("#shrBody")),"Copy: an over-long named-line list is reported before copying");
     ok(/Copy anyway/.test(await page.textContent("#gateGo")),"Copy: the warning offers Copy anyway (no hard block)");
     await page.click("#gateGo");await page.waitForTimeout(300);ok(!(await page.isVisible("#gateGo")),"Copy anyway closes the warning");
     await page.click("#shMake");await page.waitForTimeout(300);
-    ok(await page.isVisible("#gateGo")&&/Share anyway/.test(await page.textContent("#gateGo"))&&/7 named lines/.test(await page.textContent("#shrBody")),"Share: the same warning before anything is sent");
+    ok(await page.isVisible("#gateGo")&&/Share anyway/.test(await page.textContent("#gateGo"))&&/7 named affixes/.test(await page.textContent("#shrBody")),"Share: the same warning before anything is sent");
     await page.click("#gateNo");await page.waitForTimeout(200);
     await page.click("[data-view=io]");await page.fill("#codeIn",keepIn);await page.waitForTimeout(450);
   }

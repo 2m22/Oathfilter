@@ -1,6 +1,7 @@
 /* Easy Mode state: hash, storage, snapshots, presets and the badge; EZ is the live state.
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
-import {EZ_ARCH,EZ_DATA,EZ_KEY,ezSane} from "./easy-gen.js";
+import {EZ_ARCH,EZ_DATA} from "./easy-core.js";
+import {EZ_KEY,ezSane} from "./easy-gen.js";
 import {F} from "./presets.js";
 import {encode} from "./rule-format.js";
 /* ---- state, hash and storage ---- */

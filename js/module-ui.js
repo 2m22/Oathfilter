@@ -54,7 +54,7 @@ const TPL=`
      </div>
     </details>
     <div class="mdm-tools">
-     <div class="mdm-f2"><label class="lab" for="mdQ">Search</label><input id="mdQ" ref="search" class="field" type="search" v-model="q" placeholder="Name, description, category, tag, base, line" autocomplete="off"></div>
+     <div class="mdm-f2"><label class="lab" for="mdQ">Search</label><input id="mdQ" ref="search" class="field" type="search" v-model="q" placeholder="Name, description, category, tag, base, affix" autocomplete="off"></div>
      <div class="mdm-f1"><label class="lab" for="mdCat">Category</label><div class="selwrap"><select id="mdCat" v-model="cat"><option value="">All categories</option><option v-for="c in cats" :key="c" :value="c">{{ c }}</option></select></div></div>
     </div>
     <div v-if="tags.length" class="mdm-tags" role="group" aria-label="Filter by tag">

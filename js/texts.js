@@ -17,10 +17,10 @@ export function fill(text,vars){
 export const LIMIT_TEXTS=Object.freeze({
   /* per rule list over its limit, by MORE key; {n} = rule number, {m} = entries */
   issue:Object.freeze({
-    a:"Rule {n}: {m} named lines, the game allows {maxLines} per rule.",
+    a:"Rule {n}: {m} named affixes, the game allows {maxLines} per rule.",
     b:"Rule {n}: {m} bases, the game allows {maxBases} per rule.",
     rn:"Rule {n}: {m} reds, the game allows {maxReds} per rule.",
-    na:"Rule {n}: {m} not-these lines, the game allows {maxNotLines} per rule."
+    na:"Rule {n}: {m} not-these affixes, the game allows {maxNotLines} per rule."
   }),
   /* {n} = rules in the shared filter / pasted code */
   moduleOver:"This filter has {n} rules. A module can hold up to {maxRules}, the game's limit. Use Replace my filter, then remove or merge rules.",
@@ -30,7 +30,7 @@ export const LIMIT_TEXTS=Object.freeze({
 /* the translated templates (each one is a ui3 key in every lang file) */
 export const UI3_LIMIT_KEYS=Object.freeze([...Object.values(LIMIT_TEXTS.issue),LIMIT_TEXTS.moduleOver,LIMIT_TEXTS.importOver,LIMIT_TEXTS.hero]);
 /* the list limits in one phrase (import notes, English only) */
-export const LIST_LIMITS="{maxLines} named lines, {maxBases} bases, {maxReds} reds, {maxNotLines} not-these lines";
+export const LIST_LIMITS="{maxLines} named affixes, {maxBases} bases, {maxReds} reds, {maxNotLines} not-these affixes";
 
 /* Fill the limit placeholders in the static page once at start (text nodes and title / aria-label / placeholder).
    Runs before the page translation, so a translated key with the same placeholders still matches. */

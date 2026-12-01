@@ -1,10 +1,8 @@
 /* Easy Mode: groups, settings, tier thresholds, pair cover and the rule generator easyGen().
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
-import EZ_JSON from "../data/easy-mode.json" with {type:"json"};
-import {EZ_TMAX,LVSTEPS,MAXL,NAME_MAX} from "./config.js";
+import {LVSTEPS,MAXL,NAME_MAX} from "./config.js";
 import {AFF,DATA,LINEN} from "./catalog.js";
-import {bzEzRules,bzSane} from "./build-import.js";
-import {tierLvl} from "./drop-sim.js";
+import {EZ_ARCH,EZ_DATA,LV_STEPS,bzEzRules,bzSane,ezThr} from "./easy-core.js";
 import {gaRules} from "./presets.js";
 import {EASY_PACK_LIMIT,mset,msetList,msetRng,newRule} from "./rule-format.js";
 /* ---- Easy Mode v1 ----
@@ -13,13 +11,6 @@ import {EASY_PACK_LIMIT,mset,msetList,msetRng,newRule} from "./rule-format.js";
    Named lines match by their text, so a gear line such as spell_inc also catches the Idol line with the same text.
    Gems only through the optional Hide/Sell gems setting, no roll quality, no line 1..26 guesses. The state lives in its own storage key; the filter code carries nothing of it. */
 const EZ_KEY="oathfilter-easy";
-/* g: gear lines (type 0). Idol rules use the gear lines whose text also exists on Idols, plus the Idol-only lines in "idol". */
-/* Groups, chip layout, More chips and presets live in data/easy-mode.json (editable on GitHub). Ids the game data does not know are dropped with a console warning, so a typo cannot break the page. */
-const EZ_DATA=EZ_JSON;
-const EZ_KNOWN=new Set(DATA.lines.map(x=>x[1]));
-const EZ_EXCLUDED=EZ_DATA.excluded||[];
-const EZ_EXCL=new Set(EZ_EXCLUDED);
-const EZ_ARCH=EZ_DATA.groups.map(g=>{const ok=id=>(EZ_KNOWN.has(id)||/^idol_/.test(id))&&!EZ_EXCL.has(id);const bad=g.ids.concat(g.idol).filter(id=>!ok(id));if(bad.length&&typeof console!=="undefined")console.warn("easy-mode.json: unknown or excluded line id(s) in "+g.k+": "+bad.join(", "));return{...g,ids:g.ids.filter(ok),idol:g.idol.filter(ok)};});
 /* Style-bound element lines. A line tagged "spell" or "attack" only stays when that style is picked (or no style is picked). Everything else of a picked element stays. */
 const EZ_ST=EZ_DATA.st;
 const EZ_ATK=["attack","melee","slam","bow"];
@@ -66,34 +57,7 @@ function ezTP(ids){const parts=[];[ids.filter(x=>x.t!==99),ids.filter(x=>x.t===9
   free.forEach(x=>{if(!x.top)return;const host=parts.find(q=>q.t&&q.t>=x.top&&q.p.length<MAXL.a&&!q.own);if(!host)return;const own=parts.find(q=>!q.t&&q.p.includes(x.id));if(!own)return;own.p.splice(own.p.indexOf(x.id),1);host.p.push(x.id);});
   return parts.filter(q=>q.p.length);}
 const ezTop=id=>{const t=LINEN[id];let top=0;AFF.forEach(a=>{if(!/^idol/i.test(a.id)&&LINEN[a.id]===t)top=Math.max(top,a.n);});return top;}; /* most tiers any gear affix of this line has (0 = unknown) */ /* lines without a known tier limit get their own rules, so they never lift the limit of the other lines */
-function ezThr(id,rl,keep){
-  if(!rl)return 0;const t=LINEN[id];let thr=0,top=0;
-  AFF.forEach(a=>{if(/^idol/i.test(a.id)||LINEN[a.id]!==t)return; /* Idol affixes (also the idol_grand_* ones) never drop on gear, so they must not loosen a gear rule */
-   top=Math.max(top,a.n);
-    let kb=0;for(let k=1;k<=a.n;k++)if(tierLvl(a,k)<=rl){kb=k;break;}
-    if(kb)thr=Math.max(thr,kb+keep-1);});
-  if(thr&&top===1)return 1; /* a one-tier line is always T1, so it must not lift the limit of the rule it sits in */
-  return thr&&thr<Math.min(top,EZ_TMAX)?thr:0;
-}
-/* pair cover (greedy): sets of up to MAXL.a lines so that every two of the items share a set. A set's tier is its highest cap; rules keep one tier each, so lines with a lower cap are only loosened by the set's tier. Deterministic. */
-function coverSets(items){const n=items.length;if(!n)return[];if(n===1)return[{t:items[0].c,p:[items[0].id]}];
- let best=null;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const r=coverGreedy(items,i,j);if(!best||r.length<best.length)best=r;}
- return best;}
-function coverGreedy(items,i0,j0){const n=items.length;
- const key=(i,j)=>i<j?i*n+j:j*n+i,unc=new Set();for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)unc.add(key(i,j));
- const out=[];let start=[i0,j0];
- for(;;){const S=start;start=null;
-  for(;;){if(S.length>=MAXL.a)break;const mx=Math.max(...S.map(s=>items[s].c));let best=-1,bg=0,bd=0;
-   for(let k=0;k<n;k++){if(S.includes(k))continue;let g=0;for(const s of S)if(unc.has(key(k,s)))g++;if(!g)continue;const d=Math.abs(items[k].c-mx);if(g>bg||(g===bg&&d<bd)){best=k;bg=g;bd=d;}}
-   if(best<0)break;S.push(best);}
-  for(const a of S)for(const b of S)if(a<b)unc.delete(key(a,b));
-  out.push({t:Math.max(...S.map(s=>items[s].c)),p:S.map(s=>items[s].id)});
-  let nx=null;for(let i=0;i<n&&!nx;i++)for(let j=i+1;j<n;j++)if(unc.has(key(i,j))){nx=[i,j];break;}
-  if(!nx)break;start=nx;}
- return out;}
 const ezChunks=ids=>{const p=[];for(let i=0;i<ids.length;i+=MAXL.a)p.push(ids.slice(i,i+MAXL.a));return p;};
-/* Leveling tier steps. Item-level steps of the compiler (rule level 1..4 = <20, <40, <60, <75, 6 = 75+). Each step caps a line at the best tier that can drop at the step's LOWER item level plus keep-1 tiers, so the best droppable tier is never hidden. */
-const LV_STEPS=[{lv:1,lo:1,n:"<20"},{lv:2,lo:20,n:"<40"},{lv:3,lo:40,n:"<60"},{lv:4,lo:60,n:"<75"},{lv:6,lo:75,n:"75+"}];
 /* ids: [{id,t,top,c}] with c = cap per step (99 = no cap). Returns [{lv,n,parts}]. <20 .. <75 are nested, so a narrow step is only written where its cap is looser than the next wider one; when <75 and 75+ have the same cap one rule without a level covers both. */
 function ezStages(ids,lvOn){
   const mkp=(list,ti)=>ezTP(list.map(x=>({id:x.id,top:x.top,t:ti(x)})).sort((a,b)=>a.t-b.t));
@@ -113,7 +77,7 @@ function easyGen(s,pack,merge){
   const mk=(o,name,fn)=>{const r=newRule(o);r.name=name.slice(0,NAME_MAX);if(fn)fn(r);R.push(r);return r;};
   const act=EZ_ARCH.filter(a=>s.arch[a.k]);
   const bz=bzEzRules(s.bld,s),hasB=bz.typed>0;bz.notes.forEach(x=>notes.push(x)); /* an imported build: its own rules per item type, they work like a gear pick */
-  act.forEach(a=>{[a.ids,a.idol].forEach(l=>l.forEach(id=>{if(!EZ_LINEIDS.has(id)||!LINEN[id])notes.push("Line "+id+" is not in the game data of this page and was skipped.");}));});
+  act.forEach(a=>{[a.ids,a.idol].forEach(l=>l.forEach(id=>{if(!EZ_LINEIDS.has(id)||!LINEN[id])notes.push("Affix "+id+" is not in the game data of this page and was skipped.");}));});
   /* a line that two picks share (crit, for example) is listed once, under the first pick that has it, so it never wastes an a= slot or a rule */
   const own=()=>{const seen=new Set();return id=>{const t=LINEN[id];if(seen.has(t))return false;seen.add(t);return true;};};
   const og=own(),oi=own();
@@ -144,8 +108,8 @@ function easyGen(s,pack,merge){
   const rarHide=(s.hn||s.hm)?1:0;
   const white=gearA.length>0||hasB;
   const idolWhite=s.idol==="match"&&act.length>0; /* picks without Idol lines (Resists, for example) hide the Idols that do not match too */
-  let why=white?(gearA.length?"Gear picks are on, so matching gear is kept and the rest of the gear is hidden.":"Your build is on, so gear with its lines is kept and the rest of the gear is hidden."):"Only a few things are hidden, so everything else stays shown.";
-  const idolWhy=s.idol==="none"?" All Idols are hidden.":idolWhite?" Idols without your picked lines are hidden.":s.idol==="all"?" All Idols stay shown.":" Idols are not touched.";
+  let why=white?(gearA.length?"Gear picks are on, so matching gear is kept and the rest of the gear is hidden.":"Your build is on, so gear with its affixes is kept and the rest of the gear is hidden."):"Only a few things are hidden, so everything else stays shown.";
+  const idolWhy=s.idol==="none"?" All Idols are hidden.":idolWhite?" Idols without your picked affixes are hidden.":s.idol==="all"?" All Idols stay shown.":" Idols are not touched.";
   why+=idolWhy;
   if(act.length||hasB)why+=s.hm?" Match rules use Rarity Rare, because Magic is hidden.":" Match rules use any Rarity, because Magic is not hidden.";
   const anyHide=white||rarHide;
@@ -194,4 +158,4 @@ function easyGen(s,pack,merge){
   return{rules:R,mode:white?"white":"black",why,notes};
 }
 
-export {EZ_KEY,EZ_DATA,EZ_KNOWN,EZ_EXCLUDED,EZ_EXCL,EZ_ARCH,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezThr,coverSets,coverGreedy,ezChunks,LV_STEPS,ezStages,easyGen};
+export {EZ_KEY,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezChunks,ezStages,easyGen};

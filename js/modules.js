@@ -125,7 +125,7 @@ export function deadRules(rules){
    Not split (the cut would change the meaning, so the rule is kept as it is and reported): an=N and all=1 (a rule needs several lines of one list), nb / nr (none of these, the lists are AND-ed),
    and na (not these lines, every line must be absent from the same rule). */
 const SPLIT_KEYS=["b","rn","a"];
-const KEY_WORD={b:"bases",rn:"reds",a:"named lines",na:"not-these lines"};
+const KEY_WORD={b:"bases",rn:"reds",a:"named affixes",na:"not-these affixes"};
 export function ruleIssues(r){
   const out=[];
   if((mval(r,"nb")==="1"||mval(r,"nr")==="1")&&(mval(r,"all")==="1"||mval(r,"an")!==""))out.push({code:"neg-all",text:"None of these (nb / nr) cannot be combined with All of them or Any N of them."});
@@ -217,28 +217,28 @@ add({id:"chase-beam",name:"Chase reds: beam",cat:"Chase",tags:["chase","red","be
   build:()=>[R({rarity:5,action:3,colour:5,sound:1},{r:2},"Chase reds")]});
 add({id:"chase-gold",name:"Chase reds: gold beam + chime",cat:"Chase",tags:["chase","red","beam","sound"],desc:"Chase reds with a gold beam and the Chime sound.",pos:"top",
   build:()=>[R({rarity:5,action:3,colour:4,sound:1},{r:2},"Chase reds gold")]});
-add({id:"chase-p87",name:"Chase reds: Patch 87 additions",cat:"Chase",tags:["chase","red","patch 87","shard of the fourth spark","mardoth's last pebble"],desc:"Shard of the Fourth Spark and Mardoth's Last Pebble, named in the rule, with a white beam and the Jewel sound.",pos:"top",
-  build:()=>[R({rarity:5,action:3,colour:7,sound:3},{rn:CHASE_NEW.filter(id=>REDN[id])},"Patch 87 chase reds")]});
+add({id:"chase-p87",name:"Chase reds: Fourth Spark and Last Pebble",cat:"Chase",tags:["chase","red","new chase","shard of the fourth spark","mardoth's last pebble"],desc:"Shard of the Fourth Spark and Mardoth's Last Pebble, named in the rule, with a white beam and the Jewel sound.",pos:"top",
+  build:()=>[R({rarity:5,action:3,colour:7,sound:3},{rn:CHASE_NEW.filter(id=>REDN[id])},"Newer chase reds")]});
 add({id:"red-all",name:"All reds: highlight",cat:"Chase",tags:["red","highlight"],desc:"Highlights every red (named unique) that is not Chase. Put it below the Chase module.",pos:"end",
   build:()=>[R({rarity:5,action:2,colour:5},{r:1},"Reds")]});
 const SPELL=["spell_inc","cast_speed","skill_level","fire_spell_added","cold_spell_added","lightning_spell_added"];
 const ATKFLAT=["fire_added_local","cold_added_local","lightning_added_local","attack_added_fire","attack_added_cold","attack_added_lightning"];
 add({id:"caster-hide-attack",name:"Caster: hide attack flat damage",cat:"Caster & affixes",tags:["caster","spell","affix control","hide"],pos:"top",
-  desc:"First rule keeps and highlights Rare gear with a spell line (Spell damage, Cast speed, Skill levels, Fire, Cold and Lightning Damage to Spells). The second rule hides the Rare gear that is left and has an attack flat damage line (Adds X to Y Fire, Cold, Lightning Damage, Adds Fire / Cold Attack Damage). Order matters: keep the pair together, highlight first.",
-  build:()=>[R({rarity:4,action:2,colour:2},{a:SPELL},"Caster: keep spell lines"),R({rarity:4,action:0},{a:ATKFLAT},"Caster: hide attack flat")]});
+  desc:"First rule keeps and highlights Rare gear with a spell affix (Spell damage, Cast speed, Skill levels, Fire, Cold and Lightning Damage to Spells). The second rule hides the Rare gear that is left and has an attack flat damage affix (Adds X to Y Fire, Cold, Lightning Damage, Adds Fire / Cold Attack Damage). Order matters: keep the pair together, highlight first.",
+  build:()=>[R({rarity:4,action:2,colour:2},{a:SPELL},"Caster: keep spell affixes"),R({rarity:4,action:0},{a:ATKFLAT},"Caster: hide attack flat")]});
 [["cold","Cold","cold_dmg_inc","cold_spell_added","chill_effect","freeze_duration",2],["fire","Fire","fire_dmg_inc","fire_spell_added","fire_pen95_2h","",0],["lightning","Lightning","lightning_dmg_inc","lightning_spell_added","shock_chance","shock_effect",4]].forEach(([k,n,inc,sp,x1,x2,col])=>
-  add({id:"caster-"+k,name:"Caster "+n+": highlight",cat:"Caster & affixes",tags:["caster","spell",k,"elemental"],pos:"top",desc:"Highlights Rare gear with "+n+" damage lines and the shared spell lines.",
+  add({id:"caster-"+k,name:"Caster "+n+": highlight",cat:"Caster & affixes",tags:["caster","spell",k,"elemental"],pos:"top",desc:"Highlights Rare gear with "+n+" damage affixes and the shared spell affixes.",
     build:()=>[R({rarity:4,action:2,colour:col},{a:[inc,sp,"spell_inc","cast_speed","skill_level",x1].filter(Boolean)},"Caster "+n)]}));
-add({id:"focus-t1-prefix",name:"Focus: two T1 prefixes",cat:"Caster & affixes",tags:["prefix","tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least two prefix lines at T1 (Tier T1, Count lines of type Prefix, Lines 2+).",
+add({id:"focus-t1-prefix",name:"Focus: two T1 prefixes",cat:"Caster & affixes",tags:["prefix","tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least two prefix affixes at T1 (Tier T1, Count affixes of type Prefix, Affixes 2+).",
   build:()=>[R({rarity:4,action:2,colour:4},{t:1,k:1,n:2},"Two T1 prefixes")]});
-add({id:"focus-t1-suffix",name:"Focus: two T1 suffixes",cat:"Caster & affixes",tags:["suffix","tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least two suffix lines at T1.",
+add({id:"focus-t1-suffix",name:"Focus: two T1 suffixes",cat:"Caster & affixes",tags:["suffix","tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least two suffix affixes at T1.",
   build:()=>[R({rarity:4,action:2,colour:4},{t:1,k:2,n:2},"Two T1 suffixes")]});
-add({id:"focus-high-tier",name:"Focus: three lines T1-T2",cat:"Caster & affixes",tags:["tier","high tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least three lines at T1 or T2 and adds the beam.",
-  build:()=>[R({rarity:4,action:3,colour:4},{t:2,n:3},"Three lines T1-T2")]});
-add({id:"bow-lines",name:"Bow & quiver: attack lines",cat:"Caster & affixes",tags:["bow","quiver","attack"],pos:"top",desc:"Highlights Rare bows and Rare quivers with attack speed, crit or physical lines.",
-  build:()=>[R({type:18,rarity:4,action:2,colour:1},{a:["attack_speed_local","crit_local","crit_multi","phys_inc_local","phys_added_local","attack_added_phys"]},"Bow lines"),R({type:34,rarity:4,action:2,colour:1},{a:["attack_speed_local","crit_local","crit_multi","phys_added_local","attack_added_phys","attack_added_lightning"]},"Quiver lines")]});
-add({id:"melee-lines",name:"Melee weapons: attack lines",cat:"Caster & affixes",tags:["melee","weapon","attack"],pos:"top",desc:"Highlights Rare weapons with physical, attack speed or crit lines.",
-  build:()=>[R({type:1,rarity:4,action:2,colour:3},{a:["phys_inc_local","phys_added_local","attack_speed_local","crit_local","crit_multi","attack_added_phys"]},"Melee lines")]});
+add({id:"focus-high-tier",name:"Focus: three affixes T1-T2",cat:"Caster & affixes",tags:["tier","high tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least three affixes at T1 or T2 and adds the beam.",
+  build:()=>[R({rarity:4,action:3,colour:4},{t:2,n:3},"Three affixes T1-T2")]});
+add({id:"bow-lines",name:"Bow & quiver: attack affixes",cat:"Caster & affixes",tags:["bow","quiver","attack"],pos:"top",desc:"Highlights Rare bows and Rare quivers with attack speed, crit or physical affixes.",
+  build:()=>[R({type:18,rarity:4,action:2,colour:1},{a:["attack_speed_local","crit_local","crit_multi","phys_inc_local","phys_added_local","attack_added_phys"]},"Bow affixes"),R({type:34,rarity:4,action:2,colour:1},{a:["attack_speed_local","crit_local","crit_multi","phys_added_local","attack_added_phys","attack_added_lightning"]},"Quiver affixes")]});
+add({id:"melee-lines",name:"Melee weapons: attack affixes",cat:"Caster & affixes",tags:["melee","weapon","attack"],pos:"top",desc:"Highlights Rare weapons with physical, attack speed or crit affixes.",
+  build:()=>[R({type:1,rarity:4,action:2,colour:3},{a:["phys_inc_local","phys_added_local","attack_speed_local","crit_local","crit_multi","attack_added_phys"]},"Melee affixes")]});
 add({id:"runes-dwarven-hl",name:"Dwarven Runes: highlight",cat:"Runes & quivers",tags:["dwarven rune","rune"],pos:"top",desc:"Highlights every Dwarven Rune.",build:()=>[R({type:33,action:2,colour:4},{},"Dwarven Runes")]});
 add({id:"runes-dwarven-beam",name:"Dwarven Runes: beam",cat:"Runes & quivers",tags:["dwarven rune","rune","beam"],pos:"top",desc:"Dwarven Runes with the beam and the Soft sound.",build:()=>[R({type:33,action:3,colour:4,sound:2},{},"Dwarven Runes beam")]});
 add({id:"quiver-rare",name:"Quivers: highlight Rare",cat:"Runes & quivers",tags:["quiver"],pos:"top",desc:"Highlights Rare quivers.",build:()=>[R({type:34,rarity:4,action:2,colour:1},{},"Rare quivers")]});

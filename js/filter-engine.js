@@ -3,8 +3,9 @@
    drop-sim.js (sample drops), presets.js (presets, limits), easy-gen.js / easy-state.js (Easy Mode), build-import.js (simulator builds),
    catalog.js (game data). */
 import {initEz} from "./easy-state.js";
-export {coverSets,EZ_EXCLUDED,EZ_KEY,EZ_ARCH,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezThr,ezChunks,easyGen} from "./easy-gen.js";
-export {bzSane,bzPicks,bzRules,bzParse,bzEzRules,bzType,BZ_MODES} from "./build-import.js";
+export {coverSets,EZ_EXCLUDED,EZ_ARCH,ezThr,bzSane,bzEzRules} from "./easy-core.js";
+export {EZ_KEY,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezChunks,easyGen} from "./easy-gen.js";
+export {bzPicks,bzRules,bzParse,bzType,BZ_MODES} from "./build-import.js";
 export {lineFit,baseLines,baseInType,redInType,defOf,LINEMAP,LEVEL,RAR,typeMatch,rollOk,moreMatch,matches,NEVER_HIDDEN} from "./rule-match.js";
 export {idolLineId,REDLAB,DATA,RAW_LINE,COND_LINE,cleanLineText,COLL,sortKey,byText,LINE_IDS,LINE_HAY,BASEN,REDN,LINEN,RED_IDS,PRIMAL_IDS,redIdOf,GA_GM,GA_ASH,GA_IDS,ARM,ARM_N,ARM_L,BASES,BASE_BY_ID,addBase,VARIANTS,VAR_IDS,SPECIAL,CHASE,AFF,TIERW,IDOL_G,IDOL_LV,IDOL,UNIQUES,UNIQUE_BY_ID,PRIMAL,GA,GAME_SOURCE,CATKEYS} from "./catalog.js";
 export {DATA_BUILD,MAXL,MAX_RULES,LVSTEPS,EZ_TMAX,NAME_MAX} from "./config.js";

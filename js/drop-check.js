@@ -615,15 +615,15 @@ function dcRule(r,d){
   if(r.level)need(d.ilvl===null?null:(d.ilvl>=lv[0]&&d.ilvl<=lv[1]),"Item Level not visible");
   const labelled=d.mods.filter(x=>x.label),unl=d.mods.filter(x=>!x.label).length;
   if(r.line||r.quality||r.count){
-    if(!d.mods.length)why.push("No lines read from the screenshot");
+    if(!d.mods.length)why.push("No affixes read from the screenshot");
     else{
       const n=d.mods.filter(x=>(!r.line||x.lines.includes(r.line))&&(!r.quality||(x.tier!==null&&x.tiers&&rollOk(r.quality,{tier:x.tier,tiers:x.tiers})))).length;
-      if(n<r.count+1){if(unl||d.mods.some(x=>x.tier===null&&r.quality))why.push("Some lines were not recognised");else no=true;}
+      if(n<r.count+1){if(unl||d.mods.some(x=>x.tier===null&&r.quality))why.push("Some affixes were not recognised");else no=true;}
     }
   }
   const tt=+mval(r,"t")||0,nn=+mval(r,"n")||0;
   if(tt||nn){
-    if(!d.mods.length)why.push("No lines/tiers read from the screenshot");
+    if(!d.mods.length)why.push("No affixes/tiers read from the screenshot");
     else{const unk=d.mods.some(x=>x.tier===null),c=d.mods.filter(x=>x.tier!==null&&(!tt||x.tier<=tt)).length;if(c<Math.max(1,nn)){if(unk)why.push("Some tiers not readable");else no=true;}}
   }
   const s=+mval(r,"s")||0;if(s)need(d.sock===null?null:d.sock>=s,"Sockets not visible");
@@ -638,7 +638,7 @@ function dcRule(r,d){
   const as=mlist(r,"a");
   if(as.length){
     const has=id=>labelled.some(x=>x.label===LINEN[id]),ok=mval(r,"all")==="1"?as.every(has):as.some(has);
-    if(!ok){if(unl||!labelled.length)why.push("Some lines were not recognised");else no=true;}
+    if(!ok){if(unl||!labelled.length)why.push("Some affixes were not recognised");else no=true;}
   }
   return dcOut(no,why,soft);
 }
@@ -656,7 +656,7 @@ function dcCheck(d){
   }else if(d.nameHit.length){const i=d.nameHit[0];res.stated={i,c:dcRule(F.rules[i],d),byName:true};}
   if(!res.win&&!res.maybe.length&&!res.stated)res.none=true;
   const uns=d.mods.map((x,i)=>x.unsure?i+1:0).filter(Boolean);
-  if(uns.length)res.notes.push("The tier of line"+(uns.length>1?"s ":" ")+uns.join(", ")+" does not fit the affix table (a digit may be misread), so it is treated as unknown. Fix the text and check again.");
+  if(uns.length)res.notes.push("The tier of affix"+(uns.length>1?"s ":" ")+uns.join(", ")+" does not fit the affix table (a digit may be misread), so it is treated as unknown. Fix the text and check again.");
   if(d.mods.some(x=>x.fixed))res.notes.push("A tier was corrected from its value range in brackets.");
   if(d.alt)res.notes.push("The tooltip is not expanded (Alt: compare, rules). Hold Alt in the game and scan again to see the rule details.");
   if(d.rar&&d.rar==="U")res.notes.push("Uniques and Reds are never hidden.");
@@ -673,7 +673,7 @@ const DC_DET=d=>{
   if(d.grade!==null)p.push("Grade "+d.grade);
   if(d.core)p.push("Core-touched");if(d.truesworn)p.push("Truesworn");
   const tiers=d.mods.map(x=>x.tier!==null?"T"+x.tier:"T?");
-  p.push(d.mods.length?d.mods.length+" line"+(d.mods.length>1?"s":"")+" ("+tiers.join(", ")+")":"No lines read");
+  p.push(d.mods.length?d.mods.length+(d.mods.length>1?" affixes":" affix")+" ("+tiers.join(", ")+")":"No affixes read");
   return p;
 };
 /* OCR library URL: CDN.tesseract in config.js, loaded on first use */
