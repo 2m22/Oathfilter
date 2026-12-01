@@ -2,6 +2,7 @@
      node tools/i18n.mjs check [--verbose]     errors: missing / extra keys, placeholders, empty values; glossary hints (exit 1 on errors)
      node tools/i18n.mjs todo [--lang de,fr]   JSON of English keys without a translation, per language, with glossary hints
      node tools/i18n.mjs apply <file.json>     adds or replaces translations: {"de": {"English": "Deutsch"}, ...}; refuses placeholder mismatches
+     node tools/i18n.mjs align [--write]       lists (and writes) the mechanical game-word fixes in ALIGN (wrong spelling or machine word -> the game's word)
      node tools/i18n.mjs glossary [--write]    rebuilds data/i18n-glossary.json from the game's own words (ui2 in every lang file)
      node tools/i18n.mjs harvest --lang de     opens the page (Playwright, same OF_* variables as tests/ui-smoke.mjs) and lists visible English text without a ui3 entry
    Reference: lang/de.json has every ui3 key (tests/run.mjs requires all languages except th to have the same keys).
@@ -35,11 +36,24 @@ export const glossaryText=()=>fmtGlossary(buildGlossary());
 /* glossary hints for one English key: terms in it and the game's word in this language */
 const termRe=en=>new RegExp("(^|[^A-Za-z])"+en.replace(/[-]/g,"\\-")+"s?(?![A-Za-z])","i");
 export function hints(key,code,gl){return gl.terms.filter(t=>t.tr[code]&&termRe(t.en).test(key)).map(t=>({en:t.en,game:t.tr[code]}));}
+/* Community terms the page may keep in English inside a translation (players use them so): "Uniques", "Reds", "Truesworn", "Rare-Basen".
+   A translation that keeps one of these English words (any plural or compound form) is accepted for that term. */
+export const ALLOW_EN={Unique:/\bunique/i,Red:/\breds?\b|\bred[-\s]/i,Truesworn:/truesworn/i,Rare:/\brare[-\s]|\brares?\b/i};
 /* a translation that names the term but not with the game's word (inflection allowed: the game word or its stem must appear) */
 export function glossaryMiss(key,val,code,gl){
   return hints(key,code,gl).filter(h=>{const v=String(val).toLowerCase(),g=h.game.toLowerCase();if(v.includes(g))return false;
-    const stem=g.length>5?g.slice(0,g.length-2):g;return !v.includes(stem);});
+    if(ALLOW_EN[h.en]&&ALLOW_EN[h.en].test(String(val)))return false;
+    /* inflection: every word of the game term, cut by its ending (2 letters from 6 up, 1 letter from 4 up), must appear */
+    const cut=w=>w.length>5?w.slice(0,-2):w.length>3?w.slice(0,-1):w;return !g.split(/\s+/).every(w=>v.includes(cut(w)));});
 }
+/* mechanical fixes: a wrong spelling or a machine word for a game term, replaced by the game's word (glossary). [lang, wrong, right] */
+export const ALIGN=[
+  ["de","Kern-berührt","Kernberührt"],["de","Artikelebene","Gegenstandsstufe"],
+  ["fr","Touché par le Cœur","Touché par le Noyau"],
+  ["ja","コア接触","コアタッチ"],["ja","アイドル","偶像"],["ja","ルーンのベース","ルーンベース"],["ja","のレッドのみ","の赤のみ"]
+];
+/* the ui3 values ALIGN would change: [lang, key, old, new] */
+export function alignPlan(){const out=[];for(const [c,wrong,right] of ALIGN){const u=readLang(c).ui3||{};for(const [k,v] of Object.entries(u))if(v.includes(wrong))out.push([c,k,v,v.split(wrong).join(right)]);}return out;}
 
 /* ---- check ---- */
 export function check(){
@@ -109,6 +123,10 @@ async function harvest(code){
     l.forEach(t=>seen.add(t));};
   await collect();
   for(const tab of await page.$$eval("[data-view]",a=>a.map(e=>e.getAttribute("data-view")))){try{await page.click("[data-view=\""+tab+"\"]",{timeout:800});await page.waitForTimeout(300);await collect();}catch(e){}}
+  /* states that only show after a click: Easy Mode, the Drop Test fold with drops, the rule check dialog */
+  const step=async(sel,wait=350)=>{try{await page.click(sel,{timeout:800});await page.waitForTimeout(wait);await collect();}catch(e){}};
+  await step("#t-edit");await step('#ezMode [data-ezm="easy"]',600);await step('#ezCtl [data-ez="arch,cold"]');await step('#ezMode [data-ezm="adv"]');
+  await step("#dtFold>summary");await step("#roll25",500);await step("#chkOrder",500);try{await page.keyboard.press("Escape");}catch(e){}
   await browser.close();server.close();
   /* text that is only a game name, a number or a rule summary is not page text */
   /* left out: text the dictionary already covers (also when the translation is the same word), game names, language names, rule summaries and codes */
@@ -130,6 +148,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
     const out={};want.forEach(c=>{const u=readLang(c).ui3||{};const miss=Object.keys(ref).filter(k=>!(k in u));if(miss.length)out[c]=miss.map(k=>({en:k,hints:hints(k,c,gl)}));});
     console.log(JSON.stringify(out,null,1));}
   else if(cmd==="apply"){const f=args[1];if(!f)throw new Error("usage: apply <file.json>");const done=applyTranslations(JSON.parse(fs.readFileSync(f,"utf8")));console.log(done.length+" translations written");const {errors}=check();errors.forEach(e=>console.error("ERROR "+e));process.exitCode=errors.length?1:0;}
+  else if(cmd==="align"){const plan=alignPlan();plan.forEach(([c,k,a,b])=>console.log(c+" | "+k.slice(0,60)+" | "+a.slice(0,60)+" -> "+b.slice(0,60)));
+    if(flag("--write")&&plan.length){const data={};plan.forEach(([c,k,a,b])=>{(data[c]=data[c]||{})[k]=b;});applyTranslations(data);console.log(plan.length+" translations aligned to the game words");}}
   else if(cmd==="glossary"){const t=glossaryText();if(flag("--write")){fs.writeFileSync(GLOSSARY,t);console.log("wrote data/i18n-glossary.json");}else process.stdout.write(t);}
   else if(cmd==="harvest"){const c=opt("--lang")||"de";const l=await harvest(c);console.log(l.length+" visible English texts without a translation ("+c+"):");l.forEach(t=>console.log("  "+t));}
   else{console.error("unknown command "+cmd);process.exitCode=2;}
