@@ -202,8 +202,7 @@ eq(DATA_BUILD.build,98,"data build is 98");eq(DATA_BUILD.apiChecked,100,"public 
   eq(red("sr29_milky_way_kote"),"Milky Bushido Kote","new red: Kote");
   eq(red("the_kindled_ward"),"The Kindled Ward","new red: Kindled Ward");
   eq(red("signet_of_the_lost_order_elemental_overload"),"Signet of the Lost Order (Sworn Surge)","renamed signet");
-  const src=readFileSync(new URL("../js/filter-engine.js",import.meta.url),"utf8");
-  ["Gravesong|scythe_5|54|25|S|","Gravetithe|scythe_6|62|45||","Nugiyen's Bladebrew|oathbound_girdle|78|30||","Milky Bushido Kote|leather_gloves_7|82|30||","The Kindled Ward|shield_12|70|20|S|","Signet of the Lost Order (Sworn Surge)|diamond_ring|68|0|P|"].forEach(l=>ok(src.includes("\n"+l),"drop sample entry: "+l));
+  ["Gravesong|scythe_5|54|25|S|","Gravetithe|scythe_6|62|45||","Nugiyen's Bladebrew|oathbound_girdle|78|30||","Milky Bushido Kote|leather_gloves_7|82|30||","The Kindled Ward|shield_12|70|20|S|","Signet of the Lost Order (Sworn Surge)|diamond_ring|68|0|P|"].forEach(l=>{const p=l.split("|");ok(UNIQUES.some(u=>u.name===p[0]&&u.base.id===p[1]&&u.lvl===+p[2]&&u.w===+p[3]&&u.flag===p[4]),"drop sample entry: "+l);});
 }
 /* ---- Easy Mode gems setting ---- */
 {
@@ -855,7 +854,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
    ok(ph.fits.has(LINEN["armour_local"])&&ph.fits.has(LINEN["es_local"])&&!ph.fits.has(LINEN["evasion_local"]),"Armour + ES hybrid rolls armour and ES, not evasion");
    ok([...pa.fits].every(x=>pall.fits.has(x))&&pc.fits.size<=pa.fits.size,"narrowing never adds mods");
    ok(lineFit(0,"",1)&&!lineFit(0,"",0),"Any gear gets a mod filter once a defence type is set");}
-  {const rid=u=>u.id||redIdOf(u.name),bowU=UNIQUES.find(u=>u.base.sub==="bow"),amuU=UNIQUES.find(u=>u.base.kind==="amulet"),plateU=UNIQUES.find(u=>u.base.tags.includes("Armour")&&u.base.kind==="chest"&&!u.base.tags.includes("Evasion")&&!u.base.tags.includes("EnergyShield"));
+  {const rid=u=>u.id,bowU=UNIQUES.find(u=>u.base.sub==="bow"),amuU=UNIQUES.find(u=>u.base.kind==="amulet"),plateU=UNIQUES.find(u=>u.base.tags.includes("Armour")&&u.base.kind==="chest"&&!u.base.tags.includes("Evasion")&&!u.base.tags.includes("EnergyShield"));
    ok(bowU&&amuU&&plateU,"found sample uniques");
    ok(redInType(18,rid(bowU))&&!redInType(18,rid(amuU))&&redInType(11,rid(amuU))&&!redInType(11,rid(bowU)),"named reds follow the item type");
    ok(redInType(0,rid(bowU))&&redInType(15,rid(bowU)),"Any gear and flag types keep every red");
@@ -990,6 +989,47 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(rulesIssues(w).some(x=>x.code==="rarity0"),"Salvage on any rarity gets the same warning as Hide and Sell");
 }
 
+/* ---- game catalog: data/game.json (tools/import-gamefiles.mjs) -> js/catalog.js; filter-engine.js re-exports it ---- */
+{ const C=await import("../js/catalog.js"),E=await import("../js/filter-engine.js"),{fmtGame}=await import("../tools/game-json-format.mjs");
+  const txt=readFileSync(new URL("../data/game.json",import.meta.url),"utf8"),g=JSON.parse(txt);
+  eq(Object.keys(g).join(),"_doc,source,data,rivenLines,switchLines,baseGroups,armour,variants,special,looseBases,uniques,chase,primal,affixes,tierWeights,idol,condLines","game.json: the known sections in importer order");
+  ok(fmtGame(g)===txt,"game.json keeps the importer layout (run the importer instead of editing by hand)");
+  ok(g.source&&g.source.build===CFG.DATA_BUILD.build&&g.source.read===CFG.DATA_BUILD.read,"game.json source matches DATA_BUILD (build "+CFG.DATA_BUILD.build+", read "+CFG.DATA_BUILD.read+")");
+  ok(/not official/i.test(g.source.note||""),"game.json source says it is not official data");
+  /* counts as in DATA_BUILD 98 (playtest files) */
+  eq(C.DATA.bases.length,646,"catalog: 646 base names");eq(C.BASES.length,460,"catalog: 460 droppable bases");eq(Object.keys(C.BASE_BY_ID).length,646,"catalog: every base id is known");
+  eq(C.DATA.reds.length,460,"catalog: 460 reds");eq(C.UNIQUES.length,460,"catalog: 460 reds in the drop list");eq(C.AFF.length,313,"catalog: 313 affixes");
+  eq(Object.keys(C.DATA.bases.reduce((o,x)=>(o[x[0]]=1,o),{})).length,646,"catalog: base ids are unique");
+  ok(C.DATA.bases.every(x=>C.BASE_BY_ID[x[0]]&&C.BASE_BY_ID[x[0]].name===x[1]),"catalog: every base name belongs to a base with the same name");
+  /* reds: every red has its own id; nothing links by name */
+  const ids=g.uniques.map(u=>u.id);
+  eq(new Set(ids).size,ids.length,"game.json: red ids are unique");
+  ok(ids.every(i=>typeof i==="string"&&/^[a-z0-9_]+$/.test(i)),"game.json: every red has an id");
+  eq(ids.slice().sort().join(),C.DATA.reds.map(x=>x[0]).sort().join(),"game.json: the drop list and the red names have the same ids");
+  ok(g.uniques.every(u=>C.REDN[u.id]===u.name.replace(/ \(Primal\)$/,"")),"game.json: every red's name matches its id");
+  ok(C.UNIQUES.every(u=>u.id&&C.UNIQUE_BY_ID[u.id]===u&&u.base&&C.BASE_BY_ID[u.base.id]===u.base),"catalog: every red has an id and a known base");
+  ok(g.uniques.every(u=>/^[CPS]?$/.test(u.flag)&&Number.isInteger(u.lvl)&&u.w>=0&&u.stats.split(", ").every(k=>/^\w+\.\w+$/.test(k))),"game.json: red flags, levels, weights and stat keys are well-formed");
+  ok(g.primal.every(i=>i in C.REDN),"game.json: every Primal id is a red");
+  ok(g.chase.every(n=>C.DATA.reds.some(x=>x[1]===n)),"game.json: every chase name is a red");
+  eq(C.UNIQUES.filter(u=>u.flag==="P").map(u=>u.id).sort().join(),g.primal.slice().sort().join(),"game.json: the P flag and the Primal list agree");
+  /* bases */
+  ok(g.variants.every(v=>C.BASE_BY_ID[v[2]]&&/^(ct|ash)_/.test(v[0])),"game.json: every variant has a known base");
+  ok(g.special.every(v=>/^gm_/.test(v[0])&&["ring","amulet","belt"].includes(v[2])),"game.json: special bases are Gnome-made jewellery");
+  ok(C.BASES.every(b=>b.name&&b.kind&&Number.isInteger(b.lvl)&&b.tags.length&&new Set(b.tags).size===b.tags.length),"catalog: droppable bases have a name, kind, level and tags (no tag twice)");
+  /* affixes, tiers, Idols */
+  eq(new Set(C.AFF.map(a=>a.id)).size,C.AFF.length,"catalog: affix ids are unique");
+  ok(C.AFF.every(a=>(a.type==="P"||a.type==="S")&&a.n>=1&&a.hi>=a.lo&&(!a.lv||a.lv.length===a.n)),"catalog: affixes have a type, tiers and levels per tier");
+  ok(Object.entries(g.tierWeights).every(([id,w])=>{const a=C.AFF.find(x=>x.id===id);return a&&w.length===a.n&&w.every(x=>x>0);}),"game.json: tier weights belong to an affix and have one weight per tier");
+  ok(C.AFF.filter(a=>!/^Idol|^idol_grand_/.test(a.id)).every(a=>a.id in C.LINEN),"catalog: every gear affix has a line text");
+  ok(C.AFF.filter(a=>/^Idol[A-Z]/.test(a.id)).every(a=>C.idolLineId(a.id) in C.LINEN),"catalog: every Idol affix leads to a line id");
+  ok(g.condLines.every(i=>C.AFF.some(a=>a.id===i)&&C.COND_LINE.has(i)),"game.json: switch-only lines are affixes");
+  ok(g.rivenLines.every(i=>i in C.LINEN&&C.LINEN["riven95_"+i]===C.LINEN[i]),"game.json: Riven lines show their normal line's text");
+  ok(g.data.lines.every(x=>x[1] in C.LINEN),"game.json: every picker line has a text");
+  /* filter-engine.js holds no game data of its own and passes the catalog on unchanged */
+  const eng=readFileSync(new URL("../js/filter-engine.js",import.meta.url),"utf8");
+  ok(!/const (DATA|AFF|UNIQUES|BASES|CHASE|PRIMAL_IDS)\s*=|_SRC\s*=\s*`|\|Projectiles\.Flat/.test(eng)&&eng.length<120000,"filter-engine.js has no embedded game data ("+eng.length+" bytes)");
+  ["DATA","BASES","BASE_BY_ID","UNIQUES","REDN","AFF","TIERW","IDOL","CHASE","PRIMAL","PRIMAL_IDS","GA","GA_GM","GA_ASH","GA_IDS","LINEN","VARIANTS","SPECIAL","CATKEYS","redIdOf","idolLineId"].forEach(k=>ok(E[k]!==undefined&&E[k]===C[k],"filter-engine.js re-exports "+k+" from catalog.js"));
+  eq(E.redIdOf("Kingbreaker (Primal)"),"kingbreaker_primal","redIdOf still reads old names (share data, module texts)"); }
 /* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
 { const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
   const maps=[...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];

@@ -1,7 +1,7 @@
 /* Rule list ergonomics. Pure logic on top of the engine, no DOM:
    virtual sections (a view on the flat rule array, no extra rules), style themes (look of existing highlight rules)
    and "Test a drop" (which rule catches a hand-picked item, and why the others do not). */
-import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,redIdOf,tierLvl} from "./filter-engine.js";
+import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl} from "./filter-engine.js";
 
 /* ---- sections ---- */
 export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques & reds",gear:"Gear highlights",runes:"Dwarven Runes",ashen:"Rare Ashen & Gnome-made",hide:"Hide & sell"};
@@ -86,7 +86,7 @@ export function linesForBase(baseId){
   return AFF.filter(a=>!/_pen95_/.test(a.id)&&a.tags.some(t=>b.tags.includes(t))&&!a.ex.some(t=>b.tags.includes(t)))
     .map(a=>({id:a.id,label:LINEN[a.id]||LINEN[idolLineId(a.id)]||a.id,pre:a.type==="P"?1:2,tiers:a.n,group:a.group,minLevel:k=>tierLvl(a,k)}));
 }
-export const redsForBase=baseId=>UNIQUES.filter(u=>u.base&&u.base.id===baseId).map(u=>({id:u.id||redIdOf(u.name),name:u.name}));
+export const redsForBase=baseId=>UNIQUES.filter(u=>u.base&&u.base.id===baseId).map(u=>({id:u.id,name:u.name}));
 /* spec: {base, rar:"N"|"M"|"R"|"U", lvl, lines:[{id,tier}], sockets, truesworn, core, runebase, red} */
 export function testItem(s){
   const b=BASE_BY_ID[s.base];if(!b)return null;

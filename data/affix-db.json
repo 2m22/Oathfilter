@@ -1,5 +1,5 @@
 {
- "_doc": "Affix database of Oathfilter. Generated from js/filter-engine.js (AFF_SRC, EZ_ARCH). Data: local game files, build 98 (read 2026-12-01). Not official.",
+ "_doc": "Affix database of Oathfilter. Generated from data/game.json (AFF) and data/easy-mode.json (EZ_ARCH). Data: local game files, build 98 (read 2026-12-01). Not official.",
  "build": 98,
  "count": 313,
  "affixes": [

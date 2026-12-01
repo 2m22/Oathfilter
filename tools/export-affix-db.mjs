@@ -1,6 +1,6 @@
 /* Exports the affix database and the Easy Mode matrix from js/filter-engine.js.
    node tools/export-affix-db.mjs  ->  data/affix-db.json, data/affix-db.csv, data/easy-mode-matrix.md
-   Source of truth stays AFF_SRC / EZ_ARCH in js/filter-engine.js. Nothing here touches the in-game code. */
+   Source of truth: data/game.json (via js/catalog.js, AFF) and data/easy-mode.json (EZ_ARCH). Nothing here touches the in-game code. */
 import fs from "node:fs";
 import * as E from "../js/filter-engine.js";
 const out=new URL("../data/",import.meta.url);
@@ -23,7 +23,7 @@ const rows=E.AFF.map(a=>{
   return{id:a.id,text:t,type:a.type==="P"?"Prefix":"Suffix",group:a.group,slots:a.tags,excludes:a.ex,weight:a.w,tiers:a.n,ilvl_top:a.hi,ilvl_low:a.lo,tier_ilvls:a.lv,
     idol:isIdol(a),tier_in_filter:!isIdol(a),excluded:exclText.has(t),switch_dependent:E.COND_LINE.has(a.id),style:E.EZ_ST[a.id]||"",easy_mode:ks};
 });
-const db={_doc:"Affix database of Oathfilter. Generated from js/filter-engine.js (AFF_SRC, EZ_ARCH). Data: local game files, build "+E.DATA_BUILD.build+" (read "+E.DATA_BUILD.read+"). Not official.",build:E.DATA_BUILD.build,count:rows.length,affixes:rows};
+const db={_doc:"Affix database of Oathfilter. Generated from data/game.json (AFF) and data/easy-mode.json (EZ_ARCH). Data: local game files, build "+E.DATA_BUILD.build+" (read "+E.DATA_BUILD.read+"). Not official.",build:E.DATA_BUILD.build,count:rows.length,affixes:rows};
 fs.writeFileSync(new URL("affix-db.json",out),JSON.stringify(db,null,1)+"\n");
 const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
 const head=["id","text","type","group","slots","weight","tiers","ilvl_top","ilvl_low","idol","tier_in_filter","excluded","switch_dependent","style","easy_mode"];
