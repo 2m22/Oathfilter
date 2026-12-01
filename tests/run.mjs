@@ -209,7 +209,7 @@ eq(DATA_BUILD.build,98,"data build is 98");eq(DATA_BUILD.apiChecked,100,"public 
   {const top=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Top-roll Idols");
    ok(top({st:2,arch:{fire:1}}).length===1&&top({st:2,arch:{fire:1}})[0].quality===2&&top({st:2,arch:{fire:1}})[0].type===14,"Uber Strict adds one Top-roll Idols rule (type 14, Top roll)");
    ok(top({st:0,arch:{fire:1}}).length===0&&top({st:2,idol:"none",arch:{fire:1}}).length===0,"no Top-roll Idols rule without Uber Strict or when Idols are hidden");}
-  {const t0=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Keep T0 Rares");
+  {const t0=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Keep T0 (Riven) Rares");
    ok(t0({st:2,arch:{fire:1}}).length===1&&mval(t0({st:2,arch:{fire:1}})[0],"t")==="6"&&t0({st:2,arch:{fire:1}})[0].rarity===4,"Uber Strict keeps T0 Rares (t=6 is the game's T0 lines entry)");
    ok(t0({st:0,arch:{fire:1}}).length===0,"no T0 Rares rule below Uber Strict");
    ok(!easyGen(ezSane({lv:1,tk:2,arch:{fire:1,cold:1,spell:1}})).rules.some(r=>+mval(r,"t")>=6),"no generated rule uses t>=6 except the T0 rule (6 = T0 lines in game)");}

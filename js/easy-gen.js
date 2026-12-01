@@ -132,7 +132,7 @@ function easyGen(s,pack,merge){
   const ga=()=>{if(s.ga)gaRules().forEach(r=>R.push(r));};
   /* strictness extras (filters without gear picks; with picks the catch-all below already hides every other Rare). Always an explicit Rare rarity, never Any. */
   const stTop=()=>{if(s.st===2)mk({type:0,rarity:4,level:7,quality:2,action:s.hl?3:1,colour:4},"Keep top-roll Rares (item level 82+)");}; /* a tier highlight: it sits above the Ashen block */
-  const stT0=()=>{if(s.st===2)mk({type:0,rarity:4,action:3,colour:4,sound:1},"Keep T0 Rares",r=>mset(r,"t","6"));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026) */
+  const stT0=()=>{if(s.st===2)mk({type:0,rarity:4,action:3,colour:4,sound:1},"Keep T0 (Riven) Rares",r=>mset(r,"t","6"));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026) */
   const stHide=()=>{
     if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");
     if(s.st===2)mk({type:0,rarity:4,action:0},"Hide other Rare gear");
