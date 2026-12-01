@@ -1,4 +1,4 @@
-import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules} from "./modules.js";
+import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote} from "./modules.js";
 import {createI18n} from "./i18n.js";
 import {EZ_MORE,mountHero,mountGuideTabs} from "./intro.js";
 import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks} from "./ergo.js";
@@ -652,7 +652,9 @@ $("#load").onclick=()=>{const m=$("#loadMsg");try{const g=decode($("#codeIn").va
   else doLoad(g);}catch(err){$("#loadConf").hidden=true;m.className="toast bad";m.textContent=err.message;}};
 $("#loadYes").onclick=()=>{if(pendingImport)doLoad(pendingImport);};
 $("#loadNo").onclick=()=>{$("#loadConf").hidden=true;pendingImport=null;};
-$("#codeIn").addEventListener("input",()=>{$("#loadConf").hidden=true;pendingImport=null;});
+$("#codeIn").addEventListener("input",()=>{$("#loadConf").hidden=true;pendingImport=null;clearTimeout(impLimT);impLimT=setTimeout(impLimit,250);});
+/* Import tab: name a code over the rule limit right away (Copy and Share still run the full check) */
+let impLimT=null;function impLimit(){const w=$("#impLim"),t=importLimitNote($("#codeIn").value);w.textContent=t;w.hidden=!t;}
 (function(){const sp={n:3,sz:1,c:1,lv:0};
   const upd=()=>{$("#oN").textContent=sp.n;$("#oI").textContent=sp.sz;$("#oC").textContent=sp.c;$("#oL").textContent=sp.lv||"auto";$("#qVal").textContent="Rare valuable "+sp.n+"×T1";$("#qIdol").textContent="Idol size "+sp.sz;};
   $("#sN").oninput=e=>{sp.n=+e.target.value;upd();};$("#sI").oninput=e=>{sp.sz=+e.target.value;upd();};$("#sC").oninput=e=>{sp.c=+e.target.value;upd();};$("#sL").oninput=e=>{sp.lv=+e.target.value;upd();};
@@ -884,6 +886,7 @@ const shErr={
   srv:["Share service problem","The share service answered with an error. Try again later."],
   bad:["Share link cannot be opened","This link does not contain a valid filter."]};
 function shLfSave(b){
+  {const e=moduleSaveError(b.f.rules);if(e)return {err:e};}
   const a=MD.all();if(a.length>=MD.max)return {err:"You can keep up to "+MD.max+" modules. Delete one first."};
   let name=b.filterName||("Shared filter"+(b.authorName?" by "+b.authorName:""));name=name.slice(0,36);
   let n=name,k=2;while(a.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=name+" ("+k++ +")";
@@ -898,7 +901,8 @@ function shPreview(b,views){
   const body=`<dl class="shl">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}${b.bz?"":`<dt>Rule names</dt><dd>${named.length?named.length+" included":"none"}</dd>`}</dl>${named.length?`<ul class="shn">${lst}</ul>`:""}`
     +(b.bz?`<p style="margin-top:8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===b.mode?" selected":""}>${n}</option>`).join("")}</select></p><p style="margin-top:6px"><label class="pkchk"><input type="checkbox" id="bzHide"${b.hide?" checked":""}> Hide everything else (like the Easy Mode preset)</label></p><p class="shw">${b.mode==="endgame"?"Endgame: per gear piece the tier limits of Rupture Level 75; where the build wears a worse tier, that tier counts.":b.mode==="uber"?"Uber Strict: per gear piece the best tier only (Rupture Level 84).":"Leveling: per gear piece, the tier limit opens up step by step with the item level."}</p>`:"")
     +(b.notes.length?`<p class="shw" style="margin-top:8px">${b.notes.map(esc).join(" ")}</p>`:"")
-    +`<p class="shw" id="shrNote" style="margin-top:8px" role="status">${cur?"Loading it replaces your current filter ("+cur+" rule"+(cur===1?"":"s")+"). "+COPY.undo+" (Editor)":"Your current filter is empty."}</p>`;
+    +`<p class="shw" id="shrNote" style="margin-top:8px" role="status">${cur?"Loading it replaces your current filter ("+cur+" rule"+(cur===1?"":"s")+"). "+COPY.undo+" (Editor)":"Your current filter is empty."}</p>`
+    +(moduleSaveError(b.f.rules)?`<p class="shw" id="shrLim" style="margin-top:6px;color:var(--hide-fg)" role="status">${esc(moduleSaveError(b.f.rules))}</p>`:"");
   shrShow({title:b.bz?"Import this build?":"Open this shared filter?",desc:b.bz?"The rules highlight the lines on the gear of this build. With the hide switch on, other Normal, Magic and Rare gear is hidden too. Nothing changes until you choose.":"Nothing changes until you choose.",body,focus:"shrNo",buttons:[
     {id:"shrLoad",text:"Replace my filter",cls:"gold",fn:()=>{setFilter(b.f);setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
     {id:"shrIns",text:"Insert into my filter",fn:()=>{const n=$("#shrNote");
@@ -907,7 +911,7 @@ function shPreview(b,views){
       if(F.rules.length+rs.length>MAX_RULES){n.textContent=F.rules.length+" + "+rs.length+" = "+(F.rules.length+rs.length)+" / "+MAX_RULES+". Delete "+(F.rules.length+rs.length-MAX_RULES)+" rule"+(F.rules.length+rs.length-MAX_RULES===1?"":"s")+" first, or use Replace my filter.";n.style.color="var(--hide-fg)";return;}
       if(mdPlace(rs,b.filterName||"")){setView("edit");shrClose();}}},
     {id:"shrSave",text:"Save as module",fn:()=>{const r=shLfSave(b),n=$("#shrNote");if(r.err){n.textContent=r.err;n.style.color="var(--hide-fg)";return;}n.style.color="";n.textContent="Saved as “"+r.name+"” as a module. Your current filter is unchanged.";$("#shrSave").disabled=true;}},
-    {id:"shrNo",text:"Cancel",fn:shrClose}]});const bm=$("#bzMode"),bh=$("#bzHide");if(bm)bm.onchange=()=>shPreview(bzBuild(b.j,bm.value,bh.checked),views);if(bh)bh.onchange=()=>shPreview(bzBuild(b.j,bm.value,bh.checked),views);}
+    {id:"shrNo",text:"Cancel",fn:shrClose}]});if(moduleSaveError(b.f.rules)){const sv=$("#shrSave");if(sv)sv.disabled=true;}const bm=$("#bzMode"),bh=$("#bzHide");if(bm)bm.onchange=()=>shPreview(bzBuild(b.j,bm.value,bh.checked),views);if(bh)bh.onchange=()=>shPreview(bzBuild(b.j,bm.value,bh.checked),views);}
 function bzEasy(j,mode){
   /* Easy Mode: the build becomes part of the Easy Mode state (its own rules per gear piece, every line at its own tier); the Build focus pills it suggests are an optional extra */
   mode=mode||(EZ_PRESETS[EZ.s.pre]?EZ.s.pre:"leveling");const p=bzParse(j),pk=bzPicks(j),nm=shClean(j.name,SH_NAME_MAX);

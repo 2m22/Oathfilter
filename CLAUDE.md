@@ -7,14 +7,14 @@
 - Commit-Nachrichten enden mit den Attribution-Zeilen (`Co-Authored-By`, Claude-Session).
 
 ## Stack, UI & Dateien
-- UI/Styling nutzt **Vue**, **Tailwind** und **Lucide**; bestehende Strukturen sowie `css/theme.css` und `css/fonts.css` respektieren[cite: 1] und keine fremden UI-Frameworks einführen.
+- UI/Styling nutzt **Vue**, **Tailwind** und **Lucide**; bestehende Strukturen sowie `css/theme.css` und `css/fonts.css` respektieren und keine fremden UI-Frameworks einführen.
 - Rechtliche Bereiche (Impressum, Privacy, Legal) niemals anfassen.
 - Große Spieldaten- oder Affix-Dateien nie komplett in den Kontext lesen; Struktur und Einträge gezielt per `head` oder Node-Einzeiler prüfen.
 
 ## Format, Limits & Tests
 - `BOFILTER`-Export strikt spielkompatibel halten: keine Filter-, Regel- oder Autorennamen in den Ingame-Code schreiben (Namen nur in `localStorage` und Share-Daten).
 - Das Filter-Limit von 200 Regeln sowie pro-Regel-Limits aus Patch 87 beachten; unbestätigte Spiel- oder Formatdetails klar als solche kennzeichnen statt zu raten.
-- Nach Änderungen Syntax-Checks und `tests/run.mjs` ausführen[cite: 1].
+- Nach Änderungen Syntax-Checks und `tests/run.mjs` ausführen.
 
 ## Broken-Oath-API (Regeln des Entwicklers, Details: Projekt-Doc `claude/broken-oath-api-regeln.md`)
 - Die Seite ruft die API nicht zur Laufzeit ab; Spieldaten sind eingebaut (lokale Spieldateien bzw. gecachte API-Stände). Nie pro Besucher von `api.playbrokenoath.com` laden.

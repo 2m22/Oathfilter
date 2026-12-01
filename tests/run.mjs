@@ -498,6 +498,26 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(rulesIssues([newRule({type:0,rarity:0,action:0})]).filter(x=>x.code==="rarity0").length,1,"Hide with Any rarity on gear is reported");
   eq(rulesIssues([newRule({type:14,rarity:0,action:0})]).length,0,"an Idol Hide with Any rarity is fine (it only hides Idols)");
   eq(bad.length,10,"the check does not change the rules");
+  /* per-rule list limits (Patch 87): 6 named lines, 12 bases, 12 reds, 6 not-these lines */
+  { const L2=(k,n)=>{const r=newRule({type:0,rarity:4,action:2});msetList(r,k,Array.from({length:n},(_,i)=>k+"_x"+i));return r;};
+    [["a",6],["b",12],["rn",12],["na",6]].forEach(([k,max])=>{
+      eq(rulesIssues([L2(k,max)]).filter(x=>x.code==="limit-"+k).length,0,"list limit "+k+": "+max+" entries are fine");
+      const over=rulesIssues([L2(k,max+1)]).filter(x=>x.code==="limit-"+k);
+      ok(over.length===1&&over[0].level==="error"&&over[0].i===0&&over[0].text.includes(String(max+1))&&over[0].text.includes(String(max)),"list limit "+k+": "+(max+1)+" entries are an error with both numbers");
+    });
+    const code="BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a="+Array.from({length:7},(_,i)=>"l"+i).join("+");
+    const imp=decode(code).filter.rules;
+    eq(encode({preset:"-1",rules:imp}),code,"an over-long imported list is kept as it is");
+    const pl=MOD.exportPlan(imp);ok(pl.ok&&pl.errors.some(x=>x.code==="limit-a"),"export plan: an imported rule with 7 named lines is reported before Copy / Share");
+    const big=Array.from({length:201},()=>newRule({type:0,rarity:4,action:2}));ok(!MOD.exportPlan(big).ok,"the 200-rule limit still blocks");
+    /* a shared filter over 200 rules cannot be saved as a module; the Import tab names a code over 200 rules */
+    eq(MOD.moduleSaveError(big.slice(0,200)),"","a 200-rule shared filter can be saved as a module");
+    ok(/201 rules/.test(MOD.moduleSaveError(big))&&/200/.test(MOD.moduleSaveError(big)),"a 201-rule shared filter is refused as a module, with both numbers");
+    const codeN=n=>"BOFILTER:1,-1"+"|1,0,4,0,0,2,0,0,0,255".repeat(n);
+    eq(MOD.importLimitNote(codeN(200)),"","Import tab: no note for 200 rules");
+    ok(/This code has 201 rules\./.test(MOD.importLimitNote(codeN(201))),"Import tab: a note for 201 rules");
+    eq(MOD.importLimitNote("not a code"),"","Import tab: no note for text that is not a code");
+  }
   /* a Rare Ashen drop: the block gives it the colour, a T1 tier highlight above it wins */
   const ashBase=GA_ASH[0],item={id:"a",name:"Rare ash",def:0,baseId:ashBase,kind:"weapon",sub:"axe1h",rar:"R",lvl:84,sock:0,grade:1,req:60,mods:[{id:"crit_local",pre:2,lineLabel:LINEN.crit_local,tier:1,tiers:8,lines:[]}]};
   const hideR=newRule({type:0,rarity:4,action:0}),colour=GA_COLOUR;

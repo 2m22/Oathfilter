@@ -447,8 +447,16 @@ try{
   await page.keyboard.press("Escape");
   await page.evaluate(()=>localStorage.removeItem("oathfilter-hero"));await page.reload();await page.waitForTimeout(900);
   ok(!(await open()),"a returning visitor with a saved filter gets the slim bar");
+  /* Import tab: a code over 200 rules is named right away, a normal one is not */
+  { await page.click("[data-view=io]");const code=n=>"BOFILTER:1,-1"+"|1,0,4,0,0,2,0,0,0,255".repeat(n);
+    await page.fill("#codeIn",code(201));await page.waitForTimeout(450);
+    ok(await page.isVisible("#impLim")&&/201 rules/.test(await page.textContent("#impLim")),"Import tab: a 201-rule code gets a note");
+    await page.fill("#codeIn",code(3));await page.waitForTimeout(450);ok(!(await page.isVisible("#impLim")),"Import tab: a 3-rule code gets no note");
+    await page.fill("#codeIn",code(201));await page.waitForTimeout(450);
+  }
   await page.selectOption("#langSel","de");await page.waitForTimeout(700);
   eq((await page.textContent("#heroShow")).trim(),"Einführung anzeigen","the hero is translated");
+  ok(/201/.test(await page.textContent("#impLim"))&&!/This code has/.test(await page.textContent("#impLim")),"the Import tab note is translated: "+(await page.textContent("#impLim")).slice(0,60));
   ok(errors.length===0,"no script errors: "+errors.join(" | "));
   await browser.close();
 }

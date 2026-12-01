@@ -1353,10 +1353,13 @@ const isGaRule=r=>r.type===0&&r.rarity===4&&r.action===2&&!r.line&&!r.quality&&!
 const hidesGaRares=r=>(r.action===0||r.action===4||r.action===5)&&r.on!==0&&!!RAR[r.rarity]&&RAR[r.rarity].includes("R")&&![14,17,33].includes(r.type)&&(()=>{const b=mlist(r,"b");return !b.length||mval(r,"nb")==="1"||b.some(i=>GA_IDS.has(i));})();
 const affixHighlight=r=>r.on!==0&&(r.action===2||r.action===3)&&!!RAR[r.rarity]&&RAR[r.rarity].includes("R")&&!isGaRule(r)&&(!!mlist(r,"a").length||!!mval(r,"t")||!!r.line||!!r.quality||!!r.count);
 /* what the compilers and the export check guarantee. level "error" = never export as it is; "warn" = tell the person. Nothing here deletes or edits a rule. */
+/* per-rule list limits (MAXL, Patch 87); imported codes can go over them, the Editor never does */
+const LIST_LIMIT_KEYS=[["a","named lines"],["b","bases"],["rn","reds"],["na","not-these lines"]];
 function rulesIssues(rules){
   const out=[],ga=[];rules.forEach((r,i)=>{if(isGaRule(r))ga.push(i);});
   rules.forEach((r,i)=>{
     if(ruleClash(r))out.push({i,level:"error",code:"clash",text:"Rule "+(i+1)+": none of these (nb / nr) cannot be combined with All of them or Any N."});
+    LIST_LIMIT_KEYS.forEach(([k,word])=>{const n=mlist(r,k).length;if(n>MAXL[k])out.push({i,level:"error",code:"limit-"+k,text:"Rule "+(i+1)+": "+n+" "+word+", the game allows "+MAXL[k]+" per rule."});});
     if(anOnBasesOrReds(r))out.push({i,level:"error",code:"an-list",text:"Rule "+(i+1)+": Any N works on named lines only, not on bases or reds."});
     if(r.on!==0&&r.action===4&&r.type===33)out.push({i,level:"error",code:"sell-33",text:"Rule "+(i+1)+": Sell does not work on Normal or Magic Dwarven Runes (in game, 25.11.2026). Use Hide for them."});
     if(r.on!==0&&r.action===4&&r.type===17)out.push({i,level:"warn",code:"sell-17",text:"Rule "+(i+1)+": this Sell rule sells gems, also the ones you could still use."});

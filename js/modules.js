@@ -86,6 +86,15 @@ export function exportPlan(rules){
   if(m.rules.length<=MAX_RULES)return {ok:false,n,over:n-MAX_RULES,canMerge:true,rules:m.rules,merged:m.merged,after:m.rules.length,errors:errs(m.rules)};
   return {ok:false,n,over:n-MAX_RULES,canMerge:false,rules:rules,merged:m.merged,after:m.rules.length,errors:errs(rules)};
 }
+/* a shared filter that is too long for a module: the text to show, or "" when it fits */
+export function moduleSaveError(rules){
+  return rules.length>MAX_RULES?"This filter has "+rules.length+" rules. A module can hold up to "+MAX_RULES+", the game's limit. Use Replace my filter, then remove or merge rules.":"";
+}
+/* Import tab: a note when the pasted code has more rules than the game takes ("" otherwise, also for text that is not a code) */
+export function importLimitNote(text){
+  let n;try{n=decode(text).filter.rules.length;}catch(e){return "";}
+  return n>MAX_RULES?"This code has "+n+" rules. The game only uses the first "+MAX_RULES+". Load it, then remove or merge rules before you copy it.":"";
+}
 /* rules that can never match, as a list of {i, why}. Nothing is removed or changed: the page marks them "never matches" and leaves the decision to the person. */
 export function deadRules(rules){
   const out=[];
