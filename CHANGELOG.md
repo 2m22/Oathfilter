@@ -2,6 +2,23 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-02
+
+### Added
+- Start page: hero card with Quick Search, three quick actions (Quick Filter, Advanced Rule Editor, Import Build Link), a 3-step "How Oathfilter works" section and a footer bar. The page always opens on Start.
+- Quick Search (Ctrl+K, or the search bar in the header and on Start): jump to a page, an action, a Guide topic or one of your rules.
+- Tier list follows the game: Any tier, T1 lines, T2 to T5 or better, and the new T0 lines (Riven lines).
+- Easy Mode Uber Strict keeps Rares with a T0 line and highlights Idols with a top-roll line.
+- Rule check: a four-stage conflict check for your rules.
+- Easy Mode in 3 steps (strictness, Build focus, keep/hide options) and a Drop Test area in the Editor.
+- The language selector covers the new texts in 28 languages.
+
+### Changed
+- The tier steps for Leveling and imported builds no longer use T6 to T8, because the game's list ends at T5 and its entry 6 is T0 lines. Those steps now have no tier limit.
+- Game data from the Playtest files of 1 December: 8 new Riven lines, changed stats on 17 reds, Intelligence can roll on Tomes, and 3 new uniques, a signet rename and two drop weights from the data build 98.
+- New look (Obsidian and Gold) with clearer rule list, drag a rule anywhere on its row, and Dwarven Runes in their own section.
+- Export check for list limits and for the 200-rule limit names the field that is too long.
+
 ## 2026-11-30
 
 ### Changed
