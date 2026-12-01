@@ -8,8 +8,8 @@
 export const MAX_RULES=200;
 /* list limits per rule (Patch 87): named lines (a), bases (b), reds (rn), not-these lines (na) */
 export const MAXL=Object.freeze({a:6,b:12,rn:12,na:6});
-/* highest T{n} the game's Tier list offers */
-export const EZ_TMAX=8;
+/* highest T{n} or better the game's Tier list offers (Any, T1 lines, T2-T5 or better, T0 lines; checked 01.12.2026). t=6 is the T0 lines entry, not a tier number */
+export const EZ_TMAX=5;
 /* item level / Rupture Level steps offered in the level pickers */
 export const LVSTEPS=Object.freeze([10,20,30,40,50,60,68,70,75,80,84,90]);
 

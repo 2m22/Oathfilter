@@ -80,7 +80,7 @@ function bzEzRulesOnce(bld,s,cover){
     ls.forEach(([sid,tier,c])=>{const l=bzLab(sid);if(!l){gone.add(sid);return;}if(seen.has(l)||own.has(l)||BZ_FILL.test(l))return;seen.add(l);L.push({id:(LINE_IDS[l]||[])[0]||sid,tier,c});});
     L.sort((a,b)=>b.c-a.c||a.tier-b.tier);coreOf.set(t,L.map(x=>x.id));
     if(!L.length)return;
-    const cap=(x,lo)=>{let v=ezThr(x.id,lo,s.tk)||99;if(!s.lv){const tc=Math.min(8,x.tier+s.tk-1);if(v===99)v=tc;else if(s.tk>1)v=Math.max(v,tc);}return v;}; /* untiered lines (Skill levels, for example) take the build tier outside Leveling; Leveling keeps its own steps (spec 4.8) */
+    const cap=(x,lo)=>{let v=ezThr(x.id,lo,s.tk)||99;if(!s.lv){const tc=x.tier+s.tk-1;if(v===99)v=tc;else if(s.tk>1)v=Math.max(v,tc);}return v>EZ_TMAX?99:v;}; /* untiered lines (Skill levels, for example) take the build tier outside Leveling; Leveling keeps its own steps (spec 4.8) */
     const need=L.length>1?2:1;
     /* a rung holds the lines whose own cap is at most the rung's tier. Two ways to write a rung as rules of at most 6 lines:
        chunk (cut in order, as before) and cover (every two lines share a rule, see coverSets). Cover is taken for this item type only when it costs at most 2 rules more than chunk, so dense builds stay within the rule limit. */

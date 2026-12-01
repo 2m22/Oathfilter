@@ -132,14 +132,15 @@ function easyGen(s,pack,merge){
   const ga=()=>{if(s.ga)gaRules().forEach(r=>R.push(r));};
   /* strictness extras (filters without gear picks; with picks the catch-all below already hides every other Rare). Always an explicit Rare rarity, never Any. */
   const stTop=()=>{if(s.st===2)mk({type:0,rarity:4,level:7,quality:2,action:s.hl?3:1,colour:4},"Keep top-roll Rares (item level 82+)");}; /* a tier highlight: it sits above the Ashen block */
+  const stT0=()=>{if(s.st===2)mk({type:0,rarity:4,action:3,colour:4,sound:1},"Keep T0 Rares",r=>mset(r,"t","6"));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026) */
   const stHide=()=>{
     if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");
     if(s.st===2)mk({type:0,rarity:4,action:0},"Hide other Rare gear");
   };
-  if(!white){bz.rules.forEach(r=>R.push(r));stTop();ga();stHide();hideR();} /* the Rare Ashen / Gnome-made block sits above every Hide and Sell */
+  if(!white){bz.rules.forEach(r=>R.push(r));stT0();stTop();ga();stHide();hideR();} /* the Rare Ashen / Gnome-made block sits above every Hide and Sell */
   /* 4 gear picks and the level floor */
   if(white){
-    bz.rules.forEach(r=>R.push(r)); /* the build first: its rules are per item type with their own tier limits */
+    bz.rules.forEach(r=>R.push(r));stT0(); /* the build first: its rules are per item type with their own tier limits */
     if(!gearA.length)stTop(); /* Spec 4.8: the strictness rules apply without Gear picks; with picks the catch-all hides the other Rares */
     gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);if(s.st===2&&q.t&&q.p.length>=2)mset(r,"n","2");}))));
     if(s.lv&&LINEN[SKILL])mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Skill levels",r=>msetList(r,"a",[SKILL])); /* all skill levels (+1, +2, +3), whatever the tier or the item level */

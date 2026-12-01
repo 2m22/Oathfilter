@@ -343,7 +343,7 @@ function moreHTML(r){
   return head+`<p class="hint" style="margin:0 0 14px">All of them must fit, together with the options above.${rt?" Runes up to a tier turns this rule into a rune rule.":""}</p>
    <div class="mgroups">
    <div class="mgrp"><h4 class="mgh">${li("layers")}Level &amp; tier</h4><div class="mgrid">
-    <div><label class="lab" for="m-t">Tier</label>${msel("m-t","data-m=\"t\"",mval(r,"t"),[["","Any tier"],[1,"T1 affixes"]].concat([2,3,4,5,6,7,8].map(n=>[n,"T"+n+" or better"])))}</div>
+    <div><label class="lab" for="m-t">Tier</label>${msel("m-t","data-m=\"t\"",mval(r,"t"),[["","Any tier"],[1,"T1 lines"]].concat([2,3,4,5].map(n=>[n,"T"+n+" or better"]),[[6,"T0 lines"]]))}</div>
     <div><label class="lab" for="m-k">Count affixes of type</label>${msel("m-k","data-m=\"k\"",mval(r,"k"),[["","Prefixes and suffixes"],[1,"Prefix affixes only"],[2,"Suffix affixes only"]])}</div>
     <div><label class="lab" for="m-n">Affixes of that tier</label>${msel("m-n","data-m=\"n\"",mval(r,"n"),nOpts("Any affixes",n=>n+"+ affixes"))}</div>
     <div><label class="lab" for="m-i0">Item level from</label>${msel("m-i0","data-mr=\"i,0\"",il,lvOpts("Any item level",v=>"Item level "+v+"+"))}</div>

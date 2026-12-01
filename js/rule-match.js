@@ -57,6 +57,7 @@ const defOf=tags=>{const a=tags.includes("Armour"),e=tags.includes("Evasion"),z=
 function rollOk(q,m){if(!q)return true;return q===1?m.tier<=2:m.tier<=1;}
 function moreMatch(r,it){
   const t=+mval(r,"t")||0,n=+mval(r,"n")||0,s=+mval(r,"s")||0,g=+mval(r,"g")||0,gx=+mval(r,"gx")||0,rd=+mval(r,"r")||0,u=+mval(r,"u")||0;
+  if(t===6)return false; /* t=6 is "T0 lines" (Riven T0); the Drop Test items have no Riven lines, so such a rule never matches there */
   const k=+mval(r,"k")||0,dd=+mval(r,"d")||0;
   if(dd&&it.def!==dd)return false;
   const as=mlist(r,"a");

@@ -209,6 +209,10 @@ eq(DATA_BUILD.build,98,"data build is 98");eq(DATA_BUILD.apiChecked,100,"public 
   {const top=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Top-roll Idols");
    ok(top({st:2,arch:{fire:1}}).length===1&&top({st:2,arch:{fire:1}})[0].quality===2&&top({st:2,arch:{fire:1}})[0].type===14,"Uber Strict adds one Top-roll Idols rule (type 14, Top roll)");
    ok(top({st:0,arch:{fire:1}}).length===0&&top({st:2,idol:"none",arch:{fire:1}}).length===0,"no Top-roll Idols rule without Uber Strict or when Idols are hidden");}
+  {const t0=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Keep T0 Rares");
+   ok(t0({st:2,arch:{fire:1}}).length===1&&mval(t0({st:2,arch:{fire:1}})[0],"t")==="6"&&t0({st:2,arch:{fire:1}})[0].rarity===4,"Uber Strict keeps T0 Rares (t=6 is the game's T0 lines entry)");
+   ok(t0({st:0,arch:{fire:1}}).length===0,"no T0 Rares rule below Uber Strict");
+   ok(!easyGen(ezSane({lv:1,tk:2,arch:{fire:1,cold:1,spell:1}})).rules.some(r=>+mval(r,"t")>=6),"no generated rule uses t>=6 except the T0 rule (6 = T0 lines in game)");}
   const off=easyGen(ezSane({arch:{fire:1}})),hide=easyGen(ezSane({gems:1,arch:{fire:1}})),sell=easyGen(ezSane({gems:2,arch:{fire:1}}));
   eq(ezSane({}).gems,0,"Easy Mode: gems default is untouched");eq(ezSane({gems:9}).gems,2,"Easy Mode: gems value is clamped");
   ok(!off.rules.some(r=>r.type===17),"Easy Mode default writes no Gems rule (old saves and codes do not change)");
@@ -906,7 +910,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(typed(eg2).some(x=>x.type===10&&mval(x,"t")==="5"),"Keep tier 2: where the build wears a worse tier on that item type, that tier (+1) counts");
   ok(!typed(eg).some(x=>x.type===10&&mval(x,"t")==="5"),"Endgame (tk 1): the build's worse tier does not loosen the rule");
   ok(typed(ub).every(x=>mval(x,"t")==="1"),"Uber Strict: best tier only, the build's tier does not loosen it");
-  ok(typed(lv).every(x=>!mval(x,"t")||+mval(x,"t")>=2)&&typed(lv).some(x=>x.level===2)&&!typed(lv).some(x=>x.type===10&&mval(x,"t")==="5"&&!x.level),"Leveling: the Easy Mode steps, not the build's tier");
+  ok(typed(lv).every(x=>!mval(x,"t")||+mval(x,"t")>=2)&&typed(lv).some(x=>x.level===4&&mval(x,"t")==="4")&&!typed(lv).some(x=>x.type===10&&mval(x,"t")==="5"&&!x.level),"Leveling: the Easy Mode steps, not the build's tier");
   ok(!lv.some(x=>mlist(x,"a").includes("skill_level"))&&eg.some(x=>mlist(x,"a").includes("skill_level"))&&!eg.concat(lv).some(x=>mlist(x,"a").some(i=>/^max_.*res91$/.test(i))),"skill levels (Leveling) and max resistances have rules of their own");
   ok(!eg.concat(lv).some(x=>mlist(x,"a").some(i=>/resist|strength|dexterity|intelligence/i.test(LINEN[i]))),"filler lines are never build lines");
   { const b=eg.filter(x=>mlist(x,"b").length),bl=lv.filter(x=>mlist(x,"b").length);
