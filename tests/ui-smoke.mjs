@@ -288,6 +288,14 @@ async function run(name,mode){
     eq((await shown()).join(),"start","one Guide topic is visible");
     await page.click('#p-info [data-gtab="more"]');eq((await shown()).join(),"more","a click switches the topic");
     ok((await page.$$("#p-info [data-gpanel=more] table.gtable tr")).length>=6,"MORE fields are a table");
+    /* limit numbers come from js/config.js: no placeholder is left anywhere, the Guide and About show the config values */
+    const left=await page.evaluate(()=>{const t=document.body.textContent.match(/\{max\w+\}/g)||[];document.querySelectorAll("[title],[aria-label],[placeholder]").forEach(e=>["title","aria-label","placeholder"].forEach(a=>{const v=e.getAttribute(a);if(v&&/\{max\w+\}/.test(v))t.push(v);}));return t;});
+    eq(left.join(" "),"","no {max…} placeholder is left on the page");
+    const cfg=await page.evaluate(async()=>{const c=await import("./js/config.js");return{r:c.MAX_RULES,l:c.MAXL};});
+    ok((await page.textContent("#p-info .gkey")).includes(cfg.r+" rules at most"),"the Guide key card names the rule limit from config.js");
+    const moreTxt=await page.$$eval("#p-info [data-gpanel=more] table.gtable",t=>t.map(x=>x.textContent).join(" "));
+    ok(moreTxt.includes("Name up to "+cfg.l.a+" lines, "+cfg.l.b+" bases and "+cfg.l.rn+" reds in one rule")&&moreTxt.includes("takes up to "+cfg.l.na+" more"),"the MORE table names the list limits from config.js");
+    ok((await page.textContent("#p-about")).includes("Limit of "+cfg.r+" rules."),"About names the rule limit from config.js");
     await page.focus('#p-info [data-gtab="more"]');await page.keyboard.press("ArrowRight");eq((await shown()).join(),"drop","arrow keys move between topics");
     await page.click('#p-info [data-gtab="keys"]');ok((await page.$$("#p-info [data-gpanel=keys] table.gtable tr")).length>=7,"shortcuts are a table");
     await page.click('#p-info [data-gtab="start"]');const acc="#p-info [data-gpanel=start] details.gacc";

@@ -1,11 +1,14 @@
 import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote,sharedModuleEntry} from "./modules.js";
 import {createI18n} from "./i18n.js";
 import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN} from "./config.js";
+import {fillPage} from "./texts.js";
 import {EZ_MORE,mountHero,mountGuideTabs} from "./intro.js";
 import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,redIdOf,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
+/* limit numbers in the static page come from config.js: {maxRules} etc. are filled in before anything else reads or translates the page */
+fillPage(document.body);
 /* SortableJS instance for the rule list (null while the library is not loaded: the built-in pointer drag below then stays active) */
 let rowSortable=null;
 /* Lucide icons: <i data-lucide> placeholders are swapped for SVG by lucide.createIcons(). Without the library the same shapes come from this map, so no control ends up without an icon. */

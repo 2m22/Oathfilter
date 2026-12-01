@@ -142,12 +142,12 @@
  <div class="gkey">
   <div class="gcard"><h2>First match wins</h2><p>The game checks the rules from top to bottom. The first rule that matches an item decides, and the rules below it never see that item.</p></div>
   <div class="gcard"><h2>Never hidden</h2><p><span data-copy="never"></span> The Drop Test marks them <b>SHOW*</b>.</p></div>
-  <div class="gcard"><h2>200 rules at most</h2><p>The counter at the top shows how many you use. An item that no rule matches is shown as normal.</p></div>
+  <div class="gcard"><h2>{maxRules} rules at most</h2><p>The counter at the top shows how many you use. An item that no rule matches is shown as normal.</p></div>
   <div class="gcard"><h2>Easy preview</h2><p>In Easy Mode, “Copy filter code” and “Share” use the Easy preview. Share leaves your active filter unchanged.</p></div>
  </div>
  <div class="gtabs" role="tablist" aria-label="Guide topics">
   <button type="button" role="tab" id="gt-start" aria-controls="g-start" aria-selected="true" data-gtab="start">Quick start &amp; Easy Mode</button>
-  <button type="button" role="tab" id="gt-order" aria-controls="g-order" aria-selected="false" data-gtab="order">Rule order &amp; 200-rule limit</button>
+  <button type="button" role="tab" id="gt-order" aria-controls="g-order" aria-selected="false" data-gtab="order">Rule order &amp; {maxRules}-rule limit</button>
   <button type="button" role="tab" id="gt-more" aria-controls="g-more" aria-selected="false" data-gtab="more">Conditions &amp; MORE</button>
   <button type="button" role="tab" id="gt-drop" aria-controls="g-drop" aria-selected="false" data-gtab="drop">Drop Test &amp; screenshot OCR</button>
   <button type="button" role="tab" id="gt-keys" aria-controls="g-keys" aria-selected="false" data-gtab="keys">Shortcuts</button>
@@ -193,7 +193,7 @@
     </ul>
    <details class="gacc" open><summary>Working with the rule list</summary><div class="gbody">
     <ul class="pl">
-     <li><b>Up to 200 rules.</b> The counter at the top shows how many you use.</li>
+     <li><b>Up to {maxRules} rules.</b> The counter at the top shows how many you use.</li>
      <li><b>No match.</b> An item that no rule matches is shown as normal.</li>
      <li><b>On or off.</b> The switch on a rule skips it without deleting it.</li>
      <li><b>Rule list.</b> Drag a rule anywhere on its row to move it. Click it to open its settings below the row. The colour dot and the beam button change a highlight directly.</li>
@@ -231,7 +231,7 @@
      <tr><th scope="row">Grade</th><td>Base grade (50+, 70+, Truesworn) and top grade.</td></tr>
      <tr><th scope="row">Reds and unsworn</th><td>Reds only, chase reds only, and unsworn or not.</td></tr>
      <tr><th scope="row">Runes</th><td>Runes up to a chosen tier.</td></tr>
-     <tr><th scope="row">List limits</th><td>Name up to 6 lines, 12 bases and 12 reds in one rule. “Not these lines” takes up to 6 more.</td></tr>
+     <tr><th scope="row">List limits</th><td>Name up to {maxLines} lines, {maxBases} bases and {maxReds} reds in one rule. “Not these lines” takes up to {maxNotLines} more.</td></tr>
      <tr><th scope="row">Any or all</th><td>A named line matches when the item has an affix of that line. With several named lines, “Any of them” (default) needs one, “All of them” needs every one, and “Any N” needs that many of them.</td></tr>
      <tr><th scope="row">None of these</th><td>Bases and reds can be turned around: the rule then matches every base or red that is not in the list. This cannot be combined with “All of them” or “Any N”.</td></tr>
     </tbody></table>
@@ -256,7 +256,7 @@
    <details class="gacc" open><summary>Controls</summary><div class="gbody">
     <ul class="pl">
      <li><b>Drop 1 / Drop 25 / Auto-drop.</b> Varied sample items. Reset clears the log and the counters.</li>
-     <li><b>Easy Mode.</b> While Easy Mode is active, the Drop Test runs the Easy preview (up to 200 rules). A note above the result says so.</li>
+     <li><b>Easy Mode.</b> While Easy Mode is active, the Drop Test runs the Easy preview (up to {maxRules} rules). A note above the result says so.</li>
      <li><b>Quick spawn.</b> Targeted items: White, Magic good or bad, Rare valuable, decent, bad or mid, Unique / Red and Idol. Use them to test a rule that random samples rarely hit.</li>
      <li><b>Sliders.</b> “Lines at T1” sets how many T1 lines Rare valuable has (1–6), “Item level” the item level, “Idol size” the idol size (1–4) and “Per click” how many items one press creates.</li>
     </ul>
@@ -310,11 +310,11 @@
      <li>No warranty, provided as it is. Check every filter in the game.</li></ul>
     <p class="callout" style="margin:12px 0 0"><b>Planned:</b> archetype modules, for example Caster Cold, Caster Lightning, Melee Physical, Melee Cold and Bow Physical.</p></section>
   <section class="plate areal" aria-labelledby="h-rg"><h2 id="h-rg" class="coltitle">Real vs. guessed</h2>
-   <div class="astat"><h3><span class="abadge ok">Verified</span><span>Real</span></h3><ul class="bl"><li>BOFILTER 1 code format.</li><li>Rule order: the first match wins.</li><li>Limit of 200 rules.</li><li>Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.</li><li>The five game presets.</li><li>Bases, levels and tags; affix groups; unique names and bases (patch 98).</li></ul></div>
+   <div class="astat"><h3><span class="abadge ok">Verified</span><span>Real</span></h3><ul class="bl"><li>BOFILTER 1 code format.</li><li>Rule order: the first match wins.</li><li>Limit of {maxRules} rules.</li><li>Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.</li><li>The five game presets.</li><li>Bases, levels and tags; affix groups; unique names and bases (patch 98).</li></ul></div>
    <div class="astat"><h3><span class="abadge data">From data</span><span>From Broken Oath data</span></h3><ul class="bl"><li>MORE options and their keys (read from exported codes).</li><li>Lists of bases, named reds and named lines.</li><li>Item level of each affix tier.</li></ul></div>
    <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Drop Test samples</span></h3><ul class="bl"><li>Sample items are made up on purpose: they cover many rarities, bases and tiers to exercise your rules.</li><li>Drop rates are not simulated and not tested. The Drop Test checks rule matching and order only.</li><li>Mods per item and tier rolls are varied for coverage. They are not the game’s roll logic.</li></ul></div>
    <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Guessed</span></h3><ul class="bl"><li>Which affix belongs to which line group. Good roll is read as T1 or T2 and top roll as T1, from the game text.</li><li>Uniques: their mods are ignored by line rules.</li><li>How a Gems rule reads.</li><li>Random sample flags: core-touched, 4+ sockets, truesworn, rune base, grade, required level, unsworn, chase red, sample runes.</li><li>Left out: bases that never drop at random (core-touched, ashen, gnome-made) and uniques with drop weight 0.</li></ul></div>
-   <div class="astat"><h3><span class="abadge open">Unchecked</span><span>Not checked</span></h3><ul class="bl"><li>Whether newer builds changed the code format. The developer file <code>loot_filter.md</code> is older than the game: it still says 12 rules. Oathfilter allows up to 200.</li><li>If a game export does not load, please report it on GitHub.</li></ul></div>
+   <div class="astat"><h3><span class="abadge open">Unchecked</span><span>Not checked</span></h3><ul class="bl"><li>Whether newer builds changed the code format. The developer file <code>loot_filter.md</code> is older than the game: it still says 12 rules. Oathfilter allows up to {maxRules}.</li><li>If a game export does not load, please report it on GitHub.</li></ul></div>
   </section>
 </div></div>
 </main>

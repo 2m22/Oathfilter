@@ -1,6 +1,7 @@
 /* Module library (no DOM, no Vue): built-in modules, auto-split to the Patch 87 list limits, pre-insert check, Sell caution, custom module helpers.
    Names (module, rule, author) live only in app storage and share files, never in the BOFILTER code. */
 import {MODULE_MAX as CUSTOM_MAX} from "./config.js";
+import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
 import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,BASEN,REDN,LINEN,RAR,LEVEL,T,newRule,mset,mval,mlist,msetList,mrng,hasRaw,encode,decode,uid,redIdOf} from "./filter-engine.js";
 
 /* does an earlier active rule catch at least everything this rule catches? (same reading as the drop test) */
@@ -89,7 +90,7 @@ export function exportPlan(rules){
 }
 /* a shared filter that is too long for a module: the text to show, or "" when it fits */
 export function moduleSaveError(rules){
-  return rules.length>MAX_RULES?"This filter has "+rules.length+" rules. A module can hold up to "+MAX_RULES+", the game's limit. Use Replace my filter, then remove or merge rules.":"";
+  return rules.length>MAX_RULES?fill(LIMIT_TEXTS.moduleOver,{n:rules.length,...LIMITS}):"";
 }
 /* the module entry for a shared filter, or {err}. The rule count is checked first, so a filter over the limit never reaches the module list; the list passed in is not changed. */
 export function sharedModuleEntry(list,b,{max,id,t}){
@@ -104,7 +105,7 @@ export function sharedModuleEntry(list,b,{max,id,t}){
 /* Import tab: a note when the pasted code has more rules than the game takes ("" otherwise, also for text that is not a code) */
 export function importLimitNote(text){
   let n;try{n=decode(text).filter.rules.length;}catch(e){return "";}
-  return n>MAX_RULES?"This code has "+n+" rules. The game only uses the first "+MAX_RULES+". Load it, then remove or merge rules before you copy it.":"";
+  return n>MAX_RULES?fill(LIMIT_TEXTS.importOver,{n,...LIMITS}):"";
 }
 /* rules that can never match, as a list of {i, why}. Nothing is removed or changed: the page marks them "never matches" and leaves the decision to the person. */
 export function deadRules(rules){
@@ -202,7 +203,7 @@ const TIER_TXT={t1:"T1 (highest, item level 82)",t2:"T2 (item level 68)",t12:"T1
 const mods=[];
 const add=(m)=>mods.push(m);
 [["t1","T1"],["t2","T2"],["t12","T1 + T2"]].forEach(([tk,tn])=>{
-  add({id:"arm-"+tk+"-all",name:"Armour bases "+tn+": all slots",cat:"Armour bases",tags:["armour","base tier",tk],desc:"Highlights the "+TIER_TXT[tk]+" armour bases of every slot and defence type. The list is split into several rules when it is longer than 12 bases.",pos:"top",
+  add({id:"arm-"+tk+"-all",name:"Armour bases "+tn+": all slots",cat:"Armour bases",tags:["armour","base tier",tk],desc:"Highlights the "+TIER_TXT[tk]+" armour bases of every slot and defence type. The list is split into several rules when it is longer than "+MAXL.b+" bases.",pos:"top",
     build:()=>[R({action:2,colour:4},{b:armIds(TIER_IDX[tk],SLOTS,FAMS)},"Armour bases "+tn)]});
 });
 SLOTS.forEach(([s,sn])=>add({id:"arm-t1-"+s,name:"Armour bases T1: "+sn,cat:"Armour bases",tags:["armour","base tier","t1",s],desc:"Highlights the highest "+sn.toLowerCase()+" bases (item level 82) of all six defence types.",pos:"top",

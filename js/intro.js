@@ -10,12 +10,15 @@ const ENTRIES=[
   ["build","download","Import Build Link","Rules for the gear of your build."],
   ["drop","image","Drop Test / Screenshot Check","See which rule catches an item."]
 ];
-const TITLE="Broken Oath Loot Filter Builder",VALUE="Runs in your browser. Up to 200 rules. Only a share link sends your filter to a server.";
-export const HERO_KEYS=[TITLE,VALUE,...ENTRIES.flatMap(e=>[e[2],e[3]]),"Hide intro","Show intro","More ({n})","Less","Skill mechanics","Remove focus tag"];
+import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
+const TITLE="Broken Oath Loot Filter Builder";
+/* the value line, with the rule limit from config.js */
+export const heroValue=()=>fill(LIMIT_TEXTS.hero,LIMITS);
+export const HERO_KEYS=[TITLE,LIMIT_TEXTS.hero,...ENTRIES.flatMap(e=>[e[2],e[3]]),"Hide intro","Show intro","More ({n})","Less","Skill mechanics","Remove focus tag"];
 
 export function mountHero(host,{li,hadFilter,go}){
   let flag=null;try{flag=localStorage.getItem(HERO_KEY);}catch(e){}
-  host.innerHTML=`<div class="hfull"><div class="htext"><h2>${TITLE}</h2><p>${VALUE}</p></div>
+  host.innerHTML=`<div class="hfull"><div class="htext"><h2>${TITLE}</h2><p>${heroValue()}</p></div>
     <button type="button" class="linkbtn hx" id="heroHide">Hide intro</button>
     <div class="hcards">${ENTRIES.map(([k,ic,t,d])=>`<button type="button" class="hcard" data-hero="${k}">${li(ic)}<span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div></div>
     <div class="hmini"><b>${TITLE}</b>${ENTRIES.map(([k,ic,t])=>`<button type="button" class="hlink" data-hero="${k}">${li(ic)}<span>${t}</span></button>`).join("")}<button type="button" class="linkbtn hx" id="heroShow">Show intro</button></div>`;
