@@ -1,0 +1,82 @@
+/* Drop simulation: tier levels and weights, mod rolls, sample drops (genItem).
+   Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
+import {AFF,BASES,CATKEYS,CHASE,LINEN,SPECIAL,UNIQUES,VARIANTS,idolLineId} from "./catalog.js";
+import {uid} from "./rule-format.js";
+import {LINEMAP,defOf} from "./rule-match.js";
+/* sample drops: real names, levels, tags and affix groups come from the game catalog (js/catalog.js, data/game.json from the local game files).
+   What is NOT in the game files: how often each base drops, how tiers are rolled, how many mods an item gets,
+   which affix group belongs to which line group (LINEMAP) and whether unique mods count for line rules. */
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function wpick(a,wf){let t=0;a.forEach(x=>t+=wf(x));let r=Math.random()*t;for(const x of a){r-=wf(x);if(r<=0)return x;}return a[a.length-1];}
+const MISC=["Rune of Reid","Gold","Currency","Flask","Skill Gem","Support Gem"];
+/* an affix tier needs an item level (the real levels per tier come from the game files) */
+function tierLvl(a,k){if(a.lv&&a.lv[k-1]!==undefined)return a.lv[k-1];return a.n===1?a.hi:Math.round(a.hi+(a.lo-a.hi)*(k-1)/(a.n-1));} /* real item levels from the game files; the even spread is only a fallback */
+const TIERW_DEF=[250,450,700,1000,1000,1000,1000,1000];
+const tierW=(a,t)=>a.tw&&a.tw[t-1]!==undefined?a.tw[t-1]:TIERW_DEF[Math.min(t-1,7)]; /* game weight of tier t; an affix without a table uses the default scheme */
+/* tier choice for one affix; mode: any (by the game tier weights, T1 is the rarest), t1, t2 (T1-T2), bad (the two lowest tiers) */
+function tierPick(a,lvl,mode){
+  const ok=[];for(let t=1;t<=a.n;t++)if(tierLvl(a,t)<=lvl)ok.push(t);
+  if(!ok.length)ok.push(a.n);
+  let c=ok;
+  if(mode==="t1")c=ok.filter(t=>t===1);else if(mode==="t2")c=ok.filter(t=>t<=2);else if(mode==="bad")c=ok.filter(t=>t>=a.n-1);
+  if(mode&&mode!=="any")return c.length?c[rnd(c.length)]:(mode==="bad"?a.n:ok[0]);
+  return wpick(ok,t=>tierW(a,t));
+}
+/* tp: {top:n lines forced to tiers[T1 or T1-T2], rest:mode for every other line} */
+function rollMods(tags,lvl,want,maxEach,tp){
+  tp=tp||{};
+  const pool=AFF.filter(a=>!/_pen95_/.test(a.id)&&a.tags.some(t=>tags.includes(t))&&!a.ex.some(t=>tags.includes(t))&&a.lo<=lvl); /* pen95 lines are loaded only while a game switch is on (bPen95): Easy Mode knows their tiers, but they do not drop in the test */
+  const mods=[],used=new Set();let p=0,s=0;
+  const add=(a,mode)=>{
+    used.add(a.group);a.type==="P"?p++:s++;
+    const tier=tierPick(a,lvl,mode);
+    mods.push({id:a.id,pre:a.type==="P"?1:2,lineLabel:LINEN[a.id]||LINEN[idolLineId(a.id)]||"",group:a.group,tier,tiers:a.n,lines:LINEMAP[a.group]||[]});
+  };
+  const full=a=>used.has(a.group)||(a.type==="P"?p>=maxEach:s>=maxEach);
+  if(tp.top){ /* forced good lines first, from affixes that can reach T1 at this item level */
+    let fp=pool.filter(a=>tierLvl(a,1)<=lvl);const multi=fp.filter(a=>a.n>1);if(multi.length>=tp.top)fp=multi;
+    for(let k=0;k<tp.top*8&&mods.length<tp.top&&fp.length;k++){const a=wpick(fp,x=>x.w);if(!full(a))add(a,tp.tiers===1?"t1":"t2");}
+  }
+  for(let k=0;k<want*6&&mods.length<want&&pool.length;k++){const a=wpick(pool,x=>x.w);if(!full(a))add(a,tp.rest||"any");}
+  return mods;
+}
+/* quick-spawn classes: rarity, how the lines are rolled, how many lines are forced good */
+const CLASSES={
+  white:{label:"White",rar:"N"},
+  magicgood:{label:"Magic good",rar:"M",rest:"t2",hi:1},
+  magicbad:{label:"Magic bad",rar:"M",rest:"bad"},
+  rarevaluable:{label:"Rare valuable",rar:"R",top:"n",tiers:1,hi:1},
+  raredecent:{label:"Rare decent",rar:"R",top:2,tiers:2,hi:1},
+  rarebad:{label:"Rare bad",rar:"R",rest:"bad"},
+  raremid:{label:"Rare mid",rar:"R"},
+  unique:{label:"Unique / Red",rar:"U"},
+  idol:{label:"Idol",rar:"I"}
+};
+function genItem(f){
+  f=f||{};const cl=f.cls?CLASSES[f.cls]:null;
+  const x=Math.random()*100;
+  if(!cl&&!f.real&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:"never hidden"};}
+  const rar=f.forceRar?f.forceRar:cl?(cl.rar==="I"?(Math.random()<.5?"M":"R"):cl.rar):f.real?(x<70?"N":x<95?"M":x<99.5?"R":"U"):x<44?"N":x<72?"M":x<94?"R":"U"; /* f.real: the game drop weights 70 / 25 / 4.5 / 0.5 (scaling.json DropRarityWeights); without it the old guess 44 / 28 / 22 / 6 keeps the Drop Test busy */
+  if(rar==="U"){
+    const u=pick(UNIQUES),b=u.base; /* every red is equally likely, so every named red can be tested */
+    const sk=Math.random()<.06?4+rnd(3):rnd(4);
+    return{id:uid(),name:u.name,def:defOf(b.tags),baseId:b.id,redId:u.id,kind:b.kind,sub:b.sub,rar:"U",lvl:u.lvl,mods:[],core:false,sock:sk,sockets4Plus:sk>=4,truesworn:false,runebase:false,grade:0,req:Math.max(1,Math.round(u.lvl*.8)),unsworn:Math.random()<.12,chase:CHASE.has(u.name),label:b.name+" · "+u.stats+(u.flag==="P"?" · primal":u.flag==="S"?" · signature":u.flag==="C"?" · chase":"")};
+  }
+  const key=cl?(cl.rar==="I"?"idol:":pick(CATKEYS.filter(k=>k!=="idol:"))):pick(CATKEYS);
+  let lvl=1+rnd(84);if(cl&&cl.hi)lvl=84;if(f.lvl&&(cl||f.real))lvl=f.lvl; /* T1 and T2 of most affixes only roll at the top item level */
+  let cand=BASES.filter(b=>b.kind+":"+b.sub===key&&b.lvl<=lvl&&b.lvl>=lvl-35);
+  if(!cand.length)cand=BASES.filter(b=>b.kind+":"+b.sub===key&&b.lvl<=lvl);
+  if(!cand.length)cand=BASES.filter(b=>b.kind+":"+b.sub===key).slice(0,1);
+  const idolPool=f.size?BASES.filter(q=>q.kind==="idol"&&q.tags.includes("Idol"+f.size)):null;
+  let b=key.startsWith("idol:")?wpick(idolPool&&idolPool.length?idolPool:BASES.filter(q=>q.kind==="idol"),q=>({idol_pebble:26,idol_chisel:15,idol_ingot:15,idol_pick:10,idol_seam:10,idol_pillar:7,idol_tunnel:7,idol_ancestor:10})[q.id]||10):pick(cand);
+  {const vs=VARIANTS[b.id];if(!f.plain){if(vs&&Math.random()<.08)b=pick(vs);else if(SPECIAL.length&&b.kind!=="idol"&&Math.random()<.02)b=pick(SPECIAL);}} /* f.plain: no Ashen / Gnome / Core variants, no Truesworn, no extra Core-touched. Their real share is not in the game files, the percentages here are guesses */
+  let mods=[];
+  const tp=cl?{top:cl.top==="n"?f.n:cl.top,tiers:cl.tiers,rest:cl.rest}:null;
+  if(rar==="M")mods=rollMods(b.tags,Math.max(lvl,b.lvl),1+rnd(2),1,tp);
+  if(rar==="R")mods=rollMods(b.tags,Math.max(lvl,b.lvl),Math.min(6,Math.max(3+rnd(3),tp&&tp.top||0)),3,tp);
+  const nm={N:"Normal",M:"Magic",R:"Rare"}[rar];
+  const sock=Math.random()<.06?4+rnd(3):rnd(4),tw=!f.plain&&Math.random()<.05,il=Math.max(lvl,b.lvl);
+  return{id:uid(),name:nm+" "+b.name,def:defOf(b.tags),baseId:b.id,kind:b.kind,sub:b.sub,rar,lvl:il,mods,core:b.variant==="ct"||(!f.plain&&Math.random()<.04),cls:cl?(cl.rar==='I'?'Idol size '+f.size:cl.label+(cl.top==='n'?' '+mods.filter(m=>m.tier===1).length+'×T1'+(mods.filter(m=>m.tier===1).length<f.n?' (asked '+f.n+')':''):'')):'',sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90+rnd(11):1+rnd(89),req:Math.max(1,Math.round(il*.8)),unsworn:rar==="R"&&Math.random()<.12,runebase:!f.plain&&rar==="N"&&Math.random()<.2,label:""}; /* 20 % of Normal items are Rune bases: a guess, the real share is not in the game files */
+}
+
+export {rnd,pick,wpick,MISC,tierLvl,TIERW_DEF,tierW,tierPick,rollMods,CLASSES,genItem};

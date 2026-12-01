@@ -22,7 +22,7 @@ Du prüfst die Broken-Oath-API. Du änderst nichts. Antworte auf Deutsch, kompak
 1. `version.json`: game_build, patch, generated_at, game_data.
 2. `game-data/index.json?v=<Hash>` (zuletzt bekannter Hash vom Auftraggeber oder aus den Projektnotizen im Auftrag): Build, Patch, Hotfix, Hash, build_pending, game_data_updated_at.
 3. Datendateien nur wenn nötig und immer mit `?v=<Hash>` aus dem frischen Index. Große Dateien gezielt per offset und Id abfragen.
-4. `DATA_BUILD` in `js/filter-engine.js` per Grep lesen und vergleichen.
+4. `DATA_BUILD` in `js/config.js` per Grep lesen und vergleichen.
 5. version.json kann dem Index vorauslaufen oder gecacht sein: beide Stände nennen.
 
 Konflikt API vs. Patchnotes: immer BEIDE Werte mit Quelle nennen, keine Seite stillschweigend wählen. WebFetch fasst zusammen: unsichere oder fehlende Werte als "ungeprüft" markieren.

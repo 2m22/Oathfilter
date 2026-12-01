@@ -16,12 +16,12 @@ Du liest Spieldateien und vergleichst sie mit dem Repo. Du änderst nichts. Antw
 - `Data/Items/*.json` (u. a. affixes.json, item_bases.json), `Data/Gameplay/*.json`; Patchstand aus `Gameplay/changed_patch.json` und mtime.
 
 ## Große Dateien
-Nie komplett ausgeben (kein `cat`, kein Read ganzer Datendateien, auch nicht `js/filter-engine.js` oder `data/affix-db.json`). Struktur per `head -c` oder Node-Einzeiler; nur Counts, Ids und Unterschiede ausgeben.
+Nie komplett ausgeben (kein `cat`, kein Read ganzer Datendateien, auch nicht `data/game.json` oder `data/affix-db.json`). Struktur per `head -c` oder Node-Einzeiler; nur Counts, Ids und Unterschiede ausgeben.
 
 ## Prüfungen
-- `DATA_BUILD` aus `js/filter-engine.js` lesen; Zahlen immer live zählen, keine Zahlen aus alten Notizen übernehmen.
+- `DATA_BUILD` aus `js/config.js` lesen; Zahlen immer live zählen, keine Zahlen aus alten Notizen übernehmen.
 - Id-Listen mit Präfix `gm_`, `ash_`, `drune_` (Groß-/Kleinschreibung ignorieren): Quelle vs. Repo, fehlende und überzählige Ids.
-- Counts: Basen, Affixe (Gear/Idol getrennt), Uniques; Repo (`import` aus `js/filter-engine.js`, `data/affix-db.json`) vs. Spieldateien.
+- Counts: Basen, Affixe (Gear/Idol getrennt), Uniques; Repo (`import` aus `js/catalog.js`, `data/game.json`, `data/affix-db.json`; `node tools/import-gamefiles.mjs <Ordner>` vergleicht ohne zu schreiben) vs. Spieldateien.
 - Neue Listen nur im Bericht ausgeben; eingetragen werden sie vom Haupt-Agenten.
 
 ## Bericht (max. 20 Zeilen)

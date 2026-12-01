@@ -1026,10 +1026,27 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(g.rivenLines.every(i=>i in C.LINEN&&C.LINEN["riven95_"+i]===C.LINEN[i]),"game.json: Riven lines show their normal line's text");
   ok(g.data.lines.every(x=>x[1] in C.LINEN),"game.json: every picker line has a text");
   /* filter-engine.js holds no game data of its own and passes the catalog on unchanged */
-  const eng=readFileSync(new URL("../js/filter-engine.js",import.meta.url),"utf8");
-  ok(!/const (DATA|AFF|UNIQUES|BASES|CHASE|PRIMAL_IDS)\s*=|_SRC\s*=\s*`|\|Projectiles\.Flat/.test(eng)&&eng.length<120000,"filter-engine.js has no embedded game data ("+eng.length+" bytes)");
+  /* the engine modules (filter-engine.js re-exports them) hold no game data of their own */
+  const ENG=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-gen","easy-state","build-import"];
+  ENG.forEach(m=>{const t=readFileSync(new URL("../js/"+m+".js",import.meta.url),"utf8");ok(!/const (DATA|AFF|UNIQUES|BASES|CHASE|PRIMAL_IDS)\s*=|_SRC\s*=\s*`|\|Projectiles\.Flat/.test(t)&&t.length<40000,m+".js has no embedded game data ("+t.length+" bytes)");});
+  /* filter-engine.js is only the barrel: re-exports and the one EZ start-up call */
+  const barrel=readFileSync(new URL("../js/filter-engine.js",import.meta.url),"utf8").replace(/\/\*[^]*?\*\//g,"");
+  ok(barrel.split("\n").filter(l=>l.trim()).every(l=>/^(export \{[^}]+\} from "\.\/[a-z-]+\.js";|import \{initEz\} from "\.\/easy-state\.js";|initEz\(\);)$/.test(l.trim())),"filter-engine.js only re-exports the engine modules");
+  ok(ENG.slice(1).every(m=>barrel.includes("\"./"+m+".js\"")),"filter-engine.js re-exports every engine module");
+  ok(E.EZ&&E.EZ.s&&E.EZ.m,"EZ (Easy Mode state) is loaded once the engine is loaded");
   ["DATA","BASES","BASE_BY_ID","UNIQUES","REDN","AFF","TIERW","IDOL","CHASE","PRIMAL","PRIMAL_IDS","GA","GA_GM","GA_ASH","GA_IDS","LINEN","VARIANTS","SPECIAL","CATKEYS","redIdOf","idolLineId"].forEach(k=>ok(E[k]!==undefined&&E[k]===C[k],"filter-engine.js re-exports "+k+" from catalog.js"));
   eq(E.redIdOf("Kingbreaker (Primal)"),"kingbreaker_primal","redIdOf still reads old names (share data, module texts)"); }
+/* ---- screenshot reader, text side (js/drop-check.js): loads without a page, reads tooltip text, checks it against the rules ---- */
+{ const D=await import("../js/drop-check.js"),app=readFileSync(new URL("../js/app.js",import.meta.url),"utf8"),dc=readFileSync(new URL("../js/drop-check.js",import.meta.url),"utf8");
+  ok(!/from "\.\/app\.js"/.test(dc)&&!/^(?:document|window)\./m.test(dc),"drop-check.js needs no page at load (no app.js import, no DOM at top level)");
+  ok(/from "\.\/drop-check\.js"/.test(app)&&!/function dcParse\(|const TIERR_SRC=/.test(app),"app.js uses drop-check.js instead of its own copy");
+  const r=D.dcParse("Rare\nAmethyst Ring\nItem Level 82\n+52 to maximum Life [45-59]\n+38% to Fire Resistance\nRequires Level 60");
+  eq([r.rar,r.baseId,r.ilvl,r.req].join(),"R,amethyst_ring,82,60","screenshot text: rarity, base, item level, required level");
+  eq(r.mods.map(m=>m.label).join("|"),"+X to maximum Life|+X% to Fire Resistance","screenshot text: affix lines");
+  eq(r.mods[0].rng,"45-59","screenshot text: the tier range in brackets is kept");
+  const u=D.dcParse("Unique\nKingbreaker\nItem Level 75");
+  eq([u.rar,u.redId,u.baseId].join(),"U,kingbreaker,greatmace_7","screenshot text: a red is found by name and gets its id and base");
+  const c=D.dcCheck(r);ok(c&&c.d===r,"dcCheck returns the parsed drop with the rule check"); }
 /* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
 { const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
   const maps=[...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];
@@ -1072,7 +1089,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 
 /* page texts, colours and SEO tags */
 { const rd=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
-  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=rd("js/filter-engine.js"),mui=rd("js/module-ui.js"),yml=rd(".github/workflows/pages.yml");
+  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js"),yml=rd(".github/workflows/pages.yml");
   const sellTexts=[html,app,mui,eng.split("\n").filter(l=>/^\s*sell:/.test(l)).join("\n")].join("\n");
   ok(!/\(unconfirmed\)|Sell behaviour is not confirmed|exact behaviour is not confirmed|known only for gems|How the Sell action behaves/i.test(sellTexts),"no outdated Sell 'unconfirmed' text");
   ok(/Dwarven Runes give no gold/.test(eng)&&/Dwarven Runes give no gold/.test(app)&&/Dwarven Runes give no gold/.test(mui)&&/Dwarven Runes give no gold/.test(html),"Sell texts say that Dwarven Runes give no gold");

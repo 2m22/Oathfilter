@@ -13,7 +13,7 @@ Keine Datei im Repo ändern, kein git add/commit/checkout/reset/stash/push, nich
 1. Branch und Commit nennen (`git rev-parse --abbrev-ref HEAD`, `--short HEAD`).
 2. `node tests/run.mjs` – bestanden/fehlgeschlagen, bei Fehlern die ersten 10 FAIL-Zeilen.
 3. `SEED=<n> node tests/bz-measure.mjs` für Seeds 1, 2, 3 (andere auf Anweisung). Recall und Noise je für `vis` und `hl` sowie je Variante ("build import", "import + picks") getrennt nennen, mit Regelzahl mitteln, nie aus einem einzelnen Seed schließen.
-4. In `js/filter-engine.js` gezielt per Grep (Datei nie komplett lesen) prüfen:
+4. In den Engine-Modulen (`js/filter-engine.js` re-exportiert sie; `coverSets` in `js/easy-gen.js`, Build-Import in `js/build-import.js`) gezielt per Grep (Dateien nie komplett lesen) prüfen:
    - `coverSets`: jedes Zeilenpaar teilt sich mindestens eine Regel, höchstens `MAXL.a` Zeilen je Regel (Stichprobe n = 2..20 per `node -e`).
    - Budget-Guard: `c.length<=h.length*1.6+2` (pro Typ und Stufe) und `BUILD_RULES=100` (global, Fallback auf Chunk).
    - `MAX_RULES=200`.

@@ -1,0 +1,197 @@
+/* Easy Mode: groups, settings, tier thresholds, pair cover and the rule generator easyGen().
+   Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
+import EZ_JSON from "../data/easy-mode.json" with {type:"json"};
+import {EZ_TMAX,LVSTEPS,MAXL,NAME_MAX} from "./config.js";
+import {AFF,DATA,LINEN} from "./catalog.js";
+import {bzEzRules,bzSane} from "./build-import.js";
+import {tierLvl} from "./drop-sim.js";
+import {gaRules} from "./presets.js";
+import {EASY_PACK_LIMIT,mset,msetList,msetRng,newRule} from "./rule-format.js";
+/* ---- Easy Mode v1 ----
+   Builds a whole filter from a few controls. Only uses things confirmed in the game data or the game's own exports:
+   named lines with a= (max 6 per rule), i= item level steps, type 14 for Idols (type 0 does not cover Idols).
+   Named lines match by their text, so a gear line such as spell_inc also catches the Idol line with the same text.
+   Gems only through the optional Hide/Sell gems setting, no roll quality, no line 1..26 guesses. The state lives in its own storage key; the filter code carries nothing of it. */
+const EZ_KEY="oathfilter-easy";
+/* g: gear lines (type 0). Idol rules use the gear lines whose text also exists on Idols, plus the Idol-only lines in "idol". */
+/* Groups, chip layout, More chips and presets live in data/easy-mode.json (editable on GitHub). Ids the game data does not know are dropped with a console warning, so a typo cannot break the page. */
+const EZ_DATA=EZ_JSON;
+const EZ_KNOWN=new Set(DATA.lines.map(x=>x[1]));
+const EZ_EXCLUDED=EZ_DATA.excluded||[];
+const EZ_EXCL=new Set(EZ_EXCLUDED);
+const EZ_ARCH=EZ_DATA.groups.map(g=>{const ok=id=>(EZ_KNOWN.has(id)||/^idol_/.test(id))&&!EZ_EXCL.has(id);const bad=g.ids.concat(g.idol).filter(id=>!ok(id));if(bad.length&&typeof console!=="undefined")console.warn("easy-mode.json: unknown or excluded line id(s) in "+g.k+": "+bad.join(", "));return{...g,ids:g.ids.filter(ok),idol:g.idol.filter(ok)};});
+/* Style-bound element lines. A line tagged "spell" or "attack" only stays when that style is picked (or no style is picked). Everything else of a picked element stays. */
+const EZ_ST=EZ_DATA.st;
+const EZ_ATK=["attack","melee","slam","bow"];
+const EZ_GRP=EZ_DATA.layout.map(x=>[x.n,x.k,x.rows.map(r=>[r.n,r.chips])]); /* [section label, id, [[row label, chip ids]]], from layout in data/easy-mode.json */
+const EZ_RL=[["0","Any"]].concat(LVSTEPS.filter(v=>v<=84).map(v=>[String(v),String(v)])); /* Rupture Level = monster level = drop (item) level; it decides which affix tiers can drop */
+const EZ_KEEP=[["1","Best tier only"],["2","Best 2 tiers"],["3","Best 3 tiers"]]; /* how many of the tiers that can drop at that level a rule keeps */
+const EZ_LINEIDS=new Set(DATA.lines.map(x=>x[1]));
+const EZ_IDOLTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")===0).map(k=>LINEN[k]));
+const ezDef=()=>({lv:0,rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:0,pre:"",arch:{},keep:{core:1,runes:1,tsw:1},bld:null}); /* st: strictness extras for a filter without picks, 0 none, 1 hide Rare gear under item level 75, 2 keep only top-roll Rares from item level 82. gems: 0 no Gems rule (default, so old saves and codes do not change), 1 hide gems, 2 sell gems (game: a gem under a Gems Sell rule is sold on landing) */
+function ezSane(o){
+  o=o&&typeof o==="object"?o:{};const d=ezDef();
+  const n=(v,lo,hi,df)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):df;};
+  const on=(v,df)=>v===undefined?df:(v?1:0);
+  const s={lv:n(o.lv,0,1,d.lv),rl:+o.rl===90?84:LVSTEPS.includes(+o.rl)?+o.rl:d.rl,tk:n(o.tk,1,3,d.tk),hl:on(o.hl,d.hl),
+    idol:["match","all","none"].includes(o.idol)?o.idol:d.idol,hn:on(o.hn,d.hn),hm:on(o.hm,d.hm),hs:on(o.hs,d.hs),gems:n(o.gems,0,2,d.gems),ga:on(o.ga,d.ga),hr:on(o.hr,d.hr),st:n(o.st,0,2,d.st),pre:typeof o.pre==="string"?o.pre.slice(0,24):d.pre,arch:{},keep:{}};
+  EZ_ARCH.forEach(a=>{s.arch[a.k]=o.arch&&o.arch[a.k]?1:0;});
+  if(o.arch&&o.arch.elem){s.arch.fire=s.arch.cold=s.arch.light=1;} /* older saves had one Elemental pick */
+  if(o.arch&&o.arch.dot){s.arch.pois=s.arch.bleed=s.arch.ign=1;} /* ... and one Damage over time pick */
+  if(o.arch&&o.arch.def){s.arch.armour=s.arch.evasion=s.arch.es=1;} /* ... and one Defences pick */
+  if(o.idol==="orbit")s.arch.orbit=1; /* older saves had "only orbiting" as an Idol mode */
+  ["core","runes","tsw"].forEach(k=>{s.keep[k]=on(o.keep&&o.keep[k],d.keep[k]);});
+  s.bld=bzSane(o.bld); /* an imported build (see bzParse) */
+  return s;
+}
+/* lines the game data knows, one per distinct text (same text = same line) */
+function ezLines(ids,only){
+  const seen=new Set(),out=[];
+  ids.forEach(id=>{const t=LINEN[id];if(!t||!EZ_LINEIDS.has(id)||seen.has(t))return;if(only&&!only(id,t))return;seen.add(t);out.push(id);});
+  return out;
+}
+/* the gear lines one pick really contributes, given all picks: an element pick drops its style-bound lines of a style that was not picked; Attacks / Spells bring their style-bound element lines only while no element is picked */
+function ezEff(a,s){
+  const S=[];if(s.arch.spell)S.push("spell");if(EZ_ATK.some(k=>s.arch[k]))S.push("attack");
+  if(a.el)return a.ids.filter(id=>!EZ_ST[id]||!S.length||S.includes(EZ_ST[id]));
+  if((a.k==="attack"||a.k==="spell")&&!EZ_ARCH.some(x=>x.el&&s.arch[x.k]))return a.ids.concat(EZ_ARCH.filter(x=>x.el).flatMap(x=>x.ids.filter(id=>EZ_ST[id]===a.k)));
+  return a.ids;
+}
+const ezGearIds=(a,s)=>ezLines(ezEff(a,s));
+const ezIdolIds=(a,s)=>ezLines(ezEff(a,s).concat(a.idol),(id,t)=>a.idol.includes(id)||(a.k!=="res"&&EZ_IDOLTXT.has(t))); /* Resists: an Idol with +2% Cold Resistance is not wanted, so the pick never matches Idols by text */
+/* tier limit t for one gear line at Rupture Level rl: for each affix with this text, the best tier whose item level is <= rl, plus (keep-1) tiers; the loosest affix decides. 0 = no limit. */
+function ezTP(ids){const parts=[];[ids.filter(x=>x.t!==99),ids.filter(x=>x.t===99)].forEach(g=>{for(let i=0;i<g.length;i+=MAXL.a){const c=g.slice(i,i+MAXL.a),m=Math.max(...c.map(x=>x.t));parts.push({p:c.map(x=>x.id),t:m===99?0:m});}});
+  /* an unlimited line that has no more tiers than a limited rule's limit loses nothing there (a limit of T4 on a 4-tier line hides nothing), so it joins that rule instead of getting its own */
+  const free=ids.filter(x=>x.t===99);
+  free.forEach(x=>{if(!x.top)return;const host=parts.find(q=>q.t&&q.t>=x.top&&q.p.length<MAXL.a&&!q.own);if(!host)return;const own=parts.find(q=>!q.t&&q.p.includes(x.id));if(!own)return;own.p.splice(own.p.indexOf(x.id),1);host.p.push(x.id);});
+  return parts.filter(q=>q.p.length);}
+const ezTop=id=>{const t=LINEN[id];let top=0;AFF.forEach(a=>{if(!/^idol/i.test(a.id)&&LINEN[a.id]===t)top=Math.max(top,a.n);});return top;}; /* most tiers any gear affix of this line has (0 = unknown) */ /* lines without a known tier limit get their own rules, so they never lift the limit of the other lines */
+function ezThr(id,rl,keep){
+  if(!rl)return 0;const t=LINEN[id];let thr=0,top=0;
+  AFF.forEach(a=>{if(/^idol/i.test(a.id)||LINEN[a.id]!==t)return; /* Idol affixes (also the idol_grand_* ones) never drop on gear, so they must not loosen a gear rule */
+   top=Math.max(top,a.n);
+    let kb=0;for(let k=1;k<=a.n;k++)if(tierLvl(a,k)<=rl){kb=k;break;}
+    if(kb)thr=Math.max(thr,kb+keep-1);});
+  if(thr&&top===1)return 1; /* a one-tier line is always T1, so it must not lift the limit of the rule it sits in */
+  return thr&&thr<Math.min(top,EZ_TMAX)?thr:0;
+}
+/* pair cover (greedy): sets of up to MAXL.a lines so that every two of the items share a set. A set's tier is its highest cap; rules keep one tier each, so lines with a lower cap are only loosened by the set's tier. Deterministic. */
+function coverSets(items){const n=items.length;if(!n)return[];if(n===1)return[{t:items[0].c,p:[items[0].id]}];
+ let best=null;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const r=coverGreedy(items,i,j);if(!best||r.length<best.length)best=r;}
+ return best;}
+function coverGreedy(items,i0,j0){const n=items.length;
+ const key=(i,j)=>i<j?i*n+j:j*n+i,unc=new Set();for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)unc.add(key(i,j));
+ const out=[];let start=[i0,j0];
+ for(;;){const S=start;start=null;
+  for(;;){if(S.length>=MAXL.a)break;const mx=Math.max(...S.map(s=>items[s].c));let best=-1,bg=0,bd=0;
+   for(let k=0;k<n;k++){if(S.includes(k))continue;let g=0;for(const s of S)if(unc.has(key(k,s)))g++;if(!g)continue;const d=Math.abs(items[k].c-mx);if(g>bg||(g===bg&&d<bd)){best=k;bg=g;bd=d;}}
+   if(best<0)break;S.push(best);}
+  for(const a of S)for(const b of S)if(a<b)unc.delete(key(a,b));
+  out.push({t:Math.max(...S.map(s=>items[s].c)),p:S.map(s=>items[s].id)});
+  let nx=null;for(let i=0;i<n&&!nx;i++)for(let j=i+1;j<n;j++)if(unc.has(key(i,j))){nx=[i,j];break;}
+  if(!nx)break;start=nx;}
+ return out;}
+const ezChunks=ids=>{const p=[];for(let i=0;i<ids.length;i+=MAXL.a)p.push(ids.slice(i,i+MAXL.a));return p;};
+/* Leveling tier steps. Item-level steps of the compiler (rule level 1..4 = <20, <40, <60, <75, 6 = 75+). Each step caps a line at the best tier that can drop at the step's LOWER item level plus keep-1 tiers, so the best droppable tier is never hidden. */
+const LV_STEPS=[{lv:1,lo:1,n:"<20"},{lv:2,lo:20,n:"<40"},{lv:3,lo:40,n:"<60"},{lv:4,lo:60,n:"<75"},{lv:6,lo:75,n:"75+"}];
+/* ids: [{id,t,top,c}] with c = cap per step (99 = no cap). Returns [{lv,n,parts}]. <20 .. <75 are nested, so a narrow step is only written where its cap is looser than the next wider one; when <75 and 75+ have the same cap one rule without a level covers both. */
+function ezStages(ids,lvOn){
+  const mkp=(list,ti)=>ezTP(list.map(x=>({id:x.id,top:x.top,t:ti(x)})).sort((a,b)=>a.t-b.t));
+  if(!lvOn)return[{lv:0,n:"",parts:mkp(ids,x=>x.t)}];
+  /* untiered lines (no tier limit at any step) would stay on for ever, so they run out with the Leveling range: the widest upper limit the compiler has is <75 (rule level 4), they join that step */
+  const open=x=>x.c.every(v=>v===99),same=ids.filter(x=>x.c[3]===x.c[4]&&!open(x)),diff=ids.filter(x=>x.c[3]!==x.c[4]),un=ids.filter(open);
+  const out=[];
+  [0,1,2].forEach(k=>{const l=ids.filter(x=>x.c[k]>x.c[k+1]);if(l.length)out.push({lv:LV_STEPS[k].lv,n:LV_STEPS[k].n,parts:mkp(l,x=>x.c[k])});});
+  const w=diff.concat(un);if(w.length)out.push({lv:4,n:"<75",parts:mkp(w,x=>x.c[3])});
+  if(diff.length)out.push({lv:6,n:"75+",parts:mkp(diff,x=>x.c[4])});
+  if(same.length)out.push({lv:0,n:"",parts:mkp(same,x=>x.c[4])});
+  return out.filter(x=>x.parts.length);
+}
+function easyGen(s,pack,merge){
+  s=ezSane(s);
+  const notes=[],R=[],rl=s.rl;
+  const mk=(o,name,fn)=>{const r=newRule(o);r.name=name.slice(0,NAME_MAX);if(fn)fn(r);R.push(r);return r;};
+  const act=EZ_ARCH.filter(a=>s.arch[a.k]);
+  const bz=bzEzRules(s.bld,s),hasB=bz.typed>0;bz.notes.forEach(x=>notes.push(x)); /* an imported build: its own rules per item type, they work like a gear pick */
+  act.forEach(a=>{[a.ids,a.idol].forEach(l=>l.forEach(id=>{if(!EZ_LINEIDS.has(id)||!LINEN[id])notes.push("Line "+id+" is not in the game data of this page and was skipped.");}));});
+  /* a line that two picks share (crit, for example) is listed once, under the first pick that has it, so it never wastes an a= slot or a rule */
+  const own=()=>{const seen=new Set();return id=>{const t=LINEN[id];if(seen.has(t))return false;seen.add(t);return true;};};
+  const og=own(),oi=own();
+  const SKILL="skill_level"; /* one line text for skill_level, _bow and _2h; with the Leveling steps it is shown for every item, so it is taken out of the picks */
+  const MAXRES=["max_fire_res91","max_cold_res91","max_lightning_res91","max_poison_res91"].filter(i=>LINEN[i]); /* maximum resistances: always shown (like skill levels), so they are taken out of the picks */
+  if(s.lv&&LINEN[SKILL])og(SKILL);
+  if(act.length||hasB)MAXRES.forEach(i=>og(i));
+  /* Rupture Level -> tier: per line, the best tier that can drop at that level (tier item levels from the game data) plus how many tiers to keep. Lines are sorted by limit and grouped 6 per rule. */
+  const gearA=act.map(a=>{const ids=ezGearIds(a,s).filter(og).map(id=>({id,t:ezThr(id,rl,s.tk)||99,top:ezTop(id),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk)||99):null})).sort((x,y)=>x.t-y.t);
+    const parts=pack?[]:ezStages(ids,s.lv); /* sorted by limit, up to 6 per rule, the loosest line of a rule sets its limit */
+    return{a,parts,ids};}).filter(x=>x.ids.length);
+  let idolA=act.map(a=>({a,parts:ezChunks(ezIdolIds(a,s).filter(oi))})).filter(x=>x.parts.length);
+  let gearP=gearA;
+  /* too many rules: one shared list for all picks (up to 6 lines per rule across picks, one colour). The caller falls back to this only when the normal build is over the limit. */
+  if(pack){
+    const gi=gearA.flatMap(x=>x.ids),ii=idolA.flatMap(x=>x.parts.flat());
+    const col=act[0]?act[0].col:6;
+    gearP=gi.length?[{a:{n:"Gear picks",col},parts:ezStages(gi,s.lv)}]:[];
+    idolA=ii.length?[{a:{n:"Idol picks",col},parts:ezChunks(ii)}]:[];
+  }
+  /* picks with the same colour share rules (any-of lines with the same action, colour and tier limit behave exactly like one rule), so 6 lines fill a rule even across picks */
+  /* each pick keeps its own rules by default; picks of the same colour share rules only when the separate build would pass the rule limit (merge), and everything shares one list as the last step (pack) */
+  if(!pack&&merge){
+    const byCol=(list,get)=>{const m=new Map();list.forEach(x=>{const c=x.a.col;if(!m.has(c))m.set(c,{n:[],col:c,ids:[]});const g=m.get(c);g.n.push(x.a.n);g.ids.push(...get(x));});return[...m.values()];};
+    gearP=byCol(gearA,x=>x.ids).map(g=>({a:{n:g.n.length>3?"Picks":g.n.join(" + "),col:g.col},parts:ezStages(g.ids,s.lv)}));
+    idolA=byCol(idolA,x=>x.parts.flat()).map(g=>({a:{n:g.n.length>3?"Picks":g.n.join(" + "),col:g.col},parts:ezChunks(g.ids)}));
+  }
+  const rarHide=(s.hn||s.hm)?1:0;
+  const white=gearA.length>0||hasB;
+  const idolWhite=s.idol==="match"&&act.length>0; /* picks without Idol lines (Resists, for example) hide the Idols that do not match too */
+  let why=white?(gearA.length?"Gear picks are on, so matching gear is kept and the rest of the gear is hidden.":"Your build is on, so gear with its lines is kept and the rest of the gear is hidden."):"Only a few things are hidden, so everything else stays shown.";
+  const idolWhy=s.idol==="none"?" All Idols are hidden.":idolWhite?" Idols without your picked lines are hidden.":s.idol==="all"?" All Idols stay shown.":" Idols are not touched.";
+  why+=idolWhy;
+  if(act.length||hasB)why+=s.hm?" Match rules use Rarity Rare, because Magic is hidden.":" Match rules use any Rarity, because Magic is not hidden.";
+  const anyHide=white||rarHide;
+  /* 1 specials: the game's own End Game preset rules (kept above every hide so they are never caught) */
+  if(s.keep.core)mk({type:13,action:3,colour:0},"Core-touched");
+  if(s.keep.runes&&anyHide)mk({type:4,rarity:1,action:1},"Rune bases");
+  if(s.keep.tsw&&anyHide){mk({type:16,rarity:3,level:6,action:2,colour:0},"Truesworn bases");mk({type:16,rarity:4,level:6,action:2,colour:0},"Truesworn bases Rare");} /* Rare Truesworn bases need their own rule: rarity 3 is Normal and Magic only */
+  if(s.gems)mk({type:17,action:s.gems===2?4:0},s.gems===2?"Sell gems":"Hide gems"); /* a Gems rule only catches gems, so its place in the list does not matter */
+  if(s.hr)mk({type:33,rarity:3,action:0},"Hide Normal and Magic Dwarven Runes"); /* Sell does not work on Dwarven Runes (in game, 25.11.2026), so Hide; it costs Dwarven Carving material. A rune rule only catches runes, so its place does not matter */
+  /* 2 Idols: Type 0 does not cover Idols, so they get their own rules. Picks come first, the hide of the other Idols after them. */
+  if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.parts.forEach((p,i)=>mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col},"Idols: "+x.a.n+(x.parts.length>1?" "+(i+1)+"/"+x.parts.length:""),r=>msetList(r,"a",p))));
+  mk({type:14,rarity:0,action:s.hl?3:2,colour:5},"Show T1 Idols",r=>mset(r,"t","1")); /* T1 Idols stay shown before any Idol hide. The tier limit on Idol rules works in game (confirmed 28.11.2026). */
+  if(s.idol==="none"){mk({type:14,action:0},"Idols");if(act.some(a=>!a.ids.length))notes.push("Idol-only picks do nothing while all Idols are hidden.");}
+  else if(idolWhite)mk({type:14,action:0},"Other idols");
+  else if(s.idol==="all"&&!s.hl&&idolA.length)notes.push("Idols stay shown and Highlight is off, so Idol picks change nothing. Turn Highlight on or use Match my picks.");
+  /* 3 hide normal / magic gear. With gear picks it comes after them (so shown Magic matches are never caught) and before the catch-all.
+        Without picks it must come before the level-floor show rule, or Normal and Magic gear above the floor would be shown first. */
+  const hideR=()=>{if(rarHide){const w=s.hn&&s.hm?"Normal and magic gear":s.hn?"Normal gear":"Magic gear";mk({type:0,rarity:s.hn&&s.hm?3:s.hn?1:2,action:s.hs?4:0},s.hs?"Sell "+w[0].toLowerCase()+w.slice(1):w);}};
+  const ga=()=>{if(s.ga)gaRules().forEach(r=>R.push(r));};
+  /* strictness extras (filters without gear picks; with picks the catch-all below already hides every other Rare). Always an explicit Rare rarity, never Any. */
+  const stTop=()=>{if(s.st===2)mk({type:0,rarity:4,level:7,quality:2,action:s.hl?3:1,colour:4},"Keep top-roll Rares (item level 82+)");}; /* a tier highlight: it sits above the Ashen block */
+  const stHide=()=>{
+    if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");
+    if(s.st===2)mk({type:0,rarity:4,action:0},"Hide other Rare gear");
+  };
+  if(!white){bz.rules.forEach(r=>R.push(r));stTop();ga();stHide();hideR();} /* the Rare Ashen / Gnome-made block sits above every Hide and Sell */
+  /* 4 gear picks and the level floor */
+  if(white){
+    bz.rules.forEach(r=>R.push(r)); /* the build first: its rules are per item type with their own tier limits */
+    if(!gearA.length)stTop(); /* Spec 4.8: the strictness rules apply without Gear picks; with picks the catch-all hides the other Rares */
+    gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);if(s.st===2&&q.t&&q.p.length>=2)mset(r,"n","2");}))));
+    if(s.lv&&LINEN[SKILL])mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Skill levels",r=>msetList(r,"a",[SKILL])); /* all skill levels (+1, +2, +3), whatever the tier or the item level */
+    if(MAXRES.length)for(let i=0;i<MAXRES.length;i+=MAXL.a)mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Max resistances"+(MAXRES.length>MAXL.a?" "+(i/MAXL.a+1):""),r=>msetList(r,"a",MAXRES.slice(i,i+MAXL.a)));
+    ga();if(!gearA.length)stHide();hideR(); /* below the tier highlights of the picks, above the hides */
+    /* the catch-all hide never uses Any rarity: it is written per rarity. Normal and Magic that the hide above did not take, then Rare. */
+    /* Leveling: while you level, gear is an upgrade candidate, so the catch-all hide starts later (Normal and Magic from item level 20, Rare from 60) instead of hiding everything without a picked line from item level 1 */
+    const fl=(r,lo)=>{if(s.lv)msetRng(r,"i",lo,0);};
+    if(s.hn&&s.hm)mk({type:0,rarity:4,action:0},"Everything else",r=>fl(r,60)); /* Normal and Magic are already hidden above, so only Rares are left to hide */
+    else{const rest=s.hn?2:s.hm?1:3;mk({type:0,rarity:rest,action:0},"Everything else: "+(rest===3?"Normal and magic":rest===1?"Normal":"Magic")+" gear",r=>fl(r,20));mk({type:0,rarity:4,action:0},"Everything else: Rare gear",r=>fl(r,60));}
+  }
+  if(act.length&&!gearA.length&&!white&&act.every(a=>!a.ids.length))notes.push("Your picks are Idol-only, so gear is not touched.");
+  if(!pack&&R.length>EASY_PACK_LIMIT&&act.length){
+    const g=merge?easyGen(s,true):easyGen(s,false,true);
+    if(g.rules.length<R.length){g.notes.push(merge?"Too many rules for Easy Mode ("+EASY_PACK_LIMIT+"), so the picks share rules and one colour: "+R.length+" rules became "+g.rules.length+".":"Too many separate rules for Easy Mode ("+EASY_PACK_LIMIT+"), so picks of the same colour share rules: "+R.length+" rules became "+g.rules.length+".");return g;}
+  }
+  return{rules:R,mode:white?"white":"black",why,notes};
+}
+
+export {EZ_KEY,EZ_DATA,EZ_KNOWN,EZ_EXCLUDED,EZ_EXCL,EZ_ARCH,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezThr,coverSets,coverGreedy,ezChunks,LV_STEPS,ezStages,easyGen};

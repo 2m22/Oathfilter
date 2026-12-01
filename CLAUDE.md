@@ -24,7 +24,7 @@
 
 ## Subagents
 Diese Read-Only-Agents ohne Rückfrage starten, wenn der Anlass passt:
-- Änderung an `js/filter-engine.js` oder Tests → `engine-measurer`
+- Änderung an der Engine (`js/filter-engine.js` und die Engine-Module, die es re-exportiert) oder Tests → `engine-measurer`
 - Änderung an UI, Texten oder `lang/*.json` → `ui-i18n-auditor`
 - Neuer Patch/Hotfix oder Daten-Update → `api-checker`, bei lokalen Spieldateien zusätzlich `gamefiles-reader`
 - Unabhängige Prüfungen parallel. Bei reinen Doku- oder Mini-Änderungen keine Agents.
