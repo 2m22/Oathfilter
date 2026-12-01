@@ -7,6 +7,7 @@ import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnap
 import {mountTestDrop} from "./testdrop-ui.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountCheckUi} from "./check-ui.js";
+import {mountQuickSearch,searchBar} from "./quick-search.js";
 import {EZ_KEY,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
@@ -683,6 +684,29 @@ let chkUi=null;
 if(Vue){chkUi=mountCheckUi(Vue,{rules:()=>F.rules,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",describe:r=>mdDescribe(r),icon:n=>li(n),jump:jumpToRule,
   apply:(rs,what)=>{F.rules.splice(0,F.rules.length,...rs);touch();toast(what+". "+COPY.undo);}},$("#chkHost"));}
 $("#chkOrder").onclick=()=>{if(chkUi)chkUi.open();else toast("The rule check needs the Vue library, which could not be loaded. Check your connection and reload the page.",true);};
+/* Quick Search (Ctrl+K): pages, actions, Guide topics and the rules of the active filter */
+{
+  $("#qsHead").outerHTML=searchBar("qsbar-head");
+  const startGo=k=>{
+    if(k==="easy"){setView("edit");ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
+    else if(k==="adv"){setView("edit");ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
+    else{setView("edit");bzAsk();}};
+  const PAGES=[["start","Start"],["edit","Editor"],["io","Import"],["info","Guide"]];
+  const qsItems=()=>[
+    ...PAGES.map(([v,t])=>({g:"Pages",t,k:"view:"+v})),
+    {g:"Actions",t:"Quick Filter (Easy Mode)",k:"easy"},{g:"Actions",t:"Advanced Rule Editor",k:"adv"},{g:"Actions",t:"Import Build Link",k:"build"},
+    {g:"Actions",t:"Check rules",k:"check"},{g:"Actions",t:"Drop Test & screenshot check",k:"drop"},
+    ...$$("#p-info [data-gtab]").map(b=>({g:"Guide topics",t:b.textContent.trim(),k:"guide:"+b.dataset.gtab})),
+    ...F.rules.map((r,i)=>({g:"Rules",t:"#"+(i+1)+" "+((r.name||"").trim()||summary(r).replace(/<[^>]+>/g,"")),k:"rule:"+r.id,x:summary(r).replace(/<[^>]+>/g,"")+" "+actWord(r.action)}))];
+  const qsGo=k=>{
+    if(k.startsWith("view:"))setView(k.slice(5));
+    else if(k.startsWith("guide:")){setView("info");const b=$('#p-info [data-gtab="'+k.slice(6)+'"]');if(b)b.click();}
+    else if(k.startsWith("rule:"))jumpToRule(k.slice(5));
+    else if(k==="check"){setView("edit");ezMode("adv");$("#chkOrder").click();}
+    else if(k==="drop")openDropTest();
+    else startGo(k);};
+  mountQuickSearch($("#qsHost"),{items:qsItems,go:qsGo,esc});
+}
 $("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#clear").onclick=()=>{S.items=[];renderDrops();};
 $("#auto").onclick=()=>{const b=$("#auto");if(timer){clearInterval(timer);timer=null;b.textContent="Auto-drop: off";b.setAttribute("aria-pressed","false");}else{timer=setInterval(()=>{if(!document.hidden&&dtOpen())addDrops(1);},1100);b.textContent="Auto-drop: on";b.setAttribute("aria-pressed","true");}};
 $("#preset").innerHTML=`<option value="" disabled selected>Game presets…</option>`+PRESETS.map((p,i)=>[i,p.label]).sort(ALPHA).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
