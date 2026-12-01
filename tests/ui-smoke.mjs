@@ -5,7 +5,7 @@
    Offline / sandbox: point it at local copies of the CDN files, e.g.
      OF_VUE_FILE=/path/vue.esm-browser.prod.js OF_LUCIDE_FILE=/path/lucide.min.js node tests/ui-smoke.mjs
    Without these variables the real CDN files are used. If Playwright is installed outside the project, OF_PLAYWRIGHT=/path/to/playwright/index.js.
-   It runs four passes: with Lucide, without Lucide (the built-in SVG icons), with a Lucide that throws, and a 420px-wide pass for the top bar and the Organizer modal.
+   Passes run side by side in separate browsers (OF_SMOKE_JOBS, default 4; 1 = one after another). It runs four passes: with Lucide, without Lucide (the built-in SVG icons), with a Lucide that throws, and a 420px-wide pass for the top bar and the Organizer modal.
    Checked per pass: no script errors, no icon placeholders or empty icons, no leftover text arrows,
    fold toggling by mouse and keyboard (Advanced folds, "More conditions", Easy Mode "Details"), landing hero, calm Build focus, Guide topic tabs, About cards,
    fold chevrons turning with the state, the Module Organizer (fold chevrons, re-render, Esc, focus return), the inline notes (game code vs share link, SHOW*, Sell caution), the separate Clear filter button and the 420px layout. */
@@ -28,8 +28,12 @@ const server=http.createServer((req,res)=>{
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const BASE="http://127.0.0.1:"+server.address().port+"/index.html";
 
-let failed=0,passed=0,pass="";
-const ok=(c,msg)=>{if(c){passed++;}else{failed++;console.error(`FAIL [${pass}]: ${msg}`);}};
+import {AsyncLocalStorage} from "node:async_hooks";
+const PASS=new AsyncLocalStorage();
+let failed=0,passed=0;
+/* the current pass name: each pass runs inside PASS.run({name}) and may rename itself (passBox().name=...); read by ok() */
+const passBox=()=>PASS.getStore()||{name:""};
+const ok=(c,msg)=>{if(c){passed++;}else{failed++;console.error(`FAIL [${passBox().name}]: ${msg}`);}};
 
 const eq=(a,b,msg)=>ok(a===b,msg+" (got "+String(a).slice(0,120)+", want "+String(b).slice(0,120)+")");
 
@@ -56,8 +60,10 @@ async function icons(page,label){
   return s;
 }
 
+/* every browser a pass opens; closed at the end even when a pass crashed */
+const BROWSERS=new Set();
 async function openPage(mode,width=1400){
-  const browser=await chromium.launch();
+  const browser=await chromium.launch();BROWSERS.add(browser);
   const page=await (await browser.newContext({viewport:{width,height:width<600?860:1000}})).newPage();
   const errors=[];
   page.on("pageerror",e=>errors.push(String(e).slice(0,160)));
@@ -77,13 +83,16 @@ async function openPage(mode,width=1400){
     }catch(e){return route.abort();}
     return route.abort(); /* Tailwind, Sortable and fonts are not needed for these checks */
   });
-  await page.goto(BASE);await page.waitForTimeout(900);
+  /* the app sets the of:ready mark after its first full render; a short pause after it lets deferred Lucide icons settle */
+  await page.goto(BASE);
+  try{await page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0,null,{timeout:5000});}catch(e){errors.push("the app did not reach its of:ready mark within 5 s");}
+  await page.waitForTimeout(300);
   return {browser,page,errors};
 }
 const box=(page,sel)=>page.$eval(sel,e=>{const r=e.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height};});
 
 async function run(name,mode){
-  pass=name;
+  passBox().name=name;
   const {browser,page,errors}=await openPage(mode);
   await page.click("[data-view=edit]");await page.waitForTimeout(300);
   await icons(page,"editor, first load");
@@ -363,7 +372,7 @@ async function run(name,mode){
 
 
 async function runBuildz(){
-  pass="build link";
+  passBox().name="build link";
   const {browser,page,errors}=await openPage("normal");
   const zlib=await import("node:zlib");
   const tok=o=>zlib.deflateRawSync(Buffer.from(JSON.stringify(o))).toString("base64url");
@@ -403,7 +412,7 @@ async function runBuildz(){
   await browser.close();
 }
 async function runNarrow(){
-  pass="420px";
+  passBox().name="420px";
   const {browser,page,errors}=await openPage("on",420);
   await page.click("[data-view=edit]");await page.waitForTimeout(300);
   {const sh=await box(page,"#shMake"),cl=await box(page,"#clearF");
@@ -428,14 +437,7 @@ async function runNarrow(){
   await browser.close();
 }
 
-try{
-  await run("lucide","on");
-  await run("no lucide (built-in icons)","nolucide");
-  await run("lucide throws","throwing");
-  await runBuildz();
-  await runNarrow();
-/* ---- landing hero: open on the first visit, slim bar later; three one-click entries ---- */
-{ pass="hero";
+async function runHero(){ passBox().name="hero";
   const {browser,page,errors}=await openPage("normal");
   /* cache busting and timing: every own module / data file loads once, through the import map (?v=), and the start-up marks exist */
   { const res=await page.evaluate(()=>performance.getEntriesByType("resource").map(r=>r.name).filter(n=>/\/(js|data)\/[^/]+\.(js|json)(\?|$)/.test(n)));
@@ -503,8 +505,8 @@ try{
 }
 
 /* ---- full-width rule list: slim rows, editor under the row, sections, style themes, Test a drop ---- */
-for(const mode of ["normal","none"]){
-  pass="rule list ("+mode+")";
+async function runRules(mode){
+  passBox().name="rule list ("+mode+")";
   const {browser,page,errors}=await openPage(mode);
   await page.click("[data-view=edit]");await page.waitForTimeout(400);
   const codes=()=>page.evaluate(()=>localStorage.getItem("oathfilter4"));
@@ -605,7 +607,16 @@ for(const mode of ["normal","none"]){
   ok(errors.length===0,"no script errors: "+errors.join(" / "));
   await browser.close();
 }
+/* Passes run side by side (each in its own browser): most of the time is spent waiting, so this cuts the run time.
+   Default 4 at a time (about 45 s instead of about 2 min 20 s one after another); OF_SMOKE_JOBS=1 runs them one after another. Each pass keeps its own label for the FAIL lines. */
+const PASSES=[["lucide",()=>run("lucide","on")],["no lucide (built-in icons)",()=>run("no lucide (built-in icons)","nolucide")],["lucide throws",()=>run("lucide throws","throwing")],
+  ["build link",runBuildz],["420px",runNarrow],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")]];
+const JOBS=Math.max(1,+process.env.OF_SMOKE_JOBS||4);
+try{
+  const queue=PASSES.slice(),t0=Date.now();
+  await Promise.all(Array.from({length:Math.min(JOBS,queue.length)},async()=>{while(queue.length){const [name,fn]=queue.shift();await PASS.run({name},async()=>{try{await fn();}catch(e){ok(false,"pass crashed: "+String(e&&e.message||e).slice(0,200));}});}}));
+  console.log("  time: "+((Date.now()-t0)/1000).toFixed(1)+" s with "+JOBS+" passes at a time");
 
-}finally{server.close();}
+}finally{await Promise.all([...BROWSERS].map(b=>b.close().catch(()=>{})));server.close();}
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed?1:0);
