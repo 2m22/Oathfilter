@@ -1047,6 +1047,26 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const u=D.dcParse("Unique\nKingbreaker\nItem Level 75");
   eq([u.rar,u.redId,u.baseId].join(),"U,kingbreaker,greatmace_7","screenshot text: a red is found by name and gets its id and base");
   const c=D.dcCheck(r);ok(c&&c.d===r,"dcCheck returns the parsed drop with the rule check"); }
+/* ---- translation tool and game-term glossary (tools/i18n.mjs, data/i18n-glossary.json) ---- */
+{ const T=await import("../tools/i18n.mjs"),fsx=await import("node:fs"),os=await import("node:os"),px=await import("node:path");
+  eq(readFileSync(new URL("../data/i18n-glossary.json",import.meta.url),"utf8"),T.glossaryText(),"i18n-glossary.json matches the game words in lang/*.json (node tools/i18n.mjs glossary --write)");
+  const g=JSON.parse(T.glossaryText());ok(g.terms.length>=15&&g.terms.every(t=>Object.keys(t.tr).length===28),"glossary: every game term in all 28 page languages");
+  eq(g.terms.find(t=>t.en==="Item level").tr.de,"Gegenstandsstufe","glossary: German Item level is the game word");
+  const r=T.check();eq(r.errors.join(" | "),"","tools/i18n.mjs check: no errors");
+  eq(T.hints("Item level {n}+","de",g).map(h=>h.game).join(),"Gegenstandsstufe","glossary hints name the game word for a key");
+  ok(T.glossaryMiss("Item level","Artikelebene","de",g).length===1&&T.glossaryMiss("Item level","Gegenstandsstufe","de",g).length===0,"glossary flags a machine word (Artikelebene) and accepts the game word");
+  /* apply on a copy: adds and replaces in place, keeps the one-line layout, refuses a placeholder mismatch */
+  const tmp=fsx.mkdtempSync(px.join(os.tmpdir(),"of-i18n-"));["de","fr"].forEach(c=>fsx.copyFileSync(new URL("../lang/"+c+".json",import.meta.url),px.join(tmp,c+".json")));
+  const before=fsx.readFileSync(px.join(tmp,"fr.json"),"utf8");
+  T.applyTranslations({de:{"Zz test {n}":"Zz Test {n}","Close":"Zu"},fr:{"Zz test {n}":"Zz essai {n}"}},tmp);
+  const de2=JSON.parse(fsx.readFileSync(px.join(tmp,"de.json"),"utf8")),fr2=fsx.readFileSync(px.join(tmp,"fr.json"),"utf8");
+  ok(de2.ui3["Zz test {n}"]==="Zz Test {n}"&&de2.ui3.Close==="Zu","apply adds a key and replaces a value");
+  ok(fr2.split("\n").length===before.split("\n").length&&fr2.length>before.length,"apply keeps the file layout");
+  let threw=false;try{T.applyTranslations({fr:{"Zz test {n}":"Zz essai"}},tmp);}catch(e){threw=/placeholders/.test(e.message);}ok(threw,"apply refuses a translation that drops a placeholder");
+  threw=false;try{T.applyTranslations({fr:{"Never seen key":"x"}},tmp);}catch(e){threw=/not a de key/.test(e.message);}ok(threw,"apply refuses a key that German does not have");
+  const fr3=fsx.readFileSync(px.join(tmp,"fr.json"),"utf8");threw=false;try{T.applyTranslations({fr:{"Zz test {n}":"Zz nouvel essai {n}"},de:{"Zz test {n}":"kaputt"}},tmp);}catch(e){threw=true;}
+  ok(threw&&fsx.readFileSync(px.join(tmp,"fr.json"),"utf8")===fr3,"apply writes nothing when one language fails");
+  fsx.rmSync(tmp,{recursive:true}); }
 /* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
 { const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
   const maps=[...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];
