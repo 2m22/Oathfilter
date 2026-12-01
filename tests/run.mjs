@@ -517,6 +517,24 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     eq(MOD.importLimitNote(codeN(200)),"","Import tab: no note for 200 rules");
     ok(/This code has 201 rules\./.test(MOD.importLimitNote(codeN(201))),"Import tab: a note for 201 rules");
     eq(MOD.importLimitNote("not a code"),"","Import tab: no note for text that is not a code");
+    /* empty or missing lists count as 0; each issue names the rule and the list field */
+    { const r0=newRule({type:0,rarity:4,action:2});eq(rulesIssues([r0]).filter(x=>/^limit-/.test(x.code)).length,0,"no lists at all: no limit issue");
+      const re=newRule({type:0,rarity:4,action:2});mset(re,"a","");mset(re,"b","");eq(rulesIssues([re]).filter(x=>/^limit-/.test(x.code)).length,0,"empty lists: no limit issue");
+      const two=[newRule({type:0,rarity:4,action:2}),L2("rn",13)];const iss=rulesIssues(two).filter(x=>/^limit-/.test(x.code));
+      ok(iss.length===1&&iss[0].i===1&&iss[0].key==="rn"&&/^Rule 2:/.test(iss[0].text),"the issue names rule 2 and the reds list");
+      const at=[L2("a",6),L2("b",12),L2("rn",12),L2("na",6)];ok(MOD.exportPlan(at).ok&&MOD.exportPlan(at).errors.length===0,"lists exactly at the limit: Copy / Share go through without a warning");
+    }
+    /* saving a shared filter as a module: the rule count is checked before anything is written */
+    { const sh=n=>({f:{preset:"-1",rules:Array.from({length:n},()=>newRule({type:0,rarity:4,action:2}))},filterName:"Big",authorName:""});
+      const list=[{id:"m1",name:"Old",c:"BOFILTER:1,-1",n:[],t:1}],keep=JSON.stringify(list);
+      const over=MOD.sharedModuleEntry(list,sh(201),{max:50,id:"m2",t:2});
+      ok(!!over.err&&over.moduleRuleCount===201&&!over.list&&JSON.stringify(list)===keep,"201 rules: refused with a message, the module list is not touched");
+      const fit=MOD.sharedModuleEntry(list,sh(200),{max:50,id:"m2",t:2});
+      ok(!fit.err&&fit.list.length===2&&fit.list[0].id==="m2"&&fit.list[0].name==="Big"&&fit.moduleRuleCount===200&&JSON.stringify(list)===keep,"200 rules: saved as a new module in front, the old list is not changed in place");
+      ok(!fit.list[0].c.includes("Big"),"the module code carries no filter name");
+      eq(MOD.sharedModuleEntry(Array.from({length:50},(_,i)=>({id:"x"+i,name:"N"+i,c:"",n:[],t:1})),sh(3),{max:50,id:"m",t:1}).err,"You can keep up to 50 modules. Delete one first.","the module count limit still applies");
+      eq(MOD.sharedModuleEntry([{id:"a",name:"Big",c:"",n:[],t:1}],sh(1),{max:50,id:"m",t:1}).name,"Big (2)","a taken name gets a number");
+    }
   }
   /* a Rare Ashen drop: the block gives it the colour, a T1 tier highlight above it wins */
   const ashBase=GA_ASH[0],item={id:"a",name:"Rare ash",def:0,baseId:ashBase,kind:"weapon",sub:"axe1h",rar:"R",lvl:84,sock:0,grade:1,req:60,mods:[{id:"crit_local",pre:2,lineLabel:LINEN.crit_local,tier:1,tiers:8,lines:[]}]};

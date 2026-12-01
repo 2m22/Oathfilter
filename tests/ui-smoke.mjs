@@ -454,6 +454,29 @@ try{
     await page.fill("#codeIn",code(3));await page.waitForTimeout(450);ok(!(await page.isVisible("#impLim")),"Import tab: a 3-rule code gets no note");
     await page.fill("#codeIn",code(201));await page.waitForTimeout(450);
   }
+  /* Copy and Share warn about an over-long imported list, but do not block */
+  { const seven="BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a="+[...Array(7)].map((_,i)=>"l"+i).join("+"),keepIn=await page.inputValue("#codeIn");
+    await page.fill("#codeIn",seven);await page.click("#load");await page.waitForTimeout(250);
+    if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(300);
+    await page.click("[data-view=edit]");await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(300);
+    await page.click("#copyAdv");await page.waitForTimeout(300);
+    ok(await page.isVisible("#gateGo")&&/Rule 1: 7 named lines, the game allows 6 per rule\./.test(await page.textContent("#shrBody")),"Copy: an over-long named-line list is reported before copying");
+    ok(/Copy anyway/.test(await page.textContent("#gateGo")),"Copy: the warning offers Copy anyway (no hard block)");
+    await page.click("#gateGo");await page.waitForTimeout(300);ok(!(await page.isVisible("#gateGo")),"Copy anyway closes the warning");
+    await page.click("#shMake");await page.waitForTimeout(300);
+    ok(await page.isVisible("#gateGo")&&/Share anyway/.test(await page.textContent("#gateGo"))&&/7 named lines/.test(await page.textContent("#shrBody")),"Share: the same warning before anything is sent");
+    await page.click("#gateNo");await page.waitForTimeout(200);
+    await page.click("[data-view=io]");await page.fill("#codeIn",keepIn);await page.waitForTimeout(450);
+  }
+  /* a shared filter with 201 rules: the preview names the limit, Save as module is off, nothing is written */
+  { const big="BOFILTER:1,-1"+"|1,0,4,0,0,2,0,0,0,255".repeat(201),hash="#s=p"+Buffer.from(JSON.stringify({v:1,c:big,n:[]})).toString("base64url");
+    const mods=()=>page.evaluate(()=>localStorage.getItem("oathfilter-modules")),m0=await mods();
+    await page.evaluate(h=>{location.hash=h;},hash);await page.waitForTimeout(900);
+    ok(await page.isVisible("#shrLim")&&/201 rules/.test(await page.textContent("#shrLim")),"shared 201-rule filter: the preview names the 200 limit");
+    ok(await page.isDisabled("#shrSave"),"shared 201-rule filter: Save as module is off");
+    ok(await mods()===m0,"shared 201-rule filter: no module was written");
+    await page.click("#shrNo");await page.waitForTimeout(200);await page.evaluate(()=>history.replaceState(null,"",location.pathname));
+  }
   await page.selectOption("#langSel","de");await page.waitForTimeout(700);
   eq((await page.textContent("#heroShow")).trim(),"Einführung anzeigen","the hero is translated");
   ok(/201/.test(await page.textContent("#impLim"))&&!/This code has/.test(await page.textContent("#impLim")),"the Import tab note is translated: "+(await page.textContent("#impLim")).slice(0,60));

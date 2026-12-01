@@ -90,6 +90,16 @@ export function exportPlan(rules){
 export function moduleSaveError(rules){
   return rules.length>MAX_RULES?"This filter has "+rules.length+" rules. A module can hold up to "+MAX_RULES+", the game's limit. Use Replace my filter, then remove or merge rules.":"";
 }
+/* the module entry for a shared filter, or {err}. The rule count is checked first, so a filter over the limit never reaches the module list; the list passed in is not changed. */
+export function sharedModuleEntry(list,b,{max,id,t}){
+  const moduleRuleCount=b.f.rules.length,over=moduleSaveError(b.f.rules);
+  if(over)return {err:over,moduleRuleCount};
+  if(list.length>=max)return {err:"You can keep up to "+max+" modules. Delete one first.",moduleRuleCount};
+  const name=(b.filterName||("Shared filter"+(b.authorName?" by "+b.authorName:""))).slice(0,36);
+  let n=name,k=2;while(list.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=name+" ("+k++ +")";
+  const entry={id,name:n,c:encode(b.f),n:b.f.rules.map(r=>r.name||""),t};
+  return {name:n,entry,list:[entry,...list],moduleRuleCount};
+}
 /* Import tab: a note when the pasted code has more rules than the game takes ("" otherwise, also for text that is not a code) */
 export function importLimitNote(text){
   let n;try{n=decode(text).filter.rules.length;}catch(e){return "";}

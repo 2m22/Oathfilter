@@ -1,4 +1,4 @@
-import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote} from "./modules.js";
+import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote,sharedModuleEntry} from "./modules.js";
 import {createI18n} from "./i18n.js";
 import {EZ_MORE,mountHero,mountGuideTabs} from "./intro.js";
 import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks} from "./ergo.js";
@@ -886,13 +886,11 @@ const shErr={
   srv:["Share service problem","The share service answered with an error. Try again later."],
   bad:["Share link cannot be opened","This link does not contain a valid filter."]};
 function shLfSave(b){
-  {const e=moduleSaveError(b.f.rules);if(e)return {err:e};}
-  const a=MD.all();if(a.length>=MD.max)return {err:"You can keep up to "+MD.max+" modules. Delete one first."};
-  let name=b.filterName||("Shared filter"+(b.authorName?" by "+b.authorName:""));name=name.slice(0,36);
-  let n=name,k=2;while(a.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=name+" ("+k++ +")";
-  a.unshift({id:"m"+Date.now().toString(36)+uid().slice(0,3),name:n,c:encode(b.f),n:b.f.rules.map(r=>r.name||""),t:Date.now()});
-  if(!MD.put(a))return {err:COPY.storage};
-  renderMD();return {name:n};}
+  /* the rule count is checked before anything is written to the module list */
+  const s=sharedModuleEntry(MD.all(),b,{max:MD.max,id:"m"+Date.now().toString(36)+uid().slice(0,3),t:Date.now()});
+  if(s.err)return {err:s.err};
+  if(!MD.put(s.list))return {err:COPY.storage};
+  renderMD();return {name:s.name};}
 function shPreview(b,views){
   const named=b.f.rules.map(r=>r.name).filter(Boolean),cur=F.rules.length;
   const rows=[];if(b.filterName)rows.push(["Filter",b.filterName]);if(b.authorName)rows.push(["Created by",b.authorName]);if(b.bz)rows.push(["Gear pieces",String(b.items)]);rows.push(["Rules",String(b.f.rules.length)]);
