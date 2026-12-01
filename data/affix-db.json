@@ -116,7 +116,7 @@
    "id": "es_global",
    "text": "+X to maximum Energy Shield",
    "type": "Prefix",
-   "group": "EnergyShieldGlobal",
+   "group": "DefenceFlatEnergyShield",
    "slots": [
     "Ring",
     "Amulet",
@@ -1752,7 +1752,8 @@
     "Ring",
     "Amulet",
     "Weapon",
-    "Shield"
+    "Shield",
+    "Tome"
    ],
    "excludes": [],
    "weight": 90,

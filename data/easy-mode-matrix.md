@@ -135,7 +135,7 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 | +X to Armour | armour_local, armour_local_small | armour | Armour, Shield | 8 |
 | +X to Dexterity | dex_flat | evasion | Helm, Chest, Gloves, Boots, Belt, Ring, Amulet, Weapon, Quiver, Shield | 8 |
 | +X to Evasion Rating | evasion_local, evasion_local_small | evasion | Evasion, Shield | 8 |
-| +X to Intelligence | int_flat | es | Helm, Chest, Gloves, Boots, Belt, Ring, Amulet, Weapon, Shield | 8 |
+| +X to Intelligence | int_flat | es | Helm, Chest, Gloves, Boots, Belt, Ring, Amulet, Weapon, Shield, Tome | 8 |
 | +X to Level of all Skill Gems | skill_level, skill_level_bow, skill_level_2h | bow, spell | Amulet, Caster, Melee, Helm, RuneDagger, Bow, Staff | 3 |
 | +X to maximum Energy Shield | es_global, es_local, es_local_small | es | Ring, Amulet, Belt, Chest, Boots, Gloves, EnergyShield, Shield | 8 |
 | +X to maximum Life | life_large, life | life | Chest, Belt, Helm, Gloves, Boots, Ring, Amulet, Quiver, Shield, Tome | 8 |
