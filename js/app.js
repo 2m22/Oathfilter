@@ -1,5 +1,6 @@
 import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote,sharedModuleEntry} from "./modules.js";
 import {createI18n} from "./i18n.js";
+import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN} from "./config.js";
 import {EZ_MORE,mountHero,mountGuideTabs} from "./intro.js";
 import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
@@ -127,9 +128,8 @@ function visibleRules(){const q=V.q.trim().toLowerCase();return F.rules.map((r,i
 let hero=null; /* landing header, mounted in init */
 let tdUi=null;
 function renderRows(){renderRowsRaw();}
-const TAGMAX=4;
 function rowBadges(r){const t=document.createElement("template");t.innerHTML=badges(r);const all=[...t.content.children];
-  return all.slice(0,TAGMAX).map(x=>x.outerHTML).join("")+(all.length>TAGMAX?`<span class="b any">+${all.length-TAGMAX} more</span>`:"");}
+  return all.slice(0,TAG_SHOW_MAX).map(x=>x.outerHTML).join("")+(all.length>TAG_SHOW_MAX?`<span class="b any">+${all.length-TAG_SHOW_MAX} more</span>`:"");}
 function rowHTML(r,i,free,hidden){
   const sh=shadowOf(i),AC=["hide","show","highlight","beam","sell"][r.action]||"show",hex=colOf(r.colour)[2],hl=isHl(r.action),open=S.open&&r.id===S.cur,nm=(r.name||"").trim(),n=i+1;
   const warn=sh>=0?(()=>{const e=F.rules[sh],same=e.action===r.action&&(!isHl(r.action)||e.colour===r.colour);return `<span class="shadow ${same?"":"conf"}" title="Rule ${sh+1} is active, comes first and matches at least these items, so this rule may never apply. ${same?"Both do the same, so this rule is redundant.":"The two rules do different things, so this one is probably not working as you intend."} Check the order.">${same?"Redundant: rule "+(sh+1)+" does the same":"Overridden by rule "+(sh+1)+" (different action)"}</span>`;})():"";
@@ -592,7 +592,7 @@ function playRuleSound(v){
   next();
 }
 /* ---- modules: reusable groups of rules (localStorage only, same code format as local filters) ---- */
-const MD={key:"oathfilter-modules",max:50,
+const MD={key:"oathfilter-modules",max:MODULE_MAX,
   all(){try{const a=JSON.parse(localStorage.getItem(this.key)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.c==="string"):[];}catch(e){return [];}},
   put(a){try{localStorage.setItem(this.key,JSON.stringify(a));return true;}catch(e){return false;}}};
 let mdUi=null;
@@ -641,7 +641,7 @@ if(Vue){
 }
 $("#mdOpen .mdm-ei").innerHTML=li("layers");
 /* ---- old local filters: read-only, copied into modules once ---- */
-const LF={key:"oathfilter-saved",max:50,
+const LF={key:"oathfilter-saved",max:LEGACY_SAVED_MAX,
   all(){try{const a=JSON.parse(localStorage.getItem(this.key)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.c==="string"):[];}catch(e){return [];}},
   put(a){try{localStorage.setItem(this.key,JSON.stringify(a));return true;}catch(e){return false;}}};
 (function(){try{if(localStorage.getItem("oathfilter-lf-moved"))return;const old=LF.all();if(old.length){const a=MD.all();old.slice().reverse().forEach(x=>{if(a.length>=MD.max)return;let n=x.name,k=2;while(a.some(y=>y.name.toLowerCase()===n.toLowerCase()))n=x.name.slice(0,34)+" ("+k++ +")";a.unshift({id:"m"+x.id,name:n,c:x.c,n:x.n,t:x.t||Date.now()});});if(!MD.put(a))return;}localStorage.setItem("oathfilter-lf-moved","1");renderMD();}catch(e){}})();
@@ -740,7 +740,8 @@ function fillLog(ul,all){
   }).catch(()=>{});
 })();
 /* ---- share links: short link through the Oathfilter share worker (POST /s, GET /s/<id>); offline fallback #s=... ---- */
-const SHARE_URL="https://oathfilter-share.mathiesjng.workers.dev",SH_NAME_MAX=40,SH_BY_MAX=30,SH_ID=/^[A-Za-z0-9_-]{3,40}$/;
+/* share service URL and name lengths: SHARE in config.js */
+const SH_ID=/^[A-Za-z0-9_-]{3,40}$/;
 const shBase=()=>location.href.split("#")[0];
 const shClean=(v,n)=>String(v==null?"":v).replace(/[\u0000-\u001f]/g," ").trim().slice(0,n);
 async function shFetch(url,opt){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{return await fetch(url,Object.assign({signal:ac.signal},opt||{}));}finally{clearTimeout(t);}}
@@ -751,16 +752,16 @@ async function shPack(pl){
   const j=JSON.stringify(Object.assign({v:1,c:pl.bofilter,n:pl.ruleNames,sv:DATA_BUILD.build,d:ezHash(pl.bofilter)},pl.pre?{pm:pl.pre}:{},pl.e?{e:pl.e}:{}));let u=new TextEncoder().encode(j),m="p";
   try{if(typeof CompressionStream==="function"){const z=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());if(z.length<u.length){u=z;m="z";}}}catch(e){u=new TextEncoder().encode(j);m="p";}
   return m+b64uEnc(u);}
-const SH_MAXZ=262144; /* decompressed cap in bytes: a 200 rule filter with names is about 30 KB */
+/* decompressed cap in bytes (SHARE.maxUnpacked in config.js) */
 /* simulator build link: #buildz=<raw deflate of the build JSON, base64url> */
 async function bzUnpack(str){
   if(str.length>200000||typeof DecompressionStream!=="function")throw new Error("format");
   const rd=new Blob([b64uDec(str)]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(),parts=[];let n=0;
-  for(;;){const r=await rd.read();if(r.done)break;n+=r.value.length;if(n>SH_MAXZ){try{await rd.cancel();}catch(e){}throw new Error("size");}parts.push(r.value);}
+  for(;;){const r=await rd.read();if(r.done)break;n+=r.value.length;if(n>SHARE.maxUnpacked){try{await rd.cancel();}catch(e){}throw new Error("size");}parts.push(r.value);}
   const all=new Uint8Array(n);let o=0;parts.forEach(x=>{all.set(x,o);o+=x.length;});
   const j=JSON.parse(new TextDecoder().decode(all));if(!j||typeof j!=="object"||!Array.isArray(j.items))throw new Error("format");return j;}
 function bzBuild(j,mode,hide){
-  mode=mode||"leveling";hide=hide!==false;const r=bzRules(j,{mode,hide}),nm=shClean(j.name,SH_NAME_MAX),nt=r.notes.slice();
+  mode=mode||"leveling";hide=hide!==false;const r=bzRules(j,{mode,hide}),nm=shClean(j.name,SHARE.nameMax),nt=r.notes.slice();
   if(r.items===0)nt.push("The build wears no gear.");
   return{f:{preset:"-1",rules:r.rules},notes:nt,filterName:nm,authorName:"",bz:true,items:r.items,j,mode,hide};}
 async function shUnpack(str){
@@ -768,17 +769,17 @@ async function shUnpack(str){
   const m=str[0],u=b64uDec(str.slice(1));let t;
   if(m==="z"){
     const rd=new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(),parts=[];let n=0;
-    for(;;){const r=await rd.read();if(r.done)break;n+=r.value.length;if(n>SH_MAXZ){try{await rd.cancel();}catch(e){}throw new Error("size");}parts.push(r.value);}
+    for(;;){const r=await rd.read();if(r.done)break;n+=r.value.length;if(n>SHARE.maxUnpacked){try{await rd.cancel();}catch(e){}throw new Error("size");}parts.push(r.value);}
     const all=new Uint8Array(n);let o=0;parts.forEach(x=>{all.set(x,o);o+=x.length;});t=new TextDecoder().decode(all);}
-  else if(m==="p"){if(u.length>SH_MAXZ)throw new Error("size");t=new TextDecoder().decode(u);}else throw new Error("format");
+  else if(m==="p"){if(u.length>SHARE.maxUnpacked)throw new Error("size");t=new TextDecoder().decode(u);}else throw new Error("format");
   const o=JSON.parse(t);return{bofilter:o.c,filterName:o.f,authorName:o.a,ruleNames:o.n,sv:o.sv,d:o.d,pm:o.pm};}
 /* offline links also carry: the data build, a hash of the compiled code (a drift check only), and when rules were merged the code of your filter before the merge, plus the Easy Mode state (preset, build buttons, toggles). The share service stores only the code and the rule names. */
 function shPayload(rules,f){f=f||F;rules=rules||f.rules;return{bofilter:encode({preset:f.preset,rules}),ruleNames:rules.map(r=>String(r.name||"").slice(0,NAME_MAX)),pre:rules!==f.rules?encode(f):"",e:f!==F?{s:EZ.s,h:ezHashF(f)}:EZ.m==="easy"&&ezLinked()?ezSnap():null};}
 async function shPost(pl){
   const nm={};(pl.ruleNames||[]).forEach((x,i)=>{if(x)nm[i]=x;}); /* the service stores rule names as an object keyed by rule position */
   const body=JSON.stringify({bofilter:pl.bofilter,ruleNames:nm});let r;
-  try{r=await shFetch(SHARE_URL+"/s",{method:"POST",headers:{"Content-Type":"application/json"},body});}
-  catch(e){if(e&&e.name==="AbortError")throw e;r=await shFetch(SHARE_URL+"/s",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body});} /* second try without a preflight */
+  try{r=await shFetch(SHARE.url+"/s",{method:"POST",headers:{"Content-Type":"application/json"},body});}
+  catch(e){if(e&&e.name==="AbortError")throw e;r=await shFetch(SHARE.url+"/s",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body});} /* second try without a preflight */
   if(!r.ok)throw new Error("HTTP "+r.status);
   const j=await r.json(),id=j&&(j.id||(j.data&&j.data.id));
   if(typeof id!=="string"||!SH_ID.test(id))throw new Error("no id");
@@ -879,7 +880,7 @@ function shBuild(pl){
   const nt=(d.notes||[]).slice();
   if(typeof pl.d==="string"&&pl.d!==ezHash(pl.bofilter))nt.push("This link's code does not match the check hash it was shared with, so it may have been changed after it was shared.");
   if(Number.isFinite(+pl.sv)&&+pl.sv&&+pl.sv!==DATA_BUILD.build)nt.push("It was made with game data build "+(+pl.sv)+"; this page has build "+DATA_BUILD.build+". Lines or bases may differ.");
-  return{f,notes:nt,filterName:shClean(pl.filterName,SH_NAME_MAX),authorName:shClean(pl.authorName,SH_BY_MAX)};}
+  return{f,notes:nt,filterName:shClean(pl.filterName,SHARE.nameMax),authorName:shClean(pl.authorName,SHARE.byMax)};}
 const shErr={
   nf:["Share link not found","This link does not exist (any more). Check that it was copied completely."],
   net:["Share service not reachable","The filter could not be loaded. Check your connection and try again."],
@@ -912,7 +913,7 @@ function shPreview(b,views){
     {id:"shrNo",text:"Cancel",fn:shrClose}]});if(moduleSaveError(b.f.rules)){const sv=$("#shrSave");if(sv)sv.disabled=true;}const bm=$("#bzMode"),bh=$("#bzHide");if(bm)bm.onchange=()=>shPreview(bzBuild(b.j,bm.value,bh.checked),views);if(bh)bh.onchange=()=>shPreview(bzBuild(b.j,bm.value,bh.checked),views);}
 function bzEasy(j,mode){
   /* Easy Mode: the build becomes part of the Easy Mode state (its own rules per gear piece, every line at its own tier); the Build focus pills it suggests are an optional extra */
-  mode=mode||(EZ_PRESETS[EZ.s.pre]?EZ.s.pre:"leveling");const p=bzParse(j),pk=bzPicks(j),nm=shClean(j.name,SH_NAME_MAX);
+  mode=mode||(EZ_PRESETS[EZ.s.pre]?EZ.s.pre:"leveling");const p=bzParse(j),pk=bzPicks(j),nm=shClean(j.name,SHARE.nameMax);
   if(!p.bld){bzAsk(p.items?"The build has no gear lines or uniques to highlight.":"The build wears no gear.");return;}
   const nl=p.bld.g.reduce((t,x)=>t+x[1].length,0),nu=p.bld.u.length;
   const body=`<dl class="shl">${nm?`<dt>Build</dt><dd>${esc(nm)}</dd>`:""}<dt>Gear pieces</dt><dd>${p.items}</dd><dt>Gear lines</dt><dd>${nl}</dd>${nu?`<dt>Uniques</dt><dd>${nu}</dd>`:""}</dl>`
@@ -945,7 +946,7 @@ async function shOpenFromHash(){
     let pl;
     if(m[1]==="f"){
       if(!SH_ID.test(m[2]))throw {kind:"bad"};
-      let r;try{r=await shFetch(SHARE_URL+"/s/"+encodeURIComponent(m[2]));}catch(e){throw {kind:"net"};}
+      let r;try{r=await shFetch(SHARE.url+"/s/"+encodeURIComponent(m[2]));}catch(e){throw {kind:"net"};}
       if(r.status===404||r.status===410)throw {kind:"nf"};if(!r.ok)throw {kind:"srv",status:r.status};
       let j;try{j=await r.json();}catch(e){throw {kind:"bad"};}
       if(j&&j.data&&typeof j.data==="object"&&!j.bofilter)j=j.data;
@@ -1671,8 +1672,8 @@ function dcShowRule(id){
     el.scrollIntoView({block:"center",behavior:(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)?"auto":"smooth"});
     el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800);});
 }
-const DC_TESS="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-const dcLoad=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src=DC_TESS;s.async=true;s.onload=ok;s.onerror=()=>no(new Error("load"));document.head.appendChild(s);});
+/* OCR library URL: CDN.tesseract in config.js, loaded on first use */
+const dcLoad=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src=CDN.tesseract;s.async=true;s.onload=ok;s.onerror=()=>no(new Error("load"));document.head.appendChild(s);});
 function dcPrep(file){ /* bigger, grayscale, dark background inverted: helps the OCR with light text on dark tooltips */
   return new Promise(res0=>{
     let done=false;const res=v=>{if(!done){done=true;res0(v);}};setTimeout(()=>res(file),5000); /* never hang if the image cannot be decoded */

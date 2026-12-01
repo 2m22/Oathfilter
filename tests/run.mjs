@@ -11,8 +11,19 @@ const eq=(a,b,msg)=>ok(a===b,msg+(a===b?"":"\n   got:      "+String(a).slice(0,1
 /* fixed random numbers, so the item sample is the same every run */
 let seed=123456789;Math.random=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 
-eq(MAX_RULES,200,"MAX_RULES is 200");
-ok(COPY.limit.includes("200"),"limit text names 200");
+/* ---- js/config.js: the single source of game and app limits ---- */
+const CFG=await import("../js/config.js");
+{ const E=await import("../js/filter-engine.js"),src=f=>readFileSync(new URL("../js/"+f,import.meta.url),"utf8");
+  ok(!/^\s*import\b/m.test(src("config.js")),"config.js imports nothing (Node and the browser load it as it is)");
+  ok(E.MAX_RULES===CFG.MAX_RULES&&E.MAXL===CFG.MAXL&&E.DATA_BUILD===CFG.DATA_BUILD&&E.LVSTEPS===CFG.LVSTEPS&&E.EZ_TMAX===CFG.EZ_TMAX&&E.NAME_MAX===CFG.NAME_MAX,"filter-engine.js re-exports the config values (old imports keep working)");
+  eq(MOD.CUSTOM_MAX,CFG.MODULE_MAX,"modules.js re-exports the module limit as CUSTOM_MAX");
+  ok(Object.isFrozen(CFG.MAXL)&&Object.isFrozen(CFG.LVSTEPS)&&Object.isFrozen(CFG.DATA_BUILD)&&Object.isFrozen(CFG.SHARE)&&Object.isFrozen(CFG.CDN),"config objects are frozen");
+  const defs=/\b(?:const|let|var)\s+(MAX_RULES|MAXL|DATA_BUILD|BUILD_RULES|LVSTEPS|EZ_TMAX|NAME_MAX|TAGMAX|SHARE_URL|SH_NAME_MAX|SH_BY_MAX|SH_MAXZ|DC_TESS|CUSTOM_MAX|MODULE_MAX)\s*=/;
+  readdirSync(new URL("../js/",import.meta.url)).filter(f=>f.endsWith(".js")&&f!=="config.js").forEach(f=>ok(!defs.test(src(f)),f+" defines no limit of its own ("+(src(f).match(defs)||[""])[0]+")"));
+  ok(!/key:"oathfilter-modules",max:\d/.test(src("app.js")),"the module store takes its limit from config.js");
+}
+eq(MAX_RULES,CFG.MAX_RULES,"MAX_RULES comes from config.js");eq(CFG.MAX_RULES,200,"MAX_RULES is 200");
+ok(COPY.limit.includes(String(CFG.MAX_RULES)),"limit text names the rule limit");
 
 /* the game presets still round trip exactly */
 GAME_PRESETS.forEach(p=>{const code=Array.isArray(p)?p[1]:p.code;eq(encode(decode(code).filter),code,"preset round trip: "+(Array.isArray(p)?p[0]:p.name));});
@@ -500,40 +511,41 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(bad.length,10,"the check does not change the rules");
   /* per-rule list limits (Patch 87): 6 named lines, 12 bases, 12 reds, 6 not-these lines */
   { const L2=(k,n)=>{const r=newRule({type:0,rarity:4,action:2});msetList(r,k,Array.from({length:n},(_,i)=>k+"_x"+i));return r;};
-    [["a",6],["b",12],["rn",12],["na",6]].forEach(([k,max])=>{
+    eq(JSON.stringify(CFG.MAXL),'{"a":6,"b":12,"rn":12,"na":6}',"list limits in config.js: 6 lines, 12 bases, 12 reds, 6 not-these lines");
+    Object.entries(CFG.MAXL).forEach(([k,max])=>{
       eq(rulesIssues([L2(k,max)]).filter(x=>x.code==="limit-"+k).length,0,"list limit "+k+": "+max+" entries are fine");
       const over=rulesIssues([L2(k,max+1)]).filter(x=>x.code==="limit-"+k);
       ok(over.length===1&&over[0].level==="error"&&over[0].i===0&&over[0].text.includes(String(max+1))&&over[0].text.includes(String(max)),"list limit "+k+": "+(max+1)+" entries are an error with both numbers");
     });
-    const code="BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a="+Array.from({length:7},(_,i)=>"l"+i).join("+");
+    const code="BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a="+Array.from({length:CFG.MAXL.a+1},(_,i)=>"l"+i).join("+");
     const imp=decode(code).filter.rules;
     eq(encode({preset:"-1",rules:imp}),code,"an over-long imported list is kept as it is");
     const pl=MOD.exportPlan(imp);ok(pl.ok&&pl.errors.some(x=>x.code==="limit-a"),"export plan: an imported rule with 7 named lines is reported before Copy / Share");
-    const big=Array.from({length:201},()=>newRule({type:0,rarity:4,action:2}));ok(!MOD.exportPlan(big).ok,"the 200-rule limit still blocks");
+    const LIM=CFG.MAX_RULES,big=Array.from({length:LIM+1},()=>newRule({type:0,rarity:4,action:2}));ok(!MOD.exportPlan(big).ok,"the rule limit still blocks");
     /* a shared filter over 200 rules cannot be saved as a module; the Import tab names a code over 200 rules */
-    eq(MOD.moduleSaveError(big.slice(0,200)),"","a 200-rule shared filter can be saved as a module");
-    ok(/201 rules/.test(MOD.moduleSaveError(big))&&/200/.test(MOD.moduleSaveError(big)),"a 201-rule shared filter is refused as a module, with both numbers");
+    eq(MOD.moduleSaveError(big.slice(0,LIM)),"","a shared filter at the rule limit can be saved as a module");
+    ok(MOD.moduleSaveError(big).includes((LIM+1)+" rules")&&MOD.moduleSaveError(big).includes(String(LIM)),"a shared filter one over the limit is refused as a module, with both numbers");
     const codeN=n=>"BOFILTER:1,-1"+"|1,0,4,0,0,2,0,0,0,255".repeat(n);
-    eq(MOD.importLimitNote(codeN(200)),"","Import tab: no note for 200 rules");
-    ok(/This code has 201 rules\./.test(MOD.importLimitNote(codeN(201))),"Import tab: a note for 201 rules");
+    eq(MOD.importLimitNote(codeN(LIM)),"","Import tab: no note at the rule limit");
+    ok(MOD.importLimitNote(codeN(LIM+1)).startsWith("This code has "+(LIM+1)+" rules."),"Import tab: a note one over the limit");
     eq(MOD.importLimitNote("not a code"),"","Import tab: no note for text that is not a code");
     /* empty or missing lists count as 0; each issue names the rule and the list field */
     { const r0=newRule({type:0,rarity:4,action:2});eq(rulesIssues([r0]).filter(x=>/^limit-/.test(x.code)).length,0,"no lists at all: no limit issue");
       const re=newRule({type:0,rarity:4,action:2});mset(re,"a","");mset(re,"b","");eq(rulesIssues([re]).filter(x=>/^limit-/.test(x.code)).length,0,"empty lists: no limit issue");
       const two=[newRule({type:0,rarity:4,action:2}),L2("rn",13)];const iss=rulesIssues(two).filter(x=>/^limit-/.test(x.code));
       ok(iss.length===1&&iss[0].i===1&&iss[0].key==="rn"&&/^Rule 2:/.test(iss[0].text),"the issue names rule 2 and the reds list");
-      const at=[L2("a",6),L2("b",12),L2("rn",12),L2("na",6)];ok(MOD.exportPlan(at).ok&&MOD.exportPlan(at).errors.length===0,"lists exactly at the limit: Copy / Share go through without a warning");
+      const at=Object.entries(CFG.MAXL).map(([k,m])=>L2(k,m));ok(MOD.exportPlan(at).ok&&MOD.exportPlan(at).errors.length===0,"lists exactly at the limit: Copy / Share go through without a warning");
     }
     /* saving a shared filter as a module: the rule count is checked before anything is written */
     { const sh=n=>({f:{preset:"-1",rules:Array.from({length:n},()=>newRule({type:0,rarity:4,action:2}))},filterName:"Big",authorName:""});
       const list=[{id:"m1",name:"Old",c:"BOFILTER:1,-1",n:[],t:1}],keep=JSON.stringify(list);
-      const over=MOD.sharedModuleEntry(list,sh(201),{max:50,id:"m2",t:2});
-      ok(!!over.err&&over.moduleRuleCount===201&&!over.list&&JSON.stringify(list)===keep,"201 rules: refused with a message, the module list is not touched");
-      const fit=MOD.sharedModuleEntry(list,sh(200),{max:50,id:"m2",t:2});
-      ok(!fit.err&&fit.list.length===2&&fit.list[0].id==="m2"&&fit.list[0].name==="Big"&&fit.moduleRuleCount===200&&JSON.stringify(list)===keep,"200 rules: saved as a new module in front, the old list is not changed in place");
+      const over=MOD.sharedModuleEntry(list,sh(CFG.MAX_RULES+1),{max:CFG.MODULE_MAX,id:"m2",t:2});
+      ok(!!over.err&&over.moduleRuleCount===CFG.MAX_RULES+1&&!over.list&&JSON.stringify(list)===keep,"one over the rule limit: refused with a message, the module list is not touched");
+      const fit=MOD.sharedModuleEntry(list,sh(CFG.MAX_RULES),{max:CFG.MODULE_MAX,id:"m2",t:2});
+      ok(!fit.err&&fit.list.length===2&&fit.list[0].id==="m2"&&fit.list[0].name==="Big"&&fit.moduleRuleCount===CFG.MAX_RULES&&JSON.stringify(list)===keep,"at the rule limit: saved as a new module in front, the old list is not changed in place");
       ok(!fit.list[0].c.includes("Big"),"the module code carries no filter name");
-      eq(MOD.sharedModuleEntry(Array.from({length:50},(_,i)=>({id:"x"+i,name:"N"+i,c:"",n:[],t:1})),sh(3),{max:50,id:"m",t:1}).err,"You can keep up to 50 modules. Delete one first.","the module count limit still applies");
-      eq(MOD.sharedModuleEntry([{id:"a",name:"Big",c:"",n:[],t:1}],sh(1),{max:50,id:"m",t:1}).name,"Big (2)","a taken name gets a number");
+      eq(MOD.sharedModuleEntry(Array.from({length:CFG.MODULE_MAX},(_,i)=>({id:"x"+i,name:"N"+i,c:"",n:[],t:1})),sh(3),{max:CFG.MODULE_MAX,id:"m",t:1}).err,"You can keep up to "+CFG.MODULE_MAX+" modules. Delete one first.","the module count limit still applies");
+      eq(MOD.sharedModuleEntry([{id:"a",name:"Big",c:"",n:[],t:1}],sh(1),{max:CFG.MODULE_MAX,id:"m",t:1}).name,"Big (2)","a taken name gets a number");
     }
   }
   /* a Rare Ashen drop: the block gives it the colour, a T1 tier highlight above it wins */

@@ -1,0 +1,34 @@
+/* Oathfilter configuration: the one place for game limits, the data version and app limits.
+   No imports, so the browser and the Node tests load this file as it is. Other modules import from here
+   (filter-engine.js and modules.js re-export the old names, so existing imports keep working).
+   Texts that name a limit build it from these values; translated texts in lang/*.json still carry the numbers. */
+
+/* ---- game: confirmed in game or in the game's own files ---- */
+/* rules per filter: the game cuts a pasted filter silently after this rule (in game, 25.11.2026) */
+export const MAX_RULES=200;
+/* list limits per rule (Patch 87): named lines (a), bases (b), reds (rn), not-these lines (na) */
+export const MAXL=Object.freeze({a:6,b:12,rn:12,na:6});
+/* highest T{n} the game's Tier list offers */
+export const EZ_TMAX=8;
+/* item level / Rupture Level steps offered in the level pickers */
+export const LVSTEPS=Object.freeze([10,20,30,40,50,60,68,70,75,80,84,90]);
+
+/* ---- data version of the item lists in filter-engine.js ---- */
+export const DATA_BUILD=Object.freeze({build:98,source:"local playtest files",read:"2026-12-01",apiChecked:100});
+
+/* ---- app limits (this page, not the game) ---- */
+/* rules a build import may write before it falls back to chunking (the Easy Mode limit stays MAX_RULES) */
+export const BUILD_RULES=100;
+/* rule name length (names live in localStorage and share data only, never in the game code) */
+export const NAME_MAX=40;
+/* own modules kept in this browser (store "oathfilter-modules"; also the limit when a shared filter is saved as a module) */
+export const MODULE_MAX=50;
+/* old store "oathfilter-saved": only moved into the modules once, kept here so its value is not lost */
+export const LEGACY_SAVED_MAX=50;
+/* condition tags shown on a rule row before "+N more" */
+export const TAG_SHOW_MAX=4;
+/* share links: the share service, name lengths, and the cap for an unpacked offline link (a 200 rule filter with names is about 30 KB) */
+export const SHARE=Object.freeze({url:"https://oathfilter-share.mathiesjng.workers.dev",nameMax:40,byMax:30,maxUnpacked:262144});
+
+/* ---- libraries loaded only when needed ---- */
+export const CDN=Object.freeze({tesseract:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"});

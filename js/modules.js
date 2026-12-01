@@ -1,5 +1,6 @@
 /* Module library (no DOM, no Vue): built-in modules, auto-split to the Patch 87 list limits, pre-insert check, Sell caution, custom module helpers.
    Names (module, rule, author) live only in app storage and share files, never in the BOFILTER code. */
+import {MODULE_MAX as CUSTOM_MAX} from "./config.js";
 import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,BASEN,REDN,LINEN,RAR,LEVEL,T,newRule,mset,mval,mlist,msetList,mrng,hasRaw,encode,decode,uid,redIdOf} from "./filter-engine.js";
 
 /* does an earlier active rule catch at least everything this rule catches? (same reading as the drop test) */
@@ -278,7 +279,8 @@ export function filterModules(list,query,cat,tag){
 }
 
 /* ---------- custom modules ---------- */
-export const CUSTOM_MAX=50;
+/* own modules kept in this browser: MODULE_MAX in config.js (old name CUSTOM_MAX stays exported) */
+export {CUSTOM_MAX};
 /* optional free tags of a custom module: up to 8, lower case, 20 characters each */
 export function cleanTags(v){
   const a=Array.isArray(v)?v:typeof v==="string"?v.split(","):[];
