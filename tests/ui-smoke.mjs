@@ -467,7 +467,7 @@ async function runHero(){ passBox().name="hero";
     ok(t["of:modules"]!==null&&t["of:init"]!==null&&t["of:boot"]!==null&&t["of:boot"]>=t["of:init"],"start-up is measured (of:modules / of:init / of:boot)");
     console.log("  timing (local, CDN files from disk): modules "+t["of:modules"]+" ms, init "+t["of:init"]+" ms, boot "+t["of:boot"]+" ms");
   }
-  /* START tab: first visit lands here; three equal quick actions; a returning visitor lands in the Editor */
+  /* START tab: first visit lands here; three equal quick actions; every visit, also with a saved filter, lands here */
   ok(await page.isVisible("#p-start")&&await page.$eval("#t-start",b=>b.getAttribute("aria-selected"))==="true","first visit: the Start tab is open");
   eq((await page.$$eval("#p-start .quick-card b",b=>b.map(x=>x.textContent))).join("|"),"Quick Filter (Easy Mode)|Advanced Rule Editor|Import Build Link","three quick actions");
   eq((await page.$$eval("#p-start .qtag",b=>b.map(x=>x.textContent))).join("|"),"Recommended|200 Rules|Auto-Setup","their badges, the rule limit from config.js");
@@ -509,7 +509,7 @@ async function runHero(){ passBox().name="hero";
   await page.keyboard.press("Escape");await page.waitForTimeout(150);
   await page.click("#newRule").catch(()=>{});await page.waitForTimeout(200);
   await page.reload();await page.waitForTimeout(900);
-  ok(await page.isVisible("#p-edit")&&!(await page.isVisible("#p-start")),"a returning visitor with a saved filter lands in the Editor");
+  ok(await page.isVisible("#p-start")&&!(await page.isVisible("#p-edit")),"a returning visitor with a saved filter also lands on Start");await page.click("[data-view=edit]");await page.waitForTimeout(200);ok(await page.isVisible("#p-edit"),"the saved filter is still there: the Editor is one click away");
   /* Import tab: a code over 200 rules is named right away, a normal one is not */
   { await page.click("[data-view=io]");const code=n=>"BOFILTER:1,-1"+"|1,0,4,0,0,2,0,0,0,255".repeat(n);
     await page.fill("#codeIn",code(201));await page.waitForTimeout(450);

@@ -1315,14 +1315,14 @@ async function setLang(code,quiet){
   S.cur=F.rules[0]?F.rules[0].id:null;
   for(let k=0;k<14;k++){const it=genItem();it.x=8+Math.random()*84;it.y=12+Math.random()*230;S.items.push(it);}
   tdUi=mountTestDrop($("#tdHost"),{esc,li,onShow:dcShowRule});
-  /* START tab: shown first to a new visitor (no saved filter); a returning visitor lands in the Editor */
+  /* START tab: every visit opens on it (a saved filter stays loaded; the Editor is one click away) */
   hero=mountStart($("#startHost"),{li,go:k=>{
     setView("edit");
     if(k==="easy"){ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else bzAsk();
   }});
-  fullRender();setView(start?"edit":"start");
+  fullRender();setView("start");
   try{performance.mark("of:ready");performance.measure("of:init","of:app","of:ready");performance.measure("of:boot","of:html","of:ready");}catch(e){}
   if(initWarn)toast(initWarn,true);
   setTimeout(shOpenFromHash,0);
