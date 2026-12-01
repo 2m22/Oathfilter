@@ -8,7 +8,7 @@ All notable changes for players. Newest first.
 - Start page: hero card with Quick Search, three quick actions (Quick Filter, Advanced Rule Editor, Import Build Link), a 3-step "How Oathfilter works" section and a footer bar. The page always opens on Start.
 - Quick Search (Ctrl+K, or the search bar in the header and on Start): jump to a page, an action, a Guide topic or one of your rules.
 - Tier list follows the game: Any tier, T1 lines, T2 to T5 or better, and the new T0 lines (Riven lines).
-- Easy Mode Uber Strict keeps Rares with a T0 line and highlights Idols with a top-roll line.
+- Easy Mode Uber Strict keeps Rares with a T0 line, keeps top-roll Rares only with 3 or more lines, highlights Idols with a top-roll line (one Idol rule, tested in game) and hides Rare Dwarven Runes too.
 - Rule check: a four-stage conflict check for your rules.
 - Easy Mode in 3 steps (strictness, Build focus, keep/hide options) and a Drop Test area in the Editor.
 - The language selector covers the new texts in 28 languages.
