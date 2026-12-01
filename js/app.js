@@ -2,12 +2,12 @@ import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,im
 import {createI18n} from "./i18n.js";
 import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN} from "./config.js";
 import {fillPage} from "./texts.js";
-import {EZ_MORE,mountHero,mountGuideTabs} from "./intro.js";
-import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks} from "./ergo.js";
+import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
+import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountCheckUi} from "./check-ui.js";
-import {bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
+import {EZ_KEY,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
 try{performance.mark("of:app");performance.measure("of:modules","of:html","of:app");}catch(e){}
@@ -16,14 +16,16 @@ fillPage(document.body);
 /* SortableJS instance for the rule list (null while the library is not loaded: the built-in pointer drag below then stays active) */
 let rowSortable=null;
 /* Lucide icons: <i data-lucide> placeholders are swapped for SVG by lucide.createIcons(). Without the library the same shapes come from this map, so no control ends up without an icon. */
-const LI={"download":'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',"image":'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3-9 9"/>',"grip-vertical":'<circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>',sparkles:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4"/><path d="M17 17h4"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',"chevron-right":'<path d="m9 18 6-6-6-6"/>',"volume":'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>',"volume-1":'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',"play":'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',"arrow-up":'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',"arrow-down":'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',"layers":'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',"package":'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',"flag":'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',"sliders-horizontal":'<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',"zap":'<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/>',"gem":'<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',"palette":'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',"copy":'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',"plus":'<path d="M5 12h14"/><path d="M12 5v14"/>'};
+const LI={"shield":'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',"download":'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',"image":'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3-9 9"/>',"grip-vertical":'<circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>',sparkles:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4"/><path d="M17 17h4"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',"chevron-right":'<path d="m9 18 6-6-6-6"/>',"volume":'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>',"volume-1":'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',"play":'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',"arrow-up":'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',"arrow-down":'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',"layers":'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',"package":'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',"flag":'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',"sliders-horizontal":'<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',"zap":'<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/>',"gem":'<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',"palette":'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',"copy":'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',"plus":'<path d="M5 12h14"/><path d="M12 5v14"/>'};
 const li=(n,c="")=>window.lucide?`<i data-lucide="${n}" class="li ${c}" aria-hidden="true"></i>`:`<svg class="li ${c}" viewBox="0 0 24 24" aria-hidden="true">${LI[n]}</svg>`;
 /* collapsible areas of the Advanced Mode (<details class="fold" data-fold="key">): the state is remembered in this browser, also across editor redraws */
 const FOLD=(()=>{try{const o=JSON.parse(localStorage.getItem("oathfilter-fold")||"{}");return o&&typeof o==="object"?o:{};}catch(e){return {};}})();
 const foldOpen=(k,title,icon)=>`<details class="fold" data-fold="${k}"${FOLD[k]?"":" open"}><summary>${icon?li(icon):""}<span>${title}</span>${li("chevron-right","fold-chev")}</summary><div class="foldb">`;
 const foldClose="</div></details>";
-document.addEventListener("toggle",e=>{const d=e.target,k=d&&d.dataset&&d.dataset.fold;if(!k)return;if(d.open)delete FOLD[k];else FOLD[k]=1;try{localStorage.setItem("oathfilter-fold",JSON.stringify(FOLD));}catch(x){}},true);
-document.querySelectorAll("details.fold[data-fold]").forEach(d=>{d.open=!FOLD[d.dataset.fold];});
+/* folds start open; one marked data-fold-shut (the Drop Test) starts closed and remembers "open" instead */
+document.addEventListener("toggle",e=>{const d=e.target,k=d&&d.dataset&&d.dataset.fold;if(!k)return;const shut=d.hasAttribute("data-fold-shut");
+  if(d.open){if(shut)FOLD[k]="open";else delete FOLD[k];}else{if(shut)delete FOLD[k];else FOLD[k]=1;}try{localStorage.setItem("oathfilter-fold",JSON.stringify(FOLD));}catch(x){}},true);
+document.querySelectorAll("details.fold[data-fold]").forEach(d=>{const k=d.dataset.fold;d.open=d.hasAttribute("data-fold-shut")?FOLD[k]==="open":!FOLD[k];});
 document.querySelectorAll("details.fold[data-fold]>summary,details.ezdet>summary").forEach(sm=>{if(!sm.querySelector(".fold-chev"))sm.insertAdjacentHTML("beforeend",li("chevron-right","fold-chev"));});
 const HELP={roll:["Roll quality","Good roll: the affix rolled in one of its two best tiers (T1 or T2), for solid upgrades. Top roll: only its best tier (T1), for Uber Strict farming. Any roll: every tier. This reading comes from the game's own texts and is not measured in the game. More in the Guide, topic Real vs. guessed."],theme:["Style theme","Changes colour, beam and sound of your highlight rules, by section. It adds no rules and changes no conditions. Ashen bases stay Ash and T1 Idols stay Blood. Original look brings back the look from before the first theme (until the page is reloaded or another filter is loaded)."],"modules": ["Modules", "A module is a group of rules saved in this browser. You can save one rule, several rules or your whole filter. The Modules button opens the organizer: modules on the left, your rules on the right. Tick one or more modules and press the insert button, or drag them into the rule list. Several modules go in as one block in the order you ticked them, and you can drag rules to reorder them. Replace filter starts a new filter from one of your modules. Share makes a link, and whoever opens it can insert the rules into their own filter. If an insert would go over 200 rules, it is blocked. Ctrl+Z takes it back. Nothing is uploaded, and clearing the site data deletes them. For a backup or another device, use Copy filter code."], "ezMode": ["Easy Mode", "Builds the whole filter from a few choices. The result is a normal game filter code. Your choices stay in this browser. Use Advanced Mode to edit single rules."], "ezPre": ["Filter strictness", "Leveling: nothing is hidden by rarity. Endgame: hides Normal and Magic gear and Rares under item level 75, and limits your picks to the tiers that drop at Rupture Level 75 (best 2). Uber Strict: also hides every Rare that is not a top roll from item level 82, and limits picks to the best tier at Rupture Level 84. Change any switch below and the label turns to Custom."], "ezWant": ["Build focus", "Each pick keeps gear with its affixes and the matching Idols. A damage type or ailment narrows Attacks and Spells: with Spells + Cold, only Cold spell affixes stay. With picks, gear without a picked affix is hidden. Idols without a picked affix are hidden too."], "copyAdv": ["Copy filter code", "Copies the code for the game's loot filter window. In Easy Mode it copies the Easy preview, otherwise your active filter. Nothing changes until you paste it in the game."], "share": ["Share", "Makes a link to your active filter with its rule names. In Easy Mode it shares the Easy preview; your active filter stays unchanged. The game code never contains names."], "order": ["Rule order", "The game checks rules from top to bottom and the first match decides. Drag rules, or use Alt+Shift+Up/Down, to reorder. Check rule order runs sample items through your filter."], "hide": ["Hide", "Hide never works on uniques, runes, Dwarven Runes, the Cube, gems, currency, gold and flasks. The Drop Test marks them SHOW*."], "sell": ["Sell", "Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. The Drop Test counts it as Sell."], "more": ["More conditions", "Extra conditions from the game's MORE window. All of them must fit together with the options above. Up to 6 named affixes, 12 bases and 12 reds per rule (plus 6 not-these affixes)."], "dcOcr": ["Screenshot reader", "The text is read on your device and your image is never uploaded. The first scan downloads the text reader (tesseract.js, about 10 MB) from a public CDN."], "dcTier": ["Tier marker", "The bar “│” separates the item text from its tier marker, for example “… Life │ T2 [21-28]”."], "dcSell": ["Sold samples", "Samples caught by a Sell rule. In the game they are hidden like with Hide, and gear is turned into gold. Dwarven Runes give no gold."]};
 const hb=k=>`<button type="button" class="hlp" data-help="${k}" aria-label="Help: ${HELP[k][0]}" aria-expanded="false">?</button>`;
@@ -108,8 +110,11 @@ watchEffect(()=>{const f=V.filter;$$("#rfilter button").forEach(b=>b.setAttribut
 watchEffect(()=>{const a=$("#rfAct");if(a)a.setAttribute("aria-pressed",V.act);});
 watchEffect(()=>{const m=ui.mode;$$("#ezMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ezm===m?"true":"false"));});
 watchEffect(()=>{const n=ui.count,mx=ui.max;$("#cap").innerHTML=`<span class="hint">Rules</span><b class="gold-t" style="font-size:17px;${n>mx?"color:var(--hide-fg)":""}">${n} / ${mx}</b>`;const mc=$("#mdCount");if(mc){mc.textContent=n+" / "+mx;mc.classList.toggle("bad",n>mx);}});
-function setView(v){V.view=v;
-  if(v==="test"){renderDrops();}if(v==="io"){renderOut();}if(v==="edit"&&EZ.m==="easy"){ezRefresh();}}
+/* Drop Test: a fold in the Editor (no tab of its own). Drops render while it is open. */
+const dtOpen=()=>V.view==="edit"&&!!$("#dtFold")&&$("#dtFold").open;
+function openDropTest(target){if(V.view!=="edit")setView("edit");const f=$("#dtFold");if(f&&!f.open)f.open=true;renderDrops();const t=$(target||"#dtFold");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});}
+function setView(v){if(v==="test"){openDropTest();return;}V.view=v;
+  if(v==="edit"&&dtOpen()){renderDrops();}if(v==="io"){renderOut();}if(v==="edit"&&EZ.m==="easy"){ezRefresh();}}
 function shadowOf(i){for(let k=0;k<i;k++)if(covers(F.rules[k],F.rules[i]))return k;return -1;}
 function badges(r){
   const b=[];if(r.type)b.push(["cls",nameOf("type",r.type)]);if(r.rarity)b.push(["rar",nameOf("rarity",r.rarity)]);if(r.level)b.push(["lvl","Level "+nameOf("level",r.level).toLowerCase()]);
@@ -429,11 +434,11 @@ function dropHTML(it,e,anim){
   const uf=usedFlags(),fa=[];
   if(it.core&&uf.has("core"))fa.push("core-touched");if(it.sock&&uf.has("sock"))fa.push(it.sock+" sockets");if(it.kind!=="misc"&&it.grade&&uf.has("grade"))fa.push("grade "+it.grade);
   if(it.unsworn&&uf.has("unsworn"))fa.push("unsworn");if(it.chase&&uf.has("chase"))fa.push("chase red");if(it.truesworn&&uf.has("truesworn"))fa.push("truesworn");if(it.runebase&&uf.has("runebase"))fa.push("rune base");
-  const fl=fa.length?` · <span class="tf" title="Random test flags. Real drops may differ.">test flags: ${fa.join(", ")}</span>`:"";
+  const fl=fa.length?` · <span class="tf" title="Random test flags. Real drops may differ."><span>test flags:</span> ${fa.map(x=>`<span>${x}</span>`).join(", ")}</span>`:"";
   const WD=["hid it","showed it","highlighted it","highlighted it with a beam","sold it"];
-  const rule=e.i>=0?`<span class="rn"><b>Rule #${e.i+1}</b>${(DROPR[e.i].name||"").trim()?` “${esc(DROPR[e.i].name.trim())}”`:""} ${e.guard?"matched, but the game never hides this item, so it is shown":WD[DROPR[e.i].action]} · ${esc(summary(DROPR[e.i]))}</span>`:`<span class="rn">No matching rule, so it is shown normally</span>`;
+  const rule=e.i>=0?`<span class="rn"><b>Rule #${e.i+1}</b>${(DROPR[e.i].name||"").trim()?` “${esc(DROPR[e.i].name.trim())}”`:""} <span>${e.guard?"matched, but the game never hides this item, so it is shown":WD[DROPR[e.i].action]}</span> · ${summary(DROPR[e.i]).split(" · ").map(x=>`<span>${esc(x)}</span>`).join(" · ")}</span>`:`<span class="rn">No matching rule, so it is shown normally</span>`;
   return `<li class="drop ${anim?"in":""}" data-r="${it.rar}" data-v="${e.v}" style="--hc:${hc}"><span class="rar"></span>
-   <div style="min-width:0"><div class="nm">${esc(dItemName(it))}</div><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":"item level "+it.lvl+" · "}${esc(mods)}${fl}</div>${rule}</div>
+   <div style="min-width:0"><div class="nm">${esc(dItemName(it))}</div><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":`<span>item level ${it.lvl}</span> · `}<span>${esc(mods)}</span>${fl}</div>${rule}</div>
    <span class="vd" title="${e.guard?"never hidden":e.v===4?COPY.sell:e.v===5?COPY.salvage:""}">${e.guard?"SHOW*":["HIDE","SHOW","HIGHLIGHT","HIGHLIGHT + BEAM","SELL","SALVAGE"][e.v]}</span></li>`;
 }
 const sellRel=n=>n>0||DROPR.some(r=>r.on&&(r.action===4||r.action===5));
@@ -490,8 +495,8 @@ function save(){snap();try{const c=encode(F);localStorage.setItem("oathfilter4",
 
 /* ---- orchestration ---- */
 function setFilter(f){if(hero)hero.collapse();setF(f);S.open=false;S.pal=null;S.shut.clear();S.looks.clear();F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}
-function fullRender(){bumpRev();renderHead();renderRows();renderEditor();if(V.view==="test")renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();if(window.shSync)window.shSync();}
-function touch(){bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(V.view==="test")renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();if(window.shSync)window.shSync();}
+function fullRender(){bumpRev();renderHead();renderRows();renderEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();if(window.shSync)window.shSync();}
+function touch(){bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();if(window.shSync)window.shSync();}
 
 /* ---- events ---- */
 document.addEventListener("click",e=>{
@@ -679,7 +684,7 @@ if(Vue){chkUi=mountCheckUi(Vue,{rules:()=>F.rules,easy:()=>typeof EZ!=="undefine
   apply:(rs,what)=>{F.rules.splice(0,F.rules.length,...rs);touch();toast(what+". "+COPY.undo);}},$("#chkHost"));}
 $("#chkOrder").onclick=()=>{if(chkUi)chkUi.open();else toast("The rule check needs the Vue library, which could not be loaded. Check your connection and reload the page.",true);};
 $("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#clear").onclick=()=>{S.items=[];renderDrops();};
-$("#auto").onclick=()=>{const b=$("#auto");if(timer){clearInterval(timer);timer=null;b.textContent="Auto-drop: off";b.setAttribute("aria-pressed","false");}else{timer=setInterval(()=>{if(!document.hidden&&V.view==="test")addDrops(1);},1100);b.textContent="Auto-drop: on";b.setAttribute("aria-pressed","true");}};
+$("#auto").onclick=()=>{const b=$("#auto");if(timer){clearInterval(timer);timer=null;b.textContent="Auto-drop: off";b.setAttribute("aria-pressed","false");}else{timer=setInterval(()=>{if(!document.hidden&&dtOpen())addDrops(1);},1100);b.textContent="Auto-drop: on";b.setAttribute("aria-pressed","true");}};
 $("#preset").innerHTML=`<option value="" disabled selected>Game presets…</option>`+PRESETS.map((p,i)=>[i,p.label]).sort(ALPHA).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
 /* update check: the build step writes the commit id into BUILD and into version.json next to this page */
 const BUILD=window.__OF.build;
@@ -1051,7 +1056,7 @@ async function dcFile(file){
     const cd=e.clipboardData;if(!cd)return;
     const f=[...(cd.files||[])].find(x=>/^image\//.test(x.type))||[...(cd.items||[])].map(i=>i.kind==="file"&&/^image\//.test(i.type)?i.getAsFile():null).find(Boolean);
     if(!f)return;
-    e.preventDefault();if(V.view!=="test")setView("test");dcFile(f);
+    e.preventDefault();if(!dtOpen())openDropTest("#h-dc");dcFile(f);
   });
   $("#dcCheck").onclick=dcRun;
   let tm=0;$("#dcTxt").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(dcRun,450);});
@@ -1094,43 +1099,91 @@ function ezFocusGroup([t,ic,blocks],gi){
   const n=ks.length-core.length;
   return `<div class="ezg${EZ_OPEN.has(gi)?" open":""}" role="group" aria-label="${esc(t)}"><div class="ezgt">${ezIco(ic)}<span>${esc(t)}</span></div><div class="chips">${core.map(ezChip).join("")}${extra.map(([bt,k])=>`<span class="ezsub">${esc(bt)}</span>${k.map(k=>`<span class="ezx">${ezChip(k)}</span>`).join("")}`).join("")}</div>${n?`<button type="button" class="linkbtn ezmb" data-ezmore="${gi}" data-n="${n}" aria-expanded="${EZ_OPEN.has(gi)}">${EZ_OPEN.has(gi)?"Less":"More ("+n+")"}</button>`:""}</div>`;
 }
+/* Easy Mode in three steps: 1 strictness (preset), 2 build highlights (picks and an imported build), 3 economy & always keep; then the live drop preview.
+   Same settings as before (EZ.s): nothing new is written into the filter code. The "Custom" badge is gone: a formula pill and a Reset link show deviations. */
+const EZ_ROWS=()=>[["Playstyle","play",EZ_GRP[0]],["Damage","dmg",EZ_GRP[1]],["Defense & Util","def",[EZ_GRP[2],EZ_GRP[3]]]];
+function ezRow([label,ic,grp],ri){
+  const groups=Array.isArray(grp[0])?grp:[grp],blocks=groups.flatMap(g=>g[2]);
+  return ezFocusGroup([label,ic,blocks],ri);
+}
 function ezBuild(){
-  const card=id=>{const p=EZ_PRESETS[id];return `<button type="button" class="ezcard" data-ez="pre,${id}" aria-pressed="false"><b>${esc(p.name)}</b><span>${esc(p.short)}</span></button>`;};
+  const pre=id=>{const p=EZ_PRESETS[id];return `<button type="button" data-ez="pre,${id}" aria-pressed="false" title="${esc(p.short)}">${esc(p.name)}</button>`;};
+  const kc=[["core","Core-touched"],["runes","Rune bases"],["tsw","Truesworn"]];
   $("#ezCtl").innerHTML=`
-  <section class="ezs" aria-labelledby="ez-h1"><div class="hrow ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Filter strictness</h3>${hb("ezPre")}<span id="ezState" class="ezstate" aria-live="polite"></span></div>
-    <div class="ezcards" role="group" aria-label="Filter strictness">${EZ_PRE_IDS.map(card).join("")}</div></section>
-  <section class="ezs" aria-labelledby="ez-h2"><div class="hrow ezh"><h3 id="ez-h2" class="ezt"><span class="ezn">2</span>Build focus</h3>${hb("ezWant")}<span id="ezBuildsB" class="ezbadge chip" hidden>+ builds</span><span class="ezpk" id="ezPicked" aria-live="polite"></span><span class="ezpk" id="ezBld" hidden></span><button type="button" class="btn" id="ezBz" data-ezact="bz">Import build</button><button type="button" class="btn" id="ezBzX" data-ezact="bzclear" hidden title="Remove the imported build from Easy Mode.">${li("x")}Remove build</button><button type="button" class="btn ezclr" data-ez="clear,all" title="Unpick every pill. Ctrl+Z brings them back.">${li("x")}Clear all</button></div>
+  <section class="ezs ezstep" aria-labelledby="ez-h1"><div class="ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Strictness</h3>${hb("ezPre")}<span id="ezFormula" class="ezpill" aria-live="polite"></span><button type="button" class="linkbtn ezreset" id="ezReset" data-ezact="reset" hidden></button></div>
+    <div class="seg tray ezstrict" role="group" aria-label="Strictness">${EZ_PRE_IDS.map(pre).join("")}</div><p class="hint ezpdesc" id="ezPreDesc"></p></section>
+  <section class="ezs ezstep" aria-labelledby="ez-h2"><div class="ezh"><h3 id="ez-h2" class="ezt"><span class="ezn">2</span>Build highlights</h3>${hb("ezWant")}<span class="ezpk" id="ezPicked" aria-live="polite"></span><span class="ezpk" id="ezBld" hidden></span>
+    <div class="ezbzline tray"><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div></div>
     <div class="eztags" id="ezTags" aria-live="polite"></div>
-    <div class="ezgrid">${EZ_GRP.map(ezFocusGroup).join("")}</div></section>
-  <div class="ez2">
-    <section class="ezs ezu" aria-labelledby="ez-h3"><h3 id="ez-h3" class="ezt">Always keep &amp; Rare bases</h3>
-      <div class="chips">${[["core","Core-touched"],["runes","Rune bases"],["tsw","Truesworn bases"]].map(k=>ezBtn("keep,"+k[0],k[1])).join("")}${ezBtn("ga","Rare Ashen & Gnome-made")}</div><p class="hint ezsum" id="ezSumK"></p></section>
-    <section class="ezs ezu" aria-labelledby="ez-h4"><h3 id="ez-h4" class="ezt">Hide &amp; Dwarven Runes</h3>
-      <div class="chips">${ezBtn("hn","Normal gear")}${ezBtn("hm","Magic gear")}${ezBtn("hs","Sell instead of hide")}${ezBtn("hr","Hide Normal & Magic Dwarven Runes")}</div><p class="hint ezsum" id="ezSumH"></p></section>
-  </div>`;
+    <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div></section>
+  <section class="ezs ezstep" aria-labelledby="ez-h3"><div class="ezh"><h3 id="ez-h3" class="ezt"><span class="ezn">3</span>Economy &amp; always keep</h3><span class="ezprio">Always Keep overrides Sell &amp; Hide</span></div>
+    <div class="ez3">
+      <div class="ezc3" id="ezNM"><h4 class="ezc3t">Normal &amp; Magic</h4><div class="chips">${ezBtn("hn","Normal")}${ezBtn("hm","Magic")}</div>
+        <div class="seg tray" role="group" aria-label="Normal and Magic gear: sell or hide"><button type="button" data-ez="nm,sell" aria-pressed="false">Sell</button><button type="button" data-ez="nm,hide" aria-pressed="false">Hide</button></div><p class="hint ezsum" id="ezSumH"></p></div>
+      <div class="ezc3" id="ezDR"><h4 class="ezc3t">Dwarven Runes</h4>
+        <div class="seg tray" role="group" aria-label="Normal and Magic Dwarven Runes"><button type="button" data-ez="dr,show" aria-pressed="false">Show All</button><button type="button" data-ez="dr,hide" aria-pressed="false">Hide</button></div><p class="hint ezsum">Sell does not work on Dwarven Runes in the game (they give no gold), so there is no Sell here.</p></div>
+      <div class="ezc3 ezkeep" id="ezKeep"><h4 class="ezc3t">${li("shield")}Always keep</h4><button type="button" class="btn ezprot" data-ezact="protect" aria-pressed="false" id="ezProt"></button>
+        <div class="chips">${kc.map(k=>ezBtn("keep,"+k[0],k[1])).join("")}${ezBtn("ga","Rare Ashen & Gnome")}</div><p class="hint ezsum" id="ezSumK"></p></div>
+    </div></section>
+  <section class="ezs ezlive tray" aria-labelledby="ez-h4"><div class="ezh"><h3 id="ez-h4" class="ezt">Live drop preview</h3><span id="ezLiveF" class="ezpill" aria-live="polite"></span></div><div class="ezdrops" id="ezDrops"></div></section>`;
+}
+/* the preset the current settings come from: the picked one, otherwise the one they match best */
+function ezBase(s){
+  if(EZ_PRESETS[s.pre])return s.pre;
+  let best=EZ_PRE_IDS[0],bn=-1;EZ_PRE_IDS.forEach(id=>{const v=EZ_PRESETS[id].vals,n=Object.keys(v).filter(k=>v[k]===s[k]).length;if(n>bn){bn=n;best=id;}});return best;
+}
+const ezDeviates=s=>{const b=ezPreset(ezBase(s),s);return ezOwnedChanged(b,s);};
+/* the formula pill ("Endgame + 2 Highlights"), as separate pieces so each piece is translated on its own (preset name, "N Highlights", "Build", "(adjusted)") */
+function ezFormulaHTML(s,rules){
+  const n=EZ_ARCH.filter(a=>s.arch[a.k]).length,p=[`<span>${esc(EZ_PRESETS[ezBase(s)].name)}</span>`];
+  if(n)p.push(`<span>${n} Highlight${n===1?"":"s"}</span>`);if(s.bld)p.push("<span>Build</span>");
+  return p.join(" + ")+(ezDeviates(s)?" <span>(adjusted)</span>":"")+(rules!==undefined?` · <span>${rules} rule${rules===1?"":"s"}</span>`:"");
+}
+/* four sample drops, checked against the Easy Mode rules (first match wins, Uniques and the like are never hidden) */
+const EZ_VERB={0:["Hidden","c-hide"],1:["Shown","c-show"],2:["Highlighted","c-hl"],3:["Beam","c-hl"],4:["Sold","c-hide"],5:["Salvaged","c-hide"]};
+function ezSampleDrops(s){
+  const line=(base,want)=>{const av=linesForBase(base);for(const w of want){const a=av.find(x=>x.id===w);if(a)return a.id;}return av[0]?av[0].id:null;};
+  const picked=EZ_ARCH.filter(a=>s.arch[a.k]).flatMap(a=>a.ids||[]);
+  const ring="ruby_ring",bow=BASE_BY_ID.bow_8?"bow_8":BASES.find(b=>b.sub==="bow").id;
+  const rareLines=[line(ring,picked.concat(["life"])),line(ring,["fire_res","cold_res","life_regen"])].filter(Boolean);
+  return [
+    ["Normal ring, item level 70",testItem({base:ring,rar:"N",lvl:70})],
+    ["Magic bow, item level 75",testItem({base:bow,rar:"M",lvl:75,lines:[{id:line(bow,picked.concat(["attack_speed"])),tier:2}]})],
+    ["Rare ring, item level 82, T1 affixes",testItem({base:ring,rar:"R",lvl:82,lines:rareLines.map((id,i)=>({id,tier:i?2:1}))})],
+    ["Core-touched base, Normal",testItem({base:ring,rar:"N",lvl:60,core:true})]
+  ].filter(x=>x[1]);
+}
+function ezLive(g){
+  const box=$("#ezDrops");if(!box)return;
+  g=g||easyGen(EZ.s);const lf=$("#ezLiveF");if(lf)lf.innerHTML=ezFormulaHTML(EZ.s,g.rules.length);
+  box.innerHTML=ezSampleDrops(EZ.s).map(([lab,it])=>{const t=testDrop(g.rules,it),[w,c]=EZ_VERB[t.v]||EZ_VERB[1];
+    const why=t.guard?"never hidden":t.i>=0?"Rule #"+(t.i+1):"no rule, so shown";
+    return `<div class="ezdrop"><span class="ezdn">${esc(lab)}</span><b class="${c}">${w}</b><small>${esc(why)}</small></div>`;}).join("");
 }
 const ezJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function ezSync(){
   const s=EZ.s,bg=ezBadge(s,ezLinked(),!!EZ.h);
   const pk=EZ_ARCH.filter(a=>s.arch[a.k]).length,pe=$("#ezPicked"),ce=$("#ezCtl .ezclr");
-  if(pe)pe.textContent=pk?pk+" picked":"";if(ce)ce.disabled=!pk;
+  if(pe)pe.textContent=pk?pk+" picked":"";if(ce)ce.disabled=!pk&&!s.bld;
   {const tg=$("#ezTags");if(tg){const h=EZ_ARCH.filter(a=>s.arch[a.k]).map(a=>`<button type="button" class="eztag" data-eztag="${a.k}" title="Remove focus tag"><span>${esc(a.n)}</span>${li("x")}</button>`).join("");if(tg.innerHTML!==h)tg.innerHTML=h;}}
   const bl=$("#ezBld"),bx=$("#ezBzX");if(bl){bl.hidden=!s.bld;bl.innerHTML=s.bld?"<b>Build</b> "+esc(s.bld.n||"imported"):"";}if(bx)bx.hidden=!s.bld;
-  const st=$("#ezState");if(st){st.textContent=bg&&bg.custom?"Custom":"";st.classList.toggle("on",!!(bg&&bg.custom));}
-  const bb=$("#ezBuildsB");if(bb)bb.hidden=!(bg&&bg.chip);
+  {const base=ezBase(s),f=$("#ezFormula"),r=$("#ezReset"),pd=$("#ezPreDesc");if(f)f.innerHTML=ezFormulaHTML(s);
+    if(r){r.hidden=!ezDeviates(s);r.innerHTML="↺ <span>Reset to "+esc(EZ_PRESETS[base].name)+" defaults</span>";}if(pd)pd.textContent=EZ_PRESETS[base].short;}
   $$("#ezCtl button[data-ez]").forEach(b=>{
     const[k,v]=b.dataset.ez.split(",");
     if(k==="clear")return;
-    const on=k==="pre"?s.pre===v:k==="arch"?s.arch[v]:k==="keep"?s.keep[v]:(k==="hn"||k==="hm"||k==="hs"||k==="ga"||k==="hr")?s[k]:String(s[k])===v;
+    const on=k==="pre"?ezBase(s)===v:k==="nm"?(v==="sell")===!!s.hs:k==="dr"?(v==="hide")===!!s.hr:k==="arch"?s.arch[v]:k==="keep"?s.keep[v]:(k==="hn"||k==="hm"||k==="hs"||k==="ga"||k==="hr")?s[k]:String(s[k])===v;
     b.setAttribute("aria-pressed",on?"true":"false");
   });
   const keep=[s.keep.core&&"Core-touched",s.keep.runes&&"Rune bases",s.keep.tsw&&"Truesworn bases",s.ga&&"Rare Ashen & Gnome-made"].filter(Boolean);
-  $("#ezSumK").textContent=keep.length?"Always shown, above every hide.":"No special keep rules.";
+  $("#ezSumK").textContent=keep.length?"Always shown, above every hide and sell.":"Nothing is protected.";
+  {const pb=$("#ezProt"),kc=$("#ezKeep");if(pb){pb.textContent=keep.length+"/4 Protected";pb.setAttribute("aria-pressed",keep.length===4?"true":"false");}if(kc)kc.classList.toggle("on",keep.length>0);}
+  {const nm=$("#ezNM");if(nm)nm.classList.toggle("off",!s.hn&&!s.hm);}
   const hid=[s.hn&&s.hm?"Normal and Magic gear":s.hn?"Normal gear":s.hm?"Magic gear":"",s.hr?"Normal and Magic Dwarven Runes":""].filter(Boolean);
   $("#ezSumH").textContent=hid.length?(s.hs&&(s.hn||s.hm)?"Hidden, and the gear is sold: ":"Hidden: ")+ezJoin(hid)+".":"Nothing is hidden by rarity.";
 }
 function ezPreview(g){
-  g=g||easyGen(EZ.s);
+  g=g||easyGen(EZ.s);ezLive(g);
   const n=g.rules.length,over=n>MAX_RULES,linked=ezLinked(),div=!!EZ.h&&!linked,act=F.rules.length;
   const sh=deadRules(g.rules).map(d=>"Rule "+(d.i+1)+" ("+g.rules[d.i].name+") "+d.why+"."); /* flagged, never removed */
   const bg=ezBadge(EZ.s,linked,!!EZ.h);
@@ -1152,10 +1205,12 @@ function ezPreview(g){
 }
 const ezRefresh=()=>{ezSync();ezPreview();};
 function ezTouched(){
-  bumpRev();ezSave();ezCode="";ezSync();ezPreview();renderAdvExport();if(!ezLinked())snap();if(V.view==="test")renderDrops();if(window.shSync)window.shSync();
+  bumpRev();ezSave();ezCode="";ezSync();ezPreview();renderAdvExport();if(!ezLinked())snap();if(dtOpen())renderDrops();if(window.shSync)window.shSync();
   clearTimeout(ezT);ezT=setTimeout(()=>{if(ezLinked())ezApply();},250);
 }
 (function ezInit(){
+  /* a first visit (no Easy Mode state saved yet) starts from the Endgame defaults; a saved state stays as it is */
+  try{if(localStorage.getItem(EZ_KEY)===null&&!EZ.s.pre&&!EZ.h){EZ.s=ezPreset("endgame",EZ.s);}}catch(e){}
   ezBuild();
   const bx=$("#ezBox");
   $("#ezMode").addEventListener("click",e=>{const b=e.target.closest("button[data-ezm]");if(b)ezMode(b.dataset.ezm);});
@@ -1170,6 +1225,13 @@ function ezTouched(){
       else if(a==="adv")ezMode("adv");
       else if(a==="copy")ezCopy();
       else if(a==="bz")bzAsk();
+      else if(a==="reset"){EZ.s=ezPreset(ezBase(EZ.s),EZ.s);ezTouched();toast("Reset to "+EZ_PRESETS[EZ.s.pre].name+" defaults. Your highlights and build stay. "+COPY.undo);}
+      else if(a==="bzin"){const v=($("#ezBzIn").value||"").trim(),m=v.match(/buildz=([A-Za-z0-9_-]+)/)||v.match(/^([A-Za-z0-9_-]{20,})$/);
+        if(!m){toast("This is not a valid build link.",true);return;}
+        bzUnpack(m[1]).then(j=>{$("#ezBzIn").value="";bzEasy(j);}).catch(()=>toast("This is not a valid build link.",true));}
+      else if(a==="demo"){fetch("data/demo-build.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>bzEasy(j)).catch(()=>toast("The demo build could not be loaded.",true));}
+      else if(a==="clearall"){const s=EZ.s;EZ_ARCH.forEach(x=>{s.arch[x.k]=0;});s.bld=null;EZ.s=ezSane(s);ezTouched();toast("Highlights and build cleared. "+COPY.undo);}
+      else if(a==="protect"){const s=EZ.s,all=s.keep.core&&s.keep.runes&&s.keep.tsw&&s.ga,v=all?0:1,before=JSON.parse(JSON.stringify(s));s.keep.core=s.keep.runes=s.keep.tsw=v;s.ga=v;if(ezOwnedChanged(before,s)&&s.pre)s.pre="custom";EZ.s=ezSane(s);ezTouched();}
       else if(a==="bzclear"){const s=EZ.s;s.bld=null;EZ.s=ezSane(s);ezTouched();toast("Build removed from Easy Mode.");}
       return;
     }
@@ -1182,6 +1244,9 @@ function ezTouched(){
       const kind=k==="gems"?"gems":s.hn&&!s.hm?"normal":s.hm&&!s.hn?"magic":"normalmagic";
       askCaution([kind]).then(ok=>{if(ok){if(k==="hs")s.hs=1;else s.gems=2;if(s.pre)s.pre="custom";EZ.s=ezSane(s);ezTouched();}});return;}
     if(k==="pre"){if(EZ_PRESETS[v]){EZ.s=ezPreset(v,s);ezTouched();}return;}
+    if(k==="nm"){if(v==="sell"&&!s.hs){const kind=s.hn&&!s.hm?"normal":s.hm&&!s.hn?"magic":"normalmagic";askCaution([kind]).then(ok=>{if(ok){s.hs=1;if(s.pre)s.pre="custom";EZ.s=ezSane(s);ezTouched();}});return;}
+      if(v==="hide"&&s.hs){s.hs=0;if(s.pre)s.pre="custom";EZ.s=ezSane(s);ezTouched();}return;}
+    if(k==="dr"){const want=v==="hide"?1:0;if(s.hr!==want){s.hr=want;if(s.pre)s.pre="custom";EZ.s=ezSane(s);ezTouched();}return;}
     if(k==="clear")EZ_ARCH.forEach(a=>{s.arch[a.k]=0;});
     else if(k==="arch")s.arch[v]=s.arch[v]?0:1;
     else if(k==="keep")s.keep[v]=s.keep[v]?0:1;
@@ -1226,17 +1291,20 @@ async function setLang(code,quiet){
   S.cur=F.rules[0]?F.rules[0].id:null;
   for(let k=0;k<14;k++){const it=genItem();it.x=8+Math.random()*84;it.y=12+Math.random()*230;S.items.push(it);}
   tdUi=mountTestDrop($("#tdHost"),{esc,li,onShow:dcShowRule});
-  hero=mountHero($("#hero"),{li,hadFilter:!!start,go:k=>{
-    if(k==="drop"){setView("test");$("#h-dc").scrollIntoView({block:"start",behavior:"smooth"});return;}
+  /* START tab: shown first to a new visitor (no saved filter); a returning visitor lands in the Editor */
+  hero=mountStart($("#startHost"),{li,go:k=>{
     setView("edit");
-    if(k==="easy"){ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}else bzAsk();
+    if(k==="easy"){ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
+    else if(k==="adv"){ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
+    else bzAsk();
   }});
-  fullRender();setView("edit");
+  fullRender();setView(start?"edit":"start");
   try{performance.mark("of:ready");performance.measure("of:init","of:app","of:ready");performance.measure("of:boot","of:html","of:ready");}catch(e){}
   if(initWarn)toast(initWarn,true);
   setTimeout(shOpenFromHash,0);
 })();
 
+{const f=$("#dtFold");if(f)f.addEventListener("toggle",()=>{if(f.open)renderDrops();});}
 /* Guide topics are tabs; About shows its cards open */
 mountGuideTabs($("#p-info"));
 /* drag and drop reordering: the whole rule row follows the pointer and the other rows make room (mouse, pen; touch needs a short press and hold). Alt+Shift+Up/Down moves the focused rule. */

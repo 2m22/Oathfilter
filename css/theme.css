@@ -734,3 +734,81 @@ body.dragging #rows .edwrap{display:none}
 .chk-why{margin:6px 0 8px}
 .chk-acts{display:flex;flex-wrap:wrap;gap:8px}
 .chk-none{margin:16px 0;font-weight:700;color:var(--show-fg,#7fd38a)}
+
+/* ==== Obsidian & Gold depth (phase 7C): four levels, set once here ====
+   L0 deep canvas and recessed trays (segmented controls, build input, live preview), L1 sub-surfaces and modules with a top rim,
+   L2 main panels with deep elevation, L3 interactive chips and cards (gold vector icons, small hover lift). */
+:root{
+  --obsidian-950:#0b0c10;--obsidian-900:#11131a;--obsidian-800:#1b1f2a;--obsidian-700:#242a37;
+  --l0:var(--obsidian-950);--l1:var(--obsidian-900);--l2:var(--obsidian-800);--l3:var(--obsidian-700);
+  --rim:inset 0 1px 0 rgba(255,255,255,.03);
+  --tray-in:inset 0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);
+  --elev-2:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.35);
+  --lift:0 8px 20px rgba(0,0,0,.45),0 0 0 1px rgba(229,169,60,.35);
+  --bg-page:var(--l0);
+}
+body{background:var(--l0)}
+.plate,.panel>.cols>.plate{background:var(--l2);box-shadow:var(--elev-2)}
+.sub,.ezg,.fold.l1,.l1{background:var(--l1);box-shadow:var(--rim)}
+.seg,.tray{background:var(--l0);box-shadow:var(--tray-in)}
+.cb2,.quick-card,.ezc3,.ezdrop{transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+.cb2:hover,.quick-card:hover{transform:translateY(-1px);box-shadow:var(--lift)}
+.coltitle,.ezt,.ezc3t,.start-title,.fold>summary{white-space:nowrap}
+
+/* START tab: three equal quick actions */
+#p-start{max-width:var(--w-page);margin:0 auto}
+.start{padding:28px 0 8px}
+.start-head{margin:0 0 20px}
+.start-title{margin:0 0 6px;font-family:var(--font-display);font-size:clamp(1.25rem,2.4vw,1.75rem);letter-spacing:.06em;color:var(--accent-gold)}
+.start-value{margin:0;color:var(--text-muted)}
+.qgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.quick-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:180px;padding:20px;text-align:left;border:1px solid var(--bd-soft);border-radius:14px;background:var(--l3);color:var(--text-main);box-shadow:var(--rim),0 10px 26px rgba(0,0,0,.4)}
+.quick-card:hover{border-color:var(--accent-gold)}
+.quick-card b{display:block;font-family:var(--font-display);font-size:1.05rem;letter-spacing:.05em;white-space:nowrap}
+.quick-card small{display:block;margin-top:6px;font-size:.875rem;line-height:1.45;color:var(--text-muted)}
+.qtag{position:absolute;top:14px;right:14px;padding:2px 9px;border:1px solid rgba(229,169,60,.45);border-radius:999px;font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-gold);white-space:nowrap}
+.icon-badge{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;color:var(--accent-gold);
+  background:radial-gradient(120% 120% at 30% 20%,rgba(251,191,36,.28),rgba(229,169,60,.08) 55%,transparent),var(--l1);box-shadow:inset 0 0 0 1px rgba(229,169,60,.4),0 0 18px rgba(229,169,60,.18)}
+.icon-badge .li,.icon-badge svg{width:24px;height:24px;filter:drop-shadow(0 0 4px rgba(251,191,36,.45))}
+@media (max-width:820px){.qgrid{grid-template-columns:1fr}.quick-card{min-height:0}}
+
+/* Easy Mode in three steps */
+.ezstep{padding:14px 16px;border:1px solid var(--bd-soft);border-radius:var(--r-card);background:var(--l1);box-shadow:var(--rim)}
+.ezh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}
+.ezh .ezt{margin:0}
+.ezpill{padding:3px 10px;border:1px solid rgba(229,169,60,.4);border-radius:999px;font-size:.8125rem;font-weight:700;color:var(--accent-gold);background:var(--accent-gold-soft);white-space:nowrap}
+.ezreset{font-size:.8125rem;white-space:nowrap}
+.ezstrict button{min-height:44px;font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+.ezpdesc{margin:8px 0 0}
+.ezbzline{display:flex;gap:6px;align-items:center;flex:1 1 340px;max-width:520px;margin-left:auto;padding:4px;border-radius:10px}
+.ezbzline .field{height:34px;flex:1 1 auto;background:transparent;border-color:transparent}
+.ezbzline .btn{min-height:34px;padding:0 12px}
+.ezrows{display:flex;flex-direction:column;border-radius:var(--r-card);padding:4px 12px}
+.ezrows>.ezg{padding:12px 0;border:0;border-radius:0;background:none;box-shadow:none}
+.ezrows>.ezg+.ezg{border-top:1px solid var(--bd-soft)}
+.ezprio{margin-left:auto;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-gold);white-space:nowrap}
+.ez3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ezc3{padding:12px 14px;border:1px solid var(--bd-soft);border-radius:var(--r-card);background:var(--l3);box-shadow:var(--rim)}
+.ezc3t{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-main)}
+.ezc3 .chips{margin:0 0 10px}
+.ezc3.off .seg{opacity:.5}
+.ezkeep{filter:grayscale(1);opacity:.8}
+.ezkeep.on{filter:none;opacity:1;border-color:rgba(229,169,60,.55);box-shadow:var(--rim),0 0 22px rgba(229,169,60,.12)}
+.ezkeep.on .ezc3t{color:var(--accent-gold)}
+.ezprot{width:100%;margin:0 0 10px;font-weight:700}
+.ezkeep.on .ezprot{color:var(--accent-gold);border-color:rgba(229,169,60,.5)}
+.ezlive{padding:14px 16px;border-radius:var(--r-card)}
+.ezdrops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ezdrop{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--bd-soft);border-radius:10px;background:var(--l1)}
+.ezdn{font-size:.8125rem;color:var(--text-muted)}
+.ezdrop b{font-size:.95rem}.ezdrop small{color:var(--text-dim)}
+@media (max-width:900px){.ez3{grid-template-columns:1fr}.ezdrops{grid-template-columns:repeat(2,minmax(0,1fr))}.ezbzline{max-width:none;margin-left:0}}
+
+/* Drop Test as a fold in the Editor */
+.dtfold{margin-top:16px;padding:10px 14px;border:1px solid var(--bd-soft);border-radius:var(--r-card)}
+.dtfold>summary{font-family:var(--font-display);letter-spacing:.06em;color:var(--accent-gold);cursor:pointer}
+.dtfold .dtbody{margin-top:12px}
+
+/* one frame per step: the Easy Mode box itself draws none (no double outer frames) */
+.ezplate{background:none;border:0;box-shadow:none;padding:0}
+.ezplate>.hrow{padding:0 4px}

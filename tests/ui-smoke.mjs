@@ -203,14 +203,17 @@ async function run(name,mode){
   ok((await page.$$(more+" svg.li")).length>=2,"More conditions shows its icon and chevron");
 
   /* Drop Test: the SHOW* legend is shown whenever a SHOW* sample is on screen; the Sell tile says unconfirmed */
-  await page.click("[data-view=test]");await page.waitForTimeout(300);
+  ok((await page.$$("#nav [data-view=test],#nav [data-view=about]")).length===0,"the top tabs have no Drop Test or About tab");
+  eq((await page.$$eval("#nav [role=tab]",b=>b.map(x=>x.textContent.trim()))).join("|"),"Start|Editor|Import|Guide","four top tabs: Start, Editor, Import, Guide");
+  await page.click("#dtFold>summary");await page.waitForTimeout(300);
+  ok(await page.$eval("#dtFold",d=>d.open)&&await page.isVisible("#h-dc"),"the Drop Test is a fold in the Editor, with the screenshot check");
   for(let i=0;i<8;i++){await page.click("button:has-text('Drop 25')");await page.waitForTimeout(120);}
   const guarded=await page.$$eval(".vd",v=>v.some(x=>x.textContent.trim()==="SHOW*"));
   ok(!guarded||await page.isVisible("#guardNote"),"SHOW* samples are explained by a visible note");
   ok(await page.$eval("#guardNote",e=>e.hidden)===!guarded||guarded,"the SHOW* note stays hidden when no SHOW* sample exists");
   ok(!/unconfirmed/.test(await page.$eval("#stSell",e=>e.textContent)),"the Sell result tile has no unconfirmed note");
   await icons(page,"Drop Test");
-  await page.click("[data-view=edit]");await page.waitForTimeout(300);
+  await page.click("#dtFold>summary");await page.waitForTimeout(200);
 
   /* Easy Mode "Details" keeps its chevron when its text is updated */
   await page.click("#ezMode button:first-child");await page.waitForTimeout(400);
@@ -222,30 +225,41 @@ async function run(name,mode){
   await page.focus("#ezDet>summary");await page.keyboard.press("Enter");await page.waitForTimeout(150);
   ok(!(await page.$eval("#ezDet",d=>d.open)),"Enter closes Easy Mode Details");
 
-  /* Easy Mode: three steps, three strictness cards, badge transitions */
-  const pressed=()=>page.$$eval("#ezCtl .ezcard",b=>b.filter(x=>x.getAttribute("aria-pressed")==="true").map(x=>x.querySelector("b").textContent));
-  const st=()=>page.$eval("#ezState",e=>e.textContent.trim());
-  const bb=()=>page.$eval("#ezBuildsB",e=>!e.hidden);
-  ok(JSON.stringify(await page.$$eval("#ezCtl .ezcard b",b=>b.map(x=>x.textContent)))===JSON.stringify(["Leveling","Endgame","Uber Strict"]),"Easy Mode shows the three strictness cards");
-  ok((await page.$$("#ez-rl,.ezsl,.eztk")).length===0,"the Rupture Level slider and tier bar are gone");
-  ok(JSON.stringify(await page.$$eval("#ezCtl .ezg .ezgt span",s=>s.map(x=>x.textContent)))===JSON.stringify(["Playstyle","Damage","Defences","Utility"]),"Build focus has the four pill groups");
-  ok(JSON.stringify(await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim())))===JSON.stringify(["Filter strictness","Build focus","Always keep & Rare bases","Hide & Dwarven Runes"]),"Easy Mode headings: steps 1 and 2, then the two utility cards");
-  ok(JSON.stringify(await page.$$eval("#ezCtl .ezu .cb2 span",s=>s.map(x=>x.textContent)))===JSON.stringify(["Core-touched","Rune bases","Truesworn bases","Rare Ashen & Gnome-made","Normal gear","Magic gear","Sell instead of hide","Hide Normal & Magic Dwarven Runes"]),"the utility cards hold the requested switches");
-  ok((await page.$$eval("#ezSumK,#ezSumH",e=>e.map(x=>x.textContent.length>10))).every(Boolean),"each utility card has one summary line");
+  /* Easy Mode: three steps (strictness, build highlights, economy & always keep) and the live drop preview; a formula pill and a Reset link instead of a Custom badge */
+  const pressed=()=>page.$$eval("#ezCtl .ezstrict button",b=>b.filter(x=>x.getAttribute("aria-pressed")==="true").map(x=>x.textContent.trim()));
+  const fml=()=>page.$eval("#ezFormula",e=>e.textContent.trim());
+  const rst=()=>page.isVisible("#ezReset");
+  const ezp=(sel)=>page.$eval(sel,b=>b.getAttribute("aria-pressed"));
+  eq((await page.$$eval("#ezCtl .ezstrict button",b=>b.map(x=>x.textContent.trim()))).join("|"),"Leveling|Endgame|Uber Strict","step 1: three strictness buttons");
+  ok((await page.$$("#ez-rl,.ezsl,.eztk,.ezcard,#ezState,#ezBuildsB")).length===0,"no Rupture Level slider, no preset cards, no Custom badge");
+  eq((await page.$$eval("#ezCtl .ezg .ezgt span",s=>s.map(x=>x.textContent))).join("|"),"Playstyle|Damage|Defense & Util","step 2: three highlight rows");
+  eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build highlights|Economy & always keep|Live drop preview","Easy Mode headings");
+  eq((await page.$$eval("#ezCtl .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Core-touched|Rune bases|Truesworn|Rare Ashen & Gnome","step 3: the three cards and their chips");
+  ok(/Always Keep overrides Sell & Hide/.test(await page.textContent("#ezCtl .ezprio")),"step 3 names the priority");
+  ok((await page.$$eval("#ezSumK,#ezSumH",e=>e.map(x=>x.textContent.length>10))).every(Boolean),"each card has one summary line");
+  ok(await page.$$eval("#ezCtl .ezt,#ezCtl .ezc3t",h=>h.every(x=>getComputedStyle(x).whiteSpace==="nowrap")),"section and card headings stay on one line");
   await page.click('#ezCtl [data-ez="pre,endgame"]');await page.waitForTimeout(150);
-  ok(JSON.stringify(await pressed())==='["Endgame"]'&&await st()===""&&!await bb(),"Endgame: card selected, no Custom, no + builds");
+  ok(JSON.stringify(await pressed())==='["Endgame"]'&&await fml()==="Endgame"&&!await rst(),"Endgame: selected, formula Endgame, no Reset link");
   await page.click('#ezCtl [data-ez="arch,attack"]');await page.waitForTimeout(150);
-  ok(JSON.stringify(await pressed())==='["Endgame"]'&&await st()===""&&await bb(),"a build pill adds + builds and keeps Endgame");
+  ok(JSON.stringify(await pressed())==='["Endgame"]'&&await fml()==="Endgame + 1 Highlight"&&!await rst(),"a highlight shows in the formula and keeps Endgame");
   await page.click('#ezCtl [data-ez="hn"]');await page.waitForTimeout(150);
-  ok((await pressed()).length===0&&await st()==="Custom","changing a preset-owned switch turns the state to Custom");
-  ok(await bb()===false,"Custom does not show + builds");
+  ok(JSON.stringify(await pressed())==='["Endgame"]'&&/\(adjusted\)/.test(await fml())&&await rst()&&/Reset to Endgame defaults/.test(await page.textContent("#ezReset")),"changing a preset setting shows (adjusted) and the Reset link");
+  await page.click("#ezReset");await page.waitForTimeout(150);
+  ok(!await rst()&&await fml()==="Endgame + 1 Highlight"&&await ezp('#ezCtl [data-ez="hn"]')==="true","Reset brings back the Endgame settings and keeps the highlight");
   await page.click('#ezCtl [data-ez="pre,uber"]');await page.waitForTimeout(150);
-  ok(JSON.stringify(await pressed())==='["Uber Strict"]'&&await st()==="","choosing a card again clears Custom");
-  ok(await page.$eval('#ezCtl [data-ez="hr"]',b=>b.getAttribute("aria-pressed"))==="true","Uber Strict turns Hide Dwarven Runes on");
+  ok(JSON.stringify(await pressed())==='["Uber Strict"]'&&await ezp('#ezCtl [data-ez="dr,hide"]')==="true","Uber Strict hides Dwarven Runes");
+  ok((await page.$$('#ezCtl [data-ez^="dr,"]')).length===2&&!(await page.$('#ezCtl [data-ez="dr,sell"]')),"Dwarven Runes: Show All and Hide only (Sell does not work on them in the game)");
   await page.click('#ezCtl [data-ez="pre,leveling"]');await page.waitForTimeout(150);
-  ok(await page.$eval('#ezCtl [data-ez="hn"]',b=>b.getAttribute("aria-pressed"))==="false"&&await page.$eval('#ezCtl [data-ez="hm"]',b=>b.getAttribute("aria-pressed"))==="false","Leveling hides no Normal or Magic gear");
-  if(await page.isEnabled('#ezCtl [data-ez="clear,all"]'))await page.click('#ezCtl [data-ez="clear,all"]');await page.waitForTimeout(150);
-  ok(!await bb()&&JSON.stringify(await pressed())==='["Leveling"]',"Clear all removes + builds and keeps the strictness");
+  ok(await ezp('#ezCtl [data-ez="hn"]')==="false"&&await ezp('#ezCtl [data-ez="hm"]')==="false","Leveling hides no Normal or Magic gear");
+  await page.click('#ezCtl [data-ezact="clearall"]');await page.waitForTimeout(150);
+  ok(await fml()==="Leveling"&&JSON.stringify(await pressed())==='["Leveling"]',"Clear removes the highlights and keeps the strictness");
+  ok(/4\/4 Protected/.test(await page.textContent("#ezProt"))&&await page.$eval("#ezKeep",e=>e.classList.contains("on")),"Always keep: 4/4 Protected, the card is gold");
+  await page.click("#ezProt");await page.waitForTimeout(150);
+  ok(/0\/4 Protected/.test(await page.textContent("#ezProt"))&&!(await page.$eval("#ezKeep",e=>e.classList.contains("on"))),"0/4 Protected: the card turns grey");
+  await page.click("#ezProt");await page.waitForTimeout(150);ok(/4\/4 Protected/.test(await page.textContent("#ezProt")),"the toggle protects all four again");
+  eq((await page.$$("#ezDrops .ezdrop")).length,4,"live drop preview: four sample drops");
+  ok((await page.$$eval("#ezDrops .ezdrop b",b=>b.map(x=>x.textContent))).every(t=>/^(Hidden|Shown|Highlighted|Beam|Sold|Salvaged)$/.test(t)),"each sample drop shows what the rules do with it");
+  ok(/rules?$/.test(await page.textContent("#ezLiveF")),"the live formula names the rule count");
   ok(/\d+ \/ 200/.test(await page.$eval("#cap",e=>e.textContent)),"the header shows the one rule counter, X / 200");
   ok(/\d+ \/ 200 rules/.test(await page.$eval("#ezOut",e=>e.textContent)),"the Easy Mode status bar shows the rule count");
   ok(!/\d+ \/ 200/.test(await page.$eval("#ezDetS",e=>e.textContent)),"the collapsed details do not repeat it");
@@ -276,15 +290,16 @@ async function run(name,mode){
   { const txt=()=>page.evaluate(()=>document.body.textContent);
     await page.selectOption("#langSel","de");await page.waitForTimeout(700);
     let d=await txt();
-    ok(/Filterstrenge/.test(d)&&/Build-Fokus/.test(d)&&/Anleitung/.test(d)&&/Drop-Test/.test(d)&&/Immer behalten/.test(d),"German replaces the header, tabs and Easy Mode headings");
-    ok(await page.$eval('#ezCtl [data-ez="pre,endgame"]',b=>/Blendet minderwertige/.test(b.textContent)),"the strictness card text is translated");
+    ok(/Anleitung/.test(d)&&/Drop-Test/.test(d),"German replaces the tabs and the Drop Test fold title");
+    await page.click('#ezCtl [data-ez="pre,endgame"]');await page.waitForTimeout(300);
+    ok(/Blendet minderwertige/.test(await page.textContent("#ezPreDesc")),"the strictness text is translated");
     await page.click('#ezCtl [data-ez="arch,cold"]');await page.waitForTimeout(300);
     d=await txt();
-    ok(/\+ Builds/.test(d)&&/gewählt/.test(d),"text rendered after the switch (+ builds, picked) is translated");
-    await page.click('#ezCtl [data-ez="clear,all"]');await page.waitForTimeout(200);
+    ok(/gewählt/.test(d),"text rendered after the switch (picked) is translated");
+    await page.click('#ezCtl [data-ezact="clearall"]');await page.waitForTimeout(200);
     await page.selectOption("#langSel","en");await page.waitForTimeout(700);
     d=await txt();
-    ok(/Filter strictness/.test(d)&&/Build focus/.test(d)&&!/Filterstrenge|Build-Fokus/.test(d),"switching back restores English");
+    ok(/Strictness/.test(d)&&/Build highlights/.test(d)&&/Guide/.test(d)&&!/Anleitung/.test(d),"switching back restores English");
     ok(await page.$eval("#langSel",e=>e.value)==="en","the selector shows English again");
   }
 
@@ -321,12 +336,12 @@ async function run(name,mode){
 
   /* Build focus: calm by default, nothing lost */
   { await page.click("[data-view=edit]");await page.click('#ezMode [data-ezm="easy"]');await page.waitForTimeout(300);
-    if(await page.isEnabled('#ezCtl [data-ez="clear,all"]'))await page.click('#ezCtl [data-ez="clear,all"]');await page.waitForTimeout(150);
+    if(await page.isEnabled('#ezCtl [data-ezact="clearall"]'))await page.click('#ezCtl [data-ezact="clearall"]');await page.waitForTimeout(150);
     const vis=()=>page.$$eval('#ezCtl .ezg [data-ez^="arch,"]',b=>b.filter(x=>x.offsetParent!==null).length);
     const all=await page.$$eval('#ezCtl .ezg [data-ez^="arch,"]',b=>b.length);
     eq(all,30,"all focus chips are still there");eq(await vis(),19,"only the core chips show at first");
     eq((await page.$$("#ezCtl .ezmb")).length,3,"three groups have More");
-    const mb='#ezCtl .ezg:nth-child(4) .ezmb';
+    const mb='#ezCtl .ezg:nth-child(3) .ezmb';
     await page.click(mb);ok(await page.isVisible('#ezCtl [data-ez="arch,orbit"]')&&await page.$eval(mb,b=>b.getAttribute("aria-expanded")==="true"&&/Less/.test(b.textContent)),"More shows the rest");
     await page.click('#ezCtl [data-ez="arch,orbit"]');await page.waitForTimeout(150);await page.click(mb);
     ok(await page.isVisible('#ezCtl [data-ez="arch,orbit"]')&&!(await page.isVisible('#ezCtl [data-ez="arch,chain"]')),"a picked chip stays visible after Less");
@@ -397,14 +412,17 @@ async function runBuildz(){
   ok(/not a valid build link/.test(await page.textContent("#bzErr")),"a wrong paste shows an error in the dialog");
   await page.click("#shrNo");await page.waitForTimeout(150);
   await page.click("[data-ezm=easy]");await page.waitForTimeout(400);
-  ok(await page.isVisible("#ezBz"),"Easy Mode has an Import build button in Build focus");
-  await page.click("#ezBz");await page.fill("#bzIn",tok(bd));await page.click("#bzGo");await page.waitForTimeout(500);
+  ok(await page.isVisible("#ezBzIn")&&await page.isVisible('#ezCtl [data-ezact="bzin"]')&&await page.isVisible('#ezCtl [data-ezact="demo"]'),"Easy Mode: the build field with Import, Demo and Clear sits in Build highlights");
+  await page.fill("#ezBzIn",tok(bd));await page.click('#ezCtl [data-ezact="bzin"]');await page.waitForTimeout(500);
   ok(/Use this build in Easy Mode\?/.test(await page.evaluate(()=>document.body.innerText)),"Easy Mode: the build opens the Easy Mode build dialog");
   await page.click("#bzApply");await page.waitForTimeout(500);
-  ok(await page.isVisible("#ezBld")&&/Build/.test(await page.textContent("#ezBld"))&&await page.isVisible("#ezBzX"),"Easy Mode: Apply loads the build (shown in Build focus, with Remove build)");
+  ok(await page.isVisible("#ezBld")&&/Build/.test(await page.textContent("#ezBld"))&&/\+ Build/.test(await page.textContent("#ezFormula")),"Easy Mode: Apply loads the build (named in Build highlights and in the formula)");
   ok(/Build /.test(await page.textContent("#ezOut2")),"Easy Mode: the preview lists the build's rules");
-  await page.click("#ezBzX");await page.waitForTimeout(400);
-  ok(!(await page.isVisible("#ezBld"))&&!/Build (Rings|Helms|Body|Amulets|Belts|Weapons|Gloves|Boots|uniques)/.test(await page.textContent("#ezOut2")),"Easy Mode: Remove build takes the build rules out");
+  await page.click('#ezCtl [data-ezact="clearall"]');await page.waitForTimeout(400);
+  ok(!(await page.isVisible("#ezBld"))&&!/Build (Rings|Helms|Body|Amulets|Belts|Weapons|Gloves|Boots|uniques)/.test(await page.textContent("#ezOut2")),"Easy Mode: Clear takes the build rules out");
+  await page.click('#ezCtl [data-ezact="demo"]');await page.waitForTimeout(600);
+  ok(/Use this build in Easy Mode\?/.test(await page.evaluate(()=>document.body.innerText)),"Easy Mode: Demo loads the example build");
+  await page.click("#shrNo");await page.waitForTimeout(200);
   await page.click("[data-ezm=adv]");await page.waitForTimeout(300);
   await page.goto(BASE+"#buildz=AAAA");await page.waitForTimeout(700);
   ok(/cannot be opened/.test(await page.evaluate(()=>document.body.innerText)),"a broken build link shows the error dialog");
@@ -449,24 +467,24 @@ async function runHero(){ passBox().name="hero";
     ok(t["of:modules"]!==null&&t["of:init"]!==null&&t["of:boot"]!==null&&t["of:boot"]>=t["of:init"],"start-up is measured (of:modules / of:init / of:boot)");
     console.log("  timing (local, CDN files from disk): modules "+t["of:modules"]+" ms, init "+t["of:init"]+" ms, boot "+t["of:boot"]+" ms");
   }
-  const open=()=>page.$eval("#hero",e=>e.dataset.state==="open");
-  ok(await open()&&await page.isVisible("#hero .hcards"),"first visit: the hero is open");
-  ok((await box(page,"#hero")).b<=(await box(page,"#nav")).t+1,"the hero sits above the tabs");
-  ok((await box(page,"#hero")).h<260,"the open hero stays compact ("+Math.round((await box(page,"#hero")).h)+"px)");
-  eq((await page.$$("#hero .hcards [data-hero]")).length,3,"three entries");
-  ok(/200 rules/.test(await page.textContent("#hero"))&&/share link/.test(await page.textContent("#hero")),"value line names the limit and the one thing that leaves the browser");
-  await page.click("#heroHide");ok(!(await open())&&(await box(page,"#hero")).h<60,"Hide intro shrinks it to a slim bar");
-  await page.reload();await page.waitForTimeout(900);ok(!(await open()),"it stays collapsed after a reload");
-  await page.click("#heroShow");ok(await open(),"Show intro opens it again");
-  await page.click('#hero .hcards [data-hero="easy"]');await page.waitForTimeout(300);
-  ok(await page.isVisible("#ezBox")&&!(await open()),"Quick Filter switches to Easy Mode and collapses");
-  await page.click('#hero .hmini [data-hero="drop"]');await page.waitForTimeout(300);
-  ok(await page.isVisible("#p-test")&&await page.isVisible("#h-dc"),"Drop Test entry opens the Drop Test");
-  await page.click('#hero .hmini [data-hero="build"]');await page.waitForTimeout(300);
+  /* START tab: first visit lands here; three equal quick actions; a returning visitor lands in the Editor */
+  ok(await page.isVisible("#p-start")&&await page.$eval("#t-start",b=>b.getAttribute("aria-selected"))==="true","first visit: the Start tab is open");
+  eq((await page.$$eval("#p-start .quick-card b",b=>b.map(x=>x.textContent))).join("|"),"Quick Filter (Easy Mode)|Advanced Rule Editor|Import Build Link","three quick actions");
+  eq((await page.$$eval("#p-start .qtag",b=>b.map(x=>x.textContent))).join("|"),"Recommended|200 Rules|Auto-Setup","their badges, the rule limit from config.js");
+  eq((await page.$$("#p-start .quick-card .icon-badge svg,#p-start .quick-card .icon-badge i")).length,3,"each card has its gold icon badge");
+  {const w=await page.$$eval("#p-start .quick-card",c=>c.map(x=>Math.round(x.getBoundingClientRect().width)));ok(Math.max(...w)-Math.min(...w)<=2,"the three cards are the same width ("+w.join("/")+")");}
+  ok(/200 rules/.test(await page.textContent("#p-start"))&&/share link/.test(await page.textContent("#p-start")),"value line names the limit and the one thing that leaves the browser");
+  ok(!/Drop Test/i.test(await page.textContent("#p-start")),"no Drop Test on the Start page");
+  await page.click('#p-start [data-start="easy"]');await page.waitForTimeout(300);
+  ok(await page.isVisible("#ezBox")&&await page.isVisible("#p-edit"),"Quick Filter opens the Editor in Easy Mode");
+  await page.click("#t-start");await page.waitForTimeout(200);await page.click('#p-start [data-start="adv"]');await page.waitForTimeout(300);
+  ok(await page.isVisible("#edCols")&&!(await page.isVisible("#ezBox")),"Advanced Rule Editor opens the Editor in Advanced Mode");
+  await page.click("#t-start");await page.waitForTimeout(200);await page.click('#p-start [data-start="build"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#p-edit")&&await page.isVisible("#bzIn"),"Import Build Link opens the build dialog");
-  await page.keyboard.press("Escape");
-  await page.evaluate(()=>localStorage.removeItem("oathfilter-hero"));await page.reload();await page.waitForTimeout(900);
-  ok(!(await open()),"a returning visitor with a saved filter gets the slim bar");
+  await page.keyboard.press("Escape");await page.waitForTimeout(150);
+  await page.click("#newRule").catch(()=>{});await page.waitForTimeout(200);
+  await page.reload();await page.waitForTimeout(900);
+  ok(await page.isVisible("#p-edit")&&!(await page.isVisible("#p-start")),"a returning visitor with a saved filter lands in the Editor");
   /* Import tab: a code over 200 rules is named right away, a normal one is not */
   { await page.click("[data-view=io]");const code=n=>"BOFILTER:1,-1"+"|1,0,4,0,0,2,0,0,0,255".repeat(n);
     await page.fill("#codeIn",code(201));await page.waitForTimeout(450);
@@ -498,7 +516,7 @@ async function runHero(){ passBox().name="hero";
     await page.click("#shrNo");await page.waitForTimeout(200);await page.evaluate(()=>history.replaceState(null,"",location.pathname));
   }
   await page.selectOption("#langSel","de");await page.waitForTimeout(700);
-  eq((await page.textContent("#heroShow")).trim(),"Einführung anzeigen","the hero is translated");
+  ok((await page.textContent("#t-start")).trim().length>0,"the Start tab label is there after the language switch");
   ok(/201/.test(await page.textContent("#impLim"))&&!/This code has/.test(await page.textContent("#impLim")),"the Import tab note is translated: "+(await page.textContent("#impLim")).slice(0,60));
   ok(errors.length===0,"no script errors: "+errors.join(" | "));
   await browser.close();
@@ -640,7 +658,7 @@ const PASSES=[["lucide",()=>run("lucide","on")],["no lucide (built-in icons)",()
 const JOBS=Math.max(1,+process.env.OF_SMOKE_JOBS||4);
 try{
   const queue=PASSES.slice(),t0=Date.now();
-  await Promise.all(Array.from({length:Math.min(JOBS,queue.length)},async()=>{while(queue.length){const [name,fn]=queue.shift();await PASS.run({name},async()=>{try{await fn();}catch(e){ok(false,"pass crashed: "+String(e&&e.message||e).slice(0,200));}});}}));
+  await Promise.all(Array.from({length:Math.min(JOBS,queue.length)},async()=>{while(queue.length){const [name,fn]=queue.shift();await PASS.run({name},async()=>{try{await fn();}catch(e){ok(false,"pass crashed: "+String(e&&e.message||e).replace(/\s+/g," ").slice(0,320));}});}}));
   console.log("  time: "+((Date.now()-t0)/1000).toFixed(1)+" s with "+JOBS+" passes at a time");
 
 }finally{await Promise.all([...BROWSERS].map(b=>b.close().catch(()=>{})));server.close();}

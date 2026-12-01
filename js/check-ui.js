@@ -4,6 +4,7 @@ import {ruleIssues,applyRuleFix} from "./ergo.js";
 import {MAX_RULES} from "./config.js";
 
 const FOCUSABLE="button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])";
+const INTRO=n=>"Checked from the rules alone, top to bottom: rules that never decide because a rule above catches their items, the same conditions with opposite results, rules that cannot match, duplicates and the "+n+"-rule limit. When the page cannot prove an overlap, it says nothing.";
 const KIND={shadow:"Shadowed",contradiction:"Contradiction",dead:"Never matches",duplicate:"Duplicate",budget:"Rule budget"};
 const TPL=`
 <div v-if="open" class="mdm-back" data-chkui @mousedown.self="close">
@@ -14,7 +15,7 @@ const TPL=`
    <button type="button" class="btn mdm-x" @click="close" aria-label="Close rule check (Escape)"><span v-html="icon('x')"></span><span>Close</span></button>
   </header>
   <p v-if="easy" class="callout mdm-note">Easy Mode builds its own rules. The check looks at your Advanced rules ({{ count }}).</p>
-  <p class="hint chk-intro">Checked from the rules alone, top to bottom: rules that never decide because a rule above catches their items, the same conditions with opposite results, rules that cannot match, duplicates and the {{ max }}-rule limit. When the page cannot prove an overlap, it says nothing.</p>
+  <p class="hint chk-intro">{{ intro }}</p>
   <ol class="chk-list" v-if="issues.length">
    <li v-for="(x,k) in issues" :key="k" class="chk-card" :class="x.sev">
     <div class="chk-top"><span class="chk-kind">{{ kindOf(x) }}</span>
@@ -56,7 +57,7 @@ export function mountCheckUi(Vue,ctx,el){
         const first=f[0],last=f[f.length-1],a=document.activeElement;
         if(e.shiftKey&&(a===first||a===dlg.value)){e.preventDefault();last.focus();}else if(!e.shiftKey&&a===last){e.preventDefault();first.focus();}}};
     vm={open:doOpen,close,refresh:()=>{tick.value++;},isOpen:()=>open.value,issues:()=>issues.value};
-    return{open,dlg,issues,errors,warns,status,easy,count,max:MAX_RULES,kindOf,desc,fixLabel,jump,fix,close,onKey,icon:n=>ctx.icon(n)};
+    return{open,dlg,issues,errors,warns,status,easy,count,max:MAX_RULES,intro:INTRO(MAX_RULES),kindOf,desc,fixLabel,jump,fix,close,onKey,icon:n=>ctx.icon(n)};
   }});
   app.mount(el);
   return vm;

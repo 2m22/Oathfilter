@@ -140,7 +140,6 @@ export function testDrop(rules,it){
 const HIDE_ACT=new Set([0,4,5]);
 const actClass=a=>HIDE_ACT.has(a)?"hide":"show";
 const sameRule=(x,y)=>x.type===y.type&&x.rarity===y.rarity&&x.level===y.level&&x.line===y.line&&x.quality===y.quality&&x.count===y.count&&JSON.stringify(x.m||[])===JSON.stringify(y.m||[]);
-const ACT_WORD={0:"hides",1:"shows",2:"highlights",3:"highlights (beam)",4:"sells",5:"salvages"};
 export function ruleIssues(rules,{maxRules=200}={}){
   const out=[],on=rules.map(r=>!!r.on);
   rules.forEach((r,i)=>{
@@ -158,9 +157,9 @@ export function ruleIssues(rules,{maxRules=200}={}){
       if(!on[j]||!covers(rules[j],r))continue;
       const A=rules[j],same=sameRule(A,r),opp=actClass(A.action)!==actClass(r.action);
       if(same&&A.action===r.action&&A.colour===r.colour&&A.sound===r.sound)out.push({kind:"duplicate",sev:"warn",a:i,b:j,why:"Same conditions and the same result as rule #"+(j+1)+": it adds nothing.",fix:"remove"});
-      else if(same&&opp)out.push({kind:"contradiction",sev:"error",a:i,b:j,why:"Same conditions as rule #"+(j+1)+", but the opposite result: rule #"+(j+1)+" "+ACT_WORD[A.action]+" these items, this one "+ACT_WORD[r.action]+" them. The higher rule wins.",fix:"move"});
-      else if(opp)out.push({kind:"shadow",sev:"error",a:i,b:j,why:"Rule #"+(j+1)+" above catches every item this rule would and "+ACT_WORD[A.action]+" it first, so this rule never decides. Move it above rule #"+(j+1)+" if it should win.",fix:"move"});
-      else out.push({kind:"shadow",sev:"warn",a:i,b:j,why:"Rule #"+(j+1)+" above already catches every item this rule would, with a similar result ("+ACT_WORD[A.action]+"). This rule never decides.",fix:"remove"});
+      else if(same&&opp)out.push({kind:"contradiction",sev:"error",a:i,b:j,why:"Same conditions as rule #"+(j+1)+", but the opposite result (show against hide or sell). The higher rule wins.",fix:"move"});
+      else if(opp)out.push({kind:"shadow",sev:"error",a:i,b:j,why:"Rule #"+(j+1)+" above catches every item this rule would and decides it first with the opposite result, so this rule never decides. Move it above rule #"+(j+1)+" if it should win.",fix:"move"});
+      else out.push({kind:"shadow",sev:"warn",a:i,b:j,why:"Rule #"+(j+1)+" above already catches every item this rule would, with a similar result. This rule never decides.",fix:"remove"});
       break;
     }
   });

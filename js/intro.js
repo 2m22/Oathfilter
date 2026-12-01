@@ -5,34 +5,28 @@ export const heroState=(flag,hadFilter)=>flag==="min"||flag==="open"?flag:hadFil
 /* Build focus chips that sit behind "More" (a picked one stays visible) */
 export const EZ_MORE=EZ_DATA.more.slice(); /* from more in data/easy-mode.json */
 
+/* START tab: three equal quick actions [key, icon, title, text, badge] */
 const ENTRIES=[
-  ["easy","sliders-horizontal","Quick Filter (Easy Mode)","A few clicks build a whole filter."],
-  ["build","download","Import Build Link","Rules for the gear of your build."],
-  ["drop","image","Drop Test / Screenshot Check","See which rule catches an item."]
+  ["easy","sliders-horizontal","Quick Filter (Easy Mode)","Pick a strictness and a few highlights; the page writes the whole filter.","Recommended"],
+  ["adv","layers","Advanced Rule Editor","Every rule by hand, in the game's order, with modules and the rule check.","{maxRules} Rules"],
+  ["build","download","Import Build Link","Paste a build from the simulator; its gear becomes highlight rules.","Auto-Setup"]
 ];
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
 import EZ_DATA from "../data/easy-mode.json" with {type:"json"};
 const TITLE="Broken Oath Loot Filter Builder";
 /* the value line, with the rule limit from config.js */
 export const heroValue=()=>fill(LIMIT_TEXTS.hero,LIMITS);
-export const HERO_KEYS=[TITLE,LIMIT_TEXTS.hero,...ENTRIES.flatMap(e=>[e[2],e[3]]),"Hide intro","Show intro","More ({n})","Less","Skill mechanics","Remove focus tag"];
+export const HERO_KEYS=[TITLE,LIMIT_TEXTS.hero,...ENTRIES.flatMap(e=>[e[2],e[3],e[4]]),"More ({n})","Less","Skill mechanics","Remove focus tag"];
 
-export function mountHero(host,{li,hadFilter,go}){
-  let flag=null;try{flag=localStorage.getItem(HERO_KEY);}catch(e){}
-  host.innerHTML=`<div class="hfull"><div class="htext"><h2>${TITLE}</h2><p>${heroValue()}</p></div>
-    <button type="button" class="linkbtn hx" id="heroHide">Hide intro</button>
-    <div class="hcards">${ENTRIES.map(([k,ic,t,d])=>`<button type="button" class="hcard" data-hero="${k}">${li(ic)}<span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div></div>
-    <div class="hmini"><b>${TITLE}</b>${ENTRIES.map(([k,ic,t])=>`<button type="button" class="hlink" data-hero="${k}">${li(ic)}<span>${t}</span></button>`).join("")}<button type="button" class="linkbtn hx" id="heroShow">Show intro</button></div>`;
-  const set=(state,keep)=>{host.dataset.state=state;if(keep){try{localStorage.setItem(HERO_KEY,state);}catch(e){}}};
-  set(heroState(flag,hadFilter),false);
-  host.addEventListener("click",e=>{
-    const b=e.target.closest("button");if(!b)return;
-    if(b.id==="heroHide"){set("min",true);host.querySelector("#heroShow").focus();}
-    else if(b.id==="heroShow"){set("open",true);host.querySelector("#heroHide").focus();}
-    else if(b.dataset.hero){set("min",true);go(b.dataset.hero);}
-  });
-  return{collapse(){if(host.dataset.state==="open")set("min",true);}};
+/* START tab: title, the value line and the three quick-action tiles. go(key) does the action (easy / adv / build). */
+export function mountStart(host,{li,go}){
+  host.innerHTML=`<section class="start" aria-labelledby="h-start"><div class="start-head"><h2 id="h-start" class="start-title">${TITLE}</h2><p class="start-value">${heroValue()}</p></div>
+    <div class="qgrid">${ENTRIES.map(([k,ic,t,d,b])=>`<button type="button" class="quick-card" data-start="${k}"><span class="icon-badge">${li(ic)}</span><span class="qtxt"><b>${t}</b><small>${d}</small></span><span class="qtag">${fill(b,LIMITS)}</span></button>`).join("")}</div></section>`;
+  host.addEventListener("click",e=>{const b=e.target.closest("button[data-start]");if(b)go(b.dataset.start);});
+  return{collapse(){}};
 }
+/* kept for old imports: the landing hero is now the START tab */
+export const mountHero=mountStart;
 
 /* Guide topics: a tab list; Left / Right (Home / End) move between the topics */
 export function mountGuideTabs(root){
