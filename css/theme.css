@@ -926,3 +926,8 @@ body.qs-open{overflow:hidden}
 .ezidols .chips{max-height:none;overflow:visible;padding:2px 2px 6px}
 .ezidols .ezuber{margin:12px 0 0;padding:10px 12px;border:1px solid rgba(234,179,8,.3);border-radius:10px;background:rgba(234,179,8,.08)}
 .ezpm{grid-template-columns:1fr}
+/* Details: T0 lines — rounded like the other cards */
+#ezBox .ezpickmore{border-radius:14px;overflow:hidden;padding:4px 16px}
+#ezBox .ezpickmore>summary{border-radius:10px;padding:10px 2px}
+#ezBox .ezpickmore:focus-within,#ezBox .ezpickmore>summary:focus-visible{border-radius:14px}
+#ezBox .ezpickmore>summary:focus-visible{outline-offset:-2px}
