@@ -21,6 +21,9 @@ All notable changes for players. Newest first.
 ### Fixed
 - Easy Mode Uber Strict no longer adds the Max resistances rule when you picked only other gear groups (for example just Armour); it stays when your picks include resistances.
 
+### Removed
+- Accent colour swatches in the Setup Wizard (they only changed some UI colours, not the beams or the filter). They may return later as a full theme option.
+
 ## 2026-12-02
 
 ### Added
