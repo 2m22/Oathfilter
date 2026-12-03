@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-03
+
+### Changed
+- Game data version shown as patch 100 (Drop Test text and About). Checked against the public API at patch 101: no changes to item bases, affixes, Riven lines or drop weights.
+
 ## 2026-12-02
 
 ### Added
