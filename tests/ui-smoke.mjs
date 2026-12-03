@@ -460,10 +460,10 @@ async function runWizard(){
     o.step=q("#ezBox").dataset.step;o.card=!!q("#ezIA")&&q("#ezIA").getBoundingClientRect().width>0;o.auto=on("ia,auto");o.rare=[...document.querySelectorAll('#ezIA [data-ez^="ia,idol_grand"]')].filter(b=>b.getAttribute("aria-pressed")==="true").length;
     const other=q('#ezIA [data-ez^="ia,idol_grand_life_inc"]');other.click();o.autoOff=!on("ia,auto");o.picked=on("ia,idol_grand_life_inc");
     q('[data-ez="ia,none"]').click();o.none=on("ia,none")&&!on("ia,idol_grand_life_inc");q('[data-ez="ia,auto"]').click();o.back=on("ia,auto");
-    const sw=q('#wizBar [data-acc="jade"]');sw.click();o.acc=getComputedStyle(q("#ezBox")).getPropertyValue("--oath-gold").trim();return o;});
+    o.acc=!!q("#wizBar [data-acc]");return o;});
   ok(ia.card&&ia.auto&&ia.rare>=8,"Idols card: Idol lines are listed and the rarest are preselected ("+JSON.stringify(ia)+")");
   ok(ia.autoOff&&ia.picked&&ia.none&&ia.back,"Idols card: a manual pick leaves auto, None clears, Automatic restores");
-  ok(ia.acc==="#34d399","accent swatch sets the UI accent colour ("+ia.acc+")");
+  ok(ia.acc===false,"no accent swatches in the wizard bar");
   await page.evaluate(()=>{const q=s=>document.querySelector(s);q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="done"]').click();});
   await page.waitForTimeout(300);
   if(await page.isVisible('[data-ezact="replace"]')){await page.click('[data-ezact="replace"]');await page.waitForTimeout(300);ok(await page.isVisible("#wizDone"),"after confirming 'Replace your rules?' the wizard still ends in the done card");}

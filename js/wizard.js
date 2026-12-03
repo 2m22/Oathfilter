@@ -1,19 +1,15 @@
 /* Onboarding wizard: the Easy Mode cockpit shown one step at a time (Strictness, Idols & Build, Economy & Keep).
    It adds no controls of its own: the steps are the real cockpit sections, so every choice goes through the same state and generator.
    app.js passes small hooks (state, finish); this file only handles the stepper, the navigation and the wizard classes. */
-const ACC=[["gold","#eab308"],["ember","#f97316"],["jade","#34d399"],["frost","#38bdf8"],["blood","#f43f5e"]],ACC_KEY="oathfilter-accent"; /* accent swatches: a UI colour only, kept apart from the Easy Mode state and the filter */
 const STEPS=["Strictness","Build","Idols","Misc"],NEXT=["Next: Build →","Next: Idols →","Next: Misc →"],LAST=STEPS.length;
 function wizMount(h){
   const box=document.getElementById("ezBox"),ctl=document.getElementById("ezCtl");
   if(!box||!ctl||box.querySelector("#wizBar"))return null;
   const bar=document.createElement("div");bar.id="wizBar";bar.className="wizbar l1-surface";bar.hidden=true;
-  bar.innerHTML=`<ol class="wizsteps" aria-label="Onboarding">${STEPS.map((t,i)=>`<li><button type="button" class="wizstep" data-wiz="go,${i+1}"><span class="wizn">${i+1}</span><span>${t}</span></button></li>`).join("")}</ol><span class="wizpills"><span class="ezpill" id="wizPre"></span><span class="ezpill wizrules" aria-live="polite"><b id="wizRules"></b> <span>rules</span></span></span><span class="wizsw" role="group" aria-label="Accent colour">${ACC.map(([n,c])=>`<button type="button" data-acc="${n}" style="--sw:${c}" aria-pressed="false" aria-label="${n}" title="${n}"></button>`).join("")}</span>`;
+  bar.innerHTML=`<ol class="wizsteps" aria-label="Onboarding">${STEPS.map((t,i)=>`<li><button type="button" class="wizstep" data-wiz="go,${i+1}"><span class="wizn">${i+1}</span><span>${t}</span></button></li>`).join("")}</ol><span class="wizpills"><span class="ezpill" id="wizPre"></span><span class="ezpill wizrules" aria-live="polite"><b id="wizRules"></b> <span>rules</span></span></span>`;
   const nav=document.createElement("div");nav.id="wizNav";nav.className="wiznav";nav.hidden=true;
   nav.innerHTML=`<button type="button" class="btn" data-wiz="back">← Back</button><button type="button" class="btn gold" data-wiz="next"><span></span></button><button type="button" class="btn gold" data-wiz="done">Generate &amp; Copy Filter</button><button type="button" class="btn" data-wiz="open">Skip copying, open Easy Mode</button><button type="button" class="linkbtn" data-wiz="skip">Skip the wizard</button>`;
   ctl.before(bar);
-  const setAcc=n=>{const x=ACC.find(a=>a[0]===n)||ACC[0];box.style.setProperty("--oath-gold",x[1]);box.style.setProperty("--oath-amber",x[1]);bar.querySelectorAll("[data-acc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.acc===x[0]?"true":"false"));return x[0];};
-  {let v="gold";try{v=localStorage.getItem(ACC_KEY)||"gold";}catch(e){}setAcc(v);}
-  bar.addEventListener("click",e=>{const b=e.target.closest("[data-acc]");if(!b)return;const n=setAcc(b.dataset.acc);try{localStorage.setItem(ACC_KEY,n);}catch(e){}e.stopPropagation();});
   const live=ctl.querySelector(".ezlive");if(live)ctl.insertBefore(nav,live);else ctl.after(nav);
   const card=document.createElement("section");card.id="wizDone";card.className="wizdonecard l2-panel";card.hidden=true;
   card.innerHTML=`<span class="wizdoneic" aria-hidden="true">✓</span><h3 class="wizdonet">All set, your filter is ready</h3><p class="wizdonep">Have fun with the filter. The filter code is copied: please go in-game and click Paste Filter.</p><p class="wizdoneu">Ctrl+Z brings your previous rules back.</p>

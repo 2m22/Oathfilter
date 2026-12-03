@@ -946,8 +946,4 @@ body.qs-open{overflow:hidden}
 .ezidols .ezidmore>summary{cursor:pointer;font-weight:600;padding:10px 0;border-radius:10px}
 .ezidols .ezidmore .chips{max-height:240px;overflow:auto;scrollbar-width:thin;scrollbar-color:#343b4c #11131a;padding:2px 6px 8px 2px}
 /* accent swatches of the wizard (UI only: nothing of it reaches the filter) */
-.wizsw{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
-.wizsw button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;background:var(--sw);cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
-.wizsw button[aria-pressed="true"]{border-color:#fff}
-.wizsw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #wizBar{flex-wrap:wrap}
