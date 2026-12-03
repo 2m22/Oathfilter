@@ -847,3 +847,29 @@ body.qs-open{overflow:hidden}
 /* one frame per step: the Easy Mode box itself draws none (no double outer frames) */
 .ezplate{background:none;border:0;box-shadow:none;padding:0}
 .ezplate>.hrow{padding:0 4px}
+
+/* Onboarding wizard: the Easy Mode cockpit one step at a time. Own variables, scoped to #ezBox.wiz; the rest of the page keeps theme.css. */
+#ezBox.wiz{--obsidian-950:#0b0c10;--obsidian-900:#11131a;--obsidian-850:#161922;--obsidian-800:#1b1f2a;--obsidian-700:#262b38;--obsidian-600:#343b4c;--oath-gold:#eab308;--oath-amber:#f59e0b;--oath-warm:#d97706}
+.wizbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--obsidian-700,#262b38);border-radius:14px;background:var(--obsidian-900,#11131a)}
+.wizsteps{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.wizstep{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 8px;border:1px solid var(--obsidian-700,#262b38);border-radius:999px;background:var(--obsidian-850,#161922);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.wizstep .wizn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--obsidian-700,#262b38);font-size:.8125rem}
+.wizstep.done .wizn{background:rgba(234,179,8,.25);color:#eab308}
+.wizstep.active{border-color:#eab308;box-shadow:0 0 14px rgba(234,179,8,.22)}
+.wizstep.active .wizn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0c10}
+#ezBox.wiz #ezCtl>.ezstep{display:none}
+#ezBox.wiz[data-step="1"] #ezCtl>.ezstep:nth-child(1),#ezBox.wiz[data-step="2"] #ezCtl>.ezstep:nth-child(2),#ezBox.wiz[data-step="3"] #ezCtl>.ezstep:nth-child(3){display:block}
+#ezBox.wiz #ezFoot,#ezBox.wiz #ezDet{display:none}
+#ezBox.wiz .l2-panel{background:var(--obsidian-800,#1b1f2a);border-color:var(--obsidian-700,#262b38)}
+.wiz .ezstrict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;border:0;background:none}
+.wiz .choice-card{display:block;min-height:76px;padding:14px 16px;border:1px solid var(--obsidian-600,#343b4c);border-radius:14px;background:var(--obsidian-850,#161922);color:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.wiz .choice-card:hover{border-color:#d97706;transform:translateY(-1px)}
+.wiz .choice-card[aria-pressed="true"]{border-color:#eab308;box-shadow:0 0 0 1px #eab308,0 0 22px rgba(234,179,8,.2);background:linear-gradient(160deg,rgba(234,179,8,.12),var(--obsidian-850,#161922))}
+.wiz .tag-chip{border:1px solid var(--obsidian-600,#343b4c);border-radius:999px;background:var(--obsidian-850,#161922)}
+.wiz .tag-chip:hover{border-color:#d97706}
+.wiz .tag-chip[aria-pressed="true"]{border-color:#eab308;background:rgba(234,179,8,.14)}
+.wiznav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
+.wiznav [hidden]{display:none}
+.wiznav .linkbtn{margin-left:auto}
+.wizreplay{margin-left:auto;font-size:.8125rem;white-space:nowrap}
+@media (max-width:820px){.wiz .ezstrict{grid-template-columns:1fr}}

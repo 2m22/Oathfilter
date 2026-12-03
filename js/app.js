@@ -5,6 +5,7 @@ import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
 import {THEMES,SECTION_NAMES,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
+import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
@@ -1104,6 +1105,7 @@ function ezMode(m,quiet){
   $("#clearF").style.display=EZ.m==="easy"?"none":"";$("#ezBox").hidden=EZ.m!=="easy";$("#edCols").hidden=EZ.m==="easy";
   ui.mode=EZ.m;
   bumpRev();renderAdvExport();renderMD(); /* the module list reads the mode, so it needs a refresh when the mode flips */
+  if(!quiet)ezSave();
   if(EZ.m==="easy"&&!quiet)ezRefresh();
   if(!quiet&&window.shSync)window.shSync();
 }
@@ -1137,6 +1139,7 @@ function ezBuild(){
   <section class="ezs ezstep" aria-labelledby="ez-h1"><div class="ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Strictness</h3>${hb("ezPre")}<span id="ezFormula" class="ezpill" aria-live="polite"></span><button type="button" class="linkbtn ezreset" id="ezReset" data-ezact="reset" hidden></button></div>
     <div class="seg tray ezstrict" role="group" aria-label="Strictness">${EZ_PRE_IDS.map(pre).join("")}</div><p class="hint ezpdesc" id="ezPreDesc"></p></section>
   <section class="ezs ezstep" aria-labelledby="ez-h2"><div class="ezh"><h3 id="ez-h2" class="ezt"><span class="ezn">2</span>Build highlights</h3>${hb("ezWant")}<span class="ezpk" id="ezPicked" aria-live="polite"></span><span class="ezpk" id="ezBld" hidden></span>
+    <div class="seg tray ezidolm" role="group" aria-label="Idols"><button type="button" data-ez="idol,match" aria-pressed="false">Only matching</button><button type="button" data-ez="idol,all" aria-pressed="false">Show All</button><button type="button" data-ez="idol,none" aria-pressed="false">Hide</button></div>
     <div class="ezbzline tray"><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div></div>
     <div class="eztags" id="ezTags" aria-live="polite"></div>
     <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div></section>
@@ -1184,7 +1187,7 @@ function ezSampleDrops(s){
 }
 function ezLive(g){
   const box=$("#ezDrops");if(!box)return;
-  g=g||easyGen(EZ.s);const lf=$("#ezLiveF");if(lf)lf.innerHTML=ezFormulaHTML(EZ.s,g.rules.length);
+  g=g||easyGen(EZ.s);if(window.wizRules)window.wizRules(g.rules.length);const lf=$("#ezLiveF");if(lf)lf.innerHTML=ezFormulaHTML(EZ.s,g.rules.length);
   box.innerHTML=ezSampleDrops(EZ.s).map(([lab,it])=>{const t=testDrop(g.rules,it),[w,c]=EZ_VERB[t.v]||EZ_VERB[1];
     const why=t.guard?"never hidden":t.i>=0?"Rule #"+(t.i+1):"no rule, so shown";
     return `<div class="ezdrop"><span class="ezdn">${esc(lab)}</span><b class="${c}">${w}</b><small>${esc(why)}</small></div>`;}).join("");
@@ -1239,7 +1242,7 @@ function ezTouched(){
 }
 (function ezInit(){
   /* a first visit (no Easy Mode state saved yet) starts from the Endgame defaults; a saved state stays as it is */
-  try{if(localStorage.getItem(EZ_KEY)===null&&!EZ.s.pre&&!EZ.h){EZ.s=ezPreset("endgame",EZ.s);}}catch(e){}
+  try{if(localStorage.getItem(EZ_KEY)===null&&!EZ.s.pre&&!EZ.h){EZ.s=ezPreset("endgame",EZ.s);EZ.w=1;EZ.m="easy";}}catch(e){}
   ezBuild();
   const bx=$("#ezBox");
   $("#ezMode").addEventListener("click",e=>{const b=e.target.closest("button[data-ezm]");if(b)ezMode(b.dataset.ezm);});
@@ -1280,6 +1283,7 @@ function ezTouched(){
     else if(k==="arch")s.arch[v]=s.arch[v]?0:1;
     else if(k==="keep")s.keep[v]=s.keep[v]?0:1;
     else if(k==="t0"||k==="isz"){if(v==="all")s[k]=[];else s[k]=s[k].includes(v)?s[k].filter(x=>x!==v):s[k].concat(v);}
+    else if(k==="idol")s.idol=v;
     else if(k==="hn"||k==="hm")s[k]=s[k]?0:1;
     else if(k==="hs")s.hs=s.hs?0:1;
     else if(k==="ga"||k==="hr")s[k]=s[k]?0:1;
@@ -1289,6 +1293,13 @@ function ezTouched(){
   });
   const dt=$("#ezDet");dt.open=!!EZ.r;dt.addEventListener("toggle",()=>{EZ.r=dt.open?1:0;ezSave();});
   ezMode(EZ.m,true);
+  /* onboarding wizard: the cockpit one step at a time. First visit (EZ.w) opens it; "Replay Onboarding Wizard" opens it again. */
+  const wiz=wizMount({max:MAX_RULES,
+    onOpen:()=>{EZ.w=1;ezSave();},
+    onSkip:()=>{EZ.w=0;ezSave();ezPreview();},
+    onDone:()=>{EZ.w=0;ezSave();ezMode("easy");if(F.rules.length&&!ezLinked()){ezAsk=true;ezPreview();}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else ezPreview();}});
+  window.wizRules=n=>{if(wiz)wiz.rules(n);};
+  if(wiz&&EZ.w&&EZ.m==="easy"){wiz.open(1);ezPreview();}
 })();
 
 const I18N=createI18n(()=>LX.ui3);

@@ -87,6 +87,13 @@ async function openPage(mode,width=1400){
   await page.goto(BASE);
   try{await page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0,null,{timeout:5000});}catch(e){errors.push("the app did not reach its of:ready mark within 5 s");}
   await page.waitForTimeout(300);
+  /* a first visit opens the onboarding wizard on step 1 (Strictness only); the other checks start from the usual Advanced Mode */
+  const w1=await page.evaluate(()=>({bar:!document.getElementById("wizBar").hidden,step:document.getElementById("ezBox").dataset.step,vis:[...document.querySelectorAll("#ezCtl>.ezstep")].map(e=>getComputedStyle(e).display!=="none").join(),pre:document.querySelector('#ezCtl [data-ez="pre,endgame"]').getAttribute("aria-pressed")}));
+  if(!w1.bar||w1.step!=="1"||w1.vis!=="true,false,false"||w1.pre!=="true")errors.push("first visit does not open the wizard on step 1 with Endgame: "+JSON.stringify(w1));
+  const w3=await page.evaluate(()=>{const c=s=>document.querySelector('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");
+    const r={done:!document.querySelector('#wizNav [data-wiz="done"]').hidden,step:document.getElementById("ezBox").dataset.step,keep:getComputedStyle(document.getElementById("ezKeep")).display!=="none"};c("skip");document.querySelector('#ezMode [data-ezm="adv"]').click();return r;});
+  if(!w3.done||w3.step!=="3"||!w3.keep)errors.push("wizard step 3 shows no Finish button or Always keep: "+JSON.stringify(w3));
+  await page.waitForTimeout(200);
   return {browser,page,errors};
 }
 const box=(page,sel)=>page.$eval(sel,e=>{const r=e.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height};});
