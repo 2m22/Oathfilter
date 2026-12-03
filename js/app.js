@@ -1143,19 +1143,20 @@ function ezBuild(){
     <div class="ezbzline tray"><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div></div>
     <div class="eztags" id="ezTags" aria-live="polite"></div>
     <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div>
-    <div class="ezidols l2-panel" id="ezIdols"><div class="ezh"><h4 class="ezc3t ezidt">${li("gem")}Idols</h4></div>
-      <div class="seg tray ezidolm" role="group" aria-label="Idols"><button type="button" data-ez="idol,match" aria-pressed="false">Only my picks</button><button type="button" data-ez="idol,all" aria-pressed="false">Show All</button><button type="button" data-ez="idol,none" aria-pressed="false">Hide</button></div><p class="hint ezsum">Choose how Idols are handled: keep only the ones that match your picks, keep every Idol, or hide them all.</p>
-      <div class="ezidsh" id="ezIS"><h5 class="ezsub">Idol shapes</h5><div class="chips">${ezBtn("isz,all","All shapes")}${EZ_IDOLSZ.map(x=>ezBtn("isz,"+x[0],x[1])).join("")}</div><p class="hint ezsum">Pick the Idol shapes you want to see. A turned shape is the same shape. None picked: every shape.</p></div>
-      <div class="ezidsh" id="ezIA"><h5 class="ezsub">Named affixes</h5>
-        <div class="chips">${ezBtn("ia,auto","Automatic")}${ezBtn("ia,none","None")}</div>
-        <h6 class="ezsub2">2x2 Grand</h6><div class="chips">${EZ_IDOLG.map(x=>ezBtn("ia,"+x.id,idolChip(x.t)+" · w"+x.w)).join("")}</div>
-        <details class="ezidmore"><summary>More (${EZ_IDOLN.length})</summary><div class="chips">${EZ_IDOLN.map(x=>ezBtn("ia,"+x.id,idolChip(x.t))).join("")}</div></details>
-        <p class="hint ezsum">Idols with a picked line get a gold beam and the Chime. Auto picks the Grand lines with the lowest spawn weight (1 and 4); all other Idol lines have the same weight. Named lines on Idol rules are not confirmed in the game yet.</p></div></div>
     <details class="ezpickmore tray" id="ezPickMore"><summary>Details: T0 lines</summary>
       <div class="ez3 ezpm">
         <div class="ezc3" id="ezT0"><h4 class="ezc3t">T0 lines</h4><div class="chips">${ezBtn("t0,all","All T0 lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum ezhit" id="ezT0Hit" hidden><span class="hitdot"></span><span>Build highlights</span></p><p class="hint ezsum">Pick the T0 lines you want to see. None picked: every T0 line, in Uber Strict without the resistance lines.</p></div>
       </div></details></section>
-  <section class="ezs ezstep" aria-labelledby="ez-h3"><div class="ezh"><h3 id="ez-h3" class="ezt"><span class="ezn">3</span>Economy &amp; always keep</h3><span class="ezprio">Always Keep overrides Sell &amp; Hide</span></div>
+  <section class="ezs ezstep" aria-labelledby="ez-hi"><div class="ezh"><h3 id="ez-hi" class="ezt"><span class="ezn">3</span>${li("gem")}Idols</h3></div>
+    <div class="ezidols l2-panel" id="ezIdols">
+      <div class="seg tray ezidolm" role="group" aria-label="Idols"><button type="button" data-ez="idol,match" aria-pressed="false">Only my picks</button><button type="button" data-ez="idol,all" aria-pressed="false">Show All</button><button type="button" data-ez="idol,none" aria-pressed="false">Hide</button></div><p class="hint ezsum">Choose how Idols are handled: keep only the ones that match your picks, keep every Idol, or hide them all.</p>
+      <div class="ezidsh" id="ezIS"><h5 class="ezsub">Idol shapes</h5><div class="chips">${ezBtn("isz,all","All shapes")}${EZ_IDOLSZ.map(x=>ezBtn("isz,"+x[0],x[1])).join("")}</div><p class="hint ezsum">Pick the Idol shapes you want to see. A turned shape is the same shape. None picked: every shape.</p></div>
+      <div class="ezidsh" id="ezIA"><h5 class="ezsub">Named affixes</h5>
+        <div class="chips">${ezBtn("ia,auto","Automatic")}${ezBtn("ia,none","None")}</div>
+        <h6 class="ezsub2">2x2 Grand</h6><div class="chips">${EZ_IDOLG.map(x=>ezBtn("ia,"+x.id,idolChip(x.t))).join("")}</div>
+        <details class="ezidmore"><summary>More (${EZ_IDOLN.length})</summary><div class="chips">${EZ_IDOLN.map(x=>ezBtn("ia,"+x.id,idolChip(x.t))).join("")}</div></details>
+        <p class="hint ezsum">Idols with a picked line get a gold beam and the Chime. Auto picks the Grand lines with the lowest spawn weight (1 and 4); all other Idol lines have the same weight. Named lines on Idol rules are not confirmed in the game yet.</p></div></div></section>
+  <section class="ezs ezstep" aria-labelledby="ez-h3"><div class="ezh"><h3 id="ez-h3" class="ezt"><span class="ezn">4</span>Economy &amp; always keep</h3><span class="ezprio">Always Keep overrides Sell &amp; Hide</span></div>
     <div class="ez3">
       <div class="ezc3" id="ezNM"><h4 class="ezc3t">Normal &amp; Magic</h4><div class="chips">${ezBtn("hn","Normal")}${ezBtn("hm","Magic")}</div>
         <div class="seg tray" role="group" aria-label="Normal and Magic gear: sell or hide"><button type="button" data-ez="nm,sell" aria-pressed="false">Sell</button><button type="button" data-ez="nm,hide" aria-pressed="false">Hide</button></div><p class="hint ezsum" id="ezSumH"></p></div>

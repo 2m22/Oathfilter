@@ -89,11 +89,11 @@ async function openPage(mode,width=1400){
   await page.waitForTimeout(300);
   /* a first visit opens the onboarding wizard on step 1 (Strictness only); the other checks start from the usual Advanced Mode */
   const w1=await page.evaluate(()=>({bar:!document.getElementById("wizBar").hidden,step:document.getElementById("ezBox").dataset.step,vis:[...document.querySelectorAll("#ezCtl>.ezstep")].map(e=>getComputedStyle(e).display!=="none").join(),pre:document.querySelector('#ezCtl [data-ez="pre,endgame"]').getAttribute("aria-pressed")}));
-  if(!w1.bar||w1.step!=="1"||w1.vis!=="true,false,false"||w1.pre!=="true")errors.push("first visit does not open the wizard on step 1 with Endgame: "+JSON.stringify(w1));
-  const w3=await page.evaluate(()=>{const c=s=>document.querySelector('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");
+  if(!w1.bar||w1.step!=="1"||w1.vis!=="true,false,false,false"||w1.pre!=="true")errors.push("first visit does not open the wizard on step 1 with Endgame: "+JSON.stringify(w1));
+  const w3=await page.evaluate(()=>{const c=s=>document.querySelector('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");
     const r={done:!document.querySelector('#wizNav [data-wiz="done"]').hidden,step:document.getElementById("ezBox").dataset.step,keep:getComputedStyle(document.getElementById("ezKeep")).display!=="none"};
     c("skip");document.querySelector('#ezMode [data-ezm="adv"]').click();return r;});
-  if(!w3.done||w3.step!=="3"||!w3.keep)errors.push("wizard step 3 shows no Finish button or Always keep: "+JSON.stringify(w3));
+  if(!w3.done||w3.step!=="4"||!w3.keep)errors.push("wizard last step shows no Finish button or Always keep: "+JSON.stringify(w3));
   await page.waitForTimeout(200);
   return {browser,page,errors};
 }
@@ -241,7 +241,7 @@ async function run(name,mode){
   eq((await page.$$eval("#ezCtl .ezstrict button .cn",b=>b.map(x=>x.textContent.trim()))).join("|"),"Leveling|Endgame|Uber Strict","step 1: three strictness buttons");
   ok((await page.$$("#ez-rl,.ezsl,.eztk,.ezcard,#ezState,#ezBuildsB")).length===0,"no Rupture Level slider, no preset cards, no Custom badge");
   eq((await page.$$eval("#ezCtl .ezg .ezgt span",s=>s.map(x=>x.textContent))).join("|"),"Playstyle|Damage|Defense & Util","step 2: three highlight rows");
-  eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build highlights|Economy & always keep|Live drop preview","Easy Mode headings");
+  eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build highlights|Idols|Economy & always keep|Live drop preview","Easy Mode headings");
   eq((await page.$$eval("#ezCtl .ez3:not(.ezpm) .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Highlight|Core-touched|Rune bases|Truesworn|Ashen & Gnome","step 3: the cards and their chips");
   ok(/Always Keep overrides Sell & Hide/.test(await page.textContent("#ezCtl .ezprio")),"step 3 names the priority");
   ok((await page.$$eval("#ezSumK,#ezSumH",e=>e.map(x=>x.textContent.length>10))).every(Boolean),"each card has one summary line");
@@ -443,19 +443,19 @@ async function runBuildz(){
   ok(errors.length===0,"no page errors ("+errors.join("; ")+")");
   await browser.close();
 }
-/* the wizard's own flow on a first visit: highlights mark T0 lines, Generate & Copy ends in the done card, replay and "Open Cockpit without Copying" work.
+/* the wizard's own flow on a first visit: highlights mark T0 lines, Generate & Copy ends in the done card, replay and "Skip copying, open Easy Mode" work.
    It applies the Easy Mode rules, so it runs on its own page. */
 async function runWizard(){
   passBox().name="wizard";
   const {browser,page,errors}=await openPage("on");
   const r=await page.evaluate(()=>{const q=s=>document.querySelector(s),c=s=>q('#wizNav [data-wiz="'+s+'"]').click(),r={};
-    c("next");q('[data-ez="arch,life"]').click();r.hit=document.querySelectorAll("#ezT0 button.hit").length;c("next");
+    c("next");q('[data-ez="arch,life"]').click();r.hit=document.querySelectorAll("#ezT0 button.hit").length;c("next");c("next");
     r.pre=q("#wizPre").textContent.trim();r.count=/^\d+ \/ 200$/.test(q("#wizRules").textContent.trim());
     c("done");r.card=!q("#wizDone").hidden&&getComputedStyle(q("#ezCtl")).display==="none";
     q('#wizDone [data-wiz="replay"]').click();r.replay=!q("#wizBar").hidden&&q("#ezBox").dataset.step==="1"&&getComputedStyle(q("#ezCtl")).display!=="none"&&q("#wizDone").hidden;
-    c("next");c("next");c("open");r.closed=q("#wizBar").hidden&&q("#wizDone").hidden;r.replayBtn=!q("#wizReplay").hidden;return r;});
+    c("next");c("next");c("next");c("open");r.closed=q("#wizBar").hidden&&q("#wizDone").hidden;r.replayBtn=!q("#wizReplay").hidden;return r;});
   const ia=await page.evaluate(()=>{const q=s=>document.querySelector(s),o={};
-    const ev=q("[data-view=edit]");if(ev)ev.click();const rep=q("#wizReplay");if(rep)rep.click();q('#wizNav [data-wiz="next"]').click();
+    const ev=q("[data-view=edit]");if(ev)ev.click();const rep=q("#wizReplay");if(rep)rep.click();q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="next"]').click();
     const on=s=>q('[data-ez="'+s+'"]').getAttribute("aria-pressed")==="true";
     o.step=q("#ezBox").dataset.step;o.card=!!q("#ezIA")&&q("#ezIA").getBoundingClientRect().width>0;o.auto=on("ia,auto");o.rare=[...document.querySelectorAll('#ezIA [data-ez^="ia,idol_grand"]')].filter(b=>b.getAttribute("aria-pressed")==="true").length;
     const other=q('#ezIA [data-ez^="ia,idol_grand_life_inc"]');other.click();o.autoOff=!on("ia,auto");o.picked=on("ia,idol_grand_life_inc");
@@ -464,7 +464,7 @@ async function runWizard(){
   ok(ia.card&&ia.auto&&ia.rare>=8,"Idols card: Idol lines are listed and the rarest are preselected ("+JSON.stringify(ia)+")");
   ok(ia.autoOff&&ia.picked&&ia.none&&ia.back,"Idols card: a manual pick leaves auto, None clears, Automatic restores");
   ok(ia.acc==="#34d399","accent swatch sets the UI accent colour ("+ia.acc+")");
-  await page.evaluate(()=>{const q=s=>document.querySelector(s);q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="done"]').click();});
+  await page.evaluate(()=>{const q=s=>document.querySelector(s);q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="done"]').click();});
   await page.waitForTimeout(300);
   if(await page.isVisible('[data-ezact="replace"]')){await page.click('[data-ezact="replace"]');await page.waitForTimeout(300);ok(await page.isVisible("#wizDone"),"after confirming 'Replace your rules?' the wizard still ends in the done card");}
   ok(await page.isVisible('#wizDone [data-wiz="share"]'),"done card has a Share button");
@@ -472,7 +472,7 @@ async function runWizard(){
   ok(await page.isVisible("#shPanel"),"Share on the done card opens the share panel");
   ok(r.hit>0,"a picked highlight marks T0 lines ("+r.hit+")");ok(r.pre==="Endgame"&&r.count,"the stepper shows the preset and the rule count ("+JSON.stringify(r)+")");
   ok(r.card,"Generate & Copy ends in the done card");ok(r.replay,"the done card replays the wizard on step 1");
-  ok(r.closed&&r.replayBtn,"Open Cockpit without Copying closes the wizard and shows the replay button");
+  ok(r.closed&&r.replayBtn,"Skip copying, open Easy Mode closes the wizard and shows the replay button");
   ok(errors.length===0,"wizard: no page errors ("+errors.join("; ")+")");
   await browser.close();
 }

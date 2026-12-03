@@ -858,7 +858,7 @@ body.qs-open{overflow:hidden}
 .wizstep.active{border-color:var(--oath-gold,#eab308);box-shadow:0 0 14px color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 22%,transparent)}
 .wizstep.active .wizn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0c10}
 #ezBox.wiz #ezCtl>.ezstep{display:none}
-#ezBox.wiz[data-step="1"] #ezCtl>.ezstep:nth-child(1),#ezBox.wiz[data-step="2"] #ezCtl>.ezstep:nth-child(2),#ezBox.wiz[data-step="3"] #ezCtl>.ezstep:nth-child(3){display:block}
+#ezBox.wiz[data-step="1"] #ezCtl>.ezstep:nth-child(1),#ezBox.wiz[data-step="2"] #ezCtl>.ezstep:nth-child(2),#ezBox.wiz[data-step="3"] #ezCtl>.ezstep:nth-child(3),#ezBox.wiz[data-step="4"] #ezCtl>.ezstep:nth-child(4){display:block}
 #ezBox.wiz #ezFoot,#ezBox.wiz #ezDet{display:none}
 #ezBox.wiz .l2-panel{background:var(--obsidian-800,#1b1f2a);border-color:var(--obsidian-700,#262b38)}
 .wiz .ezstrict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;border:0;background:none}
