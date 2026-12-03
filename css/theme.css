@@ -854,8 +854,8 @@ body.qs-open{overflow:hidden}
 .wizsteps{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .wizstep{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 8px;border:1px solid var(--obsidian-700,#262b38);border-radius:999px;background:var(--obsidian-850,#161922);color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .wizstep .wizn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--obsidian-700,#262b38);font-size:.8125rem}
-.wizstep.done .wizn{background:rgba(234,179,8,.25);color:#eab308}
-.wizstep.active{border-color:#eab308;box-shadow:0 0 14px rgba(234,179,8,.22)}
+.wizstep.done .wizn{background:color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 25%,transparent);color:var(--oath-gold,#eab308)}
+.wizstep.active{border-color:var(--oath-gold,#eab308);box-shadow:0 0 14px color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 22%,transparent)}
 .wizstep.active .wizn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0c10}
 #ezBox.wiz #ezCtl>.ezstep{display:none}
 #ezBox.wiz[data-step="1"] #ezCtl>.ezstep:nth-child(1),#ezBox.wiz[data-step="2"] #ezCtl>.ezstep:nth-child(2),#ezBox.wiz[data-step="3"] #ezCtl>.ezstep:nth-child(3){display:block}
@@ -864,10 +864,10 @@ body.qs-open{overflow:hidden}
 .wiz .ezstrict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;border:0;background:none}
 .wiz .choice-card{display:block;min-height:76px;padding:14px 16px;border:1px solid var(--obsidian-600,#343b4c);border-radius:14px;background:var(--obsidian-850,#161922);color:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
 .wiz .choice-card:hover{border-color:#d97706;transform:translateY(-1px)}
-.wiz .choice-card[aria-pressed="true"]{border-color:#eab308;box-shadow:0 0 0 1px #eab308,0 0 22px rgba(234,179,8,.2);background:linear-gradient(160deg,rgba(234,179,8,.12),var(--obsidian-850,#161922))}
+.wiz .choice-card[aria-pressed="true"]{border-color:var(--oath-gold,#eab308);box-shadow:0 0 0 1px var(--oath-gold,#eab308),0 0 22px color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 20%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 12%,transparent),var(--obsidian-850,#161922))}
 .wiz .tag-chip{border:1px solid var(--obsidian-600,#343b4c);border-radius:999px;background:var(--obsidian-850,#161922)}
 .wiz .tag-chip:hover{border-color:#d97706}
-.wiz .tag-chip[aria-pressed="true"]{border-color:#eab308;background:rgba(234,179,8,.14)}
+.wiz .tag-chip[aria-pressed="true"]{border-color:var(--oath-gold,#eab308);background:color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 14%,transparent)}
 .wiznav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
 .wiznav [hidden]{display:none}
 .wiznav .linkbtn{margin-left:auto}
@@ -878,15 +878,15 @@ body.qs-open{overflow:hidden}
 
 /* Wizard polish: step cards, done card, T0 sync, spacing */
 #ezBox.wizdone #ezCtl,#ezBox.wizdone #ezFoot,#ezBox.wizdone #ezDet,#ezBox.wizdone #wizBar,#ezBox.wizdone .hrow{display:none}
-.wizdonecard{max-width:640px;margin:8px auto 4px;padding:28px 26px;border:1px solid rgba(234,179,8,.45);border-radius:18px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,rgba(234,179,8,.14),transparent 60%),var(--obsidian-800,#1b1f2a);box-shadow:0 0 34px rgba(234,179,8,.14),var(--rim,none)}
-.wizdoneic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;font-size:1.5rem;font-weight:800;color:#0b0c10;background:linear-gradient(135deg,#eab308,#d97706);box-shadow:0 0 22px rgba(234,179,8,.4)}
+.wizdonecard{max-width:640px;margin:8px auto 4px;padding:28px 26px;border:1px solid color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 45%,transparent);border-radius:18px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 14%,transparent),transparent 60%),var(--obsidian-800,#1b1f2a);box-shadow:0 0 34px color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 14%,transparent),var(--rim,none)}
+.wizdoneic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;font-size:1.5rem;font-weight:800;color:#0b0c10;background:linear-gradient(135deg,var(--oath-gold,#eab308),#d97706);box-shadow:0 0 22px color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 40%,transparent)}
 .wizdonet{margin:14px 0 8px;font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase}
 .wizdonep{margin:0 auto 20px;max-width:46ch;line-height:1.7;color:var(--text-dim)}
 .wizdonecard .wiznav{justify-content:center;margin:0}
 .wizdonecard .wiznav .linkbtn{margin-left:0}
 .wiz .ezstrict button.choice-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:128px;padding:18px 18px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 16px rgba(0,0,0,.35);letter-spacing:normal;text-transform:none}
 .wiz .choice-card .cn{font-family:var(--font-display);font-size:1.05rem;letter-spacing:.1em;text-transform:uppercase}
-.wiz .choice-card[aria-pressed="true"] .cn{color:#eab308}
+.wiz .choice-card[aria-pressed="true"] .cn{color:var(--oath-gold,#eab308)}
 .wiz .choice-card .cd{display:block;font-size:.875rem;line-height:1.55;color:var(--text-dim)}
 .ezstrict .cd{display:none}
 .wiz #ezPreDesc{display:none}
@@ -896,8 +896,8 @@ body.qs-open{overflow:hidden}
 .ezpm .chips{max-height:240px;overflow:auto;padding:4px 6px 10px 2px;scrollbar-width:thin;scrollbar-color:#343b4c #11131a}
 .ezpm .chips::-webkit-scrollbar{width:10px}.ezpm .chips::-webkit-scrollbar-track{background:#11131a;border-radius:8px}.ezpm .chips::-webkit-scrollbar-thumb{background:#343b4c;border-radius:8px;border:2px solid #11131a}.ezpm .chips::-webkit-scrollbar-thumb:hover{background:#d97706}
 .ezpm #ezIS .chips{max-height:none;overflow:visible}
-#ezCtl .ezpm .cb2.hit{border-color:#eab308;box-shadow:0 0 0 1px rgba(234,179,8,.5),0 0 12px rgba(234,179,8,.22);background:rgba(234,179,8,.1)}
-#ezCtl .ezpm .cb2.hit::after{content:"";width:7px;height:7px;border-radius:50%;background:#eab308;flex:none}
+#ezCtl .ezpm .cb2.hit{border-color:var(--oath-gold,#eab308);box-shadow:0 0 0 1px color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 50%,transparent),0 0 12px color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 22%,transparent);background:color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 10%,transparent)}
+#ezCtl .ezpm .cb2.hit::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--oath-gold,#eab308);flex:none}
 #ezBox p.hint,#ezBox .ezsum,#ezBox .ezc3 .hint{line-height:1.65}
 #ezBox .ezbanner,#ezBox .ezerr{padding:14px 16px;line-height:1.65}
 #ezBox .ezbanner p,#ezBox .ezerr p{margin:8px 0 0;line-height:1.65}
@@ -915,16 +915,16 @@ body.qs-open{overflow:hidden}
 .wiz .choice-card .cd{white-space:normal;text-transform:none;font-family:var(--font-body,inherit);font-weight:400;letter-spacing:0;overflow-wrap:break-word}
 .wizdoneu{margin:-10px 0 20px;font-size:.8125rem;line-height:1.6;color:var(--text-dim)}
 #ezGH .chips{margin-top:12px}
-.ezhit{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.hitdot{width:8px;height:8px;border-radius:50%;background:#eab308;box-shadow:0 0 8px rgba(234,179,8,.6)}
+.ezhit{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.hitdot{width:8px;height:8px;border-radius:50%;background:var(--oath-gold,#eab308);box-shadow:0 0 8px color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 60%,transparent)}
 
 /* Idols card */
-.ezidols{position:relative;margin:18px 0;padding:18px 20px 16px;border:1px solid rgba(234,179,8,.35);border-left:3px solid #eab308;border-radius:14px;background:linear-gradient(160deg,rgba(234,179,8,.07),transparent 55%),var(--obsidian-800,#1b1f2a);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 8px 22px rgba(0,0,0,.28)}
-.ezidt{display:flex;align-items:center;gap:8px;margin:0;color:#eab308}
+.ezidols{position:relative;margin:18px 0;padding:18px 20px 16px;border:1px solid color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 35%,transparent);border-left:3px solid var(--oath-gold,#eab308);border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 7%,transparent),transparent 55%),var(--obsidian-800,#1b1f2a);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 8px 22px rgba(0,0,0,.28)}
+.ezidt{display:flex;align-items:center;gap:8px;margin:0;color:var(--oath-gold,#eab308)}
 .ezidols .ezh{margin-bottom:12px}
 .ezidols .ezidolm{display:inline-flex;max-width:100%;margin:0 0 8px}
 .ezidols .ezsub{margin:16px 0 10px;font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
 .ezidols .chips{max-height:none;overflow:visible;padding:2px 2px 6px}
-.ezidols .ezuber{margin:12px 0 0;padding:10px 12px;border:1px solid rgba(234,179,8,.3);border-radius:10px;background:rgba(234,179,8,.08)}
+.ezidols .ezuber{margin:12px 0 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 30%,transparent);border-radius:10px;background:color-mix(in srgb,var(--oath-gold,var(--oath-gold,#eab308)) 8%,transparent)}
 .ezpm{grid-template-columns:1fr}
 /* Details: T0 lines — rounded like the other cards */
 #ezBox .ezpickmore{border-radius:14px;overflow:hidden;padding:4px 16px}
@@ -939,3 +939,15 @@ body.qs-open{overflow:hidden}
 /* wizard nav: "Skip the wizard" left, Back / Next on the right */
 #ezBox.wiz .wiznav{justify-content:flex-end}
 #ezBox.wiz .wiznav .linkbtn{order:-1;margin-left:0;margin-right:auto}
+/* Idol lines (Idols card) */
+.ezidols .ezsub2{margin:12px 0 6px;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim)}
+.ezidols #ezIA{margin-top:14px;padding-top:14px;border-top:1px solid var(--obsidian-700,#262b38)}
+.ezidols .ezidmore{margin-top:12px;border:1px solid var(--obsidian-700,#262b38);border-radius:12px;background:var(--obsidian-900,#11131a);padding:2px 14px 12px}
+.ezidols .ezidmore>summary{cursor:pointer;font-weight:600;padding:10px 0;border-radius:10px}
+.ezidols .ezidmore .chips{max-height:240px;overflow:auto;scrollbar-width:thin;scrollbar-color:#343b4c #11131a;padding:2px 6px 8px 2px}
+/* accent swatches of the wizard (UI only: nothing of it reaches the filter) */
+.wizsw{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.wizsw button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;background:var(--sw);cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.wizsw button[aria-pressed="true"]{border-color:#fff}
+.wizsw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#wizBar{flex-wrap:wrap}

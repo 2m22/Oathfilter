@@ -1,7 +1,7 @@
 /* Easy Mode: groups, settings, tier thresholds, pair cover and the rule generator easyGen().
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
 import {LVSTEPS,MAXL,NAME_MAX} from "./config.js";
-import {AFF,DATA,LINEN,RIVEN_IDS} from "./catalog.js";
+import {AFF,DATA,LINEN,RIVEN_IDS,idolLineId} from "./catalog.js";
 import {EZ_ARCH,EZ_DATA,LV_STEPS,bzEzRules,bzSane,ezThr} from "./easy-core.js";
 import {gaRules} from "./presets.js";
 import {EASY_PACK_LIMIT,mset,msetList,msetRng,newRule} from "./rule-format.js";
@@ -23,6 +23,19 @@ const EZ_IDOLTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")===0).ma
 const EZ_T0=(()=>{const seen=new Set();return RIVEN_IDS.filter(id=>{const t=LINEN[id];if(!t||!EZ_LINEIDS.has(id)||seen.has(t))return false;seen.add(t);return true;});})();
 const EZ_T0RES=EZ_T0.filter(id=>/_res\d*$/.test(id));
 /* Idol shapes: a turned shape is the same shape (1x3 and 3x1 share one rule) */
+/* Idol lines the Idols section offers: one entry per line text of the game's Named lines list (same text = same line).
+   Grand Idols (2x2) have real spawn weights (1 to 70); every other Idol affix has weight 100, so "rarest" only exists among the Grand lines. */
+const {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_IDOLIA}=(()=>{
+  const idOf=new Map(DATA.lines.map(x=>[x[0],x[1]]));
+  const gw=new Map(),nt=new Set();
+  AFF.forEach(a=>{if(a.group==="IdolGrand"){const t=LINEN[a.id];if(t)gw.set(t,Math.min(gw.has(t)?gw.get(t):1e9,a.w));}
+    else if(/^idol/i.test(a.id)){const t=LINEN[idolLineId(a.id)]||LINEN[a.id];if(t)nt.add(t);}});
+  const G=[],N=[];
+  idOf.forEach((id,t)=>{if(nt.has(t))N.push({id,t});else if(gw.has(t))G.push({id,t,w:gw.get(t)});});
+  G.sort((x,y)=>x.w-y.w||x.t.localeCompare(y.t));N.sort((x,y)=>x.t.localeCompare(y.t));
+  const minw=G.length?G[0].w:0,rare=G.filter(x=>x.w<=4).map(x=>x.id); /* the rarest Grand lines: weight 1 and 4 (every line below the next step, 30) */
+  return{EZ_IDOLG:G,EZ_IDOLN:N,EZ_IDOLRARE:rare,EZ_IDOLIA:new Set(G.concat(N).map(x=>x.id))};
+})();
 const EZ_IDOLSZ=[["1","1x1",["idol_pebble"]],["2","1x2 / 2x1",["idol_chisel","idol_ingot"]],["3","1x3 / 3x1",["idol_pick","idol_seam"]],["4","1x4 / 4x1",["idol_pillar","idol_tunnel"]],["g","2x2 Grand",["idol_ancestor"]]];
 const ezDef=()=>({t0:[],isz:[],lv:0,rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:0,pre:"",arch:{},keep:{core:1,runes:1,tsw:1},bld:null}); /* st: strictness extras for a filter without picks, 0 none, 1 hide Rare gear under item level 75, 2 keep only top-roll Rares from item level 82. gems: 0 no Gems rule (default, so old saves and codes do not change), 1 hide gems, 2 sell gems (game: a gem under a Gems Sell rule is sold on landing) */
 function ezSane(o){
@@ -39,6 +52,7 @@ function ezSane(o){
   ["core","runes","tsw"].forEach(k=>{s.keep[k]=on(o.keep&&o.keep[k],d.keep[k]);});
   {const w=new Set(Array.isArray(o.t0)?o.t0:[]);s.t0=EZ_T0.filter(id=>w.has(id));} /* T0 lines the user wants to see; none = every T0 line (Uber Strict: without the resistance lines) */
   {const w=new Set(Array.isArray(o.isz)?o.isz:[]);s.isz=EZ_IDOLSZ.map(x=>x[0]).filter(k=>w.has(k));} /* Idol shapes the user wants to see; none = every shape */
+  s.ia=Array.isArray(o.ia)?[...new Set(o.ia)].filter(id=>EZ_IDOLIA.has(id)).slice(0,60):null; /* Idol lines to beam; null = the rarest Grand lines (worked out from the weights, never stored) */
   s.bld=bzSane(o.bld); /* an imported build (see bzParse) */
   return s;
 }
@@ -131,6 +145,13 @@ function easyGen(s,pack,merge){
   /* 2 Idols: Type 0 does not cover Idols, so they get their own rules. Picks come first, the hide of the other Idols after them. */
   const szOn=s.isz.length>0&&s.isz.length<EZ_IDOLSZ.length,szIn=EZ_IDOLSZ.filter(x=>s.isz.includes(x[0])).flatMap(x=>x[2]),szOut=EZ_IDOLSZ.filter(x=>!s.isz.includes(x[0])).flatMap(x=>x[2]);
   const shp=r=>{if(szOn)msetList(r,"b",szIn);}; /* chosen Idol shapes: 1x3 and 3x1 are the same shape, so they sit in one rule. A base list on Idol rules is not yet tested in game */
+  /* chosen (or rarest) Idol lines: gold beam + Chime, before every other Idol rule so they always win. Named lines on Idol rules (type 14) are not yet confirmed in game. */
+  if(s.idol!=="none"){
+    const ia=s.ia===null?EZ_IDOLRARE:s.ia,gset=new Set(EZ_IDOLG.map(x=>x.id)),gi=ia.filter(id=>gset.has(id)),ni=ia.filter(id=>!gset.has(id));
+    const gOk=!szOn||s.isz.includes("g"); /* a Grand line only rolls on Grand Idols: skip when that shape is switched off */
+    if(gOk)ezChunks(gi).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:4,sound:1},"Rare Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>msetList(r,"a",c)));
+    ezChunks(ni).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:4,sound:1},"Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>{msetList(r,"a",c);shp(r);}));
+  }
   if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.parts.forEach((p,i)=>mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col},"Idols: "+x.a.n+(x.parts.length>1?" "+(i+1)+"/"+x.parts.length:""),r=>{msetList(r,"a",p);shp(r);})));
   const idolTop=s.st===2&&s.idol!=="none";
   if(idolTop)mk({type:14,rarity:0,quality:2,action:3,colour:4,sound:1},"Top-roll Idols",shp); /* Uber Strict: an Idol with a top-roll line gets the gold beam and Chime. Top roll on Idols works in game (tested several times by Mathies, 02.12.2026; idea from two Uber Strict streamers) */
@@ -174,4 +195,4 @@ function easyGen(s,pack,merge){
   return{rules:R,mode:white?"white":"black",why,notes};
 }
 
-export {EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_KEY,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezChunks,ezStages,easyGen};
+export {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_KEY,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezChunks,ezStages,easyGen};

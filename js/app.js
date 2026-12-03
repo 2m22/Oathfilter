@@ -9,7 +9,7 @@ import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
-import {EZ_KEY,EZ_T0,EZ_T0RES,EZ_IDOLSZ,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
+import {EZ_KEY,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
 try{performance.mark("of:app");performance.measure("of:modules","of:html","of:app");}catch(e){}
@@ -1090,7 +1090,7 @@ async function dcFile(file){
   window.dcParse=dcParse;window.dcCheck=dcCheck;window.dcRun=dcRun;
 })();
 
-let ezT=null,ezAsk=false,ezCode="";
+let ezT=null,ezAsk=false,ezCode="",wizAsk=false; /* wizAsk: the wizard asked "Replace your rules?" and shows its done card after the answer */
 function ezShowCode(t){ezCode=t;ezPreview();const x=$("#ez-code");if(x){x.focus();x.select();}}
 function ezCopy(){const g=easyGen(EZ.s);copyFilter(g.rules,"-1",false);}
 function ezApply(){
@@ -1112,6 +1112,7 @@ function ezMode(m,quiet){
 /* ---- controls ---- */
 const EZ_CI={attack:'<path d="M4 20 15 9M13 5l6 6M15 9l5-5"/>',spell:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',minion:'<path d="M12 3a7 7 0 0 0-5 12v4h10v-4a7 7 0 0 0-5-12z"/><path d="M9.500 11h.01M14.500 11h.01M10 19v-3M14 19v-3"/>',melee:'<path d="M5 5l9 9M19 5l-9 9M4 20l4-4M20 20l-4-4"/>',slam:'<path d="M12 3v11M7 9l5 5 5-5M4 20h16"/>',bow:'<path d="M6 4c8 2 8 14 0 16M6 12h14M16 8l4 4-4 4"/>',chain:'<circle cx="5" cy="12" r="2"/><circle cx="19" cy="5.500" r="2"/><circle cx="19" cy="18.500" r="2"/><path d="M7 11l10-4.500M7 13l10 4.500"/>',trap:'<path d="M12 4l8 14H4z"/><path d="M12 10v3"/>',totem:'<path d="M8 3h8v18H8z"/><path d="M8 9h8M8 15h8M11 6h2"/>',channel:'<circle cx="5" cy="12" r="2.500"/><path d="M10 12h11M10 8l10-3M10 16l10 3"/>',orbit:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-35 12 12)"/><circle cx="19" cy="7" r="1.500"/>',phys:'<path d="M12 3l8 5v8l-8 5-8-5V8z"/>',fire:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 3-6 .5 1.500 1.500 2 2 3 0-3-1-4 0-7z"/>',cold:'<path d="M12 3v18M4 7.500l16 9M20 7.500l-16 9"/>',light:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',pois:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',holy:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',bleed:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',ign:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 3-6"/><path d="M12 14v4"/>',life:'<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2 4.500 4.500 0 0 1 8 2c0 6-8 11-8 11z"/>',armour:'<path d="M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/>',evasion:'<path d="M3 8h9M3 16h9M5 12h8"/><path d="M15 5l6 7-6 7"/>',es:'<path d="M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/><path d="M13 8l-3 5h3l-1 3"/>',res:'<path d="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z"/><path d="M9 12h6M12 9v6"/>',aoe:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>',curse:'<path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14z"/><path d="M9 11l2 2M15 11l-2 2"/>',move:'<path d="M4 15l5-5 4 4 7-8M15 6h5v5"/>',mana:'<path d="M12 3l6 9-6 9-6-9z"/><path d="M12 8v8"/>',leech:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M12 11v5M9.500 13.500 12 16l2.500-2.500"/>'};
 const EZ_IC={attack:"#cbd5e1",spell:"#a78bfa",minion:"#a3e635",melee:"#fb923c",slam:"#fbbf24",bow:"#4ade80",chain:"#facc15",trap:"#f97316",totem:"#d6a35c",channel:"#38bdf8",orbit:"#818cf8",phys:"#cbd5e1",fire:"#ff7a2f",cold:"#5cd6ff",light:"#ffd21f",pois:"#34d399",holy:"#fde68a",bleed:"#fb4b6a",ign:"#ff9f43",life:"#ff5470",armour:"#7aa7ff",evasion:"#2dd4bf",es:"#60a5fa",res:"#5eead4",aoe:"#a78bfa",curse:"#c084fc",move:"#4ade80",mana:"#818cf8",leech:"#f43f5e"};
+const idolChip=t=>{t=cleanLineText(t).replace(/\s*\(.*$/,"");return t.length>46?t.slice(0,44)+"…":t;}; /* chip label: the line text without its explanation in brackets */
 const ezBtn=(d,label,ic)=>`<button type="button" class="cb2" data-ez="${d}" aria-pressed="false"${ic&&EZ_IC[ic]?` style="--ic:${EZ_IC[ic]}"`:""}>${ic?ezIco(ic):""}<span>${esc(label)}</span></button>`;
 const ezSeg=(k,list,lab)=>`<div class="seg" role="group" aria-label="${esc(lab)}">${list.map(([v,l])=>`<button type="button" data-ez="${k},${v}" aria-pressed="false">${esc(l)}</button>`).join("")}</div>`;
 const EZ_ICO={play:'<path d="M5 19 19 5M14 5h5v5M7 17l-3 3"/>',dmg:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 3-6 .5 1.5 1.5 2 2 3 0-3-1-4 0-7z"/>',def:'<path d="M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/>',util:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>'};
@@ -1144,7 +1145,12 @@ function ezBuild(){
     <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div>
     <div class="ezidols l2-panel" id="ezIdols"><div class="ezh"><h4 class="ezc3t ezidt">${li("gem")}Idols</h4></div>
       <div class="seg tray ezidolm" role="group" aria-label="Idols"><button type="button" data-ez="idol,match" aria-pressed="false">Only my picks</button><button type="button" data-ez="idol,all" aria-pressed="false">Show All</button><button type="button" data-ez="idol,none" aria-pressed="false">Hide</button></div><p class="hint ezsum">Choose how Idols are handled: keep only the ones that match your picks, keep every Idol, or hide them all.</p>
-      <div class="ezidsh" id="ezIS"><h5 class="ezsub">Idol shapes</h5><div class="chips">${ezBtn("isz,all","All shapes")}${EZ_IDOLSZ.map(x=>ezBtn("isz,"+x[0],x[1])).join("")}</div><p class="hint ezsum">Pick the Idol shapes you want to see. A turned shape is the same shape. None picked: every shape.</p></div></div>
+      <div class="ezidsh" id="ezIS"><h5 class="ezsub">Idol shapes</h5><div class="chips">${ezBtn("isz,all","All shapes")}${EZ_IDOLSZ.map(x=>ezBtn("isz,"+x[0],x[1])).join("")}</div><p class="hint ezsum">Pick the Idol shapes you want to see. A turned shape is the same shape. None picked: every shape.</p></div>
+      <div class="ezidsh" id="ezIA"><h5 class="ezsub">Named affixes</h5>
+        <div class="chips">${ezBtn("ia,auto","Automatic")}${ezBtn("ia,none","None")}</div>
+        <h6 class="ezsub2">2x2 Grand</h6><div class="chips">${EZ_IDOLG.map(x=>ezBtn("ia,"+x.id,idolChip(x.t)+" · w"+x.w)).join("")}</div>
+        <details class="ezidmore"><summary>More (${EZ_IDOLN.length})</summary><div class="chips">${EZ_IDOLN.map(x=>ezBtn("ia,"+x.id,idolChip(x.t))).join("")}</div></details>
+        <p class="hint ezsum">Idols with a picked line get a gold beam and the Chime. Auto picks the Grand lines with the lowest spawn weight (1 and 4); all other Idol lines have the same weight. Named lines on Idol rules are not confirmed in the game yet.</p></div></div>
     <details class="ezpickmore tray" id="ezPickMore"><summary>Details: T0 lines</summary>
       <div class="ez3 ezpm">
         <div class="ezc3" id="ezT0"><h4 class="ezc3t">T0 lines</h4><div class="chips">${ezBtn("t0,all","All T0 lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum ezhit" id="ezT0Hit" hidden><span class="hitdot"></span><span>Build highlights</span></p><p class="hint ezsum">Pick the T0 lines you want to see. None picked: every T0 line, in Uber Strict without the resistance lines.</p></div>
@@ -1211,7 +1217,7 @@ function ezSync(){
   $$("#ezCtl button[data-ez]").forEach(b=>{
     const[k,v]=b.dataset.ez.split(",");
     if(k==="clear")return;
-    const on=k==="pre"?ezBase(s)===v:k==="nm"?(v==="sell")===!!s.hs:k==="dr"?(v==="hide")===!!s.hr:k==="arch"?s.arch[v]:k==="keep"?s.keep[v]:k==="t0"?(v==="all"?!s.t0.length:s.t0.includes(v)):k==="isz"?(v==="all"?!s.isz.length:s.isz.includes(v)):(k==="hn"||k==="hm"||k==="hs"||k==="ga"||k==="hr"||k==="hl")?s[k]:String(s[k])===v;
+    const on=k==="pre"?ezBase(s)===v:k==="nm"?(v==="sell")===!!s.hs:k==="dr"?(v==="hide")===!!s.hr:k==="arch"?s.arch[v]:k==="keep"?s.keep[v]:k==="t0"?(v==="all"?!s.t0.length:s.t0.includes(v)):k==="isz"?(v==="all"?!s.isz.length:s.isz.includes(v)):k==="ia"?(v==="auto"?s.ia===null:v==="none"?s.ia!==null&&!s.ia.length:(s.ia===null?EZ_IDOLRARE:s.ia).includes(v)):(k==="hn"||k==="hm"||k==="hs"||k==="ga"||k==="hr"||k==="hl")?s[k]:String(s[k])===v;
     b.setAttribute("aria-pressed",on?"true":"false");
   });
   const keep=[s.keep.core&&"Core-touched",s.keep.runes&&"Rune bases",s.keep.tsw&&"Truesworn bases",s.ga&&"Ashen & Gnome-made"].filter(Boolean);
@@ -1258,9 +1264,9 @@ function ezTouched(){
     if(b.dataset.ezact){
       const a=b.dataset.ezact;
       if(a==="apply"){if(F.rules.length&&!ezLinked()){ezAsk=true;ezPreview();}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");}
-      else if(a==="replace"){if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");}
-      else if(a==="cancel"){ezAsk=false;ezPreview();}
-      else if(a==="keep"){EZ.h="";ezSave();ezAsk=false;ezMode("adv");}
+      else if(a==="replace"){if(ezApply()){toast("Easy Mode rules applied. Ctrl+Z undoes it.");if(wizAsk){wizAsk=false;ezCopy();if(window.wizFinish)window.wizFinish();}}}
+      else if(a==="cancel"){ezAsk=false;wizAsk=false;ezPreview();}
+      else if(a==="keep"){EZ.h="";ezSave();ezAsk=false;wizAsk=false;ezMode("adv");}
       else if(a==="adv")ezMode("adv");
       else if(a==="copy")ezCopy();
       else if(a==="bz")bzAsk();
@@ -1290,6 +1296,7 @@ function ezTouched(){
     else if(k==="arch")s.arch[v]=s.arch[v]?0:1;
     else if(k==="keep")s.keep[v]=s.keep[v]?0:1;
     else if(k==="t0"||k==="isz"){if(v==="all")s[k]=[];else s[k]=s[k].includes(v)?s[k].filter(x=>x!==v):s[k].concat(v);}
+    else if(k==="ia"){if(v==="auto")s.ia=null;else if(v==="none")s.ia=[];else{const cur=s.ia===null?EZ_IDOLRARE.slice():s.ia;s.ia=cur.includes(v)?cur.filter(x=>x!==v):cur.concat(v);}}
     else if(k==="idol")s.idol=v;
     else if(k==="hn"||k==="hm")s[k]=s[k]?0:1;
     else if(k==="hs")s.hs=s.hs?0:1;
@@ -1304,9 +1311,10 @@ function ezTouched(){
   const wiz=wizMount({max:MAX_RULES,
     onOpen:()=>{EZ.w=1;ezSave();},
     onSkip:()=>{EZ.w=0;ezSave();ezPreview();},
-    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&!ezLinked()&&EZ.h){ezAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else ezPreview();if(copy)ezCopy();return ok&&copy;},
+    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&!ezLinked()&&EZ.h){ezAsk=true;wizAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else{ezPreview();ok=false;}if(copy)ezCopy();return ok&&copy;},
     onAdv:()=>ezMode("adv"),onShare:()=>{$("#shMake").click();const p=$("#shPanel");if(p&&p.scrollIntoView)p.scrollIntoView({block:"nearest",behavior:"smooth"});}});
   window.wizRules=(n,b)=>{if(wiz)wiz.rules(n,b);};
+  window.wizFinish=()=>{if(wiz)wiz.finish();};
   /* Start hub / Quick Search: "Quick Filter (Easy Mode)" opens the wizard (EZ.w=1); the cockpit keeps its replay button */
   window.wizStart=()=>{if(!wiz)return false;ezMode("easy");EZ.w=1;ezSave();wiz.open(1);ezPreview();return true;};
   if(wiz&&EZ.w&&EZ.m==="easy"){wiz.open(1);ezPreview();}

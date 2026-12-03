@@ -2,7 +2,7 @@
    Covers the 200 rule limit: encode / decode round trip, the limit warning, matching with a full rule list. */
 import * as MOD from "../js/modules.js";
 import {readFileSync,readdirSync} from "node:fs";
-import {EZ_T0,EZ_T0RES,coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
+import {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
 
 let failed=0,passed=0;
 const ok=(c,msg)=>{if(c){passed++;}else{failed++;console.error("FAIL: "+msg);}};
@@ -448,7 +448,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(g.more.every(k=>chips.includes(k)),"Easy Mode More: every More chip is in the layout");
   eq(JSON.stringify(I.EZ_MORE),JSON.stringify(g.more),"EZ_MORE (intro.js) is derived from the data file");
   /* presets */
-  const pk=Object.keys(g.presets),own=Object.keys(ezSane({})).filter(k=>!["pre","arch","keep","bld","t0","isz"].includes(k)).sort().join();
+  const pk=Object.keys(g.presets),own=Object.keys(ezSane({})).filter(k=>!["pre","arch","keep","bld","t0","isz","ia"].includes(k)).sort().join();
   eq(EZ_PRE_IDS.join(),pk.join(),"EZ_PRE_IDS follows the data file order");
   eq(new Set(pk.map(k=>k.toLowerCase())).size,pk.length,"Easy Mode presets: ids are unique");
   ok(pk.every(k=>g.presets[k].name&&g.presets[k].short),"Easy Mode presets: every preset has a name and a short text");
@@ -1311,6 +1311,23 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(!MOD.covers(t0,t1),"a T0-lines rule does not cover a T1 rule");
   const t0b=newRule({type:0,rarity:4,action:2});mset(t0b,"t","6");msetList(t0b,"a",["x"]);
   ok(MOD.covers(t0,t0b),"a T0-lines rule still covers an equal T0 rule");
+}
+{ /* Idol lines (ia): null = the rarest Grand lines, an array = the user's choice */
+  eq(EZ_IDOLG[0].w,1,"Grand Idol lines are sorted by weight, the rarest first");
+  ok(EZ_IDOLRARE.length>0&&EZ_IDOLRARE.every(id=>EZ_IDOLG.find(x=>x.id===id).w<=4),"auto Idol lines are the Grand lines with weight 1 or 4");
+  ok(EZ_IDOLN.length>0&&!EZ_IDOLN.some(x=>EZ_IDOLG.find(g=>g.id===x.id)),"normal and Grand Idol lines do not overlap");
+  eq(ezSane({}).ia,null,"ia defaults to null (auto)");
+  eq(JSON.stringify(ezSane({ia:["nonsense",EZ_IDOLG[0].id,EZ_IDOLG[0].id]}).ia),JSON.stringify([EZ_IDOLG[0].id]),"ezSane drops unknown Idol lines and duplicates");
+  eq(JSON.stringify(ezSane({ia:[]}).ia),"[]","an empty ia means none");
+  const nm=(st,re)=>easyGen(ezSane(st)).rules.filter(r=>re.test(r.name));
+  const auto=nm({idol:"match"},/^Rare Idol lines/);
+  ok(auto.length===Math.ceil(EZ_IDOLRARE.length/6)&&auto.every(r=>r.type===14&&r.action===3&&mlist(r,"a").length<=6),"auto: Type 14 beam rules with at most 6 lines");
+  eq(nm({idol:"match",ia:[]},/Idol lines/).length,0,"ia none: no Idol line rules");
+  eq(nm({idol:"none"},/Idol lines/).length,0,"Idol mode Hide: no Idol line rules");
+  eq(nm({idol:"match",isz:["1"]},/^Rare Idol lines/).length,0,"Grand shape switched off: no Grand line rules");
+  const g2=easyGen(ezSane({idol:"match"})).rules,i1=g2.findIndex(r=>/^Rare Idol lines/.test(r.name)),i2=g2.findIndex(r=>/^Idols:|Show T1 Idols|Top-roll Idols/.test(r.name));
+  ok(i1>=0&&(i2<0||i1<i2),"Idol line rules come before the other Idol rules");
+  ok(rulesIssues(g2).length===0&&g2.length<=MAX_RULES,"default build has no rule issues and stays within the limit");
 }
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

@@ -452,8 +452,24 @@ async function runWizard(){
     c("next");q('[data-ez="arch,life"]').click();r.hit=document.querySelectorAll("#ezT0 button.hit").length;c("next");
     r.pre=q("#wizPre").textContent.trim();r.count=/^\d+ \/ 200$/.test(q("#wizRules").textContent.trim());
     c("done");r.card=!q("#wizDone").hidden&&getComputedStyle(q("#ezCtl")).display==="none";
-    q('#wizDone [data-wiz="replay"]').click();r.replay=!q("#wizBar").hidden&&q("#ezBox").dataset.step==="1";
+    q('#wizDone [data-wiz="replay"]').click();r.replay=!q("#wizBar").hidden&&q("#ezBox").dataset.step==="1"&&getComputedStyle(q("#ezCtl")).display!=="none"&&q("#wizDone").hidden;
     c("next");c("next");c("open");r.closed=q("#wizBar").hidden&&q("#wizDone").hidden;r.replayBtn=!q("#wizReplay").hidden;return r;});
+  const ia=await page.evaluate(()=>{const q=s=>document.querySelector(s),o={};
+    const ev=q("[data-view=edit]");if(ev)ev.click();const rep=q("#wizReplay");if(rep)rep.click();q('#wizNav [data-wiz="next"]').click();
+    const on=s=>q('[data-ez="'+s+'"]').getAttribute("aria-pressed")==="true";
+    o.step=q("#ezBox").dataset.step;o.card=!!q("#ezIA")&&q("#ezIA").getBoundingClientRect().width>0;o.auto=on("ia,auto");o.rare=[...document.querySelectorAll('#ezIA [data-ez^="ia,idol_grand"]')].filter(b=>b.getAttribute("aria-pressed")==="true").length;
+    const other=q('#ezIA [data-ez^="ia,idol_grand_life_inc"]');other.click();o.autoOff=!on("ia,auto");o.picked=on("ia,idol_grand_life_inc");
+    q('[data-ez="ia,none"]').click();o.none=on("ia,none")&&!on("ia,idol_grand_life_inc");q('[data-ez="ia,auto"]').click();o.back=on("ia,auto");
+    const sw=q('#wizBar [data-acc="jade"]');sw.click();o.acc=getComputedStyle(q("#ezBox")).getPropertyValue("--oath-gold").trim();return o;});
+  ok(ia.card&&ia.auto&&ia.rare>=8,"Idols card: Idol lines are listed and the rarest are preselected ("+JSON.stringify(ia)+")");
+  ok(ia.autoOff&&ia.picked&&ia.none&&ia.back,"Idols card: a manual pick leaves auto, None clears, Automatic restores");
+  ok(ia.acc==="#34d399","accent swatch sets the UI accent colour ("+ia.acc+")");
+  await page.evaluate(()=>{const q=s=>document.querySelector(s);q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="done"]').click();});
+  await page.waitForTimeout(300);
+  if(await page.isVisible('[data-ezact="replace"]')){await page.click('[data-ezact="replace"]');await page.waitForTimeout(300);ok(await page.isVisible("#wizDone"),"after confirming 'Replace your rules?' the wizard still ends in the done card");}
+  ok(await page.isVisible('#wizDone [data-wiz="share"]'),"done card has a Share button");
+  await page.click('#wizDone [data-wiz="share"]');await page.waitForTimeout(400);
+  ok(await page.isVisible("#shPanel"),"Share on the done card opens the share panel");
   ok(r.hit>0,"a picked highlight marks T0 lines ("+r.hit+")");ok(r.pre==="Endgame"&&r.count,"the stepper shows the preset and the rule count ("+JSON.stringify(r)+")");
   ok(r.card,"Generate & Copy ends in the done card");ok(r.replay,"the done card replays the wizard on step 1");
   ok(r.closed&&r.replayBtn,"Open Cockpit without Copying closes the wizard and shows the replay button");
