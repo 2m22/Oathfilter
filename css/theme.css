@@ -953,3 +953,43 @@ body.qs-open{overflow:hidden}
 #wizBar{flex-wrap:wrap}
 @media(max-width:480px){#ezBox.wiz .wiznav{padding:8px 10px;gap:8px;bottom:4px}#ezBox.wiz .wiznav .btn.gold{min-height:42px;padding-inline:16px}} /* audit U-01: narrow phones */
 .qpal .qpn{align-self:center;margin-left:6px;font-size:12px;color:var(--text-muted,#9aa4b2)} /* audit C-03: the picked colour's name (Ember and Gold look alike) */
+
+/* static inline styles moved out of the markup (audit S-02); !important keeps the old "inline wins" behaviour */
+.u-align-items-start{align-items:start!important}
+.u-flex-1-1-150px{flex:1 1 150px!important}
+.u-flex-1-1-420px{flex:1 1 420px!important}
+.u-flex-1-1-auto{flex:1 1 auto!important}
+.u-flex-1-1-auto-margin-0{flex:1 1 auto!important;margin:0!important}
+.u-margin-0{margin:0!important}
+.u-margin-0-0-14px{margin:0 0 14px!important}
+.u-margin-0-0-16px{margin:0 0 16px!important}
+.u-margin-0-0-6px{margin:0 0 6px!important}
+.u-margin-0-0-8px{margin:0 0 8px!important}
+.u-margin-12px-0-0{margin:12px 0 0!important}
+.u-margin-4px-0-0{margin:4px 0 0!important}
+.u-margin-6px-0-0{margin:6px 0 0!important}
+.u-margin-6px-0-8px{margin:6px 0 8px!important}
+.u-margin-8px-0-0{margin:8px 0 0!important}
+.u-margin-8px-0-4px{margin:8px 0 4px!important}
+.u-margin-bottom-10px{margin-bottom:10px!important}
+.u-margin-bottom-12px{margin-bottom:12px!important}
+.u-margin-bottom-14px{margin-bottom:14px!important}
+.u-margin-bottom-6px-justif-641f8f{margin-bottom:6px!important;justify-content:flex-end!important}
+.u-margin-left-8px{margin-left:8px!important}
+.u-margin-top-10px{margin-top:10px!important}
+.u-margin-top-12px{margin-top:12px!important}
+.u-margin-top-16px{margin-top:16px!important}
+.u-margin-top-20px{margin-top:20px!important}
+.u-margin-top-4px{margin-top:4px!important}
+.u-margin-top-6px{margin-top:6px!important}
+.u-margin-top-8px{margin-top:8px!important}
+.u-max-height-160px-margin-top-8px{max-height:160px!important;margin-top:8px!important}
+.u-max-width-100-max-height-b29d6e{max-width:100%!important;max-height:220px!important;margin-top:8px!important;border:1px solid var(--border)!important;border-radius:8px!important}
+.u-max-width-360px-margin-bottom-10px{max-width:360px!important;margin-bottom:10px!important}
+.u-min-height-200px{min-height:200px!important}
+.u-min-height-34px{min-height:34px!important}
+.u-min-width-130px{min-width:130px!important}
+.u-padding-12px{padding:12px!important}
+.u-padding-18px-text-align-center{padding:18px!important;text-align:center!important}
+.u-width-100{width:100%!important}
+.u-width-100-margin-top-8px{width:100%!important;margin-top:8px!important}

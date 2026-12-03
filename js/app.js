@@ -175,7 +175,7 @@ function renderRowsRaw(){
     html+=secHTML(s,shut,free,inSec.length);
     for(let i=s.from;i<=s.to;i++)if(shownSet.has(i)){const r=F.rules[i];if(!shut&&S.open&&r.id===S.cur)edVisible=true;html+=rowHTML(r,i,canMove,shut);}
   });
-  if(!list.length)html=`<div class="hint norules" style="padding:18px;text-align:center">${F.rules.length?'No rules match. <div style="margin-top:12px"><button type="button" class="btn" data-clearf="1">Clear search and filters</button></div>':"No rules. The game shows everything."}</div>`;
+  if(!list.length)html=`<div class="hint norules u-padding-18px-text-align-center">${F.rules.length?'No rules match. <div class="u-margin-top-12px"><button type="button" class="btn" data-clearf="1">Clear search and filters</button></div>':"No rules. The game shows everything."}</div>`;
   /* the editor node never leaves the list: rows are rebuilt around it, so a field in it keeps its focus */
   const tpl=document.createElement("template");tpl.innerHTML=html;
   [...box.children].forEach(c=>{if(c!==wrap)c.remove();});
@@ -336,14 +336,14 @@ function renderPickList(k){
     if(k==="a"||k==="na"){const li=LINE_IDS[x[1]]||[];if(li.length&&li.every(i=>COND_LINE.has(i)))return '<small title="This affix comes from game data that loads only while a game switch is on. It may not be live yet.">switch-dependent</small>';return "";}
     return SAMPLE[k]&&!SAMPLE[k].has(x[0])?"<small>no test drop</small>":"";};
   const tip=x=>{if(k!=="a"&&k!=="na")return shw(x)+(shw(x)!==String(x[1])?"\n"+x[1]:"");const li=LINE_IDS[x[1]]||[x[0]];const wh=lineWhere(x[0]);return (wh?wh+"\n":"")+(shw(x)!==x[1]?shw(x)+"\n":"")+x[1]+"\nGame ids ("+li.length+"): "+li.slice(0,10).join(", ")+(li.length>10?", …":"");};
-  box.innerHTML=res.length?res.map(x=>{const on=(k==="a"||k==="na")?lineSel.has(x[1]):ids.includes(x[0]);return `<button type="button" data-padd="${k},${esc(x[0])}" title="${esc(tip(x))}" ${on||full?"disabled":""}><span>${esc(shw(x))}</span>${tag(x)}</button>`;}).join(""):`<div class="hint" style="padding:12px">Nothing reads like that</div>`;
+  box.innerHTML=res.length?res.map(x=>{const on=(k==="a"||k==="na")?lineSel.has(x[1]):ids.includes(x[0]);return `<button type="button" data-padd="${k},${esc(x[0])}" title="${esc(tip(x))}" ${on||full?"disabled":""}><span>${esc(shw(x))}</span>${tag(x)}</button>`;}).join(""):`<div class="hint u-padding-12px">Nothing reads like that</div>`;
 }
 function moreHTML(r){
   const [il,ih]=mrng(r,"i"),[ql,qh]=mrng(r,"q"),rt=mval(r,"rt");
   const open=S.moreOpen,act=moreParts(r);
   const head=`<div class="hrow"><button type="button" class="moreb" data-moretoggle="1" aria-expanded="${open}">${li("sliders-horizontal")}<span class="mtxt">More conditions (the game's MORE window)</span>${act.length?`<span class="mbadge" title="${act.length} condition${act.length>1?"s":""} set here">${act.length}</span>`:""}${li("chevron-right","fold-chev")}</button>${hb("more")}</div>`;
-  if(!open)return head+`<p class="hint" style="margin:8px 0 0">${act.length?esc(act.join(" · ")):"No more conditions set."}</p>`;
-  return head+`<p class="hint" style="margin:0 0 14px">All of them must fit, together with the options above.${rt?" Runes up to a tier turns this rule into a rune rule.":""}</p>
+  if(!open)return head+`<p class="hint u-margin-8px-0-0">${act.length?esc(act.join(" · ")):"No more conditions set."}</p>`;
+  return head+`<p class="hint u-margin-0-0-14px">All of them must fit, together with the options above.${rt?" Runes up to a tier turns this rule into a rune rule.":""}</p>
    <div class="mgroups">
    <div class="mgrp"><h4 class="mgh">${li("layers")}Level &amp; tier</h4><div class="mgrid">
     <div><label class="lab" for="m-t">Tier</label>${msel("m-t","data-m=\"t\"",mval(r,"t"),[["","Any tier"],[1,"T1 lines"]].concat([2,3,4,5].map(n=>[n,"T"+n+" or better"]),[[6,"T0 lines"]]))}</div>
@@ -366,7 +366,7 @@ function moreHTML(r){
     <div><label class="lab" for="m-rt">Gear or runes</label>${msel("m-rt","data-m=\"rt\"",rt,[["","Gear row"]].concat([1,2,3,4,5,6].map(n=>[n,"Runes up to T"+n])))}</div>
    </div></div>
    </div>
-   <div class="grid2" style="margin-top:12px">${pickHTML(r,"b")}${pickHTML(r,"a")}${pickHTML(r,"na")}${pickHTML(r,"rn")}</div>`;
+   <div class="grid2 u-margin-top-12px">${pickHTML(r,"b")}${pickHTML(r,"a")}${pickHTML(r,"na")}${pickHTML(r,"rn")}</div>`;
 }
 /* keep every list, and the page, exactly where the user is across a re-render; anchor = a list whose on-screen position must not move */
 function keepScroll(fn,anchor){
@@ -383,25 +383,25 @@ function renderEditor(anchor){keepScroll(renderEditorRaw,typeof anchor==="string
 function renderEditorRaw(){
   const r=curRule(),ed=$("#editor"),i=F.rules.indexOf(r);
   $("#edTitle").textContent=r?"Rule editor · rule "+(i+1):"Rule editor";
-  if(!r){ed.innerHTML=`<p class="hint">No rule selected. The game shows everything while there are no rules.</p><div style="margin-top:16px"><button type="button" class="btn gold" id="addRule">Add new rule</button></div>`;return;}
+  if(!r){ed.innerHTML=`<p class="hint">No rule selected. The game shows everything while there are no rules.</p><div class="u-margin-top-16px"><button type="button" class="btn gold" id="addRule">Add new rule</button></div>`;return;}
   ed.innerHTML=`
-   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-bottom:12px"><label style="display:flex;align-items:center;gap:12px"><input id="f-on" class="sw" type="checkbox" ${r.on?"checked":""}> Rule is active</label><span class="hint" id="posInfo"></span><span style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto"><button type="button" class="btn gold" id="addRule" style="min-height:34px">${li("plus")}Add new rule</button><button type="button" class="btn" id="dupRule" style="min-height:34px">${li("copy")}Duplicate</button><button type="button" class="btn danger" id="delRule" style="min-height:34px">${li("trash")}Remove rule</button></span></div>
-   <div style="margin-bottom:12px"><label class="lab" for="f-name">Rule name (optional)</label><input id="f-name" class="field" type="text" maxlength="${NAME_MAX}" placeholder="e.g. Good rares" value="${esc(r.name||"")}" autocomplete="off"><div class="hint" style="margin-top:4px">Only for you. Names stay in this browser and in saved local filters. They are never part of the game code.</div></div>
-   ${foldOpen("act","What happens","zap")}<div class="hrow" style="margin-bottom:6px;justify-content:flex-end">${hb("hide")}${hb("sell")}</div><div class="seg" role="group" aria-label="Action">${T.action.map(o=>`<button type="button" data-set="action,${o[0]}" aria-pressed="${r.action===o[0]}">${o[1]}</button>`).join("")}</div>
-   <div class="hint" id="actHint" style="margin-top:6px"></div>
+   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-bottom:12px"><label style="display:flex;align-items:center;gap:12px"><input id="f-on" class="sw" type="checkbox" ${r.on?"checked":""}> Rule is active</label><span class="hint" id="posInfo"></span><span style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto"><button type="button" class="btn gold u-min-height-34px" id="addRule">${li("plus")}Add new rule</button><button type="button" class="btn u-min-height-34px" id="dupRule">${li("copy")}Duplicate</button><button type="button" class="btn danger u-min-height-34px" id="delRule">${li("trash")}Remove rule</button></span></div>
+   <div class="u-margin-bottom-12px"><label class="lab" for="f-name">Rule name (optional)</label><input id="f-name" class="field" type="text" maxlength="${NAME_MAX}" placeholder="e.g. Good rares" value="${esc(r.name||"")}" autocomplete="off"><div class="hint u-margin-top-4px">Only for you. Names stay in this browser and in saved local filters. They are never part of the game code.</div></div>
+   ${foldOpen("act","What happens","zap")}<div class="hrow u-margin-bottom-6px-justif-641f8f">${hb("hide")}${hb("sell")}</div><div class="seg" role="group" aria-label="Action">${T.action.map(o=>`<button type="button" data-set="action,${o[0]}" aria-pressed="${r.action===o[0]}">${o[1]}</button>`).join("")}</div>
+   <div class="hint u-margin-top-6px" id="actHint"></div>
    <p class="rsum" id="rsum" aria-live="polite"></p>${foldClose}
    <div class="divider"></div>
    ${foldOpen("cond","Item conditions","gem")}<span class="lab">Rarity</span>${chipRow("rarity",r)}
-   <div class="grid3" style="margin-top:12px"><div><label class="lab" for="f-type">Item type</label>${sel("type",r)}</div><div><label class="lab" for="f-level">Item level</label>${sel("level",r)}</div><div><label class="lab" for="f-line">Affix group</label>${sel("line",r)}</div></div>
-   <div id="qcWrap" style="margin-top:12px"><p class="hint lknote" id="qcNote" hidden>${li("info")}Normal items have no affixes, so Roll quality and Affixes needed do not apply to them. Your settings stay saved.</p><div class="grid2" id="qcGrid">${segRow("quality",r,"Roll quality","roll")}${segRow("count",r,"Affixes needed")}</div></div>
+   <div class="grid3 u-margin-top-12px"><div><label class="lab" for="f-type">Item type</label>${sel("type",r)}</div><div><label class="lab" for="f-level">Item level</label>${sel("level",r)}</div><div><label class="lab" for="f-line">Affix group</label>${sel("line",r)}</div></div>
+   <div id="qcWrap" class="u-margin-top-12px"><p class="hint lknote" id="qcNote" hidden>${li("info")}Normal items have no affixes, so Roll quality and Affixes needed do not apply to them. Your settings stay saved.</p><div class="grid2" id="qcGrid">${segRow("quality",r,"Roll quality","roll")}${segRow("count",r,"Affixes needed")}</div></div>
    ${foldClose}
    <div class="divider"></div>
    ${moreHTML(r)}
    <div class="divider"></div>
    ${foldOpen("look","Look and sound","palette")}
    <p class="hint lknote" id="lkNote" hidden>Not used: hidden and sold items show no label and play no sound.</p>
-   <div class="grid2" id="lookWrap" style="align-items:start"><div><div id="lookBox"><span class="lab">Highlight colour</span><div class="swatches">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-col="${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}</div></div>
-   <div style="margin-top:10px"><label class="lab" for="f-sound">Sound</label><div style="display:flex;gap:8px;align-items:center"><div style="flex:1 1 auto">${sel("sound",r)}</div><button type="button" class="btn" id="sndPlay" title="Play this sound">${li("play")}Play</button></div><p class="hint" id="sndMsg" role="status" aria-live="polite" style="margin:4px 0 0"></p></div></div>
+   <div class="grid2 u-align-items-start" id="lookWrap"><div><div id="lookBox"><span class="lab">Highlight colour</span><div class="swatches">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-col="${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}</div></div>
+   <div class="u-margin-top-10px"><label class="lab" for="f-sound">Sound</label><div style="display:flex;gap:8px;align-items:center"><div class="u-flex-1-1-auto">${sel("sound",r)}</div><button type="button" class="btn" id="sndPlay" title="Play this sound">${li("play")}Play</button></div><p class="hint u-margin-4px-0-0" id="sndMsg" role="status" aria-live="polite"></p></div></div>
    <div><span class="lab">Ground preview</span><div class="ground" id="ground"></div></div></div>
    ${foldClose}
    ${(r.extra&&r.extra.length)||hasRaw(r)?`<div class="flag">This rule has fields this page does not know. They stay in the export as they are.</div>`:""}`;
@@ -889,15 +889,15 @@ function exportGate(rules,what){
       title="Too many rules to "+what;
       body=`<p class="shw">Your filter has ${plan.n} rules. The game takes ${MAX_RULES} and silently cuts everything after rule ${MAX_RULES}, so the Hide and Sell rules at the end would be lost.</p>`;
       if(plan.canMerge){
-        body+=`<p class="shw" style="margin-top:8px">Safe merge: neighbouring rules that differ only in one any-of list (named affixes, bases or reds) become one rule. ${plan.n} rules become ${plan.after}, and every item is decided the same way. Your filter on this page is not changed; only the ${what==="share"?"shared":"copied"} filter is merged.</p>`;
+        body+=`<p class="shw u-margin-top-8px">Safe merge: neighbouring rules that differ only in one any-of list (named affixes, bases or reds) become one rule. ${plan.n} rules become ${plan.after}, and every item is decided the same way. Your filter on this page is not changed; only the ${what==="share"?"shared":"copied"} filter is merged.</p>`;
         buttons.push({id:"gateGo",text:"Merge and "+what,cls:"gold",fn:()=>{fin(plan.rules);shrClose();}});
-      }else body+=`<p class="shw" style="margin-top:8px">Merging neighbouring rules only gets it to ${plan.after} rules, still ${plan.after-MAX_RULES} too many. Remove or combine rules, then try again. Nothing was ${what==="share"?"shared":"copied"}.</p>`;
+      }else body+=`<p class="shw u-margin-top-8px">Merging neighbouring rules only gets it to ${plan.after} rules, still ${plan.after-MAX_RULES} too many. Remove or combine rules, then try again. Nothing was ${what==="share"?"shared":"copied"}.</p>`;
     }else{
       title="Check before you "+what;
       body=`<p class="shw">These problems are in the filter you are about to ${what}.</p>`;
       buttons.push({id:"gateGo",text:(what==="share"?"Share":"Copy")+" anyway",cls:"gold",fn:()=>{fin(rules);shrClose();}});
     }
-    if(errs)body+=`<p class="shw" style="margin-top:8px">Problems in the ${what==="share"?"shared":"copied"} filter:</p><ul class="shn">${errs}</ul>`;
+    if(errs)body+=`<p class="shw u-margin-top-8px">Problems in the ${what==="share"?"shared":"copied"} filter:</p><ul class="shn">${errs}</ul>`;
     buttons.push({id:"gateNo",text:"Cancel",fn:()=>shrClose()});
     shrShow({title,desc:"Nothing is "+(what==="share"?"shared":"copied")+" until you choose.",body,focus:buttons[0].id,buttons});
     shrCb=()=>fin(null);
@@ -947,9 +947,9 @@ function shPreview(b,views){
   if(views!=null)rows.push(["Opened",views+(views===1?" time":" times")]);
   const lst=named.slice(0,8).map(n=>"<li>"+esc(n)+"</li>").join("")+(named.length>8?"<li>+ "+(named.length-8)+" more</li>":"");
   const body=`<dl class="shl">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}${b.bz?"":`<dt>Rule names</dt><dd>${named.length?named.length+" included":"none"}</dd>`}</dl>${named.length?`<ul class="shn">${lst}</ul>`:""}`
-    +(b.bz?`<p style="margin-top:8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===b.mode?" selected":""}>${n}</option>`).join("")}</select></p><p style="margin-top:6px"><label class="pkchk"><input type="checkbox" id="bzHide"${b.hide?" checked":""}> Hide everything else (like the Easy Mode preset)</label></p><p class="shw">${b.mode==="endgame"?"Endgame: per gear piece the tier limits of Rupture Level 75; where the build wears a worse tier, that tier counts.":b.mode==="uber"?"Uber Strict: per gear piece the best tier only (Rupture Level 84).":"Leveling: per gear piece, the tier limit opens up step by step with the item level."}</p>`:"")
-    +(b.notes.length?`<p class="shw" style="margin-top:8px">${b.notes.map(esc).join(" ")}</p>`:"")
-    +`<p class="shw" id="shrNote" style="margin-top:8px" role="status">${cur?"Loading it replaces your current filter ("+cur+" rule"+(cur===1?"":"s")+"). "+COPY.undo+" (Editor)":"Your current filter is empty."}</p>`
+    +(b.bz?`<p class="u-margin-top-8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===b.mode?" selected":""}>${n}</option>`).join("")}</select></p><p class="u-margin-top-6px"><label class="pkchk"><input type="checkbox" id="bzHide"${b.hide?" checked":""}> Hide everything else (like the Easy Mode preset)</label></p><p class="shw">${b.mode==="endgame"?"Endgame: per gear piece the tier limits of Rupture Level 75; where the build wears a worse tier, that tier counts.":b.mode==="uber"?"Uber Strict: per gear piece the best tier only (Rupture Level 84).":"Leveling: per gear piece, the tier limit opens up step by step with the item level."}</p>`:"")
+    +(b.notes.length?`<p class="shw u-margin-top-8px">${b.notes.map(esc).join(" ")}</p>`:"")
+    +`<p class="shw u-margin-top-8px" id="shrNote" role="status">${cur?"Loading it replaces your current filter ("+cur+" rule"+(cur===1?"":"s")+"). "+COPY.undo+" (Editor)":"Your current filter is empty."}</p>`
     +(moduleSaveError(b.f.rules)?`<p class="shw" id="shrLim" style="margin-top:6px;color:var(--hide-fg)" role="status">${esc(moduleSaveError(b.f.rules))}</p>`:"");
   shrShow({title:b.bz?"Import this build?":"Open this shared filter?",desc:b.bz?"The rules highlight the affixes on the gear of this build. With the hide switch on, other Normal, Magic and Rare gear is hidden too. Nothing changes until you choose.":"Nothing changes until you choose.",body,focus:"shrNo",buttons:[
     {id:"shrLoad",text:"Replace my filter",cls:"gold",fn:()=>{setFilter(b.f);setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
@@ -966,11 +966,11 @@ function bzEasy(j,mode){
   if(!p.bld){bzAsk(p.items?"The build has no gear affixes or uniques to highlight.":"The build wears no gear.");return;}
   const nl=p.bld.g.reduce((t,x)=>t+x[1].length,0),nu=p.bld.u.length;
   const body=`<dl class="shl">${nm?`<dt>Build</dt><dd>${esc(nm)}</dd>`:""}<dt>Gear pieces</dt><dd>${p.items}</dd><dt>Gear affixes</dt><dd>${nl}</dd>${nu?`<dt>Uniques</dt><dd>${nu}</dd>`:""}</dl>`
-    +`<p style="margin-top:8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===mode?" selected":""}>${n}</option>`).join("")}</select></p>`
-    +(nu?`<p style="margin-top:6px"><label class="pkchk"><input type="checkbox" id="bzU" checked> Highlight the build's uniques</label></p>`:"")
-    +(pk.length?`<p class="shw" style="margin:8px 0 4px">Also pick these Build focus pills (optional)</p>${pk.map(x=>`<label class="pkchk" style="display:flex;margin:4px 0"><input type="checkbox" class="bzpk" value="${esc(x.k)}"${EZ.s.arch[x.k]?" checked":""}> ${esc(x.n)}</label>`).join("")}`:"")
-    +(p.notes.length?`<p class="shw" style="margin-top:8px">${p.notes.map(esc).join(" ")}</p>`:"")
-    +`<p class="shw" style="margin-top:8px">Easy Mode writes rules for the affixes on each gear piece of this build, every affix at its own tier. Your Build focus pills stay.</p>`;
+    +`<p class="u-margin-top-8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===mode?" selected":""}>${n}</option>`).join("")}</select></p>`
+    +(nu?`<p class="u-margin-top-6px"><label class="pkchk"><input type="checkbox" id="bzU" checked> Highlight the build's uniques</label></p>`:"")
+    +(pk.length?`<p class="shw u-margin-8px-0-4px">Also pick these Build focus pills (optional)</p>${pk.map(x=>`<label class="pkchk" style="display:flex;margin:4px 0"><input type="checkbox" class="bzpk" value="${esc(x.k)}"${EZ.s.arch[x.k]?" checked":""}> ${esc(x.n)}</label>`).join("")}`:"")
+    +(p.notes.length?`<p class="shw u-margin-top-8px">${p.notes.map(esc).join(" ")}</p>`:"")
+    +`<p class="shw u-margin-top-8px">Easy Mode writes rules for the affixes on each gear piece of this build, every affix at its own tier. Your Build focus pills stay.</p>`;
   shrShow({title:"Use this build in Easy Mode?",desc:"Nothing changes until you choose.",body,focus:"bzApply",buttons:[
     {id:"bzApply",text:"Apply",cls:"gold",fn:()=>{const arch=Object.assign({},EZ.s.arch);document.querySelectorAll(".bzpk").forEach(c=>{arch[c.value]=c.checked?1:0;});
       const u=$("#bzU"),bld=Object.assign({},p.bld,{ou:u&&!u.checked?0:1});
@@ -978,7 +978,7 @@ function bzEasy(j,mode){
     {id:"shrNo",text:"Cancel",fn:shrClose}]});}
 function bzAsk(msg){
   shrShow({title:"Import build",desc:"Paste the link from the build simulator. It is read in your browser and nothing is uploaded.",
-    body:`<label class="sr" for="bzIn">Paste the build link or code</label><input id="bzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the build link or code" style="width:100%"><p class="shw" id="bzErr" role="status" style="margin-top:8px;color:var(--hide-fg)">${msg?esc(msg):""}</p>`,focus:"bzGo",
+    body:`<label class="sr" for="bzIn">Paste the build link or code</label><input id="bzIn" class="field u-width-100" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the build link or code"><p class="shw" id="bzErr" role="status" style="margin-top:8px;color:var(--hide-fg)">${msg?esc(msg):""}</p>`,focus:"bzGo",
     buttons:[{id:"bzGo",text:"Import",cls:"gold",fn:async()=>{
       const v=($("#bzIn").value||"").trim(),m=v.match(/buildz=([A-Za-z0-9_-]+)/)||v.match(/^([A-Za-z0-9_-]{20,})$/);
       if(!m){$("#bzErr").textContent="This is not a valid build link.";return;}
@@ -1237,14 +1237,14 @@ function ezPreview(g){
   const sh=deadRules(g.rules).map(d=>"Rule "+(d.i+1)+" ("+g.rules[d.i].name+") "+d.why+"."); /* flagged, never removed */
   const bg=ezBadge(EZ.s,linked,!!EZ.h);
   let alerts="",msg="",btn="";
-  if(over)alerts+=`<div class="ezerr" role="alert"><b>${COPY.over(n)}</b><p class="hint" style="margin:6px 0 0">Nothing was applied. Your filter keeps its ${act} rule${act===1?"":"s"}.</p></div>`;
-  if(div)alerts+=`<div class="ezbanner" role="alert"><b>Your filter was changed outside Easy Mode.</b><p class="hint" style="margin:6px 0 8px">Easy Mode stopped controlling it, so your work is safe. Replace it with the Easy Mode rules (Ctrl+Z brings yours back) or keep it and carry on in Advanced.</p><div class="ezrow"><button type="button" class="btn danger" data-ezact="replace"${over?" disabled":""}>Replace with Easy Mode rules</button><button type="button" class="btn" data-ezact="keep">Keep my filter, go to Advanced</button></div></div>`;
+  if(over)alerts+=`<div class="ezerr" role="alert"><b>${COPY.over(n)}</b><p class="hint u-margin-6px-0-0">Nothing was applied. Your filter keeps its ${act} rule${act===1?"":"s"}.</p></div>`;
+  if(div)alerts+=`<div class="ezbanner" role="alert"><b>Your filter was changed outside Easy Mode.</b><p class="hint u-margin-6px-0-8px">Easy Mode stopped controlling it, so your work is safe. Replace it with the Easy Mode rules (Ctrl+Z brings yours back) or keep it and carry on in Advanced.</p><div class="ezrow"><button type="button" class="btn danger" data-ezact="replace"${over?" disabled":""}>Replace with Easy Mode rules</button><button type="button" class="btn" data-ezact="keep">Keep my filter, go to Advanced</button></div></div>`;
   else if(linked)msg="Applied. Easy Mode controls your filter.";
-  else if(ezAsk&&!over)alerts+=`<div class="ezbanner" role="alert"><b>Replace your current ${act} rule${act===1?"":"s"}?</b><p class="hint" style="margin:6px 0 8px">Easy Mode builds the whole filter. Ctrl+Z brings your rules back.</p><div class="ezrow"><button type="button" class="btn gold" data-ezact="replace">Replace</button><button type="button" class="btn" data-ezact="cancel">Cancel</button></div></div>`;
+  else if(ezAsk&&!over)alerts+=`<div class="ezbanner" role="alert"><b>Replace your current ${act} rule${act===1?"":"s"}?</b><p class="hint u-margin-6px-0-8px">Easy Mode builds the whole filter. Ctrl+Z brings your rules back.</p><div class="ezrow"><button type="button" class="btn gold" data-ezact="replace">Replace</button><button type="button" class="btn" data-ezact="cancel">Cancel</button></div></div>`;
   else{msg="Not applied yet.";btn=`<button type="button" class="btn gold" data-ezact="apply"${over?" disabled":""}>${li("check")}Apply to my filter</button>`;}
   const w=g.notes.concat(sh);
   const top=alerts+`<div class="ezbrow">${bg?`<span class="ezbadge${bg.custom?" custom":""}">${esc(bg.label)}</span>`:""}<span class="ezcnt${over?" bad":""}"><b>${n} / ${MAX_RULES}</b> rules</span>${msg?`<span class="hint ezmsg">${esc(msg)}</span>`:""}${btn}</div>`+
-  (ezCode?`<div class="sub"><textarea id="ez-code" class="field" readonly rows="4" aria-label="Filter code" style="width:100%">${esc(ezCode)}</textarea></div>`:"");
+  (ezCode?`<div class="sub"><textarea id="ez-code" class="field u-width-100" readonly rows="4" aria-label="Filter code">${esc(ezCode)}</textarea></div>`:"");
   const bot=`
     <ol class="ezol">${g.rules.map(r=>`<li><span class="hint">${esc(actWord(r.action))}</span> ${esc(r.name)}</li>`).join("")||"<li class=\"hint\">No rules: everything is shown.</li>"}</ol>
   ${w.length?`<span class="lab">Warnings</span>${w.map(t=>`<p class="hint ezw">${esc(t)}</p>`).join("")}`:""}

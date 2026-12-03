@@ -75,29 +75,29 @@
 <div class="panel" id="p-start" role="tabpanel" aria-labelledby="t-start" hidden><div id="startHost"></div></div>
 <div class="panel" id="p-edit" role="tabpanel" aria-labelledby="t-edit">
 <div class="ezbar"><span class="lab" id="ezModeLab">Mode</span><div class="seg" role="group" aria-labelledby="ezModeLab" id="ezMode"><button type="button" data-ezm="easy" aria-pressed="false">Easy</button><button type="button" data-ezm="adv" aria-pressed="true">Advanced</button></div><div class="ezact"><span class="ezpair"><button type="button" class="btn gold" id="copyAdv">Copy filter code</button><button type="button" class="hlp" data-help="copyAdv" aria-label="Help: Copy filter code" aria-expanded="false">?</button></span><span class="ezpair"><button type="button" class="btn gold" id="shMake">Share</button><button type="button" class="hlp" data-help="share" aria-label="Help: Share" aria-expanded="false">?</button></span><button type="button" class="btn danger" id="clearF" title="Removes all rules. Ctrl+Z brings them back.">Clear filter</button></div></div>
-<div class="plate" id="shPanel" hidden style="margin:0 0 16px"><div class="shres" id="shRes" hidden><label class="lab" for="shUrl">Share link</label><p class="hint" style="margin:0 0 6px">This link includes your rule names. To paste into the game, use Copy filter code instead.</p><input id="shUrl" class="field" type="text" readonly>
+<div class="plate u-margin-0-0-16px" id="shPanel" hidden><div class="shres" id="shRes" hidden><label class="lab" for="shUrl">Share link</label><p class="hint u-margin-0-0-6px">This link includes your rule names. To paste into the game, use Copy filter code instead.</p><input id="shUrl" class="field" type="text" readonly>
   <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="shCopy">Copy link</button><button type="button" class="btn" id="shDisc">Copy for Discord</button><button type="button" class="btn" id="shClose">Close</button></div></div>
-  <p class="hint" id="shMsg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
-  <pre class="out" id="out" tabindex="0" hidden style="max-height:160px;margin-top:8px"></pre></div>
+  <p class="hint u-margin-8px-0-0" id="shMsg" role="status" aria-live="polite"></p>
+  <pre class="out u-max-height-160px-margin-top-8px" id="out" tabindex="0" hidden></pre></div>
 <div id="ezBox" hidden><section class="plate ezplate" aria-labelledby="h-ezc">
-    <div class="hrow" style="margin-bottom:14px"><h2 id="h-ezc" class="coltitle" style="margin:0">Easy Mode</h2><button type="button" class="hlp" data-help="ezMode" aria-label="Help: Easy Mode" aria-expanded="false">?</button></div>
+    <div class="hrow u-margin-bottom-14px"><h2 id="h-ezc" class="coltitle u-margin-0">Easy Mode</h2><button type="button" class="hlp" data-help="ezMode" aria-label="Help: Easy Mode" aria-expanded="false">?</button></div>
     <div id="ezCtl"></div>
     <div class="ezfoot" id="ezFoot"><div id="ezOut" role="status" aria-live="polite"></div></div>
     <details id="ezDet" class="ezdet"><summary id="ezDetS"><span id="ezDetT">Details</span></summary><div id="ezOut2" role="status" aria-live="polite"></div></details>
 </section></div>
 <div class="cols ergo" id="edCols">
   <section class="plate l" aria-labelledby="h-rules">
-    <div class="hrow" style="margin-bottom:10px"><h2 id="h-rules" class="coltitle" style="margin:0">Rules</h2><button type="button" class="hlp" data-help="order" aria-label="Help: Rule order" aria-expanded="false">?</button></div>
-    <div class="ergobar"><div class="sub" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn gold" id="newRule" style="min-width:130px">+ New Rule</button><button type="button" class="btn" id="undo" disabled>Undo</button>
-      <div style="flex:1 1 150px"><label class="sr" for="rq">Search rules</label><input id="rq" class="field" type="search" placeholder="Search rules"></div></div>
-    <div class="sub mdm-entry"><button type="button" class="btn" id="mdOpen" aria-haspopup="dialog"><span class="mdm-ei" aria-hidden="true"></span><span>Modules</span></button><button type="button" class="btn" id="bzOpen" aria-haspopup="dialog" style="margin-left:8px">Import build</button><button type="button" class="hlp" data-help="modules" aria-label="Help: Modules" aria-expanded="false">?</button></div><details class="sub fold" data-fold="preset" open><summary>Game preset</summary><div class="foldb"><label class="sr" for="preset">Game preset</label><div class="selwrap"><select id="preset"></select></div></div></details><details class="sub fold" data-fold="check" open><summary>Rule check</summary><div class="foldb"><button type="button" class="btn" id="chkOrder" aria-haspopup="dialog" style="width:100%">Check rules</button><div id="chkOut" role="status" aria-live="polite"></div></div></details></div>
-    <details class="sub fold" id="tdBox" style="margin-top:12px"><summary>Test a drop</summary><div class="foldb" id="tdHost"></div></details>
-    <details class="fold" data-fold="list" open style="margin-top:12px"><summary>Rule list</summary><div class="foldb">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:12px"><div class="seg" role="group" aria-label="Show rules" id="rfilter" style="flex:1 1 auto;margin:0"><button type="button" data-rf="all" aria-pressed="true">All</button><button type="button" data-rf="mark" aria-pressed="false">Highlights</button><button type="button" data-rf="show" aria-pressed="false">Show</button><button type="button" data-rf="hide" aria-pressed="false">Hide</button><button type="button" data-rf="sell" aria-pressed="false">Sell</button></div><button type="button" class="btn actonly" id="rfAct" data-rfact="1" aria-pressed="false" title="Show only rules that are switched on">Active only</button></div>
+    <div class="hrow u-margin-bottom-10px"><h2 id="h-rules" class="coltitle u-margin-0">Rules</h2><button type="button" class="hlp" data-help="order" aria-label="Help: Rule order" aria-expanded="false">?</button></div>
+    <div class="ergobar"><div class="sub" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn gold u-min-width-130px" id="newRule">+ New Rule</button><button type="button" class="btn" id="undo" disabled>Undo</button>
+      <div class="u-flex-1-1-150px"><label class="sr" for="rq">Search rules</label><input id="rq" class="field" type="search" placeholder="Search rules"></div></div>
+    <div class="sub mdm-entry"><button type="button" class="btn" id="mdOpen" aria-haspopup="dialog"><span class="mdm-ei" aria-hidden="true"></span><span>Modules</span></button><button type="button" class="btn u-margin-left-8px" id="bzOpen" aria-haspopup="dialog">Import build</button><button type="button" class="hlp" data-help="modules" aria-label="Help: Modules" aria-expanded="false">?</button></div><details class="sub fold" data-fold="preset" open><summary>Game preset</summary><div class="foldb"><label class="sr" for="preset">Game preset</label><div class="selwrap"><select id="preset"></select></div></div></details><details class="sub fold" data-fold="check" open><summary>Rule check</summary><div class="foldb"><button type="button" class="btn u-width-100" id="chkOrder" aria-haspopup="dialog">Check rules</button><div id="chkOut" role="status" aria-live="polite"></div></div></details></div>
+    <details class="sub fold u-margin-top-12px" id="tdBox"><summary>Test a drop</summary><div class="foldb" id="tdHost"></div></details>
+    <details class="fold u-margin-top-12px" data-fold="list" open><summary>Rule list</summary><div class="foldb">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:12px"><div class="seg u-flex-1-1-auto-margin-0" role="group" aria-label="Show rules" id="rfilter"><button type="button" data-rf="all" aria-pressed="true">All</button><button type="button" data-rf="mark" aria-pressed="false">Highlights</button><button type="button" data-rf="show" aria-pressed="false">Show</button><button type="button" data-rf="hide" aria-pressed="false">Hide</button><button type="button" data-rf="sell" aria-pressed="false">Sell</button></div><button type="button" class="btn actonly" id="rfAct" data-rfact="1" aria-pressed="false" title="Show only rules that are switched on">Active only</button></div>
     <div class="ergotools"><button type="button" class="btn" id="secAll">Collapse all sections</button><div class="selwrap ergotheme"><label class="sr" for="theme">Style theme</label><select id="theme"></select></div><button type="button" class="hlp" data-help="theme" aria-label="Help: Style theme" aria-expanded="false">?</button></div>
-    <p class="hint" id="rhint" style="margin:12px 0 0"></p>
+    <p class="hint u-margin-12px-0-0" id="rhint"></p>
     <div id="rows"><div class="plate r edwrap" id="edWrap" hidden><h3 id="edTitle" class="coltitle">Rule editor</h3><div id="editor"></div></div></div>
-    <div class="hint" id="actCount" style="margin-top:20px"></div></div></details></section>
+    <div class="hint u-margin-top-20px" id="actCount"></div></div></details></section>
 </div>
 <details class="fold dtfold l1" data-fold="droptest" data-fold-shut id="dtFold"><summary>Drop Test &amp; screenshot check</summary>
 <div id="p-test" class="foldb dtbody"><div class="cols">
@@ -115,13 +115,13 @@
   <div class="stack dropwrap">
   <section class="plate" aria-labelledby="h-dc"><h2 id="h-dc" class="coltitle">Check a drop screenshot</h2>
     <div class="dcz" id="dcZone" tabindex="0" role="button" aria-label="Drop a screenshot here, paste it with Ctrl+V, or press Enter to choose a file"><b>Paste (Ctrl+V), drop or choose a screenshot</b><span>Drop or tooltip screenshot, like an idol or a rare item</span><button type="button" class="btn" id="dcPick" tabindex="-1">Choose file</button><input type="file" id="dcFile" accept="image/*" hidden></div>
-    <p class="hint hrow" id="dcHint" style="margin:8px 0 0"><span>Read on your device, never uploaded. Works best with the game in English. Other languages use the selected language (beta).</span><button type="button" class="hlp" data-help="dcOcr" aria-label="Help: Screenshot reader" aria-expanded="false">?</button></p>
-    <progress id="dcPg" max="1" value="0" hidden style="width:100%;margin-top:8px"></progress>
-    <p class="hint" id="dcSt" role="status" aria-live="polite" style="margin:6px 0 0"></p>
-    <img id="dcPv" alt="Your screenshot" hidden style="max-width:100%;max-height:220px;margin-top:8px;border:1px solid var(--border);border-radius:8px">
-    <div class="hrow" style="margin-top:10px"><label class="lab" for="dcTxt">Text from the screenshot (you can edit it)</label><button type="button" class="hlp" data-help="dcTier" aria-label="Help: Tier marker" aria-expanded="false">?</button></div>
+    <p class="hint hrow u-margin-8px-0-0" id="dcHint"><span>Read on your device, never uploaded. Works best with the game in English. Other languages use the selected language (beta).</span><button type="button" class="hlp" data-help="dcOcr" aria-label="Help: Screenshot reader" aria-expanded="false">?</button></p>
+    <progress id="dcPg" max="1" value="0" hidden class="u-width-100-margin-top-8px"></progress>
+    <p class="hint u-margin-6px-0-0" id="dcSt" role="status" aria-live="polite"></p>
+    <img id="dcPv" alt="Your screenshot" hidden class="u-max-width-100-max-height-b29d6e">
+    <div class="hrow u-margin-top-10px"><label class="lab" for="dcTxt">Text from the screenshot (you can edit it)</label><button type="button" class="hlp" data-help="dcTier" aria-label="Help: Tier marker" aria-expanded="false">?</button></div>
     <textarea id="dcTxt" rows="7" spellcheck="false" placeholder="Or type or paste the tooltip text here, for example:&#10;Magic Idol 2x1&#10;Item Level 84&#10;T3 [7-8]&#10;Requires Level 20"></textarea>
-    <div class="dctlb" style="margin-top:8px"><button type="button" class="btn gold" id="dcCheck">Check text</button><button type="button" class="btn" id="dcClear">Clear</button></div>
+    <div class="dctlb u-margin-top-8px"><button type="button" class="btn gold" id="dcCheck">Check text</button><button type="button" class="btn" id="dcClear">Clear</button></div>
     <div id="dcRes" class="dcres" hidden aria-live="polite"></div></section>
   <section class="plate" aria-labelledby="h-drop"><h2 id="h-drop" class="coltitle">Result</h2>
     <p class="hint simnote" id="simNote" role="status" aria-live="polite"></p>
@@ -129,7 +129,7 @@
     <div class="stats" id="stats"><div class="stat"><b id="nAll">0</b><span>Total samples</span></div><div class="stat"><b id="nShow" class="c-show">0</b><span>Shown</span></div><div class="stat"><b id="nHl" class="c-hl">0</b><span>Highlighted</span></div><div class="stat"><b id="nHide" class="c-hide">0</b><span>Hidden</span></div><div class="stat zero" id="stSell" hidden><b id="nSell" style="color:var(--sell-fg)">0</b><span>Sell</span><button type="button" class="hlp" data-help="dcSell" aria-label="Help: Sold samples" aria-expanded="false">?</button></div></div>
     <div class="bar" aria-hidden="true"><i id="bHl" style="width:0"></i><i id="bShow" style="width:0"></i><i id="bHide" style="width:0"></i><i id="bSell" style="width:0"></i></div></section>
   <section class="plate" aria-labelledby="h-gv"><h2 id="h-gv" class="coltitle">Ground view</h2>
-    <div class="seg" role="group" aria-label="Ground view" id="sceneMode" style="max-width:360px;margin-bottom:10px"><button type="button" data-sm="all" aria-pressed="true">All visible items</button><button type="button" data-sm="hl" aria-pressed="false">Highlights and beams only</button></div>
+    <div class="seg u-max-width-360px-margin-bottom-10px" role="group" aria-label="Ground view" id="sceneMode"><button type="button" data-sm="all" aria-pressed="true">All visible items</button><button type="button" data-sm="hl" aria-pressed="false">Highlights and beams only</button></div>
     <div class="scene" id="scene"></div></section>
   <section class="plate" aria-labelledby="h-log"><h2 id="h-log" class="coltitle">Drop log</h2>
     <ul class="drops" id="drops"></ul></section>
@@ -138,11 +138,11 @@
 </details>
 </div>
 <div class="panel" id="p-io" role="tabpanel" aria-labelledby="t-io" hidden><div class="cols">
-  <section class="plate" style="flex:1 1 420px" aria-labelledby="h-imp"><h2 id="h-imp" class="coltitle">Import</h2>
-    <label class="lab" for="codeIn">Paste a BOFILTER code</label><textarea id="codeIn" class="field" placeholder="BOFILTER:1,..." style="min-height:200px"></textarea>
+  <section class="plate u-flex-1-1-420px" aria-labelledby="h-imp"><h2 id="h-imp" class="coltitle">Import</h2>
+    <label class="lab" for="codeIn">Paste a BOFILTER code</label><textarea id="codeIn" class="field u-min-height-200px" placeholder="BOFILTER:1,..."></textarea>
     <p class="hint" id="impLim" role="status" hidden style="margin:8px 0 0;color:var(--hide-fg)"></p>
-    <div style="margin-top:12px"><button type="button" class="btn gold" id="load">Load filter</button></div><div class="sub" id="loadConf" hidden style="margin-top:10px"><p class="hint" style="margin:0 0 8px" id="loadConfT"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn danger" id="loadYes">Replace my filter</button><button type="button" class="btn" id="loadNo">Cancel</button></div></div><div class="toast" id="loadMsg" role="status"></div>
-    <p class="hint" style="margin:8px 0 0">Copy the code from the game's loot filter window.</p></section>
+    <div class="u-margin-top-12px"><button type="button" class="btn gold" id="load">Load filter</button></div><div class="sub u-margin-top-10px" id="loadConf" hidden><p class="hint u-margin-0-0-8px" id="loadConfT"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn danger" id="loadYes">Replace my filter</button><button type="button" class="btn" id="loadNo">Cancel</button></div></div><div class="toast" id="loadMsg" role="status"></div>
+    <p class="hint u-margin-8px-0-0">Copy the code from the game's loot filter window.</p></section>
 </div></div>
 
 <div class="panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden><div class="guide">
@@ -334,16 +334,16 @@
      <li>The code is under the GPL-3.0, on <a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">GitHub</a>. Game content is not covered by it.</li>
      <li>Found a bug or have an idea? Open an issue on <a href="https://github.com/2m22/Oathfilter/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</li>
      <li>No warranty, provided as it is. Check every filter in the game.</li></ul>
-    <p class="callout" style="margin:12px 0 0"><b>Planned:</b> archetype modules, for example Caster Cold, Caster Lightning, Melee Physical, Melee Cold and Bow Physical.</p></section>
+    <p class="callout u-margin-12px-0-0"><b>Planned:</b> archetype modules, for example Caster Cold, Caster Lightning, Melee Physical, Melee Cold and Bow Physical.</p></section>
 </div></div>
 </main>
 <footer class="site-footer">
-  <p style="margin:0">Oathfilter is an unofficial fan project and is not affiliated with Crater Studios. Thanks to <b>Lilshrimper</b> and his <a href="https://builder.lilshrimper.dev/lootfilter/" target="_blank" rel="noopener noreferrer">Broken Oath Builder</a>.</p>
-  <p style="margin:4px 0 0"><button type="button" class="linkbtn" data-view="about">About and credits</button><br><a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
+  <p class="u-margin-0">Oathfilter is an unofficial fan project and is not affiliated with Crater Studios. Thanks to <b>Lilshrimper</b> and his <a href="https://builder.lilshrimper.dev/lootfilter/" target="_blank" rel="noopener noreferrer">Broken Oath Builder</a>.</p>
+  <p class="u-margin-4px-0-0"><button type="button" class="linkbtn" data-view="about">About and credits</button><br><a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
 </footer>
 <div class="gt" id="gt" role="status" hidden></div>
 <div class="upd" id="upd" hidden><div class="updbox" role="alertdialog" aria-modal="true" aria-labelledby="updT" aria-describedby="updD"><div><b id="updT">A new version is available</b><span id="updD">Your filter is saved in this browser and stays as it is.</span></div><div class="bt"><button type="button" class="btn gold" id="updNow">Reload now</button><button type="button" class="btn" id="updLater">Remind me in 5 minutes</button><button type="button" class="btn gold" id="updOk" hidden>Got it</button></div><div id="updLog" hidden><span class="updh">What's new</span><ul class="updlog" id="updList"></ul><a href="https://github.com/2m22/Oathfilter/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" id="updAll">Full changelog</a></div></div></div>
-<div class="upd" id="shr" hidden><div class="updbox shbox" role="alertdialog" aria-modal="true" aria-labelledby="shrT" aria-describedby="shrD"><div><b id="shrT"></b><span id="shrD"></span></div><div id="shrBody" style="width:100%"></div><div class="bt" id="shrBt"></div></div></div>
+<div class="upd" id="shr" hidden><div class="updbox shbox" role="alertdialog" aria-modal="true" aria-labelledby="shrT" aria-describedby="shrD"><div><b id="shrT"></b><span id="shrD"></span></div><div id="shrBody" class="u-width-100"></div><div class="bt" id="shrBt"></div></div></div>
 <!-- the deploy workflow stamps the build id and the newest changelog heading into the two placeholders below -->
 <script>window.__OF={build:"__BUILD__",rel:"__REL__"};</script>
 <script type="module" src="js/app.js?v=__BUILD__"></script>

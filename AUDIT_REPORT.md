@@ -407,4 +407,5 @@ node tools/i18n.mjs todo      -> {}   (nothing to translate)
 
 Fixed: E-01, E-02, E-03, D-02, C-01, C-02, C-03 (colour name shown next to the swatches), U-01, U-05, S-01, SEC-02, SEC-04, Q-02, Q-03, Q-04 (five stale keys removed, `i18n.mjs unused` added), Q-05 (CONTRIBUTING.md, fetch refspec, stale local branches).
 SEC-01: five libraries self-hosted in `vendor/` (no SRI), plus a Content-Security-Policy meta (default-src 'self'; scripts/network limited to this site, the share service and jsDelivr for the OCR worker and language data; 'unsafe-inline' and 'unsafe-eval' stay because of the inline bootstrap scripts, Tailwind and Vue's in-browser template compiler; the OCR download path could not be tested offline).
-Not done on purpose: S-02 (moving 100+ inline styles into classes is a large, low-value refactor). Local branch `changelog-hold` is unmerged and was kept.
+S-02: 75 static inline styles moved into `u-*` classes at the end of `css/theme.css` (with `!important`, so the old inline-wins behaviour holds; layout and computed spacing of 11 views compared before/after: identical). 33 inline styles stay on purpose: dynamic custom properties and properties that scripts also set (width, display, colour, transform).
+Not done on purpose: nothing from the audit is left open except the points named below. Local branch `changelog-hold` is unmerged and was kept.

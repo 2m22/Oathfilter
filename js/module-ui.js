@@ -48,7 +48,7 @@ const TPL=`
        <div class="mdm-f1"><label class="lab" for="mdTagIn">Tags (optional)</label><input id="mdTagIn" class="field" type="text" v-model="form.tags" placeholder="a, b, c" autocomplete="off"></div>
       </div>
       <div class="mdm-row"><button type="button" class="btn gold" id="mdSave" @click="save(false)">Save module</button><button type="button" class="btn" id="mdAll" @click="save(true)">Save all rules</button></div>
-      <label class="lab" for="mdImp" style="margin-top:8px">Import a module</label>
+      <label class="lab u-margin-top-8px" for="mdImp">Import a module</label>
       <textarea id="mdImp" class="field" rows="2" v-model="imp" placeholder="Paste a copied module here"></textarea>
       <div class="mdm-row"><button type="button" class="btn" @click="doImport">Import module</button></div>
      </div>
@@ -373,7 +373,7 @@ export function mountCaution(Vue,el){
     template:`<div v-if="s" class="mdm-caut" @keydown.stop="key" role="presentation">
       <div class="sub grid gap-3 max-w-md w-full" role="alertdialog" aria-modal="true" aria-labelledby="cautT" aria-describedby="cautD" ref="box" tabindex="-1" style="background:var(--bg-panel,#161b22);display:grid;gap:12px;max-width:28rem;width:100%">
         <h3 id="cautT" class="subtitle m-0">Caution: Sell</h3>
-        <div id="cautD" style="display:grid;gap:8px"><p style="margin:0">{{ base }}</p><p v-for="t in s.texts" :key="t" class="hint" style="margin:0">{{ t }}</p><p class="hint" style="margin:0"><b>In the game:</b> Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.</p></div>
+        <div id="cautD" style="display:grid;gap:8px"><p class="u-margin-0">{{ base }}</p><p v-for="t in s.texts" :key="t" class="hint u-margin-0">{{ t }}</p><p class="hint u-margin-0"><b>In the game:</b> Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.</p></div>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" v-model="ok" ref="chk"> <span>I understand that matching items are sold.</span></label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn" @click="no">Cancel</button><button type="button" class="btn danger" :disabled="!ok" @click="yes">Use Sell</button></div>
       </div></div>`,

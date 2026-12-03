@@ -42,4 +42,4 @@ Run it with `timeout 115` if your shell has a time limit. A single flaky failure
 - `node tools/i18n.mjs harvest --lang de` lists visible English text that has no translation yet.
 - `node tools/i18n.mjs unused` lists `ui3` keys whose text is nowhere in `js/`, `index.html` or `data/` (candidates only: text built at runtime from pieces is reported too; check before deleting).
 - `index.html` carries a Content-Security-Policy meta. A new host (script, font, API) must be added there on purpose; `tests/run.mjs` lists the allowed hosts. `tests/ui-smoke.mjs` fails on CSP violations (they appear as console errors).
-
+- No new static `style="…"` in markup: use a class in `css/theme.css` (the `u-*` utilities at its end are generated from the old inline styles). Inline `style` stays only for dynamic custom properties (`--c`, `--hc`) and properties a script also sets.
