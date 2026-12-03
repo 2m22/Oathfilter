@@ -31,4 +31,4 @@ export const TAG_SHOW_MAX=4;
 export const SHARE=Object.freeze({url:"https://oathfilter-share.mathiesjng.workers.dev",nameMax:40,byMax:30,maxUnpacked:262144});
 
 /* ---- libraries loaded only when needed ---- */
-export const CDN=Object.freeze({tesseract:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"});
+export const CDN=Object.freeze({tesseract:"vendor/tesseract-5.1.1.min.js"});

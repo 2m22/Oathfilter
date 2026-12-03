@@ -2,9 +2,8 @@
      node tests/ui-smoke.mjs
    Needs Playwright (the logic tests in tests/run.mjs do not):  npm i -D playwright && npx playwright install chromium
    Exit code 0 = all checks passed, 1 = a check failed, 2 = Playwright is not installed (nothing was checked).
-   Offline / sandbox: point it at local copies of the CDN files, e.g.
-     OF_VUE_FILE=/path/vue.esm-browser.prod.js OF_LUCIDE_FILE=/path/lucide.min.js node tests/ui-smoke.mjs
-   Without these variables the real CDN files are used. If Playwright is installed outside the project, OF_PLAYWRIGHT=/path/to/playwright/index.js.
+   The libraries come from vendor/ (self-hosted). Optional: OF_VUE_FILE=/path/vue.esm-browser.prod.js and OF_LUCIDE_FILE=/path/lucide.min.js
+   use other copies instead. If Playwright is installed outside the project, OF_PLAYWRIGHT=/path/to/playwright/index.js.
    Passes run side by side in separate browsers (OF_SMOKE_JOBS, default 4; 1 = one after another). It runs four passes: with Lucide, without Lucide (the built-in SVG icons), with a Lucide that throws, and a 420px-wide pass for the top bar and the Organizer modal.
    Checked per pass: no script errors, no icon placeholders or empty icons, no leftover text arrows,
    fold toggling by mouse and keyboard (Advanced folds, "More conditions", Easy Mode "Details"), landing hero, calm Build focus, Guide topic tabs, About cards,
@@ -39,7 +38,6 @@ const ok=(c,msg)=>{if(c){passed++;}else{failed++;console.error(`FAIL [${passBox(
 const eq=(a,b,msg)=>ok(a===b,msg+" (got "+String(a).slice(0,120)+", want "+String(b).slice(0,120)+")");
 
 const localFile=n=>process.env[n]&&fs.existsSync(process.env[n])?fs.readFileSync(process.env[n],"utf8"):null;
-async function cdnBody(route,envName){const f=localFile(envName);if(f!==null)return f;const r=await route.fetch();return r.text();}
 
 const ICON_STATE=()=>({
   placeholders:document.querySelectorAll("i[data-lucide]").length,
@@ -72,17 +70,19 @@ async function openPage(mode,width=1400,init){
   await page.route("**/*",async route=>{
     const u=route.request().url();
     if(/version\.json/.test(u))return route.abort(); /* no update window: a local copy has no build id */
-    if(u.startsWith("http://127.0.0.1"))return route.continue();
+    if(/vendor\/(tailwindcss|sortable)/.test(u))return route.abort(); /* Tailwind and Sortable are not needed for these checks */
     try{
-      if(/vue\.esm-browser/.test(u)){return route.fulfill({body:await cdnBody(route,"OF_VUE_FILE"),contentType:"application/javascript"});}
-      if(/lucide/.test(u)){
+      /* Vue and Lucide come from vendor/ (served locally); OF_VUE_FILE / OF_LUCIDE_FILE can still point at other copies */
+      if(/vue-[\d.]+\.esm-browser/.test(u)){const f=localFile("OF_VUE_FILE");if(f!==null)return route.fulfill({body:f,contentType:"application/javascript"});}
+      if(/lucide-[\d.]+\.min/.test(u)){
         if(mode==="nolucide")return route.abort();
-        let b=await cdnBody(route,"OF_LUCIDE_FILE");
+        let b=localFile("OF_LUCIDE_FILE");if(b===null)b=fs.readFileSync(path.join(ROOT,"vendor","lucide-1.77.0.min.js"),"utf8");
         if(mode==="throwing")b+=";(function(){var l=window.lucide||globalThis.lucide;if(l)l.createIcons=function(){throw new Error('lucide test error');};})();";
         return route.fulfill({body:b,contentType:"application/javascript"});
       }
     }catch(e){return route.abort();}
-    return route.abort(); /* Tailwind, Sortable and fonts are not needed for these checks */
+    if(u.startsWith("http://127.0.0.1"))return route.continue();
+    return route.abort(); /* fonts and anything else off the local server */
   });
   if(init&&init.limit){const cfg=fs.readFileSync(path.join(ROOT,"js","config.js"),"utf8").replace("MAX_RULES=200","MAX_RULES="+init.limit);
     await page.route("**/js/config.js*",r=>r.fulfill({body:cfg,contentType:"application/javascript"}));} /* a tiny rule limit: every Easy Mode result is over it */

@@ -16,12 +16,13 @@ node tools/i18n.mjs check   # translations: must report 0 errors
 ```
 The checks are not run in CI yet, so run all three yourself.
 
-`tests/ui-smoke.mjs` needs local copies of the CDN files (the page never needs the network in the tests):
+`tests/ui-smoke.mjs` needs Playwright (outside the repo). The libraries are self-hosted in `vendor/` (Vue, Lucide, Sortable, Tailwind browser build, tesseract.js main script; exact version in each file name), so the tests need no network:
 ```
 export OF_PLAYWRIGHT=$(npm root -g)/playwright/index.js   # Playwright module
-export OF_VUE_FILE=/path/to/vue.esm-browser.prod.js        # Vue ES build
-export OF_LUCIDE_FILE=/path/to/lucide.min.js               # Lucide UMD build
+# optional: OF_VUE_FILE / OF_LUCIDE_FILE use other copies of Vue / Lucide instead of vendor/
 ```
+To update a library: `npm pack <pkg>@<version>`, copy the file named in the table below into `vendor/` under the new versioned name, change the reference in `index.html` / `js/config.js`, run the checks.
+Sources: Vue `dist/vue.esm-browser.prod.js`, Lucide `dist/umd/lucide.min.js`, Sortable `Sortable.min.js`, Tailwind `@tailwindcss/browser` `dist/index.global.js`, tesseract.js `dist/tesseract.min.js`. (tesseract still loads its worker, wasm core and language data from jsDelivr at first OCR use.)
 Run it with `timeout 115` if your shell has a time limit. A single flaky failure under load is possible: run it again before digging.
 
 ## Rules the code must keep

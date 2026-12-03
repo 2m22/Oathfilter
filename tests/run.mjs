@@ -1,7 +1,7 @@
 /* Plain Node tests, no dependencies:  node tests/run.mjs
    Covers the 200 rule limit: encode / decode round trip, the limit warning, matching with a full rule list. */
 import * as MOD from "../js/modules.js";
-import {readFileSync,readdirSync} from "node:fs";
+import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
 
 let failed=0,passed=0;
@@ -1169,12 +1169,13 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   /* the deploy stamps every __BUILD__, not only the first one on a line */
   ok(/sed -i "s\/__BUILD__\/\$v\/g"/.test(yml),"the deploy replaces every __BUILD__ (sed /g)");
   /* CDN versions are fixed, no open major tags */
-  const cdn=[...html.matchAll(/https:\/\/cdn\.jsdelivr\.net\/npm\/(@?[^"'@\s]+)@([^/"'\s]+)/g)].map(m=>[m[1],m[2]]);
-  ok(cdn.length>=4,"CDN libraries found: "+cdn.map(c=>c.join("@")).join(" "));
-  cdn.forEach(([n,v])=>ok(/^\d+\.\d+\.\d+$/.test(v),"CDN "+n+" is pinned to an exact version ("+v+")"));
-  ok(/^https:\/\/cdn\.jsdelivr\.net\/npm\/[^@]+@\d+\.\d+\.\d+\//.test(CFG.CDN.tesseract),"Tesseract (loaded on demand) is pinned too");
+  /* the libraries are self-hosted in vendor/ with the exact version in the file name (audit SEC-01, step 1) */
+  const vend=[...html.matchAll(/(?:src="|"vue":"\.\/)(vendor\/[^"]+)"/g)].map(m=>m[1]).concat(CFG.CDN.tesseract);
+  ok(vend.length>=5,"vendor libraries found: "+vend.join(" "));
+  vend.forEach(f=>{ok(/^vendor\/[a-z-]+-\d+\.\d+\.\d+[.\w-]*\.js$/.test(f),"vendor file "+f+" carries an exact version");ok(existsSync(new URL("../"+f,import.meta.url)),"vendor file exists: "+f);});
+  ok(!/https:\/\/cdn\.jsdelivr\.net/.test(html),"index.html loads nothing from a CDN");
   /* Sortable and Lucide do not block parsing; the module script still runs after them */
-  ["sortablejs","lucide"].forEach(n=>ok(new RegExp('<script defer src="https://cdn\\.jsdelivr\\.net/npm/'+n+'@').test(html),n+" loads with defer"));
+  ["sortable","lucide"].forEach(n=>ok(new RegExp('<script defer src="vendor/'+n+'-').test(html),n+" loads with defer"));
   ok(/<script>performance\.mark\("of:html"\)<\/script>/.test(html),"the page sets the first timing mark");
 }
 
