@@ -13,7 +13,7 @@ function wizMount(h){
   const live=ctl.querySelector(".ezlive");if(live)ctl.insertBefore(nav,live);else ctl.after(nav);
   const card=document.createElement("section");card.id="wizDone";card.className="wizdonecard l2-panel";card.hidden=true;
   card.innerHTML=`<span class="wizdoneic" aria-hidden="true">✓</span><h3 class="wizdonet">All set, your filter is ready</h3><p class="wizdonep">Have fun with the filter. The filter code is copied: please go in-game and click Paste Filter.</p><p class="wizdoneu">Ctrl+Z brings your previous rules back.</p>
-    <div class="wiznav"><button type="button" class="btn gold" data-wiz="cockpit">Open Easy Cockpit</button><button type="button" class="btn" data-wiz="adv">Advanced Editor</button><button type="button" class="linkbtn" data-wiz="replay">↺ Replay Onboarding Wizard</button></div>`;
+    <div class="wiznav"><button type="button" class="btn gold" data-wiz="cockpit">Open Easy Cockpit</button><button type="button" class="btn" data-wiz="share">Share</button><button type="button" class="btn" data-wiz="adv">Advanced Editor</button><button type="button" class="linkbtn" data-wiz="replay">↺ Replay Onboarding Wizard</button></div>`;
   ctl.after(card);
   const replay=document.createElement("button");replay.type="button";replay.className="linkbtn wizreplay";replay.id="wizReplay";replay.dataset.wiz="replay";replay.textContent="↺ Replay Onboarding Wizard";
   const hr=box.querySelector(".hrow");if(hr)hr.append(replay);
@@ -43,6 +43,7 @@ function wizMount(h){
     else if(a==="skip"){api.close();h.onSkip&&h.onSkip();}
     else if(a==="done"){api.close();if(h.onDone&&h.onDone(true))api.finish();}
     else if(a==="cockpit")api.close();
+    else if(a==="share")h.onShare&&h.onShare();
     else if(a==="adv"){api.close();h.onAdv&&h.onAdv();}
     else if(a==="open"){api.close();h.onDone&&h.onDone(false);}
   });

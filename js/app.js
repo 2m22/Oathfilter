@@ -689,7 +689,7 @@ $("#chkOrder").onclick=()=>{if(chkUi)chkUi.open();else toast("The rule check nee
 {
   $("#qsHead").outerHTML=searchBar("qsbar-head");
   const startGo=k=>{
-    if(k==="easy"){setView("edit");ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
+    if(k==="easy"){setView("edit");if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){setView("edit");ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else{setView("edit");bzAsk();}};
   const PAGES=[["start","Start"],["edit","Editor"],["io","Import"],["info","Guide"]];
@@ -1139,14 +1139,15 @@ function ezBuild(){
   <section class="ezs ezstep" aria-labelledby="ez-h1"><div class="ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Strictness</h3>${hb("ezPre")}<span id="ezFormula" class="ezpill" aria-live="polite"></span><button type="button" class="linkbtn ezreset" id="ezReset" data-ezact="reset" hidden></button></div>
     <div class="seg tray ezstrict" role="group" aria-label="Strictness">${EZ_PRE_IDS.map(pre).join("")}</div><p class="hint ezpdesc" id="ezPreDesc"></p></section>
   <section class="ezs ezstep" aria-labelledby="ez-h2"><div class="ezh"><h3 id="ez-h2" class="ezt"><span class="ezn">2</span>Build highlights</h3>${hb("ezWant")}<span class="ezpk" id="ezPicked" aria-live="polite"></span><span class="ezpk" id="ezBld" hidden></span>
-    <div class="seg tray ezidolm" role="group" aria-label="Idols"><button type="button" data-ez="idol,match" aria-pressed="false">Only my picks</button><button type="button" data-ez="idol,all" aria-pressed="false">Show All</button><button type="button" data-ez="idol,none" aria-pressed="false">Hide All</button></div>
     <div class="ezbzline tray"><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div></div>
     <div class="eztags" id="ezTags" aria-live="polite"></div>
     <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div>
-    <details class="ezpickmore tray" id="ezPickMore"><summary>Details: T0 lines &amp; Idol shapes</summary>
+    <div class="ezidols l2-panel" id="ezIdols"><div class="ezh"><h4 class="ezc3t ezidt">${li("gem")}Idols</h4></div>
+      <div class="seg tray ezidolm" role="group" aria-label="Idols"><button type="button" data-ez="idol,match" aria-pressed="false">Only my picks</button><button type="button" data-ez="idol,all" aria-pressed="false">Show All</button><button type="button" data-ez="idol,none" aria-pressed="false">Hide</button></div><p class="hint ezsum">Choose how Idols are handled: keep only the ones that match your picks, keep every Idol, or hide them all.</p>
+      <div class="ezidsh" id="ezIS"><h5 class="ezsub">Idol shapes</h5><div class="chips">${ezBtn("isz,all","All shapes")}${EZ_IDOLSZ.map(x=>ezBtn("isz,"+x[0],x[1])).join("")}</div><p class="hint ezsum">Pick the Idol shapes you want to see. A turned shape is the same shape. None picked: every shape.</p></div></div>
+    <details class="ezpickmore tray" id="ezPickMore"><summary>Details: T0 lines</summary>
       <div class="ez3 ezpm">
         <div class="ezc3" id="ezT0"><h4 class="ezc3t">T0 lines</h4><div class="chips">${ezBtn("t0,all","All T0 lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum ezhit" id="ezT0Hit" hidden><span class="hitdot"></span><span>Build highlights</span></p><p class="hint ezsum">Pick the T0 lines you want to see. None picked: every T0 line, in Uber Strict without the resistance lines.</p></div>
-        <div class="ezc3" id="ezIS"><h4 class="ezc3t">Idol shapes</h4><div class="chips">${ezBtn("isz,all","All shapes")}${EZ_IDOLSZ.map(x=>ezBtn("isz,"+x[0],x[1])).join("")}</div><p class="hint ezsum">Pick the Idol shapes you want to see. A turned shape is the same shape. None picked: every shape.</p></div>
       </div></details></section>
   <section class="ezs ezstep" aria-labelledby="ez-h3"><div class="ezh"><h3 id="ez-h3" class="ezt"><span class="ezn">3</span>Economy &amp; always keep</h3><span class="ezprio">Always Keep overrides Sell &amp; Hide</span></div>
     <div class="ez3">
@@ -1304,8 +1305,10 @@ function ezTouched(){
     onOpen:()=>{EZ.w=1;ezSave();},
     onSkip:()=>{EZ.w=0;ezSave();ezPreview();},
     onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&!ezLinked()&&EZ.h){ezAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else ezPreview();if(copy)ezCopy();return ok&&copy;},
-    onAdv:()=>ezMode("adv")});
+    onAdv:()=>ezMode("adv"),onShare:()=>{$("#shMake").click();const p=$("#shPanel");if(p&&p.scrollIntoView)p.scrollIntoView({block:"nearest",behavior:"smooth"});}});
   window.wizRules=(n,b)=>{if(wiz)wiz.rules(n,b);};
+  /* Start hub / Quick Search: "Quick Filter (Easy Mode)" opens the wizard (EZ.w=1); the cockpit keeps its replay button */
+  window.wizStart=()=>{if(!wiz)return false;ezMode("easy");EZ.w=1;ezSave();wiz.open(1);ezPreview();return true;};
   if(wiz&&EZ.w&&EZ.m==="easy"){wiz.open(1);ezPreview();}
 })();
 
@@ -1342,7 +1345,7 @@ async function setLang(code,quiet){
   /* START tab: every visit opens on it (a saved filter stays loaded; the Editor is one click away) */
   hero=mountStart($("#startHost"),{li,go:k=>{
     setView("edit");
-    if(k==="easy"){ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
+    if(k==="easy"){if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else bzAsk();
   }});
