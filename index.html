@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Content-Security-Policy (audit SEC-01, step 3). Scripts: this site, its three inline bootstrap scripts, and jsDelivr only for the OCR worker and core that tesseract.js loads on first use. Network: this site, the share service, jsDelivr (OCR language data). 'unsafe-inline' stays for scripts (build-stamped inline bootstrap) and styles (Tailwind browser build, inline styles). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://oathfilter-share.mathiesjng.workers.dev https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- first timing mark: app.js measures module load and start-up from here (performance entries "of:*") -->
 <script>performance.mark("of:html")</script>
 <title>Oathfilter: loot filter builder for Broken Oath</title>

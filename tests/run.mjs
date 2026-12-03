@@ -1173,7 +1173,13 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const vend=[...html.matchAll(/(?:src="|"vue":"\.\/)(vendor\/[^"]+)"/g)].map(m=>m[1]).concat(CFG.CDN.tesseract);
   ok(vend.length>=5,"vendor libraries found: "+vend.join(" "));
   vend.forEach(f=>{ok(/^vendor\/[a-z-]+-\d+\.\d+\.\d+[.\w-]*\.js$/.test(f),"vendor file "+f+" carries an exact version");ok(existsSync(new URL("../"+f,import.meta.url)),"vendor file exists: "+f);});
-  ok(!/https:\/\/cdn\.jsdelivr\.net/.test(html),"index.html loads nothing from a CDN");
+  ok(!/https:\/\/cdn\.jsdelivr\.net/.test(html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/,"")),"index.html loads nothing from a CDN");
+  { const m=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);ok(!!m,"index.html has a Content-Security-Policy meta");
+    const csp=m?m[1]:"",hosts=[...csp.matchAll(/https:\/\/[^\s;]+/g)].map(x=>x[0]).sort();
+    ok(/default-src 'self'/.test(csp)&&/object-src 'none'/.test(csp)&&/base-uri 'self'/.test(csp),"CSP: default-src 'self', no plugins, fixed base");
+    ok(html.indexOf("Content-Security-Policy")<html.indexOf("<script"),"the CSP meta comes before the first script");
+    eq(hosts.join(" "),"https://cdn.jsdelivr.net https://cdn.jsdelivr.net https://oathfilter-share.mathiesjng.workers.dev".split(" ").sort().join(" "),"CSP names only jsDelivr (OCR) and the share service");
+    ok(csp.includes(new URL(CFG.SHARE.url).origin),"the share service host in the CSP matches config.js"); }
   /* Sortable and Lucide do not block parsing; the module script still runs after them */
   ["sortable","lucide"].forEach(n=>ok(new RegExp('<script defer src="vendor/'+n+'-').test(html),n+" loads with defer"));
   ok(/<script>performance\.mark\("of:html"\)<\/script>/.test(html),"the page sets the first timing mark");
