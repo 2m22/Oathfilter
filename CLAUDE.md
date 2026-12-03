@@ -29,6 +29,7 @@ Diese Read-Only-Agents ohne Rückfrage starten, wenn der Anlass passt:
 - Neuer Patch/Hotfix oder Daten-Update → `api-checker`, bei lokalen Spieldateien zusätzlich `gamefiles-reader`
 - Unabhängige Prüfungen parallel. Bei reinen Doku- oder Mini-Änderungen keine Agents.
 - Subagents laufen nur mit Haiku (`model: haiku`), auch beim Aufruf kein anderes Modell wählen.
+- Ausnahme `issue-triage` (`model: opus`, auf ausdrücklichen Wunsch von Mathies): nur auf Anfrage (Issues lesen, triagieren, taggen, nach einem Fix pflegen), nie automatisch. Liest das Repo nur und schreibt ausschließlich auf GitHub-Issues; Code und Git bleiben beim Haupt-Agenten.
 - Befunde vor dem Handeln selbst nachprüfen. Code und Git bleiben beim Haupt-Agenten.
 
 ## Kommunikation
