@@ -1359,5 +1359,14 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
         if(vn==="build import"){const u=L.uniqueStats(bd,rules,150);ok(!u.mine||u.mineBeam===100,tag+"the build's reds get a beam");ok(!u.othersCaught,tag+"no other red is caught by Build uniques");
           const id=L.idolStats(rules,150);ok(!id.rareLines||id.rareLineHl===100,tag+"every rare Idol line is highlighted");}}}}}
   finally{Math.random=saved;}}
+{ /* issue #5: Cinzel 700 comes as latin and latin-ext (unicode-range), so Czech, Hungarian, Polish, Romanian and Turkish headings stay in Cinzel */
+  const css=readFileSync(new URL("../css/fonts.css",import.meta.url),"utf8"),faces=[...css.matchAll(/@font-face\{font-family:"Cinzel"[^}]*?font-weight:700[^}]*?unicode-range:([^;}]+)/g)].map(m=>m[1]);
+  eq(faces.length,2,"fonts.css: two Cinzel 700 faces (latin and latin-ext)");
+  const rng=faces.join(",").split(",").map(x=>x.trim().replace("U+","").split("-").map(h=>parseInt(h,16))).map(([a,b])=>[a,b===undefined?a:b]),inR=c=>rng.some(([a,b])=>c>=a&&c<=b);
+  for(const code of ["cs","hu","pl","ro","tr"]){const d=JSON.parse(readFileSync(new URL("../lang/"+code+".json",import.meta.url),"utf8")),txt=Object.values(d.ui3||{}).concat(Object.values(d.ui||{})).filter(v=>typeof v==="string").join("");
+    const miss=[...new Set([...txt].filter(ch=>/\p{L}/u.test(ch)&&ch.codePointAt(0)<0x2000&&!inR(ch.codePointAt(0))))];
+    eq(miss.join(""),"","fonts.css: every letter of the "+code+" texts lies in a Cinzel unicode-range"+(miss.length?" (missing: "+miss.join("")+")":""));}
+  ok(/@font-face\{font-family:"Cinzel"[^}]*font-weight:700[^}]*src:url\(data:font\/woff2;base64,/.test(css),"fonts.css: Cinzel stays bundled (no external font host)");
+}
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);
