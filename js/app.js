@@ -1139,24 +1139,27 @@ function ezBuild(){
   <section class="ezs ezstep" aria-labelledby="ez-h1"><div class="ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Strictness</h3>${hb("ezPre")}<span id="ezFormula" class="ezpill" aria-live="polite"></span><button type="button" class="linkbtn ezreset" id="ezReset" data-ezact="reset" hidden></button></div>
     <div class="seg tray ezstrict" role="group" aria-label="Strictness">${EZ_PRE_IDS.map(pre).join("")}</div><p class="hint ezpdesc" id="ezPreDesc"></p></section>
   <section class="ezs ezstep" aria-labelledby="ez-h2"><div class="ezh"><h3 id="ez-h2" class="ezt"><span class="ezn">2</span>Build highlights</h3>${hb("ezWant")}<span class="ezpk" id="ezPicked" aria-live="polite"></span><span class="ezpk" id="ezBld" hidden></span>
-    <div class="seg tray ezidolm" role="group" aria-label="Idols"><button type="button" data-ez="idol,match" aria-pressed="false">Only matching</button><button type="button" data-ez="idol,all" aria-pressed="false">Show All</button><button type="button" data-ez="idol,none" aria-pressed="false">Hide</button></div>
+    <div class="seg tray ezidolm" role="group" aria-label="Idols"><button type="button" data-ez="idol,match" aria-pressed="false">Only my picks</button><button type="button" data-ez="idol,all" aria-pressed="false">Show All</button><button type="button" data-ez="idol,none" aria-pressed="false">Hide All</button></div>
     <div class="ezbzline tray"><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div></div>
     <div class="eztags" id="ezTags" aria-live="polite"></div>
-    <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div></section>
+    <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div>
+    <details class="ezpickmore tray" id="ezPickMore"><summary>Details: T0 lines &amp; Idol shapes</summary>
+      <div class="ez3 ezpm">
+        <div class="ezc3" id="ezT0"><h4 class="ezc3t">T0 lines</h4><div class="chips">${ezBtn("t0,all","All T0 lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum">Pick the T0 lines you want to see. None picked: every T0 line, in Uber Strict without the resistance lines.</p></div>
+        <div class="ezc3" id="ezIS"><h4 class="ezc3t">Idol shapes</h4><div class="chips">${ezBtn("isz,all","All shapes")}${EZ_IDOLSZ.map(x=>ezBtn("isz,"+x[0],x[1])).join("")}</div><p class="hint ezsum">Pick the Idol shapes you want to see. A turned shape is the same shape. None picked: every shape.</p></div>
+      </div></details></section>
   <section class="ezs ezstep" aria-labelledby="ez-h3"><div class="ezh"><h3 id="ez-h3" class="ezt"><span class="ezn">3</span>Economy &amp; always keep</h3><span class="ezprio">Always Keep overrides Sell &amp; Hide</span></div>
     <div class="ez3">
       <div class="ezc3" id="ezNM"><h4 class="ezc3t">Normal &amp; Magic</h4><div class="chips">${ezBtn("hn","Normal")}${ezBtn("hm","Magic")}</div>
         <div class="seg tray" role="group" aria-label="Normal and Magic gear: sell or hide"><button type="button" data-ez="nm,sell" aria-pressed="false">Sell</button><button type="button" data-ez="nm,hide" aria-pressed="false">Hide</button></div><p class="hint ezsum" id="ezSumH"></p></div>
       <div class="ezc3" id="ezDR"><h4 class="ezc3t">Dwarven Runes</h4>
         <div class="seg tray" role="group" aria-label="Normal and Magic Dwarven Runes"><button type="button" data-ez="dr,show" aria-pressed="false">Show All</button><button type="button" data-ez="dr,hide" aria-pressed="false">Hide</button></div><p class="hint ezsum">Sell does not work on Dwarven Runes in the game (they give no gold), so there is no Sell here.</p></div>
+      <div class="ezc3" id="ezGH"><h4 class="ezc3t">Gems</h4>
+        <div class="seg tray" role="group" aria-label="Gems"><button type="button" data-ez="gems,1" aria-pressed="false">Hide</button><button type="button" data-ez="gems,2" aria-pressed="false">Sell</button></div><div class="chips">${ezBtn("hl","Highlight")}</div></div>
       <div class="ezc3 ezkeep" id="ezKeep"><h4 class="ezc3t">${li("shield")}Always keep</h4><button type="button" class="btn ezprot" data-ezact="protect" aria-pressed="false" id="ezProt"></button>
         <div class="chips">${kc.map(k=>ezBtn("keep,"+k[0],k[1])).join("")}${ezBtn("ga","Ashen & Gnome")}</div><p class="hint ezsum" id="ezSumK"></p></div>
     </div>
-    <details class="ezpickmore tray" id="ezPickMore"><summary>T0 lines &amp; Idol shapes</summary>
-      <div class="ez3 ezpm">
-        <div class="ezc3" id="ezT0"><h4 class="ezc3t">T0 lines</h4><div class="chips">${ezBtn("t0,all","All T0 lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum">Pick the T0 lines you want to see. None picked: every T0 line, in Uber Strict without the resistance lines.</p></div>
-        <div class="ezc3" id="ezIS"><h4 class="ezc3t">Idol shapes</h4><div class="chips">${ezBtn("isz,all","All shapes")}${EZ_IDOLSZ.map(x=>ezBtn("isz,"+x[0],x[1])).join("")}</div><p class="hint ezsum">Pick the Idol shapes you want to see. A turned shape is the same shape. None picked: every shape.</p></div>
-      </div></details></section>
+</section>
   <section class="ezs ezlive tray" aria-labelledby="ez-h4"><div class="ezh"><h3 id="ez-h4" class="ezt">Live drop preview</h3><span id="ezLiveF" class="ezpill" aria-live="polite"></span></div><div class="ezdrops" id="ezDrops"></div></section>`;
 }
 /* the preset the current settings come from: the picked one, otherwise the one they match best */
@@ -1187,7 +1190,7 @@ function ezSampleDrops(s){
 }
 function ezLive(g){
   const box=$("#ezDrops");if(!box)return;
-  g=g||easyGen(EZ.s);if(window.wizRules)window.wizRules(g.rules.length);const lf=$("#ezLiveF");if(lf)lf.innerHTML=ezFormulaHTML(EZ.s,g.rules.length);
+  g=g||easyGen(EZ.s);if(window.wizRules)window.wizRules(g.rules.length,ezBadge(EZ.s,ezLinked(),!!EZ.h));const lf=$("#ezLiveF");if(lf)lf.innerHTML=ezFormulaHTML(EZ.s,g.rules.length);
   box.innerHTML=ezSampleDrops(EZ.s).map(([lab,it])=>{const t=testDrop(g.rules,it),[w,c]=EZ_VERB[t.v]||EZ_VERB[1];
     const why=t.guard?"never hidden":t.i>=0?"Rule #"+(t.i+1):"no rule, so shown";
     return `<div class="ezdrop"><span class="ezdn">${esc(lab)}</span><b class="${c}">${w}</b><small>${esc(why)}</small></div>`;}).join("");
@@ -1204,7 +1207,7 @@ function ezSync(){
   $$("#ezCtl button[data-ez]").forEach(b=>{
     const[k,v]=b.dataset.ez.split(",");
     if(k==="clear")return;
-    const on=k==="pre"?ezBase(s)===v:k==="nm"?(v==="sell")===!!s.hs:k==="dr"?(v==="hide")===!!s.hr:k==="arch"?s.arch[v]:k==="keep"?s.keep[v]:k==="t0"?(v==="all"?!s.t0.length:s.t0.includes(v)):k==="isz"?(v==="all"?!s.isz.length:s.isz.includes(v)):(k==="hn"||k==="hm"||k==="hs"||k==="ga"||k==="hr")?s[k]:String(s[k])===v;
+    const on=k==="pre"?ezBase(s)===v:k==="nm"?(v==="sell")===!!s.hs:k==="dr"?(v==="hide")===!!s.hr:k==="arch"?s.arch[v]:k==="keep"?s.keep[v]:k==="t0"?(v==="all"?!s.t0.length:s.t0.includes(v)):k==="isz"?(v==="all"?!s.isz.length:s.isz.includes(v)):(k==="hn"||k==="hm"||k==="hs"||k==="ga"||k==="hr"||k==="hl")?s[k]:String(s[k])===v;
     b.setAttribute("aria-pressed",on?"true":"false");
   });
   const keep=[s.keep.core&&"Core-touched",s.keep.runes&&"Rune bases",s.keep.tsw&&"Truesworn bases",s.ga&&"Ashen & Gnome-made"].filter(Boolean);
@@ -1286,7 +1289,7 @@ function ezTouched(){
     else if(k==="idol")s.idol=v;
     else if(k==="hn"||k==="hm")s[k]=s[k]?0:1;
     else if(k==="hs")s.hs=s.hs?0:1;
-    else if(k==="ga"||k==="hr")s[k]=s[k]?0:1;
+    else if(k==="ga"||k==="hr"||k==="hl")s[k]=s[k]?0:1;
     else if(k==="gems")s.gems=s.gems===+v?0:+v;
         if(ezOwnedChanged(before,s)&&s.pre)s.pre="custom"; /* the preset owns these: Custom from here. Build buttons (arch) do not count. */
     EZ.s=ezSane(s);ezTouched();
@@ -1297,7 +1300,7 @@ function ezTouched(){
   const wiz=wizMount({max:MAX_RULES,
     onOpen:()=>{EZ.w=1;ezSave();},
     onSkip:()=>{EZ.w=0;ezSave();ezPreview();},
-    onDone:()=>{EZ.w=0;ezSave();ezMode("easy");if(F.rules.length&&!ezLinked()){ezAsk=true;ezPreview();}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else ezPreview();}});
+    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");if(F.rules.length&&!ezLinked()){ezAsk=true;ezPreview();}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else ezPreview();if(copy)ezCopy();}});
   window.wizRules=n=>{if(wiz)wiz.rules(n);};
   if(wiz&&EZ.w&&EZ.m==="easy"){wiz.open(1);ezPreview();}
 })();

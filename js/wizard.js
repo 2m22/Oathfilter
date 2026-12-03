@@ -1,14 +1,14 @@
 /* Onboarding wizard: the Easy Mode cockpit shown one step at a time (Strictness, Idols & Build, Economy & Keep).
    It adds no controls of its own: the steps are the real cockpit sections, so every choice goes through the same state and generator.
    app.js passes small hooks (state, finish); this file only handles the stepper, the navigation and the wizard classes. */
-const STEPS=["Strictness","Build highlights","Economy & always keep"];
+const STEPS=["Strictness","Idols & Build","Economy & Keep"],NEXT=["Next: Idols & Build →","Next: Economy & Keep →"];
 function wizMount(h){
   const box=document.getElementById("ezBox"),ctl=document.getElementById("ezCtl");
   if(!box||!ctl||box.querySelector("#wizBar"))return null;
   const bar=document.createElement("div");bar.id="wizBar";bar.className="wizbar l1-surface";bar.hidden=true;
-  bar.innerHTML=`<ol class="wizsteps" aria-label="Onboarding">${STEPS.map((t,i)=>`<li><button type="button" class="wizstep" data-wiz="go,${i+1}"><span class="wizn">${i+1}</span><span>${t}</span></button></li>`).join("")}</ol><span class="ezpill wizrules" aria-live="polite"><span>Rules</span> <b id="wizRules"></b></span>`;
+  bar.innerHTML=`<ol class="wizsteps" aria-label="Onboarding">${STEPS.map((t,i)=>`<li><button type="button" class="wizstep" data-wiz="go,${i+1}"><span class="wizn">${i+1}</span><span>${t}</span></button></li>`).join("")}</ol><span class="wizpills"><span class="ezpill" id="wizPre"></span><span class="ezpill wizrules" aria-live="polite"><b id="wizRules"></b> <span>rules</span></span></span>`;
   const nav=document.createElement("div");nav.id="wizNav";nav.className="wiznav";nav.hidden=true;
-  nav.innerHTML=`<button type="button" class="btn" data-wiz="back">Back</button><button type="button" class="btn gold" data-wiz="next">Next</button><button type="button" class="btn gold" data-wiz="done">Finish</button><button type="button" class="linkbtn" data-wiz="skip">Skip the wizard</button>`;
+  nav.innerHTML=`<button type="button" class="btn" data-wiz="back">← Back</button><button type="button" class="btn gold" data-wiz="next"><span></span></button><button type="button" class="btn gold" data-wiz="done">Generate &amp; Copy Filter</button><button type="button" class="btn" data-wiz="open">Open Cockpit without Copying</button><button type="button" class="linkbtn" data-wiz="skip">Skip the wizard</button>`;
   ctl.before(bar);ctl.after(nav);
   const replay=document.createElement("button");replay.type="button";replay.className="linkbtn wizreplay";replay.id="wizReplay";replay.dataset.wiz="replay";replay.textContent="↺ Replay Onboarding Wizard";
   const hr=box.querySelector(".hrow");if(hr)hr.append(replay);
@@ -20,14 +20,15 @@ function wizMount(h){
   const sync=()=>{
     box.classList.toggle("wiz",on);box.dataset.step=String(step);bar.hidden=!on;nav.hidden=!on;replay.hidden=on;
     bar.querySelectorAll(".wizstep").forEach((b,i)=>{b.classList.toggle("active",i+1===step);b.classList.toggle("done",i+1<step);if(i+1===step)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");});
-    nav.querySelector('[data-wiz="back"]').hidden=step===1;nav.querySelector('[data-wiz="next"]').hidden=step===3;nav.querySelector('[data-wiz="done"]').hidden=step!==3;
+    nav.querySelector('[data-wiz="back"]').hidden=step===1;nav.querySelector('[data-wiz="next"]').hidden=step===3;nav.querySelector('[data-wiz="done"]').hidden=step!==3;nav.querySelector('[data-wiz="open"]').hidden=step!==3;nav.querySelector('[data-wiz="skip"]').hidden=step===3;
+    const nx=nav.querySelector('[data-wiz="next"] span');if(step<3)nx.textContent=NEXT[step-1];
   };
   const api={
     open(n){on=true;step=n||1;sync();},
     close(){on=false;sync();},
     go(n){step=Math.max(1,Math.min(3,n));sync();},
     isOn:()=>on,
-    rules(n){const e=document.getElementById("wizRules");if(e)e.textContent=n+" / "+h.max;}
+    rules(n,bg){const e=document.getElementById("wizRules"),p=document.getElementById("wizPre");if(e)e.textContent=n+" / "+h.max;if(p)p.innerHTML="<span>"+(bg?bg.label:"Custom")+"</span>";}
   };
   box.addEventListener("click",e=>{
     const b=e.target.closest("[data-wiz]");if(!b)return;
@@ -35,7 +36,8 @@ function wizMount(h){
     if(a==="go")api.go(+v);else if(a==="next")api.go(step+1);else if(a==="back")api.go(step-1);
     else if(a==="replay"){h.onOpen&&h.onOpen();api.open(1);}
     else if(a==="skip"){api.close();h.onSkip&&h.onSkip();}
-    else if(a==="done"){api.close();h.onDone&&h.onDone();}
+    else if(a==="done"){api.close();h.onDone&&h.onDone(true);}
+    else if(a==="open"){api.close();h.onDone&&h.onDone(false);}
   });
   sync();return api;
 }

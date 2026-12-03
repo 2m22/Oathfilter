@@ -91,8 +91,10 @@ async function openPage(mode,width=1400){
   const w1=await page.evaluate(()=>({bar:!document.getElementById("wizBar").hidden,step:document.getElementById("ezBox").dataset.step,vis:[...document.querySelectorAll("#ezCtl>.ezstep")].map(e=>getComputedStyle(e).display!=="none").join(),pre:document.querySelector('#ezCtl [data-ez="pre,endgame"]').getAttribute("aria-pressed")}));
   if(!w1.bar||w1.step!=="1"||w1.vis!=="true,false,false"||w1.pre!=="true")errors.push("first visit does not open the wizard on step 1 with Endgame: "+JSON.stringify(w1));
   const w3=await page.evaluate(()=>{const c=s=>document.querySelector('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");
-    const r={done:!document.querySelector('#wizNav [data-wiz="done"]').hidden,step:document.getElementById("ezBox").dataset.step,keep:getComputedStyle(document.getElementById("ezKeep")).display!=="none"};c("skip");document.querySelector('#ezMode [data-ezm="adv"]').click();return r;});
-  if(!w3.done||w3.step!=="3"||!w3.keep)errors.push("wizard step 3 shows no Finish button or Always keep: "+JSON.stringify(w3));
+    const r={done:!document.querySelector('#wizNav [data-wiz="done"]').hidden,step:document.getElementById("ezBox").dataset.step,keep:getComputedStyle(document.getElementById("ezKeep")).display!=="none"};document.querySelector('#wizNav [data-wiz="open"]').click();r.closed=document.getElementById("wizBar").hidden;
+    document.getElementById("wizReplay").click();r.replay=!document.getElementById("wizBar").hidden&&document.getElementById("ezBox").dataset.step==="1";
+    c("skip");document.querySelector('#ezMode [data-ezm="adv"]').click();return r;});
+  if(!w3.done||w3.step!=="3"||!w3.keep||!w3.closed||!w3.replay)errors.push("wizard step 3 shows no Finish button or Always keep: "+JSON.stringify(w3));
   await page.waitForTimeout(200);
   return {browser,page,errors};
 }
@@ -241,7 +243,7 @@ async function run(name,mode){
   ok((await page.$$("#ez-rl,.ezsl,.eztk,.ezcard,#ezState,#ezBuildsB")).length===0,"no Rupture Level slider, no preset cards, no Custom badge");
   eq((await page.$$eval("#ezCtl .ezg .ezgt span",s=>s.map(x=>x.textContent))).join("|"),"Playstyle|Damage|Defense & Util","step 2: three highlight rows");
   eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build highlights|Economy & always keep|Live drop preview","Easy Mode headings");
-  eq((await page.$$eval("#ezCtl .ez3:not(.ezpm) .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Core-touched|Rune bases|Truesworn|Ashen & Gnome","step 3: the three cards and their chips");
+  eq((await page.$$eval("#ezCtl .ez3:not(.ezpm) .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Highlight|Core-touched|Rune bases|Truesworn|Ashen & Gnome","step 3: the cards and their chips");
   ok(/Always Keep overrides Sell & Hide/.test(await page.textContent("#ezCtl .ezprio")),"step 3 names the priority");
   ok((await page.$$eval("#ezSumK,#ezSumH",e=>e.map(x=>x.textContent.length>10))).every(Boolean),"each card has one summary line");
   ok(await page.$$eval("#ezCtl .ezt,#ezCtl .ezc3t",h=>h.every(x=>getComputedStyle(x).whiteSpace==="nowrap")),"section and card headings stay on one line");
