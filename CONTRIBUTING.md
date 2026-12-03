@@ -11,6 +11,7 @@ A fan project for Broken Oath, not official data. Site texts are English; the ga
 ## Checks before every push
 ```
 node tests/run.mjs          # engine and data logic
+node tests/bz-measure.mjs   # build import measurement over all fixtures (SEED=, N=); run.mjs runs a small seeded version of it
 node tests/ui-smoke.mjs     # browser smoke tests (Playwright)
 node tools/i18n.mjs check   # translations: must report 0 errors
 ```
