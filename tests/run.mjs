@@ -741,8 +741,16 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const rn=id=>easyGen(ezPreset(id,ezSane({}))).rules.map(r=>r.name);
   ok(!rn("leveling").some(n=>/^(Hide|Keep)/.test(n)||/Normal and magic gear/.test(n)),"Leveling without picks hides nothing");
   ok(rn("endgame").includes("Hide Rare gear under item level 75")&&rn("endgame").includes("Normal and magic gear"),"Endgame without picks: hides Rares under 75 and Normal/Magic");
-  const u=easyGen(ezPreset("uber",ezSane({}))).rules,ki=u.findIndex(r=>r.name==="Keep top-roll Rares (3+ lines, 82+)"),hi=u.findIndex(r=>r.name==="Hide other Rare gear");
-  ok(ki>=0&&hi>ki&&u[ki].quality===2&&u[ki].level===7&&u[ki].count===2&&u[ki].rarity===4&&u[hi].rarity===4,"Uber Strict: top-roll Rares are kept above the Rare hide");
+  const u=easyGen(ezPreset("uber",ezSane({}))).rules,e=easyGen(ezPreset("endgame",ezSane({}))).rules;
+  ok(!u.some(r=>/^Keep top-roll Rares/.test(r.name)),"Uber Strict has no top-roll Rares rule (only T0 Rares are kept)");
+  { const ki=e.findIndex(r=>r.name==="Keep top-roll Rares (2+ lines)"),hi=e.findIndex(r=>r.name==="Hide Rare gear under item level 75");
+    ok(ki>=0&&hi>ki&&e[ki].quality===2&&e[ki].count===1&&e[ki].rarity===4&&!e[ki].level,"Endgame: Rares with 2+ top-roll lines are kept above the Rare hide"); }
+  ok(!easyGen(ezPreset("leveling",ezSane({}))).rules.some(r=>/^Keep top-roll Rares/.test(r.name)),"Leveling has no top-roll Rares rule");
+  { const t=u.filter(r=>r.type===16);
+    eq(JSON.stringify(t.map(r=>[r.rarity,r.action,r.level])),JSON.stringify([[3,0,6],[4,0,6]]),"Uber Strict hides Truesworn bases (Normal/Magic and Rare, no Any rarity) and keeps none");
+    ok(ezPreset("uber",ezSane({})).keep.tsw===0&&ezPreset("endgame",ezSane({})).keep.tsw===1,"the Uber Strict preset turns the Truesworn keep off, the others keep it");
+    ok(easyGen(ezPreset("endgame",ezSane({}))).rules.filter(r=>r.type===16).every(r=>r.action===2),"Endgame still keeps Truesworn bases");
+    ok(rulesIssues(u).filter(x=>x.code==="ga-below-hide").length===0,"the Truesworn hide is not flagged as hiding Ashen gear"); }
   ok(u.some(r=>r.type===33&&r.action===0),"Uber Strict hides Normal and Magic Dwarven Runes");
   /* builds on top of a preset: label stays, + builds chip */
   const sb=ezPreset("endgame",ezSane({arch:{attack:1,fire:1}}));const bb=ezBadge(sb,true,true);

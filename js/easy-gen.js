@@ -116,6 +116,7 @@ function easyGen(s,pack,merge){
   /* 1 specials: the game's own End Game preset rules (kept above every hide so they are never caught) */
   if(s.keep.core)mk({type:13,action:3,colour:0},"Core-touched");
   if(s.keep.runes&&anyHide)mk({type:4,rarity:1,action:1},"Rune bases");
+  if(s.st===2&&!s.keep.tsw){mk({type:16,rarity:3,level:6,action:0},"Hide Truesworn bases");mk({type:16,rarity:4,level:6,action:0},"Hide Truesworn bases Rare");} /* Uber Strict hides Truesworn bases (03.12.2026, Mathies); a rule per rarity, never Hide with Any rarity */
   if(s.keep.tsw&&anyHide){mk({type:16,rarity:3,level:6,action:2,colour:0},"Truesworn bases");mk({type:16,rarity:4,level:6,action:2,colour:0},"Truesworn bases Rare");} /* Rare Truesworn bases need their own rule: rarity 3 is Normal and Magic only */
   if(s.gems)mk({type:17,action:s.gems===2?4:0},s.gems===2?"Sell gems":"Hide gems"); /* a Gems rule only catches gems, so its place in the list does not matter */
   if(s.hr)mk({type:33,rarity:3,action:0},"Hide Normal and Magic Dwarven Runes");
@@ -133,7 +134,7 @@ function easyGen(s,pack,merge){
   const hideR=()=>{if(rarHide){const w=s.hn&&s.hm?"Normal and magic gear":s.hn?"Normal gear":"Magic gear";mk({type:0,rarity:s.hn&&s.hm?3:s.hn?1:2,action:s.hs?4:0},s.hs?"Sell "+w[0].toLowerCase()+w.slice(1):w);}};
   const ga=()=>{if(s.ga)gaRules().forEach(r=>R.push(r));};
   /* strictness extras (filters without gear picks; with picks the catch-all below already hides every other Rare). Always an explicit Rare rarity, never Any. */
-  const stTop=()=>{if(s.st===2)mk({type:0,rarity:4,level:7,quality:2,count:2,action:s.hl?3:1,colour:4},"Keep top-roll Rares (3+ lines, 82+)");}; /* a tier highlight: it sits above the Ashen block */
+  const stTop=()=>{if(s.st===1)mk({type:0,rarity:4,quality:2,count:1,action:s.hl?3:1,colour:4},"Keep top-roll Rares (2+ lines)");}; /* Endgame (03.12.2026, Mathies): Rares with 2 or more top-roll lines stay; Uber Strict keeps only T0 Rares. A tier highlight: it sits above the Ashen block. Count 1 = 2+ lines is read from the 0 = 1 line / 2 = 3+ lines scale and not yet tested in game */
   const stT0=()=>{if(s.st===2)mk({type:0,rarity:4,action:3,colour:4,sound:1},"Keep T0 (Riven) Rares",r=>mset(r,"t","6"));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026) */
   const stHide=()=>{
     if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");

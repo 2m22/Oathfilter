@@ -35,7 +35,7 @@ function gaRules(){
 /* Rare is still read: filters saved or shared before 03.12.2026 have Rare Ashen rules; Any rarity is read only for Ashen ids */
 const isGaRule=r=>r.type===0&&(r.rarity===4||(r.rarity===0&&mlist(r,"b").every(i=>GA_ASH.includes(i))))&&r.action===2&&!r.line&&!r.quality&&!r.count&&!r.level&&r.m.length===1&&r.m[0][0]==="b"&&mlist(r,"b").length>0&&mlist(r,"b").every(i=>GA_IDS.has(i));
 /* a Hide / Sell rule that could swallow an Ashen or Rare Gnome-made base (anyRar: an Ashen rule of any rarity is in the filter, so Normal and Magic count too): gear types only, no base list that leaves them out */
-const hidesGaRares=(r,anyRar)=>(r.action===0||r.action===4||r.action===5)&&r.on!==0&&!!RAR[r.rarity]&&(anyRar||RAR[r.rarity].includes("R"))&&![14,17,33].includes(r.type)&&(()=>{const b=mlist(r,"b");return !b.length||mval(r,"nb")==="1"||b.some(i=>GA_IDS.has(i));})();
+const hidesGaRares=(r,anyRar)=>(r.action===0||r.action===4||r.action===5)&&r.on!==0&&!!RAR[r.rarity]&&(anyRar||RAR[r.rarity].includes("R"))&&![14,16,17,33].includes(r.type)&&(()=>{const b=mlist(r,"b");return !b.length||mval(r,"nb")==="1"||b.some(i=>GA_IDS.has(i));})();
 const affixHighlight=r=>r.on!==0&&(r.action===2||r.action===3)&&!!RAR[r.rarity]&&RAR[r.rarity].includes("R")&&!isGaRule(r)&&(!!mlist(r,"a").length||!!mval(r,"t")||!!r.line||!!r.quality||!!r.count);
 /* what the compilers and the export check guarantee. level "error" = never export as it is; "warn" = tell the person. Nothing here deletes or edits a rule. */
 /* per-rule list limits (MAXL, Patch 87); imported codes can go over them, the Editor never does */
