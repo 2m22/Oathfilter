@@ -640,7 +640,7 @@ async function runHero(){ passBox().name="hero";
   ok(await page.isVisible("#ezBox")&&await page.isVisible("#p-edit"),"Quick Filter opens the Editor in Easy Mode");
   ok(await page.evaluate(()=>document.querySelector("#ezBox").classList.contains("wiz")&&document.querySelector("#ezBox").dataset.step==="1")&&await page.isVisible("#wizBar"),"Quick Filter card on START opens the onboarding wizard at step 1");
   await page.click('[data-wiz="skip"]');await page.waitForTimeout(200);
-  ok(await page.isVisible("#wizReplay"),"after skipping, the cockpit keeps the Replay Onboarding Wizard button");
+  ok(await page.isVisible("#wizReplay"),"after skipping, the cockpit keeps the Replay Setup Wizard button");
   await page.click("#t-start");await page.waitForTimeout(200);
   await page.click('#p-start .start-foot [data-start="easy"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#wizBar"),"footer Open Quick Filter button also opens the wizard");

@@ -39,3 +39,4 @@ Run it with `timeout 115` if your shell has a time limit. A single flaky failure
   3. `node tools/i18n.mjs apply file.json` with `{"de": {"English text": "Deutsch"}, ...}`.
   4. `node tools/i18n.mjs check` → 0 errors.
 - `node tools/i18n.mjs harvest --lang de` lists visible English text that has no translation yet.
+- `node tools/i18n.mjs unused` lists `ui3` keys whose text is nowhere in `js/`, `index.html` or `data/` (candidates only: text built at runtime from pieces is reported too; check before deleting).

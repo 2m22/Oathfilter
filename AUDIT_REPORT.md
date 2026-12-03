@@ -402,3 +402,8 @@ node tools/i18n.mjs todo      -> {}   (nothing to translate)
 **Nice to have:**
 
 10. **Q-04 / U-05 / S-01 / E-03 / Q-05** — Remove the 7+ stale i18n keys and add an unused-key check, rename "Replay Onboarding Wizard", collapse the doubled CSS fallbacks, derive `EZ_IDOLRARE` from the data, delete the stale branches and add `CONTRIBUTING.md`.
+
+## Status after the follow-up work (test branch)
+
+Fixed: E-01, E-02, E-03, D-02, C-01, C-02, C-03 (colour name shown next to the swatches), U-01, U-05, S-01, SEC-02, SEC-04, Q-02, Q-03, Q-04 (five stale keys removed, `i18n.mjs unused` added), Q-05 (CONTRIBUTING.md, fetch refspec, stale local branches).
+Not done on purpose: SEC-01 (hash-pinning needs the exact CDN bytes, which this environment cannot fetch; a wrong hash would break the page; self-hosting and a CSP are a separate step) and S-02 (moving 100+ inline styles into classes is a large, low-value refactor). Local branch `changelog-hold` is unmerged and was kept.

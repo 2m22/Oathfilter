@@ -33,7 +33,7 @@ const {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_IDOLIA}=(()=>{
   const G=[],N=[];
   idOf.forEach((id,t)=>{if(nt.has(t))N.push({id,t});else if(gw.has(t))G.push({id,t,w:gw.get(t)});});
   G.sort((x,y)=>x.w-y.w||x.t.localeCompare(y.t));N.sort((x,y)=>x.t.localeCompare(y.t));
-  const minw=G.length?G[0].w:0,rare=G.filter(x=>x.w<=4).map(x=>x.id); /* the rarest Grand lines: weight 1 and 4 (every line below the next step, 30) */
+  const low=[...new Set(G.map(x=>x.w))].sort((a,b)=>a-b).slice(0,2),rare=G.filter(x=>low.includes(x.w)).map(x=>x.id); /* the rarest Grand lines: the two lowest weights (today 1 and 4), read from the data (audit E-03) */
   return{EZ_IDOLG:G,EZ_IDOLN:N,EZ_IDOLRARE:rare,EZ_IDOLIA:new Set(G.concat(N).map(x=>x.id))};
 })();
 const EZ_IDOLSZ=[["1","1x1",["idol_pebble"]],["2","1x2 / 2x1",["idol_chisel","idol_ingot"]],["3","1x3 / 3x1",["idol_pick","idol_seam"]],["4","1x4 / 4x1",["idol_pillar","idol_tunnel"]],["g","2x2 Grand",["idol_ancestor"]]];

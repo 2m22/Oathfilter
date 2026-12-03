@@ -1,6 +1,7 @@
 /* Page translations (lang/<code>.json, "ui3": {"English text": "translation"}) and the game-term glossary.
      node tools/i18n.mjs check [--verbose]     errors: missing / extra keys, placeholders, empty values; glossary hints (exit 1 on errors)
      node tools/i18n.mjs todo [--lang de,fr]   JSON of English keys without a translation, per language, with glossary hints
+     node tools/i18n.mjs unused [--delete]     ui3 keys whose text (or every fixed fragment around {n}-style placeholders) is nowhere in js/ or index.html; --delete removes them from every language
      node tools/i18n.mjs apply <file.json>     adds or replaces translations: {"de": {"English": "Deutsch"}, ...}; refuses placeholder mismatches
      node tools/i18n.mjs align [--write]       lists (and writes) the mechanical game-word fixes in ALIGN (wrong spelling or machine word -> the game's word)
      node tools/i18n.mjs glossary [--write]    rebuilds data/i18n-glossary.json from the game's own words (ui2 in every lang file)
@@ -150,6 +151,12 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   else if(cmd==="apply"){const f=args[1];if(!f)throw new Error("usage: apply <file.json>");const done=applyTranslations(JSON.parse(fs.readFileSync(f,"utf8")));console.log(done.length+" translations written");const {errors}=check();errors.forEach(e=>console.error("ERROR "+e));process.exitCode=errors.length?1:0;}
   else if(cmd==="align"){const plan=alignPlan();plan.forEach(([c,k,a,b])=>console.log(c+" | "+k.slice(0,60)+" | "+a.slice(0,60)+" -> "+b.slice(0,60)));
     if(flag("--write")&&plan.length){const data={};plan.forEach(([c,k,a,b])=>{(data[c]=data[c]||{})[k]=b;});applyTranslations(data);console.log(plan.length+" translations aligned to the game words");}}
+  else if(cmd==="unused"){let src=fs.readdirSync(path.join(ROOT,"js")).filter(f=>f.endsWith(".js")).map(f=>fs.readFileSync(path.join(ROOT,"js",f),"utf8")).join("\n")+fs.readFileSync(path.join(ROOT,"index.html"),"utf8")+["data"].flatMap(d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).filter(f=>/\.(json|js)$/.test(f)&&!/glossary/.test(f)).map(f=>fs.readFileSync(path.join(ROOT,d,f),"utf8")):[]).join("\n");
+    src=src.replace(/&amp;/g,"&").replace(/&rarr;/g,"→").replace(/&middot;/g,"·");
+    const has=t=>{const x=t.replace(/\\/g,"");return src.includes(x)||src.includes(x.replace(/"/g,'\\"'))||src.includes(x.replace(/\u2019/g,"'"));};
+    const used=k=>has(k)||has(k.replace(/[.…“”"]+$/,"").slice(0,Math.min(k.length,24)))&&k.length>26||k.split(/\{\w+\}/).map(f=>f.trim()).filter(f=>f.length>=3).every(has)&&/\{\w+\}/.test(k);
+    const keys=Object.keys(readLang(REF).ui3).filter(k=>!used(k));keys.forEach(k=>console.log("  - "+k.slice(0,100)));console.log(keys.length+" unused ui3 keys (candidates: text composed at runtime from other pieces is not found)");
+    if(flag("--delete")){for(const c of langCodes()){if(SKIP_LANG.has(c))continue;const d=readLang(c),t=fs.readFileSync(path.join(LANG_DIR,c+".json"),"utf8");keys.forEach(k=>delete d.ui3[k]);fs.writeFileSync(path.join(LANG_DIR,c+".json"),JSON.stringify(d)+(t.endsWith("\n")?"\n":""));}console.log("deleted from every language");}}
   else if(cmd==="glossary"){const t=glossaryText();if(flag("--write")){fs.writeFileSync(GLOSSARY,t);console.log("wrote data/i18n-glossary.json");}else process.stdout.write(t);}
   else if(cmd==="harvest"){const c=opt("--lang")||"de";const l=await harvest(c);console.log(l.length+" visible English texts without a translation ("+c+"):");l.forEach(t=>console.log("  "+t));}
   else{console.error("unknown command "+cmd);process.exitCode=2;}

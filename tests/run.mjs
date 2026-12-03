@@ -1317,6 +1317,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 { /* Idol lines (ia): null = the rarest Grand lines, an array = the user's choice */
   eq(EZ_IDOLG[0].w,1,"Grand Idol lines are sorted by weight, the rarest first");
   ok(EZ_IDOLRARE.length>0&&EZ_IDOLRARE.every(id=>EZ_IDOLG.find(x=>x.id===id).w<=4),"auto Idol lines are the Grand lines with weight 1 or 4");
+  { const lw=[...new Set(EZ_IDOLG.map(x=>x.w))].sort((a,b)=>a-b).slice(0,2);eq(EZ_IDOLRARE.length,EZ_IDOLG.filter(x=>lw.includes(x.w)).length,"auto Idol lines = the Grand lines with the two lowest weights (read from the data)"); }
   ok(EZ_IDOLN.length>0&&!EZ_IDOLN.some(x=>EZ_IDOLG.find(g=>g.id===x.id)),"normal and Grand Idol lines do not overlap");
   eq(ezSane({}).ia,null,"ia defaults to null (auto)");
   eq(JSON.stringify(ezSane({ia:["nonsense",EZ_IDOLG[0].id,EZ_IDOLG[0].id]}).ia),JSON.stringify([EZ_IDOLG[0].id]),"ezSane drops unknown Idol lines and duplicates");
@@ -1337,5 +1338,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(i1>=0&&(i2<0||i1<i2),"Idol line rules come before the other Idol rules");
   ok(rulesIssues(g2).length===0&&g2.length<=MAX_RULES,"default build has no rule issues and stays within the limit");
 }
+{ /* audit SEC-02: esc() from js/app.js escapes single quotes too (evaluated from its source line) */
+  const line=readFileSync(new URL("../js/app.js",import.meta.url),"utf8").split("\n").find(l=>l.startsWith("const esc=")),esc=new Function(line+";return esc;")();
+  eq(esc("'\"><img onerror=x>&"),"&#39;&quot;&gt;&lt;img onerror=x&gt;&amp;","esc() escapes & < > \" and '"); }
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

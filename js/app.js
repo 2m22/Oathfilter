@@ -61,7 +61,7 @@ const S={hlOnly:false,open:false,pal:null,shut:new Set(),looks:new Map(),cur:nul
 let timer=null;
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const curRule=()=>F.rules.find(r=>r.id===S.cur)||null;
 
 function moreParts(r,noLists){
@@ -155,7 +155,7 @@ function rowHTML(r,i,free,hidden){
    <input class="sw sm" type="checkbox" data-on="${r.id}" ${r.on?"checked":""} aria-label="Rule ${n} active">
    <button type="button" class="pickb" data-pick="${r.id}" aria-expanded="${open}" aria-label="Edit rule ${n}${nm?" ("+esc(nm)+")":""}: ${esc(summary(r))}"><span class="conds">${nm?`<span class="rname">${esc(nm)}</span>`:""}<span class="bd">${rowBadges(r)}</span>${warn}</span></button>
    <span class="qa"><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${hl?`<button type="button" class="qb qcol" data-qcol="${r.id}" aria-expanded="${S.pal===r.id}" aria-label="Rule ${n}: highlight colour ${colOf(r.colour)[1]}" title="Highlight colour: ${colOf(r.colour)[1]}"><span class="color-dot" style="background:${hex}"></span></button><button type="button" class="qb qbeam" data-qbeam="${r.id}" aria-pressed="${r.action===3}" aria-label="Rule ${n}: light beam" title="Light beam">${li("sparkles")}</button>`:`<span class="qb gap"></span><span class="qb gap"></span>`}<span class="rchev" aria-hidden="true">${li("chevron-right")}</span></span>
-   ${hl&&S.pal===r.id?`<div class="qpal" role="group" aria-label="Highlight colour">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-qset="${r.id},${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}</div>`:""}</div>`;
+   ${hl&&S.pal===r.id?`<div class="qpal" role="group" aria-label="Highlight colour">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-qset="${r.id},${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}<span class="qpn">${colOf(r.colour)[1]}</span></div>`:""}</div>`;
 }
 const secIds=s=>F.rules.slice(s.from,s.to+1).map(r=>r.id),isShut=s=>secIds(s).every(id=>S.shut.has(id));
 const secHTML=(s,shut,free,shown)=>`<button type="button" class="sech" data-sec="${s.key}" aria-expanded="${!shut}" ${free?"":"disabled"}>${li("chevron-right")}<b>${SECTION_NAMES[s.kind]}</b><span class="secn">${free?s.count+(s.count===1?" rule":" rules"):shown+" of "+s.count+" shown"} · ${s.active} active · #${s.from+1}${s.to>s.from?"–#"+(s.to+1):""}</span></button>`;
@@ -1055,7 +1055,7 @@ async function dcFile(file){
   if(file.size>15*1048576){dcStatus("The image is larger than 15 MB.",true);return;}
   const job=++DC.job;DC.busy=true;
   const pv=$("#dcPv");if(pv){try{if(pv.dataset.u)URL.revokeObjectURL(pv.dataset.u);pv.dataset.u=URL.createObjectURL(file);pv.src=pv.dataset.u;pv.hidden=false;}catch(e){}}
-  dcStatus("Loading the text reader… (first time only, about 10 MB)");dcProg(0);
+  dcStatus("Downloading the text reader from a CDN… (first time only, about 10 MB). Your image is never uploaded.");dcProg(0);
   try{
     await dcLoad();
     if(job!==DC.job)return;
@@ -1311,7 +1311,7 @@ function ezTouched(){
   });
   const dt=$("#ezDet");dt.open=!!EZ.r;dt.addEventListener("toggle",()=>{EZ.r=dt.open?1:0;ezSave();});
   ezMode(EZ.m,true);
-  /* onboarding wizard: the cockpit one step at a time. First visit (EZ.w) opens it; "Replay Onboarding Wizard" opens it again. */
+  /* setup wizard: the cockpit one step at a time. First visit (EZ.w) opens it; "Replay Setup Wizard" opens it again. */
   const wiz=wizMount({max:MAX_RULES,
     onOpen:()=>{EZ.w=1;ezSave();},
     onSkip:()=>{EZ.w=0;ezSave();ezPreview();},
