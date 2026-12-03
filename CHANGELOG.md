@@ -2,6 +2,28 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-04
+
+### Added
+- Idols step: Idol lines that your Step 2 picks look for carry a blue "Matches your picks" tag, and "More" shows how many match. The gold chips (the beam picks) stay as they were.
+- Setup Wizard: a "Test a drop" button on every step opens Drop Test & Screenshot Check as a dialog; closing it returns you to the same step with your picks kept.
+- The "Check rules" button shows a badge with the number of notes and conflicts (grey for notes only, orange when there is a conflict, hidden when there are none).
+- Short "not tested in the game yet" hints for Idol shape lists, the Endgame count and Tier 6 with named lines; colour names and approximations are listed under "Real vs. guessed".
+
+### Changed
+- Module organizer: draggable cards show a grip icon, a hint above the rules and a thicker labelled drop line; the card Insert button is gone.
+- The wizard's Back / Next bar stays in view while you scroll; Blood and rarity text colours are easier to read.
+- The automatic Idol lines are the two lowest-weight 2x2 Grand lines, read from the game data.
+- The picked colour's name is shown in the colour palette; "Replay Setup Wizard" has a clearer name.
+- Screenshot check status says the reader is downloaded from a CDN and your image is never uploaded.
+- The page now loads its libraries from its own server and sets a Content-Security-Policy; only the screenshot reader's worker and language files still come from jsDelivr.
+
+### Fixed
+- Finishing the Setup Wizard no longer replaces a filter of your own without asking first.
+- Easy Mode no longer cuts ticked Idol lines when there are many.
+- Names with a single quote (rules, modules, shared filters) are shown safely.
+- Czech, Hungarian, Polish, Romanian and Turkish headings now use the Cinzel font for every letter (Vietnamese still falls back to another font).
+
 ## 2026-12-03
 
 ### Added
