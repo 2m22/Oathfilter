@@ -12,7 +12,18 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  check:
+    # audit Q-02: logic tests and the translation check (both need only Node); a failing check stops the deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node tests/run.mjs
+      - run: node tools/i18n.mjs check
   build:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

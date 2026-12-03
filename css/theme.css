@@ -220,7 +220,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 @media (max-width:520px){.drops{grid-template-columns:1fr}}
 .drop{display:grid;grid-template-columns:4px 1fr auto;gap:10px;align-items:center;padding:10px 12px 10px 0;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .drop .rar{align-self:stretch;background:var(--rc)}
-.drop[data-r=N]{--rc:#c9c4b8}.drop[data-r=M]{--rc:#7f98ff}.drop[data-r=R]{--rc:#ffd36b}.drop[data-r=U]{--rc:#ff7a4d}.drop[data-r=X]{--rc:#6e7b8b}
+.drop[data-r=N]{--rc:#c9c4b8}.drop[data-r=M]{--rc:#7f98ff}.drop[data-r=R]{--rc:#ffd36b}.drop[data-r=U]{--rc:#ff7a4d}.drop[data-r=X]{--rc:#8a96a6}
 .drop .nm{font-weight:600;color:var(--rc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drop .meta{font-size:.75rem;color:var(--text-muted);white-space:normal}
 .drop .vd{padding:3px 8px;border-radius:5px;font-weight:700;font-size:.7rem;letter-spacing:.08em;white-space:nowrap}
@@ -896,6 +896,7 @@ body.qs-open{overflow:hidden}
 #ezBox.wiz #ezCtl>.ezstep{margin-bottom:0}
 #ezBox.wiz .wiznav{margin:18px 0 22px;padding:14px 16px;border:1px solid var(--obsidian-700,#262b38);border-radius:14px;background:var(--obsidian-900,#11131a)}
 #ezBox.wiz .wiznav .btn.gold{min-height:46px;padding-inline:22px}
+#ezBox.wiz .wiznav{position:sticky;bottom:8px;z-index:6;box-shadow:0 -6px 18px rgba(0,0,0,.35)} /* audit U-01: Back / Next stay in view while the step is scrolled */
 .ezpm .chips{max-height:240px;overflow:auto;padding:4px 6px 10px 2px;scrollbar-width:thin;scrollbar-color:#343b4c #11131a}
 .ezpm .chips::-webkit-scrollbar{width:10px}.ezpm .chips::-webkit-scrollbar-track{background:#11131a;border-radius:8px}.ezpm .chips::-webkit-scrollbar-thumb{background:#343b4c;border-radius:8px;border:2px solid #11131a}.ezpm .chips::-webkit-scrollbar-thumb:hover{background:#d97706}
 .ezpm #ezIS .chips{max-height:none;overflow:visible}
@@ -950,3 +951,4 @@ body.qs-open{overflow:hidden}
 .ezidols .ezidmore .chips{max-height:240px;overflow:auto;scrollbar-width:thin;scrollbar-color:#343b4c #11131a;padding:2px 6px 8px 2px}
 /* accent swatches of the wizard (UI only: nothing of it reaches the filter) */
 #wizBar{flex-wrap:wrap}
+@media(max-width:480px){#ezBox.wiz .wiznav{padding:8px 10px;gap:8px;bottom:4px}#ezBox.wiz .wiznav .btn.gold{min-height:42px;padding-inline:16px}} /* audit U-01: narrow phones */
