@@ -993,3 +993,26 @@ body.qs-open{overflow:hidden}
 .u-padding-18px-text-align-center{padding:18px!important;text-align:center!important}
 .u-width-100{width:100%!important}
 .u-width-100-margin-top-8px{width:100%!important;margin-top:8px!important}
+
+/* #6: Idol chips that match the build picks: blue mark and tag, distinct from the gold beam picks */
+#ezCtl .cb2.mb{border-color:var(--oath-sky,#38bdf8);background:color-mix(in srgb,var(--oath-sky,#38bdf8) 10%,transparent)}
+.mbtag{display:none}#ezCtl .cb2.mb .mbtag{display:inline-block;margin-left:6px;padding:1px 6px;font-style:normal;border-radius:999px;font-size:.68rem;letter-spacing:.02em;color:#0b1220;background:var(--oath-sky,#38bdf8);flex:none}
+.ezmbn{color:var(--oath-sky,#38bdf8);font-weight:600}
+.ezmbhint{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.mbdot{width:8px;height:8px;border-radius:50%;background:var(--oath-sky,#38bdf8)}
+
+/* #3: findings badge on the Check rules button */
+#chkOrder{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.chkbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:.78rem;line-height:1.5;border:1px solid var(--border,#343b4c)}
+.chkbadge .li{width:14px;height:14px}.chkbadge b{font-weight:700}
+.chkbadge.info{background:rgba(148,163,184,.14);color:var(--text,#cbd5e1)}
+.chkbadge.warn{background:rgba(249,115,22,.18);border-color:#f97316;color:#fdba74}
+
+/* #4: Drop Test as a dialog over the Setup Wizard */
+.dthead{display:none}
+#dtFold.dtmodal{position:fixed;inset:clamp(8px,3vh,32px) clamp(8px,4vw,56px);z-index:var(--z-11);margin:0;overflow:auto;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-page);box-shadow:0 24px 70px rgba(0,0,0,.65)}
+#dtFold.dtmodal>summary{display:none}
+#dtFold.dtmodal .dthead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:var(--z-1);padding:12px 16px;background:var(--bg-page);border-bottom:1px solid var(--border)}
+#dtFold.dtmodal .dthead .coltitle{margin:0}
+#dtBack{position:fixed;inset:0;z-index:var(--z-10);background:rgba(6,8,12,.78)}
+#dtBack[hidden]{display:none}
+body.dtlock{overflow:hidden}

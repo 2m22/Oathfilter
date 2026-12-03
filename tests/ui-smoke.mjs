@@ -800,6 +800,8 @@ async function runCheck(){
   await page.click("[data-view=io]");await page.fill("#codeIn","BOFILTER:1,-1|1,0,2,0,0,4,0,0,0,255|1,1,2,0,0,1,0,0,0,255|1,0,4,0,0,2,0,0,0,255");await page.click("#load");await page.waitForTimeout(200);
   if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(300);
   await page.click("[data-view=edit]");await page.waitForTimeout(300);
+  {const bd=await page.$eval("#chkBadge",e=>({hidden:e.hidden,cls:e.className,txt:e.textContent.trim(),icon:!!e.querySelector("svg,i")}));
+   ok(!bd.hidden&&/warn/.test(bd.cls)&&bd.txt==="1"&&bd.icon,"rule check: the button badge shows the finding, orange with an icon for a conflict ("+JSON.stringify(bd)+")");}
   await page.click("#chkOrder");await page.waitForTimeout(250);
   ok(await page.isVisible(".chk-dlg"),"rule check: the dialog opens");
   ok(/1 conflict found/.test(await page.textContent("#chkS")),"rule check: status names one conflict ("+(await page.textContent("#chkS"))+")");
@@ -819,10 +821,40 @@ async function runCheck(){
   ok(errors.length===0,"no script errors: "+errors.join(" | "));
   await browser.close();
 }
+/* issues #6 and #4: Idol chips that match the build picks, and Drop Test as a dialog over the wizard */
+async function runWizardTools(){
+  passBox().name="wizard tools";
+  const {browser,page,errors}=await openPage("on");
+  const mb=()=>page.evaluate(()=>({n:document.querySelectorAll("#ezIA .cb2.mb").length,more:document.querySelectorAll("#ezIA .ezidmore .cb2.mb").length,sum:!document.querySelector("#ezIMn").hidden&&document.querySelector("#ezIMc").textContent,hint:!document.querySelector("#ezIMh").hidden,gold:document.querySelectorAll('#ezIA .cb2[aria-pressed="true"]').length,tag:[...document.querySelectorAll("#ezIA .cb2.mb .mbtag")].every(t=>getComputedStyle(t).display!=="none")}));
+  await page.click("[data-view=edit]");await page.evaluate(()=>window.wizStart());await page.waitForTimeout(250);
+  await page.click('#wizBar [data-wiz="go,2"]');
+  for(const k of ["fire","armour","es"])await page.click('#ezCtl [data-ez="arch,'+k+'"]');
+  await page.click('#wizBar [data-wiz="go,3"]');await page.waitForTimeout(250);
+  const a=await mb();
+  ok(a.n>=3&&a.more>=2&&String(a.sum)===String(a.more)&&a.hint&&a.tag,"Idols: chips that match the picks carry the Matches your picks tag, the More summary counts them ("+JSON.stringify(a)+")");
+  ok(await page.$$eval('#ezIA [data-ez="ia,auto"][aria-pressed="true"], #ezIA .cb2.mb',l=>l.length>0)&&a.gold>=8,"Idols: the gold picks (Automatic) stay as they were ("+a.gold+" chips pressed)");
+  await page.click('#wizBar [data-wiz="go,2"]');for(const k of ["fire","armour","es"])await page.click('#ezCtl [data-ez="arch,'+k+'"]');await page.click('#wizBar [data-wiz="go,3"]');
+  const b=await mb();ok(b.n===0&&!b.hint,"Idols: unpicking the build picks clears the marks ("+JSON.stringify(b)+")");
+  await page.click('#wizBar [data-wiz="go,2"]');await page.click('#ezCtl [data-ez="arch,fire"]');await page.click('#wizBar [data-wiz="go,3"]');
+  await page.click('#ezCtl [data-ez="idol,none"]');ok((await mb()).n===0,"Idols: Hide leaves nothing marked (no Idol rules)");await page.click('#ezCtl [data-ez="idol,match"]');
+  /* #4 */
+  await page.click('#wizNav [data-wiz="drop"]');await page.waitForTimeout(300);
+  const m=await page.evaluate(()=>{const f=document.querySelector("#dtFold"),r=f.getBoundingClientRect();return{open:f.open,modal:f.classList.contains("dtmodal"),role:f.getAttribute("role"),fixed:getComputedStyle(f).position==="fixed",inView:r.width>300&&r.height>300&&r.top>=0&&r.bottom<=innerHeight+1,focus:document.activeElement.id,lock:document.body.classList.contains("dtlock"),step:document.getElementById("ezBox").dataset.step};});
+  ok(m.open&&m.modal&&m.role==="dialog"&&m.fixed&&m.inView&&m.focus==="dtClose"&&m.lock&&m.step==="3","Test a drop: Drop Test opens as a dialog over the same wizard step ("+JSON.stringify(m)+")");
+  await page.click("#roll25");await page.waitForTimeout(150);
+  ok(+(await page.textContent("#nAll"))>=25,"Test a drop: drops can be rolled in the dialog");
+  await page.keyboard.press("Escape");await page.waitForTimeout(200);
+  const c=await page.evaluate(()=>({modal:document.querySelector("#dtFold").classList.contains("dtmodal"),open:document.querySelector("#dtFold").open,lock:document.body.classList.contains("dtlock"),step:document.getElementById("ezBox").dataset.step,focus:document.activeElement.dataset.wiz,marks:document.querySelectorAll("#ezIA .cb2.mb").length,pre:document.querySelector('#ezCtl [data-ez="idol,match"]').getAttribute("aria-pressed")}));
+  ok(!c.modal&&!c.open&&!c.lock&&c.step==="3"&&c.focus==="drop"&&c.marks>0&&c.pre==="true","Test a drop: Escape returns to the same step with the picks kept and focus back on the button ("+JSON.stringify(c)+")");
+  await page.click('#wizNav [data-wiz="drop"]');await page.click("#dtClose");ok(!(await page.$eval("#dtFold",e=>e.classList.contains("dtmodal"))),"Test a drop: the Close button closes the dialog");
+  await page.click('#wizNav [data-wiz="drop"]');await page.mouse.click(4,4);ok(!(await page.$eval("#dtFold",e=>e.classList.contains("dtmodal"))),"Test a drop: a click outside closes the dialog");
+  ok(errors.length===0,"wizard tools: no page errors ("+errors.join("; ")+")");
+  await browser.close();
+}
 /* Passes run side by side (each in its own browser): most of the time is spent waiting, so this cuts the run time.
    Default 4 at a time (about 45 s instead of about 2 min 20 s one after another); OF_SMOKE_JOBS=1 runs them one after another. Each pass keeps its own label for the FAIL lines. */
 const PASSES=[["lucide",()=>run("lucide","on")],["no lucide (built-in icons)",()=>run("no lucide (built-in icons)","nolucide")],["lucide throws",()=>run("lucide throws","throwing")],
-  ["build link",runBuildz],["420px",runNarrow],["wizard",runWizard],["wizard guard",runWizardGuard],["over limit",runOverLimit],["escape",runEscape],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}]];
+  ["build link",runBuildz],["420px",runNarrow],["wizard",runWizard],["wizard guard",runWizardGuard],["wizard tools",runWizardTools],["over limit",runOverLimit],["escape",runEscape],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}]];
 const JOBS=Math.max(1,+process.env.OF_SMOKE_JOBS||4);
 try{
   const queue=PASSES.slice(),t0=Date.now();

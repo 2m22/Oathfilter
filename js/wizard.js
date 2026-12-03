@@ -8,7 +8,7 @@ function wizMount(h){
   const bar=document.createElement("div");bar.id="wizBar";bar.className="wizbar l1-surface";bar.hidden=true;
   bar.innerHTML=`<ol class="wizsteps" aria-label="Onboarding">${STEPS.map((t,i)=>`<li><button type="button" class="wizstep" data-wiz="go,${i+1}"><span class="wizn">${i+1}</span><span>${t}</span></button></li>`).join("")}</ol><span class="wizpills"><span class="ezpill" id="wizPre"></span><span class="ezpill wizrules" aria-live="polite"><b id="wizRules"></b> <span>rules</span></span></span>`;
   const nav=document.createElement("div");nav.id="wizNav";nav.className="wiznav";nav.hidden=true;
-  nav.innerHTML=`<button type="button" class="btn" data-wiz="back">← Back</button><button type="button" class="btn gold" data-wiz="next"><span></span></button><button type="button" class="btn gold" data-wiz="done">Generate &amp; Copy Filter</button><button type="button" class="btn" data-wiz="open">Skip copying, open Easy Mode</button><button type="button" class="linkbtn" data-wiz="skip">Skip the wizard</button>`;
+  nav.innerHTML=`<button type="button" class="btn" data-wiz="back">← Back</button><button type="button" class="btn gold" data-wiz="next"><span></span></button><button type="button" class="btn" data-wiz="drop" aria-haspopup="dialog">Test a drop</button><button type="button" class="btn gold" data-wiz="done">Generate &amp; Copy Filter</button><button type="button" class="btn" data-wiz="open">Skip copying, open Easy Mode</button><button type="button" class="linkbtn" data-wiz="skip">Skip the wizard</button>`;
   ctl.before(bar);
   const live=ctl.querySelector(".ezlive");if(live)ctl.insertBefore(nav,live);else ctl.after(nav);
   const card=document.createElement("section");card.id="wizDone";card.className="wizdonecard l2-panel";card.hidden=true;
@@ -43,6 +43,7 @@ function wizMount(h){
     else if(a==="skip"){api.close();h.onSkip&&h.onSkip();}
     else if(a==="done"){api.close();if(h.onDone&&h.onDone(true))api.finish();}
     else if(a==="cockpit")api.close();
+    else if(a==="drop")h.onDrop&&h.onDrop();
     else if(a==="share")h.onShare&&h.onShare();
     else if(a==="adv"){api.close();h.onAdv&&h.onAdv();}
     else if(a==="open"){api.close();h.onDone&&h.onDone(false);}
