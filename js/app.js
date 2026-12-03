@@ -66,7 +66,7 @@ function moreParts(r,noLists){
   const o=[],t=+mval(r,"t")||0,n=+mval(r,"n")||0,s=+mval(r,"s")||0,g=+mval(r,"g")||0,gx=+mval(r,"gx")||0,rd=+mval(r,"r")||0,u=+mval(r,"u")||0,rt=+mval(r,"rt")||0;
   if(rt)o.push("Runes up to T"+rt);
   {const kk=+mval(r,"k")||0,dd=+mval(r,"d")||0;
-  if(t||n)o.push((n?n+"+ ":kk?"A ":"An ")+(kk===1?"prefix ":kk===2?"suffix ":"")+(n?"affixes":"affix")+(t?" "+(t===1?"at T1":"at T"+t+" or better"):""));
+  if(t||n)o.push((n?n+"+ ":kk?"A ":"An ")+(kk===1?"prefix ":kk===2?"suffix ":"")+(n?"affixes":"affix")+(t?" "+(t===1?"at T1":t===6?"from the T0 lines":"at T"+t+" or better"):""));
   else if(kk)o.push(kk===1?"Prefix affixes only":"Suffix affixes only");
   if(dd)o.push(["","Armour","Evasion","Energy shield","Armour + Evasion","Armour + Energy shield","Evasion + Energy shield"][dd]||"defence "+dd);}
   if(s)o.push(s+"+ sockets");

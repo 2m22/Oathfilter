@@ -931,3 +931,11 @@ body.qs-open{overflow:hidden}
 #ezBox .ezpickmore>summary{border-radius:10px;padding:10px 2px}
 #ezBox .ezpickmore:focus-within,#ezBox .ezpickmore>summary:focus-visible{border-radius:14px}
 #ezBox .ezpickmore>summary:focus-visible{outline-offset:-2px}
+/* Strictness cards: readable body text (no display caps), calmer spacing */
+.wiz .ezstrict{gap:16px}
+.wiz .ezstrict button.choice-card{gap:10px;padding:20px 22px 18px}
+.wiz .choice-card .cn{line-height:1.3}
+.wiz .choice-card .cd{font-family:var(--font-ui);font-variant:normal;font-variant-caps:normal;font-size:.9rem;line-height:1.6;letter-spacing:0;text-transform:none}
+/* wizard nav: "Skip the wizard" left, Back / Next on the right */
+#ezBox.wiz .wiznav{justify-content:flex-end}
+#ezBox.wiz .wiznav .linkbtn{order:-1;margin-left:0;margin-right:auto}

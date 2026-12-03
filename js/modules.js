@@ -14,7 +14,7 @@ export function moreImplies(a,b){
   const ta=N(a,"t"),na=N(a,"n"),tb=N(b,"t"),nb=N(b,"n");
   if(ta||na){
     const need=Math.max(1,na);
-    if(ta){if(!(tb&&tb<=ta&&Math.max(1,nb)>=need))return false;}
+    if(ta){if(ta===6||tb===6){if(ta!==tb||Math.max(1,nb)<need)return false;}else if(!(tb&&tb<=ta&&Math.max(1,nb)>=need))return false;} /* t=6 is the "T0 lines" entry, a separate list and no tier number: it only covers (and is only covered by) T0 */
     else if(!(Math.max(1,nb)>=need||(!b.line&&!b.quality&&b.count+1>=need)))return false; /* any tier: b needs at least as many lines */
   }
   if(N(a,"s")&&N(b,"s")<N(a,"s"))return false;

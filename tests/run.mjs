@@ -1305,5 +1305,12 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(MAX_RULES,200,"rule limit unchanged");
 }
 
+{ /* t=6 is the T0 lines entry, not a tier number: a T0 rule never shadows a T1 rule */
+  const t0=newRule({type:0,rarity:4,action:3}),t1=newRule({type:0,rarity:4,action:2});
+  mset(t0,"t","6");msetList(t0,"a",["x"]);mset(t1,"t","1");mset(t1,"n","2");msetList(t1,"a",["x","y"]);
+  ok(!MOD.covers(t0,t1),"a T0-lines rule does not cover a T1 rule");
+  const t0b=newRule({type:0,rarity:4,action:2});mset(t0b,"t","6");msetList(t0b,"a",["x"]);
+  ok(MOD.covers(t0,t0b),"a T0-lines rule still covers an equal T0 rule");
+}
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);
