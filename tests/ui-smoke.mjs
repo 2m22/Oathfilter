@@ -91,10 +91,9 @@ async function openPage(mode,width=1400){
   const w1=await page.evaluate(()=>({bar:!document.getElementById("wizBar").hidden,step:document.getElementById("ezBox").dataset.step,vis:[...document.querySelectorAll("#ezCtl>.ezstep")].map(e=>getComputedStyle(e).display!=="none").join(),pre:document.querySelector('#ezCtl [data-ez="pre,endgame"]').getAttribute("aria-pressed")}));
   if(!w1.bar||w1.step!=="1"||w1.vis!=="true,false,false"||w1.pre!=="true")errors.push("first visit does not open the wizard on step 1 with Endgame: "+JSON.stringify(w1));
   const w3=await page.evaluate(()=>{const c=s=>document.querySelector('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");
-    const r={done:!document.querySelector('#wizNav [data-wiz="done"]').hidden,step:document.getElementById("ezBox").dataset.step,keep:getComputedStyle(document.getElementById("ezKeep")).display!=="none"};document.querySelector('#wizNav [data-wiz="open"]').click();r.closed=document.getElementById("wizBar").hidden;
-    document.getElementById("wizReplay").click();r.replay=!document.getElementById("wizBar").hidden&&document.getElementById("ezBox").dataset.step==="1";
+    const r={done:!document.querySelector('#wizNav [data-wiz="done"]').hidden,step:document.getElementById("ezBox").dataset.step,keep:getComputedStyle(document.getElementById("ezKeep")).display!=="none"};
     c("skip");document.querySelector('#ezMode [data-ezm="adv"]').click();return r;});
-  if(!w3.done||w3.step!=="3"||!w3.keep||!w3.closed||!w3.replay)errors.push("wizard step 3 shows no Finish button or Always keep: "+JSON.stringify(w3));
+  if(!w3.done||w3.step!=="3"||!w3.keep)errors.push("wizard step 3 shows no Finish button or Always keep: "+JSON.stringify(w3));
   await page.waitForTimeout(200);
   return {browser,page,errors};
 }
@@ -235,11 +234,11 @@ async function run(name,mode){
   ok(!(await page.$eval("#ezDet",d=>d.open)),"Enter closes Easy Mode Details");
 
   /* Easy Mode: three steps (strictness, build highlights, economy & always keep) and the live drop preview; a formula pill and a Reset link instead of a Custom badge */
-  const pressed=()=>page.$$eval("#ezCtl .ezstrict button",b=>b.filter(x=>x.getAttribute("aria-pressed")==="true").map(x=>x.textContent.trim()));
+  const pressed=()=>page.$$eval("#ezCtl .ezstrict button",b=>b.filter(x=>x.getAttribute("aria-pressed")==="true").map(x=>x.querySelector(".cn").textContent.trim()));
   const fml=()=>page.$eval("#ezFormula",e=>e.textContent.trim());
   const rst=()=>page.isVisible("#ezReset");
   const ezp=(sel)=>page.$eval(sel,b=>b.getAttribute("aria-pressed"));
-  eq((await page.$$eval("#ezCtl .ezstrict button",b=>b.map(x=>x.textContent.trim()))).join("|"),"Leveling|Endgame|Uber Strict","step 1: three strictness buttons");
+  eq((await page.$$eval("#ezCtl .ezstrict button .cn",b=>b.map(x=>x.textContent.trim()))).join("|"),"Leveling|Endgame|Uber Strict","step 1: three strictness buttons");
   ok((await page.$$("#ez-rl,.ezsl,.eztk,.ezcard,#ezState,#ezBuildsB")).length===0,"no Rupture Level slider, no preset cards, no Custom badge");
   eq((await page.$$eval("#ezCtl .ezg .ezgt span",s=>s.map(x=>x.textContent))).join("|"),"Playstyle|Damage|Defense & Util","step 2: three highlight rows");
   eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build highlights|Economy & always keep|Live drop preview","Easy Mode headings");
@@ -442,6 +441,23 @@ async function runBuildz(){
   await page.goto(BASE+"#buildz=AAAA");await page.waitForTimeout(700);
   ok(/cannot be opened/.test(await page.evaluate(()=>document.body.innerText)),"a broken build link shows the error dialog");
   ok(errors.length===0,"no page errors ("+errors.join("; ")+")");
+  await browser.close();
+}
+/* the wizard's own flow on a first visit: highlights mark T0 lines, Generate & Copy ends in the done card, replay and "Open Cockpit without Copying" work.
+   It applies the Easy Mode rules, so it runs on its own page. */
+async function runWizard(){
+  passBox().name="wizard";
+  const {browser,page,errors}=await openPage("on");
+  const r=await page.evaluate(()=>{const q=s=>document.querySelector(s),c=s=>q('#wizNav [data-wiz="'+s+'"]').click(),r={};
+    c("next");q('[data-ez="arch,life"]').click();r.hit=document.querySelectorAll("#ezT0 button.hit").length;c("next");
+    r.pre=q("#wizPre").textContent.trim();r.count=/^\d+ \/ 200$/.test(q("#wizRules").textContent.trim());
+    c("done");r.card=!q("#wizDone").hidden&&getComputedStyle(q("#ezCtl")).display==="none";
+    q('#wizDone [data-wiz="replay"]').click();r.replay=!q("#wizBar").hidden&&q("#ezBox").dataset.step==="1";
+    c("next");c("next");c("open");r.closed=q("#wizBar").hidden&&q("#wizDone").hidden;r.replayBtn=!q("#wizReplay").hidden;return r;});
+  ok(r.hit>0,"a picked highlight marks T0 lines ("+r.hit+")");ok(r.pre==="Endgame"&&r.count,"the stepper shows the preset and the rule count ("+JSON.stringify(r)+")");
+  ok(r.card,"Generate & Copy ends in the done card");ok(r.replay,"the done card replays the wizard on step 1");
+  ok(r.closed&&r.replayBtn,"Open Cockpit without Copying closes the wizard and shows the replay button");
+  ok(errors.length===0,"wizard: no page errors ("+errors.join("; ")+")");
   await browser.close();
 }
 async function runNarrow(){
@@ -694,7 +710,7 @@ async function runCheck(){
 /* Passes run side by side (each in its own browser): most of the time is spent waiting, so this cuts the run time.
    Default 4 at a time (about 45 s instead of about 2 min 20 s one after another); OF_SMOKE_JOBS=1 runs them one after another. Each pass keeps its own label for the FAIL lines. */
 const PASSES=[["lucide",()=>run("lucide","on")],["no lucide (built-in icons)",()=>run("no lucide (built-in icons)","nolucide")],["lucide throws",()=>run("lucide throws","throwing")],
-  ["build link",runBuildz],["420px",runNarrow],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}]];
+  ["build link",runBuildz],["420px",runNarrow],["wizard",runWizard],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}]];
 const JOBS=Math.max(1,+process.env.OF_SMOKE_JOBS||4);
 try{
   const queue=PASSES.slice(),t0=Date.now();

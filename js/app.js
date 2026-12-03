@@ -1133,7 +1133,7 @@ function ezRow([label,ic,grp],ri){
   return ezFocusGroup([label,ic,blocks],ri);
 }
 function ezBuild(){
-  const pre=id=>{const p=EZ_PRESETS[id];return `<button type="button" data-ez="pre,${id}" aria-pressed="false" title="${esc(p.short)}">${esc(p.name)}</button>`;};
+  const pre=id=>{const p=EZ_PRESETS[id];return `<button type="button" data-ez="pre,${id}" aria-pressed="false" title="${esc(p.short)}"><span class="cn">${esc(p.name)}</span><span class="cd">${esc(p.short)}</span></button>`;};
   const kc=[["core","Core-touched"],["runes","Rune bases"],["tsw","Truesworn"]];
   $("#ezCtl").innerHTML=`
   <section class="ezs ezstep" aria-labelledby="ez-h1"><div class="ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Strictness</h3>${hb("ezPre")}<span id="ezFormula" class="ezpill" aria-live="polite"></span><button type="button" class="linkbtn ezreset" id="ezReset" data-ezact="reset" hidden></button></div>
@@ -1145,7 +1145,7 @@ function ezBuild(){
     <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div>
     <details class="ezpickmore tray" id="ezPickMore"><summary>Details: T0 lines &amp; Idol shapes</summary>
       <div class="ez3 ezpm">
-        <div class="ezc3" id="ezT0"><h4 class="ezc3t">T0 lines</h4><div class="chips">${ezBtn("t0,all","All T0 lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum">Pick the T0 lines you want to see. None picked: every T0 line, in Uber Strict without the resistance lines.</p></div>
+        <div class="ezc3" id="ezT0"><h4 class="ezc3t">T0 lines</h4><div class="chips">${ezBtn("t0,all","All T0 lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum ezhit" id="ezT0Hit" hidden><span class="hitdot"></span><span>Build highlights</span></p><p class="hint ezsum">Pick the T0 lines you want to see. None picked: every T0 line, in Uber Strict without the resistance lines.</p></div>
         <div class="ezc3" id="ezIS"><h4 class="ezc3t">Idol shapes</h4><div class="chips">${ezBtn("isz,all","All shapes")}${EZ_IDOLSZ.map(x=>ezBtn("isz,"+x[0],x[1])).join("")}</div><p class="hint ezsum">Pick the Idol shapes you want to see. A turned shape is the same shape. None picked: every shape.</p></div>
       </div></details></section>
   <section class="ezs ezstep" aria-labelledby="ez-h3"><div class="ezh"><h3 id="ez-h3" class="ezt"><span class="ezn">3</span>Economy &amp; always keep</h3><span class="ezprio">Always Keep overrides Sell &amp; Hide</span></div>
@@ -1204,6 +1204,9 @@ function ezSync(){
   const bl=$("#ezBld"),bx=$("#ezBzX");if(bl){bl.hidden=!s.bld;bl.innerHTML=s.bld?"<b>Build</b> "+esc(s.bld.n||"imported"):"";}if(bx)bx.hidden=!s.bld;
   {const base=ezBase(s),f=$("#ezFormula"),r=$("#ezReset"),pd=$("#ezPreDesc");if(f)f.innerHTML=ezFormulaHTML(s);
     if(r){r.hidden=!ezDeviates(s);r.innerHTML="↺ <span>Reset to "+esc(EZ_PRESETS[base].name)+" defaults</span>";}if(pd)pd.textContent=EZ_PRESETS[base].short;}
+  {const want=new Set(EZ_ARCH.filter(a=>s.arch[a.k]).flatMap(a=>(a.ids||[]).concat(a.idol||[])));let n=0;
+    $$("#ezT0 button[data-ez]").forEach(b=>{const id=b.dataset.ez.split(",")[1],hit=id!=="all"&&want.has(id);b.classList.toggle("hit",hit);if(hit)n++;});
+    const hn=$("#ezT0Hit");if(hn)hn.hidden=!n;}
   $$("#ezCtl button[data-ez]").forEach(b=>{
     const[k,v]=b.dataset.ez.split(",");
     if(k==="clear")return;
@@ -1300,8 +1303,9 @@ function ezTouched(){
   const wiz=wizMount({max:MAX_RULES,
     onOpen:()=>{EZ.w=1;ezSave();},
     onSkip:()=>{EZ.w=0;ezSave();ezPreview();},
-    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");if(F.rules.length&&!ezLinked()){ezAsk=true;ezPreview();}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else ezPreview();if(copy)ezCopy();}});
-  window.wizRules=n=>{if(wiz)wiz.rules(n);};
+    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&!ezLinked()&&EZ.h){ezAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else ezPreview();if(copy)ezCopy();return ok&&copy;},
+    onAdv:()=>ezMode("adv")});
+  window.wizRules=(n,b)=>{if(wiz)wiz.rules(n,b);};
   if(wiz&&EZ.w&&EZ.m==="easy"){wiz.open(1);ezPreview();}
 })();
 
