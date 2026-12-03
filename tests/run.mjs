@@ -1321,6 +1321,12 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(ezSane({}).ia,null,"ia defaults to null (auto)");
   eq(JSON.stringify(ezSane({ia:["nonsense",EZ_IDOLG[0].id,EZ_IDOLG[0].id]}).ia),JSON.stringify([EZ_IDOLG[0].id]),"ezSane drops unknown Idol lines and duplicates");
   eq(JSON.stringify(ezSane({ia:[]}).ia),"[]","an empty ia means none");
+  { const all=EZ_IDOLG.map(x=>x.id).concat(EZ_IDOLN.map(x=>x.id)); /* audit E-02: no silent cut below the number of Idol lines the page offers */
+    ok(all.length>60,"the page offers more than 60 Idol lines ("+all.length+")");
+    eq(ezSane({ia:all}).ia.length,all.length,"ezSane keeps every Idol line the user ticked, also above 60");
+    const g=easyGen(ezSane({idol:"match",ia:all})).rules,cov=new Set(g.filter(r=>/Idol lines/.test(r.name)).flatMap(r=>mlist(r,"a")));
+    ok(all.every(id=>cov.has(id)),"every ticked Idol line ends up in a rule");
+    ok(g.length<=MAX_RULES&&rulesIssues(g).length===0,"all Idol lines ticked: within the limit, no rule issues"); }
   const nm=(st,re)=>easyGen(ezSane(st)).rules.filter(r=>re.test(r.name));
   const auto=nm({idol:"match"},/^Rare Idol lines/);
   ok(auto.length===Math.ceil(EZ_IDOLRARE.length/6)&&auto.every(r=>r.type===14&&r.action===3&&mlist(r,"a").length<=6),"auto: Type 14 beam rules with at most 6 lines");

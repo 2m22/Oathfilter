@@ -12,6 +12,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import {fileURLToPath,pathToFileURL} from "node:url";
 
 let chromium;
@@ -62,7 +63,7 @@ async function icons(page,label){
 
 /* every browser a pass opens; closed at the end even when a pass crashed */
 const BROWSERS=new Set();
-async function openPage(mode,width=1400){
+async function openPage(mode,width=1400,init){
   const browser=await chromium.launch();BROWSERS.add(browser);
   const page=await (await browser.newContext({viewport:{width,height:width<600?860:1000}})).newPage();
   const errors=[];
@@ -83,6 +84,9 @@ async function openPage(mode,width=1400){
     }catch(e){return route.abort();}
     return route.abort(); /* Tailwind, Sortable and fonts are not needed for these checks */
   });
+  if(init&&init.limit){const cfg=fs.readFileSync(path.join(ROOT,"js","config.js"),"utf8").replace("MAX_RULES=200","MAX_RULES="+init.limit);
+    await page.route("**/js/config.js*",r=>r.fulfill({body:cfg,contentType:"application/javascript"}));} /* a tiny rule limit: every Easy Mode result is over it */
+  if(init)await page.addInitScript(init.fn,init.arg); /* optional state seeded before the first load, e.g. an existing filter */
   /* the app sets the of:ready mark after its first full render; a short pause after it lets deferred Lucide icons settle */
   await page.goto(BASE);
   try{await page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0,null,{timeout:5000});}catch(e){errors.push("the app did not reach its of:ready mark within 5 s");}
@@ -501,6 +505,66 @@ async function runWizard(){
   ok(errors.length===0,"wizard: no page errors ("+errors.join("; ")+")");
   await browser.close();
 }
+/* E-01 (audit): finishing the wizard must not replace an existing filter silently, even when Easy Mode was never applied (empty oathfilter-easy) */
+async function runWizardGuard(){
+  passBox().name="wizard guard";
+  const code="BOFILTER:1,-1|1,13,0,0,0,3,0,0,0,255|1,4,1,0,0,1,0,0,0,255|1,14,0,0,0,3,4,0,0,1";
+  const {browser,page,errors}=await openPage("on",1400,{fn:c=>{try{if(!localStorage.getItem("seeded")){localStorage.setItem("seeded","1");localStorage.setItem("oathfilter4",c);localStorage.removeItem("oathfilter-easy");}}catch(e){}},arg:code});
+  const rules=()=>page.evaluate(()=>(localStorage.getItem("oathfilter4")||"").split("|").length-1);
+  ok(await rules()===3,"wizard guard: the seeded 3-rule filter is loaded ("+await rules()+")");
+  await page.evaluate(()=>{const q=s=>document.querySelector(s);const ev=q("[data-view=edit]");if(ev)ev.click();const rep=q("#wizReplay");if(rep)rep.click();
+    const c=s=>q('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");c("done");});
+  await page.waitForTimeout(400);
+  ok(await page.isVisible('[data-ezact="replace"]'),"wizard guard: finishing the wizard asks 'Replace your rules?' when a filter already exists");
+  ok(await rules()===3,"wizard guard: the existing filter is untouched until the answer");
+  await page.click('[data-ezact="replace"]');await page.waitForTimeout(400);
+  ok(await rules()>3,"wizard guard: after Replace the Easy Mode rules are in place ("+await rules()+" rules)");
+  ok(await page.isVisible("#wizDone"),"wizard guard: the done card shows after the answer");
+  ok(errors.length===0,"wizard guard: no page errors ("+errors.join("; ")+")");
+  await browser.close();
+}
+/* audit Q-03: a result over the rule limit is not applied and the filter stays as it was */
+async function runOverLimit(){
+  passBox().name="over limit";
+  const code="BOFILTER:1,4|1,13,0,0,0,3,0,0,0,255";
+  const {browser,page,errors}=await openPage("on",1400,{limit:5,fn:c=>{try{if(!localStorage.getItem("seeded")){localStorage.setItem("seeded","1");localStorage.setItem("oathfilter4",c);localStorage.removeItem("oathfilter-easy");}}catch(e){}},arg:code});
+  const stored=()=>page.evaluate(()=>localStorage.getItem("oathfilter4"));
+  const before=await stored();
+  await page.evaluate(()=>{const q=s=>document.querySelector(s);const ev=q("[data-view=edit]");if(ev)ev.click();const rep=q("#wizReplay");if(rep)rep.click();
+    const c=s=>q('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");c("done");});
+  await page.waitForTimeout(400);
+  const t=await page.evaluate(()=>{const g=document.querySelector("#gt");return g&&!g.hidden?g.textContent:"";});
+  ok(/^Not applied\./.test(t),"over limit: the toast says 'Not applied.' ("+t.slice(0,60)+")");
+  ok(await stored()===before,"over limit: the stored filter is untouched");
+  ok(!(await page.isVisible("#wizDone")),"over limit: no 'done' card for a result that was not applied");
+  ok(errors.length===0,"over limit: no page errors ("+errors.join("; ")+")");
+  await browser.close();
+}
+
+/* audit Q-03: names with markup are shown as text and never run (rule names, share link, build link, module names) */
+async function runEscape(){
+  passBox().name="escape";
+  const P=n=>`<img src=x onerror="window.__x=(window.__x||[]).concat('${n}')">`;
+  const b64u=b=>Buffer.from(b).toString("base64").replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const code="BOFILTER:1,-1|1,13,0,0,0,3,0,0,0,255|1,4,1,0,0,1,0,0,0,255";
+  const names=[P("rule0"),P("rule1")];
+  const seed={fn:a=>{try{if(!localStorage.getItem("seeded")){localStorage.setItem("seeded","1");localStorage.setItem("oathfilter4",a.c);localStorage.setItem("oathfilter-names",JSON.stringify({c:a.c,n:a.n}));
+    localStorage.setItem("oathfilter-modules",JSON.stringify([{id:"m1",name:a.m,c:a.c,t:1}]));}}catch(e){}},arg:{c:code,n:names,m:P("moduleName")}};
+  const share="s"===""?"":"p"+b64u(JSON.stringify({c:code,f:P("filterName"),a:P("author"),n:{0:P("rule0"),1:P("rule1")}}));
+  const bz=b64u(zlib.deflateRawSync(JSON.stringify({v:1,name:P("buildName"),level:90,items:[{slot:"MainHand",rarity:"Rare",base:"bow_9",item_level:84,affixes:[{id:"phys_inc_local",tier:1}]}]})));
+  for(const [label,hash] of [["rule and module names",""],["share link","#s="+share],["build link","#buildz="+bz]]){
+    const {browser,page,errors}=await openPage("on",1400,seed);
+    if(hash){await page.goto(BASE+hash);await page.reload();await page.waitForTimeout(1200);}
+    for(const v of ["edit","io","info","sim"]){await page.evaluate(v=>{const e=document.querySelector("[data-view="+v+"]");if(e)e.click();},v);await page.waitForTimeout(250);}
+    const r=await page.evaluate(()=>({ran:window.__x||[],imgs:document.querySelectorAll('img[src="x"]').length,shown:/<img src=x/.test(document.body.innerText)||[...document.querySelectorAll("input,textarea")].some(e=>/<img src=x/.test(e.value))}));
+    if(label!=="build link")ok(r.shown,"escape ("+label+"): the markup is visible as plain text (the name reached the page)");
+    ok(r.ran.length===0,"escape ("+label+"): no injected handler ran ("+r.ran.join(",")+")");
+    ok(r.imgs===0,"escape ("+label+"): no <img src=x> element in the page");
+    ok(errors.length===0,"escape ("+label+"): no page errors ("+errors.join("; ")+")");
+    await browser.close();
+  }
+}
+
 async function runNarrow(){
   passBox().name="420px";
   const {browser,page,errors}=await openPage("on",420);
@@ -758,7 +822,7 @@ async function runCheck(){
 /* Passes run side by side (each in its own browser): most of the time is spent waiting, so this cuts the run time.
    Default 4 at a time (about 45 s instead of about 2 min 20 s one after another); OF_SMOKE_JOBS=1 runs them one after another. Each pass keeps its own label for the FAIL lines. */
 const PASSES=[["lucide",()=>run("lucide","on")],["no lucide (built-in icons)",()=>run("no lucide (built-in icons)","nolucide")],["lucide throws",()=>run("lucide throws","throwing")],
-  ["build link",runBuildz],["420px",runNarrow],["wizard",runWizard],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}]];
+  ["build link",runBuildz],["420px",runNarrow],["wizard",runWizard],["wizard guard",runWizardGuard],["over limit",runOverLimit],["escape",runEscape],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}]];
 const JOBS=Math.max(1,+process.env.OF_SMOKE_JOBS||4);
 try{
   const queue=PASSES.slice(),t0=Date.now();
