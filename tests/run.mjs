@@ -549,7 +549,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   setF({preset:"-1",rules:[]});bumpRev();
 }
 
-/* ---- Rare Ashen / Gnome-made block, order invariant, Dwarven Rune guards ---- */
+/* ---- Ashen (any rarity) / Gnome-made (Rare) block, order invariant, Dwarven Rune guards ---- */
 { const L=gaRules();
   eq(GA_GM.length,6,"6 gm_ base ids");eq(GA_ASH.length,93,"93 ash_ base ids");
   eq(L.length,9,"the block is 9 rules (1 gm_ + 8 ash_)");
@@ -557,7 +557,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(JSON.stringify(L.slice(1).map(r=>mlistT(r,"b").length)),JSON.stringify([12,12,12,12,12,12,12,9]),"ash_ ids: 7 rules of 12 and one of 9");
   ok(L.every(r=>mlistT(r,"b").length<=12),"no rule goes over 12 bases");
   eq(new Set(L.flatMap(r=>mlistT(r,"b"))).size,99,"all 99 ids appear once");
-  ok(L.every(r=>encode({preset:"-1",rules:[r]}).startsWith("BOFILTER:1,-1|1,0,4,0,0,2,"+GA_COLOUR+",0,0,255,3:b=")),"rules use 1,0,4,0,0,2,<colour>,0,0,255,3:b=<ids>");
+  ok(L.every(r=>encode({preset:"-1",rules:[r]}).startsWith("BOFILTER:1,-1|1,0,"+(mlistT(r,"b")[0].startsWith("gm_")?4:0)+",0,0,2,"+GA_COLOUR+",0,0,255,3:b=")),"rules use 1,0,<4 for gm_, 0 = any rarity for ash_>,0,0,2,<colour>,0,0,255,3:b=<ids>");
+  ok(L.slice(1).every(r=>r.rarity===0)&&L[0].rarity===4,"Ashen bases are highlighted at any rarity (03.12.2026), Gnome-made stays Rare");
+  ok(L.slice(1).every(r=>/^Ashen bases \d\/8$/.test(r.name)),"Ashen rule names: Ashen bases n/8");
   ok(L.every(r=>!/[A-Z]/.test(mval(r,"b"))),"base ids are lower case");
   /* the ids really are bases of the local data, not invented */
   const known=new Set(DATA.bases.map(x=>x[0].toLowerCase()));ok([...GA_IDS].every(i=>known.has(i)),"every id is a base id of the data");
@@ -634,7 +636,10 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   setF({preset:"-1",rules:[...L,hideR]});bumpRev();
   ok(evaluate({...item,_rv:-1}).v===2&&evaluate({...item,_rv:-1}).col===colour,"a Rare Ashen base is highlighted in the block colour, not hidden");
   setF({preset:"-1",rules:[tier,...L,hideR]});bumpRev();eq(evaluate({...item,_rv:-1}).i,0,"a T1 line gets the tier highlight, not the block colour");
-  setF({preset:"-1",rules:[...L,hideR]});bumpRev();ok(evaluate({...item,rar:"M",_rv:-1}).v===1||evaluate({...item,rar:"M",_rv:-1}).v===0,"Normal and Magic Ashen drops fall through to the normal rules");
+  setF({preset:"-1",rules:[...L,hideR]});bumpRev();ok(evaluate({...item,rar:"M",_rv:-1}).v===2&&evaluate({...item,rar:"M",_rv:-1}).col===colour&&evaluate({...item,rar:"N",_rv:-1}).v===2,"Normal and Magic Ashen drops are highlighted too (any rarity), not hidden");
+  const hideNM=newRule({type:0,rarity:3,action:0});
+  ok(rulesIssues([hideNM,...L]).some(x=>x.code==="ga-below-hide"),"a Normal/Magic Hide above the block is an error now (Ashen any rarity)");
+  ok(!rulesIssues([...L,hideNM]).some(x=>x.code==="ga-below-hide"),"a Normal/Magic Hide below the block is fine");
   setF({preset:"-1",rules:[]});bumpRev();
 }
 
@@ -765,7 +770,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(I.tx("Filter strictness")==="Filterstrenge","tx translates a known string");
   ok(I.tx("Never heard of this")==="Never heard of this","tx leaves an unknown string English");
   ok(I.tx("3 picked")==="3 gewählt"&&I.tx("{n} picked",{n:5})==="5 gewählt","tx fills {n} templates");
-  ok(I.tx("Ashen Rares 2/8")==="Ashen-Seltene 2/8","tx matches templates with two placeholders");
+  ok(I.tx("Ashen bases 2/8")==="Ashen-Basen 2/8","tx matches templates with two placeholders");
   dict={};ok(I.tx("Filter strictness")==="Filter strictness","an empty table returns English");
 }
 
@@ -969,7 +974,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(bzRules(bo,{mode:"endgame"}).rules.length>0,"bases-only build: the Advanced import has rules"); }
   /* Advanced import */
   { const h=bzRules(bd,{mode:"endgame",hide:true}).rules,n=bzRules(bd,{mode:"endgame"}).rules;
-    ok(h.some(x=>x.action===0)&&h.some(x=>/^Ashen Rares/.test(x.name))&&rulesIssues(h).length===0,"build import with hide: the Easy Mode filter of that strictness");
+    ok(h.some(x=>x.action===0)&&h.some(x=>/^Ashen bases/.test(x.name))&&rulesIssues(h).length===0,"build import with hide: the Easy Mode filter of that strictness");
     ok(n.length&&n.every(x=>x.action>=2||x.action===1),"build import without the hide switch writes no hides"); }
 }
 

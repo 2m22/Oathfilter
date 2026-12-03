@@ -81,7 +81,7 @@ const idolLineId=id=>{if(!/^Idol[A-Z]/.test(id))return id;const k=id.replace(/([
 const UNIQUES=G.uniques.map(u=>({name:u.name,base:BASE_BY_ID[u.base],lvl:u.lvl,w:u.w,flag:u.flag,stats:u.stats,id:u.id})).filter(u=>u.base);
 const UNIQUE_BY_ID=Object.fromEntries(UNIQUES.map(u=>[u.id,u]));
 
-/* ---- Rare Ashen (ash_*) and Gnome-made (gm_*) base ids, read case-insensitively ---- */
+/* ---- Ashen (ash_*) and Gnome-made (gm_*) base ids, read case-insensitively ---- */
 const gaIds=pre=>DATA.bases.map(x=>String(x[0]).toLowerCase()).filter(i=>i.startsWith(pre)).sort();
 const GA_GM=gaIds("gm_"),GA_ASH=gaIds("ash_"),GA_IDS=new Set(GA_GM.concat(GA_ASH));
 const GA={gm:GA_GM,ash:GA_ASH,ids:GA_IDS};

@@ -5,7 +5,7 @@ import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId
 import {covers} from "./modules.js";
 
 /* ---- sections ---- */
-export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques & reds",gear:"Gear highlights",runes:"Dwarven Runes",ashen:"Rare Ashen & Gnome-made",hide:"Hide & sell"};
+export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques & reds",gear:"Gear highlights",runes:"Dwarven Runes",ashen:"Ashen & Gnome-made",hide:"Hide & sell"};
 const isHlAct=a=>a===2||a===3;
 export function sectionKind(r){
   if(isGaRule(r))return "ashen";

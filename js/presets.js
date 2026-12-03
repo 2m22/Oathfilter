@@ -1,4 +1,4 @@
-/* Presets and limits: game presets, the current filter F, the Rare Ashen / Gnome-made block, rulesIssues().
+/* Presets and limits: game presets, the current filter F, the Ashen / Gnome-made block, rulesIssues().
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
 import {MAXL,NAME_MAX} from "./config.js";
 import {LIMITS,LIMIT_TEXTS,fill} from "./texts.js";
@@ -21,20 +21,21 @@ const PRESETS=GAME_PRESETS.map(p=>({label:p[0],build:()=>decode(p[1]).filter}));
 /* state */
 let F={preset:"-1",rules:[]};
 const rngText=(lo,hi,w)=>lo&&hi?w+" "+lo+"–"+hi:lo?w+" "+lo+"+":hi?w+" up to "+hi:"";
-/* ---- Rare Ashen (ash_*) and Gnome-made (gm_*) highlight block ----
-   Both families drop as Normal, Magic and Rare and the filter sees them (Mathies, in game, 25.11.2026). Only Rare is protected: 9 Rare Highlight rules, 1 for the gm_ ids and 8 for the ash_ ids (12 bases per rule at most, 7x12 + 1x9).
+/* ---- Ashen (ash_*) and Gnome-made (gm_*) highlight block ----
+   Both families drop as Normal, Magic and Rare and the filter sees them (Mathies, in game, 25.11.2026). Since 03.12.2026 the Ashen bases are highlighted at any rarity (Mathies: "Ashen any rarity"); Gnome-made stays Rare only. 9 Highlight rules, 1 for the gm_ ids (Rare) and 8 for the ash_ ids (any rarity); 12 bases per rule at most, 7x12 + 1x9.
    The lists come from the base ids of the local game data (Build 90: 646 bases, 93 ash_, 6 gm_), read case-insensitively. Order: below the tier and affix highlights (a Rare with T1 lines keeps its tier colour), above every Hide and Sell. */
 const GA_COLOUR=6; /* Ash: a colour no tier layer uses */
 function gaRules(){
-  const out=[],mkr=(ids,name)=>{const r=newRule({type:0,rarity:4,action:2,colour:GA_COLOUR});r.name=name.slice(0,NAME_MAX);msetList(r,"b",ids);out.push(r);};
-  for(let i=0;i<GA_GM.length;i+=MAXL.b)mkr(GA_GM.slice(i,i+MAXL.b),"Gnome-made Rares");
+  const out=[],mkr=(ids,name,rar)=>{const r=newRule({type:0,rarity:rar,action:2,colour:GA_COLOUR});r.name=name.slice(0,NAME_MAX);msetList(r,"b",ids);out.push(r);};
+  for(let i=0;i<GA_GM.length;i+=MAXL.b)mkr(GA_GM.slice(i,i+MAXL.b),"Gnome-made Rares",4);
   const n=Math.ceil(GA_ASH.length/MAXL.b);
-  for(let i=0;i<GA_ASH.length;i+=MAXL.b)mkr(GA_ASH.slice(i,i+MAXL.b),"Ashen Rares "+(i/MAXL.b+1)+"/"+n);
+  for(let i=0;i<GA_ASH.length;i+=MAXL.b)mkr(GA_ASH.slice(i,i+MAXL.b),"Ashen bases "+(i/MAXL.b+1)+"/"+n,0);
   return out;
 }
-const isGaRule=r=>r.type===0&&r.rarity===4&&r.action===2&&!r.line&&!r.quality&&!r.count&&!r.level&&r.m.length===1&&r.m[0][0]==="b"&&mlist(r,"b").length>0&&mlist(r,"b").every(i=>GA_IDS.has(i));
-/* a Hide / Sell rule that could swallow a Rare Ashen or Gnome-made base: gear types only, no base list that leaves them out */
-const hidesGaRares=r=>(r.action===0||r.action===4||r.action===5)&&r.on!==0&&!!RAR[r.rarity]&&RAR[r.rarity].includes("R")&&![14,17,33].includes(r.type)&&(()=>{const b=mlist(r,"b");return !b.length||mval(r,"nb")==="1"||b.some(i=>GA_IDS.has(i));})();
+/* Rare is still read: filters saved or shared before 03.12.2026 have Rare Ashen rules; Any rarity is read only for Ashen ids */
+const isGaRule=r=>r.type===0&&(r.rarity===4||(r.rarity===0&&mlist(r,"b").every(i=>GA_ASH.includes(i))))&&r.action===2&&!r.line&&!r.quality&&!r.count&&!r.level&&r.m.length===1&&r.m[0][0]==="b"&&mlist(r,"b").length>0&&mlist(r,"b").every(i=>GA_IDS.has(i));
+/* a Hide / Sell rule that could swallow an Ashen or Rare Gnome-made base (anyRar: an Ashen rule of any rarity is in the filter, so Normal and Magic count too): gear types only, no base list that leaves them out */
+const hidesGaRares=(r,anyRar)=>(r.action===0||r.action===4||r.action===5)&&r.on!==0&&!!RAR[r.rarity]&&(anyRar||RAR[r.rarity].includes("R"))&&![14,17,33].includes(r.type)&&(()=>{const b=mlist(r,"b");return !b.length||mval(r,"nb")==="1"||b.some(i=>GA_IDS.has(i));})();
 const affixHighlight=r=>r.on!==0&&(r.action===2||r.action===3)&&!!RAR[r.rarity]&&RAR[r.rarity].includes("R")&&!isGaRule(r)&&(!!mlist(r,"a").length||!!mval(r,"t")||!!r.line||!!r.quality||!!r.count);
 /* what the compilers and the export check guarantee. level "error" = never export as it is; "warn" = tell the person. Nothing here deletes or edits a rule. */
 /* per-rule list limits (MAXL, Patch 87); imported codes can go over them, the Editor never does */
@@ -50,10 +51,10 @@ function rulesIssues(rules){
     if(r.on!==0&&(r.action===0||r.action===4||r.action===5)&&r.rarity===0&&![14,17,33].includes(r.type)&&!(r.m&&r.m.length))out.push({i,level:"warn",code:"rarity0",text:"Rule "+(i+1)+": "+(r.action===4?"Sell":"Hide")+" with Any rarity also catches Rare gear."});
   });
   if(ga.length){
-    const first=ga[0],last=ga[ga.length-1];
+    const first=ga[0],last=ga[ga.length-1],ashAny=ga.some(i=>rules[i].rarity===0);
     rules.forEach((r,i)=>{
-      if(i<last&&hidesGaRares(r))out.push({i,level:"error",code:"ga-below-hide",text:"Rule "+(i+1)+" hides or sells Rare gear above the Rare Ashen / Gnome-made highlight (rule "+(first+1)+"), so those drops are lost."});
-      if(i>first&&affixHighlight(r))out.push({i,level:"error",code:"ga-above-tier",text:"Rule "+(i+1)+" is a tier or affix highlight below the Rare Ashen / Gnome-made block (rule "+(first+1)+"): Rares with good rolls would only get the base colour."});
+      if(i<last&&hidesGaRares(r,ashAny))out.push({i,level:"error",code:"ga-below-hide",text:"Rule "+(i+1)+" hides or sells "+(ashAny?"gear":"Rare gear")+" above the Ashen / Gnome-made highlight (rule "+(first+1)+"), so those drops are lost."});
+      if(i>first&&affixHighlight(r))out.push({i,level:"error",code:"ga-above-tier",text:"Rule "+(i+1)+" is a tier or affix highlight below the Ashen / Gnome-made block (rule "+(first+1)+"): Rares with good rolls would only get the base colour."});
     });
   }
   return out;

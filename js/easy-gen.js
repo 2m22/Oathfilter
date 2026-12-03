@@ -139,7 +139,7 @@ function easyGen(s,pack,merge){
     if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");
     if(s.st===2)mk({type:0,rarity:4,action:0},"Hide other Rare gear");
   };
-  if(!white){bz.rules.forEach(r=>R.push(r));stT0();stTop();ga();stHide();hideR();} /* the Rare Ashen / Gnome-made block sits above every Hide and Sell */
+  if(!white){bz.rules.forEach(r=>R.push(r));stT0();stTop();ga();stHide();hideR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
   /* 4 gear picks and the level floor */
   if(white){
     bz.rules.forEach(r=>R.push(r));stT0(); /* the build first: its rules are per item type with their own tier limits */
