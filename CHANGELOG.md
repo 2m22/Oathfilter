@@ -18,6 +18,9 @@ All notable changes for players. Newest first.
 - Idol shape filters and the strictness cards were redesigned (clearer text and spacing).
 - Game data version shown as patch 100 (Drop Test text and About). Checked against the public API at patch 101: no changes to item bases, affixes, Riven lines or drop weights.
 
+### Fixed
+- Easy Mode Uber Strict no longer adds the Max resistances rule when you picked only other gear groups (for example just Armour); it stays when your picks include resistances.
+
 ## 2026-12-02
 
 ### Added
