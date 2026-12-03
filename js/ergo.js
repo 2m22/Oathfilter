@@ -9,7 +9,7 @@ export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques
 const isHlAct=a=>a===2||a===3;
 export function sectionKind(r){
   if(isGaRule(r))return "ashen";
-  if(r.type===14)return "idols";
+  if(r.type===14)return r.action===0||r.action===4||r.action===5?"hide":"idols"; /* Easy Mode puts every Hide at the end (03.12.2026), so an Idol hide belongs to "Hide & sell" */
   if(r.type===33)return "runes";
   if(r.action===0||r.action===4||r.action===5)return "hide";
   if(mlist(r,"rn").length||mval(r,"r"))return "uniques";

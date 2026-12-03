@@ -73,8 +73,8 @@ function ezStages(ids,lvOn){
 }
 function easyGen(s,pack,merge){
   s=ezSane(s);
-  const notes=[],R=[],rl=s.rl;
-  const mk=(o,name,fn)=>{const r=newRule(o);r.name=name.slice(0,NAME_MAX);if(fn)fn(r);R.push(r);return r;};
+  const notes=[],R=[],H=[],rl=s.rl;
+  const mk=(o,name,fn)=>{const r=newRule(o);r.name=name.slice(0,NAME_MAX);if(fn)fn(r);(r.action===0||r.action===4||r.action===5?H:R).push(r);return r;}; /* Hide and Sell rules are collected in H and go to the very end (03.12.2026, Mathies: Hide rules always at the end), in the order they were made */
   const act=EZ_ARCH.filter(a=>s.arch[a.k]);
   const bz=bzEzRules(s.bld,s),hasB=bz.typed>0;bz.notes.forEach(x=>notes.push(x)); /* an imported build: its own rules per item type, they work like a gear pick */
   act.forEach(a=>{[a.ids,a.idol].forEach(l=>l.forEach(id=>{if(!EZ_LINEIDS.has(id)||!LINEN[id])notes.push("Affix "+id+" is not in the game data of this page and was skipped.");}));});
@@ -155,6 +155,7 @@ function easyGen(s,pack,merge){
     if(s.hn&&s.hm)mk({type:0,rarity:4,action:0},"Everything else",r=>fl(r,60)); /* Normal and Magic are already hidden above, so only Rares are left to hide */
     else{const rest=s.hn?2:s.hm?1:3;mk({type:0,rarity:rest,action:0},"Everything else: "+(rest===3?"Normal and magic":rest===1?"Normal":"Magic")+" gear",r=>fl(r,20));mk({type:0,rarity:4,action:0},"Everything else: Rare gear",r=>fl(r,60));}
   }
+  R.push(...H);
   if(act.length&&!gearA.length&&!white&&act.every(a=>!a.ids.length))notes.push("Your picks are Idol-only, so gear is not touched.");
   if(!pack&&R.length>EASY_PACK_LIMIT&&act.length){
     const g=merge?easyGen(s,true):easyGen(s,false,true);

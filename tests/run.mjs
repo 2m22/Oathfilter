@@ -745,6 +745,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(!u.some(r=>/^Keep top-roll Rares/.test(r.name)),"Uber Strict has no top-roll Rares rule (only T0 Rares are kept)");
   { const ki=e.findIndex(r=>r.name==="Keep top-roll Rares (2+ lines)"),hi=e.findIndex(r=>r.name==="Hide Rare gear under item level 75");
     ok(ki>=0&&hi>ki&&e[ki].quality===2&&e[ki].count===1&&e[ki].rarity===4&&!e[ki].level,"Endgame: Rares with 2+ top-roll lines are kept above the Rare hide"); }
+  ["leveling","endgame","uber"].forEach(id=>[{},{arch:{attack:1,fire:1}},{hn:0,hm:0,hr:1,gems:1,idol:"none"}].forEach((o,k)=>{
+    const g=easyGen(ezPreset(id,ezSane(o))).rules,fi=g.findIndex(r=>r.action===0||r.action===4||r.action===5);
+    ok(fi<0||g.slice(fi).every(r=>r.action===0||r.action===4||r.action===5),id+" #"+k+": every Hide and Sell rule is at the end of the filter");}));
   ok(!easyGen(ezPreset("leveling",ezSane({}))).rules.some(r=>/^Keep top-roll Rares/.test(r.name)),"Leveling has no top-roll Rares rule");
   { const t=u.filter(r=>r.type===16);
     eq(JSON.stringify(t.map(r=>[r.rarity,r.action,r.level])),JSON.stringify([[3,0,6],[4,0,6]]),"Uber Strict hides Truesworn bases (Normal/Magic and Rare, no Any rarity) and keeps none");
