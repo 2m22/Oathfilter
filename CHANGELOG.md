@@ -4,7 +4,18 @@ All notable changes for players. Newest first.
 
 ## 2026-12-03
 
+### Added
+- Setup Wizard: on your first visit (and from the Start page's Quick Filter) Easy Mode opens as a 4-step guide: Strictness, Build, Idols and Misc. It ends with a "Generate & Copy Filter" button and a done screen with Share, Fine-tune in Easy Mode, Advanced Editor and a replay link. You can replay it any time from Easy Mode.
+- Idols step: choose how Idols are handled, which shapes you want, and which Idol lines get a gold beam and the Chime. The rarest 2x2 Grand lines are picked automatically until you choose yourself (named lines on Idol rules are not yet confirmed in the game).
+- T0 lines picker in Easy Mode: choose which T0 lines you want to see; your build highlights are marked in the list.
+- Accent colour swatches in the wizard (colour only, nothing changes in the filter).
+- Easy Mode Uber Strict leaves resistance lines out of its T0 rule, hides Truesworn bases and no longer keeps top-roll Rares.
+- Easy Mode Endgame keeps top-roll Rares with 2 or more lines; Ashen bases are kept at any rarity.
+
 ### Changed
+- All Hide and Sell rules from Easy Mode now sit at the end of the filter.
+- Rule list: a T0 lines rule is no longer reported as overriding a T1 rule (they are different lists).
+- Idol shape filters and the strictness cards were redesigned (clearer text and spacing).
 - Game data version shown as patch 100 (Drop Test text and About). Checked against the public API at patch 101: no changes to item bases, affixes, Riven lines or drop weights.
 
 ## 2026-12-02
