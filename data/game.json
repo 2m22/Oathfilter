@@ -4,7 +4,7 @@
   "build": 100,
   "from": "local game files (Steam, Broken Oath Playtest, BrokenOath/Data)",
   "files": ["Items/item_bases.json","Items/uniques.json","Items/affixes.json","Items/affixes_riven95.json","Items/affixes_pen95.json","Items/affixes_vowfx98.json","Items/stat_text.json"],
-  "read": "2026-12-01",
+  "read": "2026-12-03",
   "note": "A fan project, not official data."
  },
  "data": {
