@@ -835,6 +835,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(mr.length===1&&mlist(mr[0],"a").length===4&&!mval(mr[0],"t")&&!mr[0].level,"Max resistances: one rule with all four lines, no tier or level limit");
     ok(!gen({res:1,attack:1}).rules.some(x=>!/^Max res/.test(x.name)&&mlist(x,"a").some(i=>/^max_/.test(i))),"Max resistances are not repeated inside the picks");
     ok(gen({}).rules.every(x=>!/^Max res/.test(x.name)),"no picks: no Max resistances rule");
+    ok(gen({armour:1},{st:2}).rules.every(x=>!/^Max res/.test(x.name)),"Uber Strict with only Armour: no Max resistances rule");
+    ok(gen({res:1},{st:2}).rules.filter(x=>/^Max res/.test(x.name)).length===1,"Uber Strict with the Resists pick: Max resistances rule stays");
     ok(!gen({res:1}).rules.some(x=>x.type===14&&/Resists/.test(x.name)),"the Resists pick writes no Idol rule"); }
   /* resistances, movement speed, attributes only come through Build focus */
   { const used=r=>gen({attack:1}).rules.filter(x=>x.type===0&&!/^Max res/.test(x.name)).flatMap(x=>mlist(x,"a")).filter(i=>/res|move|^str|^dex|^int|attr/.test(i));
