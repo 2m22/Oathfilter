@@ -73,6 +73,7 @@ const TPL=`
      <li v-for="m in shown" :key="m.id" :data-md="m.id" class="mdm-card" :class="{sel:isSel(m.id),dragging:drag&&drag.kind==='mods'&&drag.ids.includes(m.id)}"
          @click="cardClick($event,m)" :draggable="!easy&&!mode[m.id]" @dragstart="dragMods($event,m)" @dragend="dragEnd">
       <div class="mdm-ch">
+       <span v-if="!easy&&!mode[m.id]" class="mdm-grip" aria-hidden="true" v-html="icon('grip-vertical')"></span>
        <button type="button" class="mdm-ib mdm-fold" @click.stop="toggleFold(m.id)" :aria-expanded="!isFolded(m)" :aria-label="(isFolded(m)?'Expand ':'Collapse ')+m.name"><span class="mdm-chev" :class="{open:!isFolded(m)}" aria-hidden="true" v-html="icon('chevron-right')"></span></button>
        <input type="checkbox" class="mdm-chk" :checked="isSel(m.id)" @change="toggleSel(m.id)" :aria-label="'Select module '+m.name">
        <div class="mdm-cm">
@@ -103,16 +104,13 @@ const TPL=`
        <input class="field" type="text" readonly :value="shareUrl" aria-label="Share link" data-mdurl="1">
        <div class="mdm-row"><button type="button" class="btn" @click="copy(shareUrl,'Link copied.')">Copy link</button><button type="button" class="btn" @click="copy('[Oathfilter module]('+shareUrl+')','Discord link copied.')">Copy for Discord</button><button type="button" class="btn" @click="mode={}">Close</button></div>
       </div>
-      <div v-else class="mdm-row">
-       <button type="button" class="btn mdm-sm" :disabled="easy" :title="easy?'Advanced Mode only':'Insert this module at the insert point'" @click="insertIds([m.id])"><span v-html="icon('plus')"></span><span>Insert</span></button>
-       <template v-if="!m.builtin">
+      <div v-else-if="!m.builtin" class="mdm-row">
         <button type="button" class="btn mdm-sm" @click="startEdit(m)">Edit</button>
         <button type="button" class="btn mdm-sm" @click="askReplace(m)">Replace filter</button>
         <button type="button" class="btn mdm-sm" @click="dup(m)">Duplicate</button>
         <button type="button" class="btn mdm-sm" @click="share(m)">Share</button>
         <button type="button" class="btn mdm-sm" @click="copy(fileOf(m),'Module copied. Paste it into Import module.')">Copy</button>
         <button type="button" class="btn mdm-sm danger" @click="mode={};mode[m.id]='del'">Delete</button>
-       </template>
       </div>
       </template>
      </li>
@@ -123,6 +121,7 @@ const TPL=`
    <section class="mdm-pane mdm-drop" aria-labelledby="mdmR" @dragover="overRules" @dragleave="leaveRules" @drop="dropRules">
     <div class="mdm-ph"><h3 id="mdmR" class="mdm-h">Filter rules <span class="hint">first match wins</span></h3></div>
     <p v-if="!easy && rules.length>1" class="hint mdm-dndhint">Reorder: drag a row (on touch: press and hold), or use the arrow buttons.</p>
+    <p v-if="!easy" class="hint mdm-draghint">Drag modules onto the rules to insert them exactly there. Tick several to drag them together.</p>
     <div class="mdm-ins">
      <div class="mdm-row">
       <span class="hint">Insert point:</span>
@@ -152,7 +151,7 @@ const TPL=`
     <ol class="mdm-rules" id="mdRules" aria-label="Rules in priority order">
      <li v-if="!rules.length" class="hint mdm-empty" :class="{drop:dropAt===0}">Your filter has no rules. Drag a module here or use the insert button.</li>
      <template v-for="(r,i) in rules" :key="r.id">
-      <li class="mdm-gap" :class="{mark:eff===i&&!drag,drop:dropAt===i}" aria-hidden="true"><button type="button" tabindex="-1" class="mdm-gapb" @click="at=i" :title="'Insert before rule '+(i+1)"></button></li>
+      <li class="mdm-gap" :class="{mark:eff===i&&!drag,drop:dropAt===i}" aria-hidden="true"><button type="button" tabindex="-1" class="mdm-gapb" @click="at=i" :title="'Insert before rule '+(i+1)"></button><span v-if="dropAt===i" class="mdm-droptag">{{ dropText }}</span></li>
       <li class="mdm-rule" :class="{cur:r.id===curId,off:!r.on,dragging:drag&&drag.kind==='rule'&&drag.from===i}" :data-i="i" :data-rid="r.id" :draggable="!easy" @dragstart="dragRule($event,i)" @dragend="dragEnd">
        <span class="mdm-no">{{ i+1 }}</span>
        <span class="mdm-rt"><b :title="r.title">{{ r.title }}</b><span class="hint">{{ r.sub }}</span></span>
@@ -162,7 +161,7 @@ const TPL=`
        <label class="mdm-on" :title="r.on?'Rule is active':'Rule is off'"><input type="checkbox" :checked="r.on" :disabled="easy" @change="toggleOn(r,$event)" :aria-label="'Rule '+(i+1)+' active'"><span class="sr">active</span></label>
       </li>
      </template>
-     <li v-if="rules.length" class="mdm-gap end" :class="{mark:eff===rules.length&&!drag,drop:dropAt===rules.length}" aria-hidden="true"><button type="button" tabindex="-1" class="mdm-gapb" @click="at=null" title="Insert at the end"></button></li>
+     <li v-if="rules.length" class="mdm-gap end" :class="{mark:eff===rules.length&&!drag,drop:dropAt===rules.length}" aria-hidden="true"><button type="button" tabindex="-1" class="mdm-gapb" @click="at=null" title="Insert at the end"></button><span v-if="dropAt===rules.length" class="mdm-droptag">{{ dropText }}</span></li>
     </ol>
    </section>
   </div>
@@ -256,6 +255,7 @@ export function mountModuleUi(Vue,ctx,el){
         drag.value={kind:"rule",from:i};e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",String(i+1));}catch(x){}
       };
       const dragEnd=()=>{drag.value=null;dropAt.value=-1;};
+      const dropText=computed(()=>drag.value&&drag.value.kind==="rule"?"Move here":"Insert here");
       const overRules=e=>{
         if(!drag.value||easy.value)return;
         e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=drag.value.kind==="rule"?"move":"copy";
@@ -355,7 +355,7 @@ export function mountModuleUi(Vue,ctx,el){
         }
       };
       vmRef={open:doOpen,close,refresh,isOpen:()=>open.value};
-      return {open,src,q,cat,tag,msg,bad,mode,shareUrl,imp,form,edit,sel,at,drag,dropAt,dlg,search,
+      return {open,src,q,cat,tag,msg,bad,mode,shareUrl,imp,form,edit,sel,at,drag,dropAt,dropText,dlg,search,
         max:MAX_RULES,builtin:BUILTIN,mine,all,easy,rules,curId,curIdx,cats,tags,shown,plan,eff,whereText,check,over,blocked,icon,
         isSel,toggleSel,cardClick,isFolded,toggleFold,allFolded,toggleAll,selectShown,setAtNum,info,sellOf,insertIds,dragMods,dragRule,dragEnd,overRules,leaveRules,dropRules,moveRule,toggleOn,
         askReplace,replace,save,startEdit,saveEdit,del,dup,fileOf,copy,share,doImport,close,onKey};

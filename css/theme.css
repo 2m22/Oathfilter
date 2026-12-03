@@ -435,6 +435,8 @@ body.mdm-lock{overflow:hidden}
 .mdm-card.sel{border-color:var(--accent-gold);background:var(--accent-gold-soft)}
 .mdm-card.dragging,.mdm-rule.dragging{opacity:.45}
 .mdm-ch{display:flex;align-items:center;gap:10px}
+.mdm-grip{flex:none;display:inline-flex;color:var(--text-muted);cursor:grab}
+.mdm-card[draggable="true"]:hover .mdm-grip{color:var(--accent-gold)}
 .mdm-chk{width:18px;height:18px;flex:none;accent-color:var(--accent-gold)}
 .mdm-cm{display:grid;min-width:0;flex:1 1 auto}
 .mdm-cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -479,7 +481,8 @@ body.mdm-lock{overflow:hidden}
 .mdm-gap:hover .mdm-gapb::after{border-top-color:var(--text-dim)}
 .mdm-gap.mark .mdm-gapb::after{border-top:2px solid var(--accent-gold)}
 .mdm-gap.drop{height:14px}
-.mdm-gap.drop .mdm-gapb::after{border-top:4px solid var(--accent-gold);border-radius:2px;box-shadow:0 0 0 3px var(--accent-gold-soft)}
+.mdm-gap.drop .mdm-gapb::after{border-top:6px solid var(--accent-gold);margin-top:-3px;border-radius:3px;box-shadow:0 0 0 3px var(--accent-gold-soft),0 0 12px var(--accent-gold)}
+.mdm-droptag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:var(--z-1);pointer-events:none;white-space:nowrap;padding:1px 10px;border-radius:999px;background:var(--accent-gold);color:var(--bg-panel);font-size:.75rem;font-weight:700;line-height:1.4}
 .mdm-empty.drop{border-color:var(--accent-gold);background:var(--accent-gold-soft)}
 .mdm-caut{position:fixed;inset:0;z-index:var(--z-12);display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
 @media (max-width:900px){
@@ -532,7 +535,7 @@ body.mdm-lock{overflow:hidden}
 .guardnote{margin:0 0 10px;padding:6px 10px;border-left:3px solid var(--accent-gold);background:var(--bg-subtle);border-radius:4px}
 .exnote b,.guardnote b{color:var(--text-main)}
 .stat small{font-size:.65rem;font-weight:600;opacity:.8}
-.mdm-dndhint{margin:0 0 8px}
+.mdm-dndhint,.mdm-draghint{margin:0 0 8px}
 @media (max-width:560px){.ezbar .ezact #clearF{flex:1 1 100%;margin:6px 0 0}}
 @media (pointer:coarse){.mdm-ib{width:40px;height:40px}.mdm-fold{width:40px;height:40px}}
 /* one column (<= 900px): the module list gets its own height, so it can no longer run underneath the rules column */

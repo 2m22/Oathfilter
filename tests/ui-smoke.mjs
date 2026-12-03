@@ -372,6 +372,31 @@ async function run(name,mode){
   const state=await icons(page,"organizer, opened");
   ok(await page.isVisible(".mdm-dndhint")&&/press and hold/.test(await page.textContent(".mdm-dndhint")),"the organizer explains touch reordering");
   ok(state.chevrons>=1||(await page.$$(".mdm-chev svg")).length>=1,"organizer shows fold chevrons");
+  /* cards are dragged onto the rules: no per-card Insert button, a grip and a hint say so, the drop line is visible */
+  {const cards=await page.$$eval(".mdm-card",c=>c.length);
+   eq(await page.$$eval(".mdm-card button",bs=>bs.filter(b=>b.textContent.trim()==="Insert").length),0,"organizer: no Insert button on module cards");
+   eq(await page.$$eval(".mdm-card .mdm-grip svg",g=>g.length),cards,"organizer: every draggable card shows a grip icon");
+   ok(await page.isVisible(".mdm-draghint")&&/Drag modules/.test(await page.textContent(".mdm-draghint")),"organizer: a hint says modules can be dragged into the rules");
+   const before=await page.$$eval("#mdRules li.mdm-rule",r=>r.length);
+   const dt=await page.evaluateHandle(()=>new DataTransfer());
+   await page.dispatchEvent(".mdm-card","dragstart",{dataTransfer:dt});
+   const rb=await box(page,"#mdRules li.mdm-rule");
+   await page.dispatchEvent("#mdRules li.mdm-rule","dragover",{dataTransfer:dt,clientY:rb.t+2});await page.waitForTimeout(200);
+   const line=await page.evaluate(()=>{const g=document.querySelector("#mdRules .mdm-gap.drop");if(!g)return null;const a=getComputedStyle(g.querySelector(".mdm-gapb"),"::after"),l=getComputedStyle(g.querySelector(".mdm-droptag")||g);
+     return {w:parseFloat(a.borderTopWidth),tag:g.querySelector(".mdm-droptag")?g.querySelector(".mdm-droptag").textContent.trim():"",first:g===document.querySelector("#mdRules .mdm-gap")};});
+   ok(line&&line.first&&line.w>=5&&line.tag==="Insert here","organizer: dragging over a rule shows a thick, labelled drop line: "+JSON.stringify(line));
+   await page.dispatchEvent(".mdm-card","dragend",{dataTransfer:dt});await page.waitForTimeout(150);
+   eq(await page.$$eval("#mdRules .mdm-gap.drop",g=>g.length),0,"organizer: the drop line goes away when the drag ends");
+   /* a real mouse drag of a card onto the first rule inserts it there */
+   const first=await page.$eval("#mdRules li.mdm-rule",e=>e.dataset.rid);
+   await page.dragAndDrop(".mdm-card .mdm-grip","#mdRules li.mdm-rule",{targetPosition:{x:40,y:3}});await page.waitForTimeout(500);
+   if(await page.isVisible("#cautionHost [role=alertdialog]"))ok(false,"organizer: unexpected caution dialog on drop");
+   const ids=await page.$$eval("#mdRules li.mdm-rule",r=>r.map(e=>e.dataset.rid));
+   ok(ids.length>before&&ids.indexOf(first)===ids.length-before,"organizer: dropping a card above rule 1 inserts its rules at the top ("+before+" -> "+ids.length+")");
+   await page.keyboard.press("Escape");await page.waitForTimeout(200);
+   await page.keyboard.press("Control+z");await page.waitForTimeout(300);
+   await page.click("#mdOpen");await page.waitForTimeout(500);
+   eq(await page.$$eval("#mdRules li.mdm-rule",r=>r.length),before,"organizer: undo removes the dropped rules");}
   ok((await page.$$(".mdm .mdm-fold .mdm-chev svg")).length>=1,"organizer cards have a chevron icon");
   const allBtn=".mdm button:has-text('ollapse all'),.mdm button:has-text('xpand all')";
   const t0=(await page.textContent(allBtn)).trim();
