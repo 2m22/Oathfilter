@@ -11,6 +11,7 @@ const RAW_LINE=Object.assign({},DATA.lid);DATA.lines.forEach(x=>{RAW_LINE[x[1]]=
 const COND_LINE=new Set(G.condLines);
 /* Riven T0 lines (affixes_riven95.json) show the same text as their normal line; switch lines [id, text, in the picker] */
 G.rivenLines.forEach(id=>{DATA.lid["riven95_"+id]=DATA.lid[id];});
+const RIVEN_IDS=G.rivenLines.slice();
 G.switchLines.forEach(([id,t,pick])=>{DATA.lid[id]=t;if(pick&&!DATA.lines.some(x=>x[1]===id))DATA.lines.push([t,id]);});
 /* game texts carry template syntax: "#" is a number, "#|plural(one=a,other=b)" picks a word by that number. Show them as plain, readable text. */
 function cleanLineText(t){
@@ -91,4 +92,4 @@ const GAME_SOURCE=G.source;
 
 export {DATA,RAW_LINE,COND_LINE,cleanLineText,COLL,sortKey,byText,LINE_IDS,LINE_HAY,BASEN,REDN,LINEN,RED_IDS,REDLAB,PRIMAL_IDS,PRIMAL,redIdOf,
   ARM,ARM_N,ARM_L,BASES,BASE_BY_ID,addBase,VARIANTS,VAR_IDS,SPECIAL,CATKEYS,CHASE,
-  AFF,TIERW,IDOL_G,IDOL_LV,IDOL,idolLineId,UNIQUES,UNIQUE_BY_ID,GA_GM,GA_ASH,GA_IDS,GA,GAME_SOURCE};
+  AFF,TIERW,IDOL_G,IDOL_LV,IDOL,idolLineId,UNIQUES,UNIQUE_BY_ID,RIVEN_IDS,GA_GM,GA_ASH,GA_IDS,GA,GAME_SOURCE};

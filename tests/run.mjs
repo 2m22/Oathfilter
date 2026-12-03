@@ -2,7 +2,7 @@
    Covers the 200 rule limit: encode / decode round trip, the limit warning, matching with a full rule list. */
 import * as MOD from "../js/modules.js";
 import {readFileSync,readdirSync} from "node:fs";
-import {coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
+import {EZ_T0,EZ_T0RES,coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
 
 let failed=0,passed=0;
 const ok=(c,msg)=>{if(c){passed++;}else{failed++;console.error("FAIL: "+msg);}};
@@ -209,8 +209,19 @@ eq(DATA_BUILD.build,100,"data build is 100");eq(DATA_BUILD.apiChecked,101,"publi
   {const top=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Top-roll Idols");
    ok(top({st:2,arch:{fire:1}}).length===1&&top({st:2,arch:{fire:1}})[0].quality===2&&top({st:2,arch:{fire:1}})[0].type===14,"Uber Strict adds one Top-roll Idols rule (type 14, Top roll)");
    ok(top({st:0,arch:{fire:1}}).length===0&&top({st:2,idol:"none",arch:{fire:1}}).length===0,"no Top-roll Idols rule without Uber Strict or when Idols are hidden");}
-  {const t0=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Keep T0 (Riven) Rares");
-   ok(t0({st:2,arch:{fire:1}}).length===1&&mval(t0({st:2,arch:{fire:1}})[0],"t")==="6"&&t0({st:2,arch:{fire:1}})[0].rarity===4,"Uber Strict keeps T0 Rares (t=6 is the game's T0 lines entry)");
+  {const t0=g=>easyGen(ezSane(g)).rules.filter(r=>/^Keep T0 \(Riven\) Rares/.test(r.name));
+   ok(t0({st:2,arch:{fire:1}}).length>=1&&t0({st:2,arch:{fire:1}}).every(r=>mval(r,"t")==="6"&&r.rarity===4),"Uber Strict keeps T0 Rares (t=6 is the game's T0 lines entry)");
+   { const all=t0({st:2}).flatMap(r=>mlistT(r,"a")),res=EZ_T0RES.map(id=>LINEN[id]);
+     ok(t0({st:2}).every(r=>mlistT(r,"a").length>0&&mlistT(r,"a").length<=6)&&all.length===EZ_T0.length-EZ_T0RES.length&&all.every(id=>!res.includes(LINEN[id])),"Uber Strict: T0 lines are listed (max 6 per rule) and the resistance lines stay out");
+     eq(t0({st:2,t0:["life_large","armour_local"]}).flatMap(r=>mlistT(r,"a")).join(),"life_large,armour_local","a user pick replaces the default T0 list");
+     eq(t0({st:2,t0:["fire_res"]}).flatMap(r=>mlistT(r,"a")).join(),"fire_res","a picked resistance line is kept (user choice wins)");
+     eq(t0({st:1}).length+t0({st:0}).length,0,"no T0 rule below Uber Strict"); }
+   { const idl=g=>easyGen(ezSane(Object.assign({st:2,arch:{fire:1}},g))).rules.filter(r=>r.type===14);
+     ok(idl({}).every(r=>!mlistT(r,"b").length),"no Idol shape chosen: no base list on Idol rules");
+     const sh=idl({isz:["3"]});
+     ok(sh.filter(r=>r.action!==0).every(r=>mlistT(r,"b").sort().join()==="idol_pick,idol_seam"),"Idol shape 1x3 / 3x1: one base list with both turned shapes");
+     const hs=sh.find(r=>r.name==="Hide other Idol shapes");ok(hs&&hs.action===0&&mlistT(hs,"b").length===6&&!mlistT(hs,"b").includes("idol_pick"),"the other Idol shapes are hidden");
+     ok(!idl({isz:["1","2","3","4","g"]}).some(r=>r.name==="Hide other Idol shapes"),"all shapes chosen = no shape rule"); }
    ok(t0({st:0,arch:{fire:1}}).length===0,"no T0 Rares rule below Uber Strict");
    ok(!easyGen(ezSane({lv:1,tk:2,arch:{fire:1,cold:1,spell:1}})).rules.some(r=>+mval(r,"t")>=6),"no generated rule uses t>=6 except the T0 rule (6 = T0 lines in game)");}
   {const nm=g=>easyGen(ezSane(g)).rules.map(r=>r.name),ub={st:2,arch:{fire:1}};
@@ -437,7 +448,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(g.more.every(k=>chips.includes(k)),"Easy Mode More: every More chip is in the layout");
   eq(JSON.stringify(I.EZ_MORE),JSON.stringify(g.more),"EZ_MORE (intro.js) is derived from the data file");
   /* presets */
-  const pk=Object.keys(g.presets),own=Object.keys(ezSane({})).filter(k=>!["pre","arch","keep","bld"].includes(k)).sort().join();
+  const pk=Object.keys(g.presets),own=Object.keys(ezSane({})).filter(k=>!["pre","arch","keep","bld","t0","isz"].includes(k)).sort().join();
   eq(EZ_PRE_IDS.join(),pk.join(),"EZ_PRE_IDS follows the data file order");
   eq(new Set(pk.map(k=>k.toLowerCase())).size,pk.length,"Easy Mode presets: ids are unique");
   ok(pk.every(k=>g.presets[k].name&&g.presets[k].short),"Easy Mode presets: every preset has a name and a short text");
