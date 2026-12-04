@@ -216,7 +216,10 @@ eq(DATA_BUILD.build,102,"data build is 102");eq(DATA_BUILD.apiChecked,102,"publi
      ok(t0({st:2}).every(r=>mlistT(r,"a").length>0&&mlistT(r,"a").length<=6)&&all.length===EZ_T0.length-EZ_T0RES.length&&all.every(id=>!res.includes(LINEN[id])),"Uber Strict: T0 lines are listed (max 6 per rule) and the resistance lines stay out");
      eq(t0({st:2,t0:["life_large","armour_local"]}).flatMap(r=>mlistT(r,"a")).join(),"life_large,armour_local","a user pick replaces the default T0 list");
      eq(t0({st:2,t0:["fire_res"]}).flatMap(r=>mlistT(r,"a")).join(),"fire_res","a picked resistance line is kept (user choice wins)");
-     eq(t0({st:0}).length,0,"no T0 rule in Leveling");
+     eq(t0({st:0}).length,0,"no Keep T0 list in Leveling");
+     { const l=easyGen(ezSane({lv:1,rl:0,tk:2,arch:{fire:1}})).rules,k=l.findIndex(r=>r.name==="Show T0 lines");
+       ok(k>=0&&l[k].action===1&&l[k].rarity===0&&mval(l[k],"t")==="6"&&!mval(l[k],"a"),"Leveling has one Show rule for any T0 line (t=6, no named lines)");
+       ok(k<l.findIndex(r=>r.action===0||r.action===4),"the Leveling T0 Show sits above every Hide and Sell"); }
      ok(t0({st:1}).concat(t0({st:2})).every(r=>r.colour===7),"T0 Rares are white (04.12.2026, Mathies)");
      ok(easyGen(ezSane({st:1})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===7)&&easyGen(ezSane({st:2})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===7),"Grand (T0) Idol lines are white in Endgame and Uber Strict");
      eq(t0({st:1}).flatMap(r=>mlistT(r,"a")).join(),all.join(),"Endgame (04.12.2026): every T0 line is kept, a T0 pick does not narrow it");
@@ -233,7 +236,7 @@ eq(DATA_BUILD.build,102,"data build is 102");eq(DATA_BUILD.apiChecked,102,"publi
      const hs=sh.find(r=>r.name==="Hide other Idol shapes");ok(hs&&hs.action===0&&mlistT(hs,"b").length===6&&!mlistT(hs,"b").includes("idol_pick"),"the other Idol shapes are hidden");
      ok(!idl({isz:["1","2","3","4","g"]}).some(r=>r.name==="Hide other Idol shapes"),"all shapes chosen = no shape rule"); }
    ok(t0({st:0,arch:{fire:1}}).length===0,"no T0 Rares rule below Uber Strict");
-   ok(!easyGen(ezSane({lv:1,tk:2,arch:{fire:1,cold:1,spell:1}})).rules.some(r=>+mval(r,"t")>=6),"no generated rule uses t>=6 except the T0 rule (6 = T0 lines in game)");}
+   ok(!easyGen(ezSane({lv:1,tk:2,arch:{fire:1,cold:1,spell:1}})).rules.some(r=>+mval(r,"t")>=6&&r.name!=="Show T0 lines"),"no generated rule uses t>=6 except the T0 rule (6 = T0 lines in game)");}
   {const nm=g=>easyGen(ezSane(g)).rules.map(r=>r.name),ub={st:2,arch:{fire:1}};
    ok(nm(ub).includes("Top-roll Idols")&&!nm(ub).includes("Show T1 Idols"),"Uber Strict: one Idol identity (Top-roll Idols), no second T1 Idol rule");
    ok(nm({arch:{fire:1}}).includes("Show T1 Idols")&&!nm({arch:{fire:1}}).includes("Top-roll Idols"),"other presets keep Show T1 Idols");
@@ -400,7 +403,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 { const pen=AFF.filter(a=>/^(fire|cold|lightning)_pen95_(1h|2h)$|^elemental_pen95_amulet$/.test(a.id));
   eq(pen.length,7,"seven pen95 affixes (game file affixes_pen95.json)");ok(pen.every(a=>a.n===4),"pen95 affixes have 4 tiers");
   const tw=UNIQUES.find(u=>u.name==="Thunderwake Maul");ok(tw&&tw.base.id==="mace1h_2"&&tw.lvl===10,"Thunderwake Maul is mace1h_2, level 10 (game file and API build 86)");
-  const g=easyGen(ezSane({rl:60,arch:{attack:1,cold:1}})).rules.filter(r=>r.type===0&&r.action>0&&!isGaRule(r)&&!/^Max res/.test(r.name));
+  const g=easyGen(ezSane({rl:60,arch:{attack:1,cold:1}})).rules.filter(r=>r.type===0&&r.action>0&&!isGaRule(r)&&!/^Max res|^Show T0/.test(r.name));
   eq(g.length,2,"Easy Mode: attacks + cold at rl 60 is 2 rules, the penetration line joins the T4 rule");
   ok(g.some(r=>mval(r,"a").includes("cold_pen95_2h")&&mval(r,"t")==="4"),"the penetration line sits in the rule with limit T4");
   const h=easyGen(ezSane({rl:60,arch:{attack:1,cold:1}})).rules.filter(r=>r.type===0&&r.action>0&&!mval(r,"t")&&!isGaRule(r)&&!/^Max res/.test(r.name));
@@ -1198,10 +1201,10 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 { const E=await import("../js/ergo.js");
   const bd=rs=>E.ruleBudgetBreakdown(rs),g=b=>Object.fromEntries(b.groups.map(x=>[x.k,x.n])),sum=b=>b.groups.reduce((t,x)=>t+x.n,0);
   const pk=a=>{const arch={};a.forEach(k=>arch[k]=1);return easyGen(ezPreset("leveling",ezSane({arch}))).rules;};
-  let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'19:{"gear":0,"idols":3,"ashen":9,"bases":4,"hide":3,"other":0}',"Leveling without picks: 19 = Idols 3, Ashen 9, Bases 4, Hide 3");
-  eq(E.budgetText(b),"Idols 3 · Ashen 9 · Bases 4 · Hide 3","empty groups are left out of the text");
-  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'50:{"gear":19,"idols":15,"ashen":9,"bases":4,"hide":3,"other":0}',"Leveling with 5 picks: 50 = Gear 19, Idols 15, Ashen 9, Bases 4, Hide 3");
-  eq(b.free,150,"free rules to the limit of 200");
+  let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'20:{"gear":0,"idols":3,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling without picks: 20 = Idols 3, Ashen 9, Bases 5 (with Show T0 lines), Hide 3");
+  eq(E.budgetText(b),"Idols 3 · Ashen 9 · Bases 5 · Hide 3","empty groups are left out of the text");
+  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'51:{"gear":19,"idols":15,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling with 5 picks: 51 = Gear 19, Idols 15, Ashen 9, Bases 5, Hide 3");
+  eq(b.free,149,"free rules to the limit of 200");
   for(const id of EZ_PRE_IDS){const x=bd(easyGen(ezPreset(id,ezSane({}))).rules);eq(sum(x),x.total,"the groups add up to the total: "+id);}
   b=bd(easyGen(ezPreset("uber",ezSane({}))).rules);ok(g(b).other>0&&sum(b)===b.total,"Uber: uniques and Dwarven Runes land in Other, the sum still holds");
   b=bd([]);eq(b.total+":"+sum(b)+":"+b.free+":"+E.budgetText(b),"0:0:200:","0 rules: all zero, 200 free, empty text");
