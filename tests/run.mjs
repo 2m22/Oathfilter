@@ -1160,6 +1160,22 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   x=G.ruleIssues(R("|1,0,4,0,0,2,0,0,0,255|1,0,4,7,0,2,0,0,0,255"));eq(x.map(i=>i.kind+":"+i.sev+":"+i.fix).join(),"shadow:warn:remove","a narrower rule below with the same kind of result is a note, not a conflict");
   ok(G.ruleIssues(R("|1,0,4,7,0,3,0,0,0,255|1,0,4,0,0,0,0,0,0,255")).length===0,"narrow above broad is fine");
   ok(G.ruleIssues(R("|0,0,2,0,0,4,0,0,0,255|1,1,2,0,0,1,0,0,0,255")).length===0,"rules that are off are ignored");
+  /* 7B+: provable partial overlaps, combined hides and Patch 87 keys above a Show are notes (warn), never errors; a full shadow stays an error */
+  const kinds=c=>G.ruleIssues(R(c)).map(i=>i.kind+":"+i.sev+":"+i.a+">"+i.b).join();
+  eq(kinds("|1,0,1,6,0,0,0,0,0,255|1,4,1,0,0,1,0,0,0,255"),"partial:warn:1>0","Hide Normal 75+ over Show Rune bases: partial overlap (warn)");
+  ok(/#1/.test(G.ruleIssues(R("|1,0,1,6,0,0,0,0,0,255|1,4,1,0,0,1,0,0,0,255"))[0].why),"the partial-overlap note names the hide rule");
+  eq(kinds("|1,0,1,3,0,0,0,0,0,255|1,0,1,5,0,0,0,0,0,255|1,0,1,0,0,1,0,0,0,255"),"combined:warn:2>0","Hide <60 and Hide 60+ together cover a Show of every level: combined (warn)");
+  ok(/#1/.test(G.ruleIssues(R("|1,0,1,3,0,0,0,0,0,255|1,0,1,5,0,0,0,0,0,255|1,0,1,0,0,1,0,0,0,255"))[0].why)&&/#2/.test(G.ruleIssues(R("|1,0,1,3,0,0,0,0,0,255|1,0,1,5,0,0,0,0,0,255|1,0,1,0,0,1,0,0,0,255"))[0].why),"the combined note names both hide rules");
+  eq(kinds("|1,0,1,2,0,0,0,0,0,255|1,0,1,5,0,0,0,0,0,255|1,0,1,0,0,1,0,0,0,255"),"partial:warn:2>0","Hide <40 and Hide 60+ leave a gap: only a partial overlap");
+  eq(kinds("|1,0,1,6,0,1,0,0,0,255|1,0,1,2,0,0,0,0,0,255"),"","a Show above the Hide is fine");
+  eq(kinds("|1,0,2,0,0,4,0,0,0,255|1,1,2,0,0,1,0,0,0,255"),"shadow:error:1>0","full shadow stays shadow:error");
+  for(const k of ["na=cast_speed","an=2;a=life+fire_res+cast_speed","nb=1;b=bow_1","nr=1;rn=windwhisper","all=1;a=life+fire_res","d=1","k=1"])
+    ok(G.ruleIssues(R("|1,0,4,0,0,0,0,0,0,255,3:"+k+"|1,0,4,0,0,1,0,0,0,255")).every(i=>i.sev==="warn"),"Patch 87 key above a Show is never an error: "+k);
+  eq(kinds("|1,0,4,0,0,0,0,0,0,255,3:na=cast_speed|1,0,4,0,0,1,0,0,0,255"),"newkeys:warn:1>0","a Hide with na over a broader Show: warn");
+  eq(kinds("|1,0,4,0,0,0,0,0,0,255,3:na=cast_speed|1,5,4,0,0,1,0,0,0,255"),"newkeys:warn:1>0","na Hide over a narrower Show: warn");
+  eq(kinds("|1,5,4,0,0,0,0,0,0,255,3:na=cast_speed|1,6,4,0,0,1,0,0,0,255"),"","na Hide on another item type: nothing to report");
+  eq(kinds("|1,0,4,0,0,0,0,0,0,255,3:na=cast_speed|1,0,4,0,0,1,0,0,0,255,3:a=cast_speed"),"","the Show needs a line the Hide excludes: they never meet");
+  eq(kinds("|1,0,4,0,0,0,0,0,0,255,3:b=bow_1;nb=1|1,0,4,0,0,1,0,0,0,255,3:b=bow_1"),"","the Show names only bases the Hide leaves out: no note");
   const big=Array.from({length:185},(_,i)=>Object.assign(newRule(),{type:5+(i%8),rarity:4,level:i%8,action:2,on:1}));
   ok(G.ruleIssues(big).some(i=>i.kind==="budget"&&i.sev==="warn"),"185 rules: a budget warning");
   const huge=Array.from({length:201},()=>Object.assign(newRule(),{on:0}));ok(G.ruleIssues(huge).some(i=>i.kind==="budget"&&i.sev==="error"),"201 rules: a budget error");

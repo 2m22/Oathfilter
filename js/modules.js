@@ -49,6 +49,51 @@ export function covers(a,b){
   return (a.line===0||a.line===b.line)&&a.quality<=b.quality&&a.count<=b.count;
 }
 
+/* ---------- conflict hints for the rule check (ergo.js): notes only, never a proof that a rule is dead ---------- */
+/* A "plain" rule only looks at type, rarity and item level: no line, quality or count, no MORE options. Only plain Hide rules are used for the overlap hints, because only for them the page can say exactly which items they catch. */
+const plain=r=>!!r.on&&!(r.m||[]).length&&!(r.extra||[]).length&&!r.line&&!r.quality&&!r.count&&r.type!==17;
+const typeHits=(a,b)=>a.type===0?b.type!==14:b.type===0?a.type!==14:a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type)||(TYPE_KIDS[b.type]||[]).includes(a.type);
+const typeHolds=(a,b)=>(a.type===0&&b.type!==14)||a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type);
+/* Hide rules never apply to uniques (the game keeps them), so the rarity of a Hide is read without U */
+const hideRar=r=>(RAR[r.rarity]||"").replace("U","");
+/* true when the Show rule b is a kind of item that Hide rules can reach (not gems, not red-only rules: uniques are never hidden) */
+const showReach=b=>b.type!==17&&!(mlist(b,"rn").length&&mval(b,"nr")!=="1")&&!!hideRar(b);
+/* hide a and show b (both plain) catch some of the same items, but a does not catch all of b: a hides only part of what b shows.
+   A Show with a line, quality, count or MORE option is left out: hiding the low end first and then showing the good items is the normal way to build a filter (the game's own Very strict preset does it). */
+export function partialOverlap(a,b){
+  if(!plain(a)||!plain(b)||!showReach(b)||!typeHits(a,b))return false;
+  const ra=hideRar(a),rb=(RAR[b.rarity]||"").replace("U","");if(![...rb].some(c=>ra.includes(c)))return false;
+  const la=LEVEL[a.level],lb=LEVEL[b.level];if(!la||!lb||la[0]>lb[1]||lb[0]>la[1])return false;
+  return !covers(a,b);
+}
+/* the plain Hide rules (in the order given) that together catch every item rule b can catch, when no single one does; [] when they do not */
+export function hidesTogether(hides,b){
+  if(!b.on||!showReach(b))return[];
+  const lb=LEVEL[b.level];if(!lb)return[];
+  const use=new Set();
+  for(const c of (RAR[b.rarity]||"").replace("U","")){
+    const iv=hides.filter(h=>plain(h)&&typeHolds(h,b)&&hideRar(h).includes(c)&&LEVEL[h.level]).map(h=>({h,l:LEVEL[h.level]})).sort((x,y)=>x.l[0]-y.l[0]||y.l[1]-x.l[1]);
+    let cur=lb[0];
+    for(const v of iv){if(v.l[0]<=cur&&v.l[1]>=cur){use.add(v.h);cur=v.l[1]+1;}}
+    if(cur<=lb[1])return[];
+  }
+  return hides.filter(h=>use.has(h)); /* only counted when more than one Hide is needed: a single cover is a shadow (covers) */
+}
+/* a Hide with Patch 87 keys (or All of them) sits above Show b: with the keys taken away it would catch every item of b, so the keys alone decide whether b still gets to show.
+   Not reported when the lists provably never meet (b needs a line the Hide forbids, b names only bases or reds the Hide leaves out, the Hide needs a line b forbids). */
+const HINTKEYS=[...NEWKEYS,"all"];
+export function newkeysAbove(a,b){
+  if(!a.on||!b.on||hasRaw(a)||hasRaw(b)||!HINTKEYS.some(k=>mval(a,k)!==""))return false;
+  const bare=Object.assign({},a,{m:(a.m||[]).filter(p=>!HINTKEYS.includes(p[0])&&!(mval(a,"nb")==="1"&&p[0]==="b")&&!(mval(a,"nr")==="1"&&p[0]==="rn"))});
+  if(!covers(bare,b))return false;
+  const A=k=>mlist(a,k),B=k=>mlist(b,k),needAll=r=>mval(r,"all")==="1"||mlist(r,"a").length===1;
+  if(A("na").length&&B("a").length&&(needAll(b)?B("a").some(x=>A("na").includes(x)):B("a").every(x=>A("na").includes(x))))return false;
+  if(B("na").length&&A("a").length&&(needAll(a)?A("a").some(x=>B("na").includes(x)):A("a").every(x=>B("na").includes(x))))return false;
+  if(mval(a,"nb")==="1"&&A("b").length&&mval(b,"nb")!=="1"&&B("b").length&&B("b").every(x=>A("b").includes(x)))return false;
+  if(mval(a,"nr")==="1"&&A("rn").length&&mval(b,"nr")!=="1"&&B("rn").length&&B("rn").every(x=>A("rn").includes(x)))return false;
+  return true;
+}
+
 /* ---------- export plan: the 200 rule limit, checked only when a filter leaves the page ---------- */
 /* The game cuts a pasted filter silently at rule 200 (in game, 25.11.2026: rule 201 was gone), which drops the Hide and Sell rules at the end. So editing is never blocked; Copy filter code and Share link ask first.
    The only change proposed is a "safe merge": two NEIGHBOURING rules that are the same in every field except one any-of list (a=, b= or rn=) become one rule with both lists. First match wins, so the result decides every item the same way.

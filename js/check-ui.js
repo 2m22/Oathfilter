@@ -5,7 +5,7 @@ import {MAX_RULES} from "./config.js";
 
 const FOCUSABLE="button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])";
 const INTRO=n=>"Checked from the rules alone, top to bottom: rules that never decide because a rule above catches their items, the same conditions with opposite results, rules that cannot match, duplicates and the "+n+"-rule limit. When the page cannot prove an overlap, it says nothing.";
-const KIND={shadow:"Shadowed",contradiction:"Contradiction",dead:"Never matches",duplicate:"Duplicate",budget:"Rule budget"};
+const KIND={partial:"Partly hidden",combined:"Hidden together",newkeys:"May be hidden",shadow:"Shadowed",contradiction:"Contradiction",dead:"Never matches",duplicate:"Duplicate",budget:"Rule budget"};
 const TPL=`
 <div v-if="open" class="mdm-back" data-chkui @mousedown.self="close">
  <div class="mdm chk-dlg" role="dialog" aria-modal="true" aria-labelledby="chkT" aria-describedby="chkS" tabindex="-1" ref="dlg" @keydown="onKey">

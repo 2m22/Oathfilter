@@ -2,7 +2,7 @@
    virtual sections (a view on the flat rule array, no extra rules), style themes (look of existing highlight rules)
    and "Test a drop" (which rule catches a hand-picked item, and why the others do not). */
 import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType} from "./filter-engine.js";
-import {covers} from "./modules.js";
+import {covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
 
 /* ---- sections ---- */
 export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques & reds",gear:"Gear highlights",runes:"Dwarven Runes",ashen:"Ashen & Gnome-made",hide:"Hide & sell"};
@@ -160,7 +160,17 @@ export function ruleIssues(rules,{maxRules=200}={}){
       else if(same&&opp)out.push({kind:"contradiction",sev:"error",a:i,b:j,why:"Same conditions as rule #"+(j+1)+", but the opposite result (show against hide or sell). The higher rule wins.",fix:"move"});
       else if(opp)out.push({kind:"shadow",sev:"error",a:i,b:j,why:"Rule #"+(j+1)+" above catches every item this rule would and decides it first with the opposite result, so this rule never decides. Move it above rule #"+(j+1)+" if it should win.",fix:"move"});
       else out.push({kind:"shadow",sev:"warn",a:i,b:j,why:"Rule #"+(j+1)+" above already catches every item this rule would, with a similar result. This rule never decides.",fix:"remove"});
-      break;
+      return;
+    }
+    /* 1b: notes where the page cannot prove a shadow: a Show rule that a Hide above catches only in part, that several Hides above catch together, or that Hide rules with Patch 87 keys may catch (warn only; no one-click fix) */
+    if(actClass(r.action)==="show"){
+      const hides=[];for(let j=0;j<i;j++)if(on[j]&&actClass(rules[j].action)==="hide")hides.push(j);
+      const tog=hidesTogether(hides.map(j=>rules[j]),r);
+      if(tog.length>1){const ids=tog.map(h=>rules.indexOf(h)),nm=ids.map(j=>"#"+(j+1));out.push({kind:"combined",sev:"warn",a:i,b:ids[0],why:"Rules "+nm.slice(0,-1).join(", ")+" and "+nm[nm.length-1]+" above hide this rule's items between them (each only a part), so this rule never shows anything. Check that you want that.",fix:""});return;}
+      const part=hides.find(j=>partialOverlap(rules[j],r));
+      if(part!==undefined){out.push({kind:"partial",sev:"warn",a:i,b:part,why:"Rule #"+(part+1)+" above hides part of what this rule shows, so this rule only shows the rest. Move it above rule #"+(part+1)+" if the whole range should show.",fix:""});return;}
+      const nk=hides.find(j=>newkeysAbove(rules[j],r));
+      if(nk!==undefined)out.push({kind:"newkeys",sev:"warn",a:i,b:nk,why:"Rule #"+(nk+1)+" above uses none-of lists, Any N or All of them, so it may hide items this rule would show. Not checked in the game; test with the Drop test and move this rule above #"+(nk+1)+" if it should win.",fix:""});
     }
   });
   /* 4: budget */
