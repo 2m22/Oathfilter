@@ -5,6 +5,7 @@ All notable changes for players. Newest first.
 ## 2026-12-04
 
 ### Added
+- Easy Mode Leveling has a "Show T0 lines" rule: any item with a T0 line is shown, so no hide below it takes a T0 item. Not yet tested in game.
 - Idols step: Idol lines that your Step 2 picks look for carry a blue "Matches your picks" tag, and "More" shows how many match. The gold chips (the beam picks) stay as they were.
 - Setup Wizard: a "Test a drop" button on every step opens Drop Test & Screenshot Check as a dialog; closing it returns you to the same step with your picks kept.
 - The "Check rules" button shows a badge with the number of notes and conflicts (grey for notes only, orange when there is a conflict, hidden when there are none).
@@ -13,6 +14,7 @@ All notable changes for players. Newest first.
 - Rule budget by kind (Gear, Idols, Ashen, Bases, Hide, Other, rules left of 200) in the Setup Wizard and in both Import build dialogs, before you apply anything.
 
 ### Changed
+- Easy Mode Endgame and Uber Strict show the T0 Rares and the Grand Idol lines in white.
 - Easy Mode Endgame and Uber Strict now hide Normal and Magic Idols that no rule shows (Rare Idols stay shown). Not yet tested in game for Magic.
 - Affix line names now use the game's current wording (for example "Your Ignites deal #% increased damage", "Gain # Mana per enemy killed", "Channelling Skills cost #% less"). The Entropy lines read "Your Ignites, Poisons and Bleeds deal #% increased damage (Entropy)". Saved filters keep working; some line names are English until translated.
 - Game data updated to patch 102 (Drop Test text and About): new Idol lines (Ignite damage, Chance to Block), new % Life and % Energy Shield lines, a new Primal red (The Red Carousel), the Rupture Sigil base, and several reds now drop only as Chase items. Curse limit and the Grand Idol lines are rarer.
