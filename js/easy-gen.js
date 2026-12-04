@@ -135,7 +135,7 @@ function easyGen(s,pack,merge){
   const idolWhy=s.idol==="none"?" All Idols are hidden.":idolWhite?" Idols without your picked affixes are hidden.":s.idol==="all"?" All Idols stay shown.":" Idols are not touched.";
   why+=idolWhy;
   if(act.length||hasB)why+=s.hm?" Match rules use Rarity Rare, because Magic is hidden.":" Match rules use any Rarity, because Magic is not hidden.";
-  const lvBase=s.lv&&!white&&!rarHide; /* Leveling without picks or build: Normal and Magic gear stop being shown at item level 20 and 40 (see lvBaseR) */
+  const lvBase=s.lv&&!white&&!rarHide; /* Leveling without picks or build: Normal and Magic gear stop being shown at item level 20 (see lvBaseR) */
   const anyHide=white||rarHide||lvBase;
   /* 1 specials: the game's own End Game preset rules (kept above every hide so they are never caught) */
   if(s.keep.core)mk({type:13,action:3,colour:0},"Core-touched");
@@ -174,8 +174,8 @@ function easyGen(s,pack,merge){
     if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");
     if(s.st===2)mk({type:0,rarity:4,action:0},"Hide other Rare gear");
   };
-  /* Leveling base (04.12.2026): with no picks and no build, only the junk that stops being an upgrade is hidden: Normal gear from item level 20, Magic gear from 40. Rares are never touched. The item-level floors follow the 20/40 steps of the Leveling ladder; that nobody wants Normal or Magic gear above them is an assumption, not measured in game. */
-  const lvBaseR=()=>{if(lvBase){mk({type:0,rarity:1,action:s.hs?4:0},(s.hs?"Sell":"Hide")+" Normal gear from item level 20",r=>msetRng(r,"i",20,0));mk({type:0,rarity:2,action:s.hs?4:0},(s.hs?"Sell":"Hide")+" Magic gear from item level 40",r=>msetRng(r,"i",40,0));}};
+  /* Leveling base (04.12.2026): with no picks and no build, only the junk that stops being an upgrade is hidden: Normal and Magic gear from item level 20 (Mathies: Magic should drop off after 19). Rares are never touched. One rule with Rarity Normal and Magic. That nobody wants Normal or Magic gear above that level is an assumption, not measured in game. */
+  const lvBaseR=()=>{if(lvBase)mk({type:0,rarity:3,action:s.hs?4:0},(s.hs?"Sell":"Hide")+" Normal and magic gear (ilvl 20+)",r=>msetRng(r,"i",20,0));};
   if(!white){bz.rules.forEach(r=>R.push(r));stT0();stTop();ga();stHide();hideR();lvBaseR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
   /* 4 gear picks and the level floor */
   if(white){

@@ -750,16 +750,16 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     const b=ezBadge(s,true,true);ok(b&&b.label===EZ_PRESETS[id].name&&!b.custom,id+": badge shows the preset name");
   }));
   const rn=id=>easyGen(ezPreset(id,ezSane({}))).rules.map(r=>r.name);
-  ok(!rn("leveling").some(n=>/^Keep/.test(n)||/Normal and magic gear/.test(n)||/Rare/.test(n)&&/^Hide/.test(n)),"Leveling without picks has no catch-all and never hides Rares");
-  { /* Leveling base (04.12.2026): without picks or build only Normal gear from item level 20 and Magic gear from 40 are hidden; Rares are never touched, and most of the rule budget stays free */
+  ok(!rn("leveling").some(n=>/^Keep/.test(n)||/^Everything else/.test(n)||/Rare/.test(n)&&/^Hide/.test(n)),"Leveling without picks has no catch-all and never hides Rares");
+  { /* Leveling base (04.12.2026): without picks or build only Normal and Magic gear from item level 20 are hidden; Rares are never touched, and most of the rule budget stays free */
     const lvR=easyGen(ezPreset("leveling",ezSane({}))).rules,L=await import("./bz-lib.mjs"),G=genItem;
     ok(lvR.length<=20&&rulesIssues(lvR).length===0,"Leveling base: "+lvR.length+" rules, no rule issues, at least 180 of 200 free");
-    ok(rn("leveling").includes("Hide Normal gear from item level 20")&&rn("leveling").includes("Hide Magic gear from item level 40"),"Leveling base: Normal gear is hidden from item level 20, Magic gear from 40");
+    ok(rn("leveling").includes("Hide Normal and magic gear (ilvl 20+)"),"Leveling base: Normal and Magic gear are hidden from item level 20");
     L.seed(11);const c={low:[0,0],mid:[0,0],rare:[0,0]};
     for(let i=0;i<6000;i++){const lv=1+Math.floor(Math.random()*99),it=G({real:true,lvl:lv});if(it.kind==="misc"||it.kind==="idol"||it.rar==="U")continue;const r=L.first(lvR,it),shown=!r||(r.action!==0&&r.action!==4);
-      if(it.rar==="R"){c.rare[1]++;if(shown)c.rare[0]++;}else if(it.rar==="N"&&lv<20||it.rar==="M"&&lv<40){c.low[1]++;if(shown)c.low[0]++;}}
+      if(it.rar==="R"){c.rare[1]++;if(shown)c.rare[0]++;}else if((it.rar==="N"||it.rar==="M")&&lv<20){c.low[1]++;if(shown)c.low[0]++;}}
     ok(c.rare[1]>0&&c.rare[0]===c.rare[1],"Leveling base: every Rare is shown");
-    ok(c.low[1]>0&&c.low[0]/c.low[1]>=.95,"Leveling base: Normal gear under item level 20 and Magic under 40 stay shown (>= 95 %)");}
+    ok(c.low[1]>0&&c.low[0]/c.low[1]>=.95,"Leveling base: Normal and Magic gear under item level 20 stay shown (>= 95 %)");}
   ok(rn("endgame").includes("Hide Rare gear under item level 75")&&rn("endgame").includes("Normal and magic gear"),"Endgame without picks: hides Rares under 75 and Normal/Magic");
   const u=easyGen(ezPreset("uber",ezSane({}))).rules,e=easyGen(ezPreset("endgame",ezSane({}))).rules;
   ok(!u.some(r=>/^Keep top-roll Rares/.test(r.name)),"Uber Strict has no top-roll Rares rule (only T0 Rares are kept)");
