@@ -13,6 +13,7 @@ All notable changes for players. Newest first.
 - Rule budget by kind (Gear, Idols, Ashen, Bases, Hide, Other, rules left of 200) in the Setup Wizard and in both Import build dialogs, before you apply anything.
 
 ### Changed
+- Affix line names now use the game's current wording (for example "Your Ignites deal #% increased damage", "Gain # Mana per enemy killed", "Channelling Skills cost #% less"). The Entropy lines read "Your Ignites, Poisons and Bleeds deal #% increased damage (Entropy)". Saved filters keep working; some line names are English until translated.
 - Game data updated to patch 102 (Drop Test text and About): new Idol lines (Ignite damage, Chance to Block), new % Life and % Energy Shield lines, a new Primal red (The Red Carousel), the Rupture Sigil base, and several reds now drop only as Chase items. Curse limit and the Grand Idol lines are rarer.
 - The new patch 102 Idol lines (Your Ignites deal increased damage, Chance to Block) and % maximum Energy Shield can be picked in Easy Mode (Idols, More) and in Named lines.
 - Easy Mode: the automatic Idol lines are now the rarest Grand Idol lines (lowest weight, now all ten 2x2 Grand lines), so Leveling without picks keeps its three hide rules.
