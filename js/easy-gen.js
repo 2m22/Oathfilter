@@ -156,7 +156,7 @@ function easyGen(s,pack,merge){
   const shp=r=>{if(szOn)msetList(r,"b",szIn);}; /* chosen Idol shapes: 1x3 and 3x1 are the same shape, so they sit in one rule. A base list on Idol rules is not yet tested in game */
   /* chosen (or rarest) Idol lines: gold beam + Chime, before every other Idol rule so they always win. Named lines on Idol rules (type 14) are not yet confirmed in game. */
   if(s.idol!=="none"){
-    const ia=s.ia===null?EZ_IDOLRARE:s.ia,gset=new Set(EZ_IDOLG.map(x=>x.id)),gi=ia.filter(id=>gset.has(id)),ni=ia.filter(id=>!gset.has(id));
+    const gset=new Set(EZ_IDOLG.map(x=>x.id)),ia=s.ia===null?(s.st>=1?EZ_IDOLG.map(x=>x.id):EZ_IDOLRARE):s.ia,gi=s.st===1?EZ_IDOLG.map(x=>x.id):ia.filter(id=>gset.has(id)),ni=ia.filter(id=>!gset.has(id)); /* 04.12.2026 emergency (Mathies): Endgame beams every Grand (T0) Idol line, whatever you picked; Uber Strict beams your picks, or every Grand line while you picked none; Leveling keeps the rarest Grand lines */
     const gOk=!szOn||s.isz.includes("g"); /* a Grand line only rolls on Grand Idols: skip when that shape is switched off */
     if(gOk)ezChunks(gi).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:4,sound:1},"Rare Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>msetList(r,"a",c)));
     ezChunks(ni).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:4,sound:1},"Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>{msetList(r,"a",c);shp(r);}));
@@ -167,6 +167,7 @@ function easyGen(s,pack,merge){
   if(!idolTop)mk({type:14,rarity:0,action:s.hl?3:2,colour:5},"Show T1 Idols",r=>{mset(r,"t","1");shp(r);}); /* T1 Idols stay shown before any Idol hide. The tier limit on Idol rules works in game (confirmed 28.11.2026). */
   if(s.idol==="none"){mk({type:14,action:0},"Idols");if(act.some(a=>!a.ids.length))notes.push("Idol-only picks do nothing while all Idols are hidden.");}
   else if(idolWhite)mk({type:14,action:0},"Other idols");
+  else if(s.idol==="match"&&s.st>=1&&rarHide&&!lvBase){const w=s.hn&&s.hm?"Normal and magic":s.hn?"Normal":"Magic";mk({type:14,rarity:s.hn&&s.hm?3:s.hn?1:2,action:0},"Hide "+w+" Idols");} /* Endgame and Uber Strict (04.12.2026, Mathies): Idols that no rule above shows or highlights lose their Normal and Magic copies, like gear; Rare Idols stay shown. Rarity on an Idol hide is already used by the Leveling base; not yet tested in game for Magic */
   if(s.idol!=="none"&&szOn)mk({type:14,action:0},"Hide other Idol shapes",r=>msetList(r,"b",szOut)); /* the shapes the user did not choose */
   else if(s.idol==="all"&&!s.hl&&idolA.length)notes.push("Idols stay shown and Highlight is off, so Idol picks change nothing. Turn Highlight on or use Match my picks.");
   /* 3 hide normal / magic gear. With gear picks it comes after them (so shown Magic matches are never caught) and before the catch-all.
@@ -175,7 +176,7 @@ function easyGen(s,pack,merge){
   const ga=()=>{if(s.ga)gaRules().forEach(r=>R.push(r));};
   /* strictness extras (filters without gear picks; with picks the catch-all below already hides every other Rare). Always an explicit Rare rarity, never Any. */
   const stTop=()=>{if(s.st===1)mk({type:0,rarity:4,quality:2,count:1,action:s.hl?3:1,colour:4},"Keep top-roll Rares (2+ lines)");}; /* Endgame (03.12.2026, Mathies): Rares with 2 or more top-roll lines stay; Uber Strict keeps only T0 Rares. A tier highlight: it sits above the Ashen block. Count 1 = 2+ lines is read from the 0 = 1 line / 2 = 3+ lines scale and not yet tested in game */
-  const stT0=()=>{if(s.st!==2)return;const ids=s.t0.length?s.t0:EZ_T0.filter(id=>!EZ_T0RES.includes(id)),ch=ezChunks(ids);ch.forEach((c,i)=>mk({type:0,rarity:4,action:3,colour:4,sound:1},"Keep T0 (Riven) Rares"+(ch.length>1?" "+(i+1)+"/"+ch.length:""),r=>{mset(r,"t","6");msetList(r,"a",c);}));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026). The T0 lines are listed (6 per rule): the ones the user picked, else every one except the resistance lines (they stay out of Uber Strict, 03.12.2026). Tier 6 together with a named line is not yet tested in game */
+  const stT0=()=>{if(s.st<1)return;const ids=s.st===2&&s.t0.length?s.t0:EZ_T0.filter(id=>!EZ_T0RES.includes(id)),ch=ezChunks(ids);ch.forEach((c,i)=>mk({type:0,rarity:4,action:3,colour:4,sound:1},"Keep T0 (Riven) Rares"+(ch.length>1?" "+(i+1)+"/"+ch.length:""),r=>{mset(r,"t","6");msetList(r,"a",c);}));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026). The T0 lines are listed (6 per rule): the ones the user picked, else every one except the resistance lines (they stay out of Uber Strict, 03.12.2026). Tier 6 together with a named line is not yet tested in game */
   const stHide=()=>{
     if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");
     if(s.st===2)mk({type:0,rarity:4,action:0},"Hide other Rare gear");

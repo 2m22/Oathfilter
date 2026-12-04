@@ -216,7 +216,14 @@ eq(DATA_BUILD.build,102,"data build is 102");eq(DATA_BUILD.apiChecked,102,"publi
      ok(t0({st:2}).every(r=>mlistT(r,"a").length>0&&mlistT(r,"a").length<=6)&&all.length===EZ_T0.length-EZ_T0RES.length&&all.every(id=>!res.includes(LINEN[id])),"Uber Strict: T0 lines are listed (max 6 per rule) and the resistance lines stay out");
      eq(t0({st:2,t0:["life_large","armour_local"]}).flatMap(r=>mlistT(r,"a")).join(),"life_large,armour_local","a user pick replaces the default T0 list");
      eq(t0({st:2,t0:["fire_res"]}).flatMap(r=>mlistT(r,"a")).join(),"fire_res","a picked resistance line is kept (user choice wins)");
-     eq(t0({st:1}).length+t0({st:0}).length,0,"no T0 rule below Uber Strict"); }
+     eq(t0({st:0}).length,0,"no T0 rule in Leveling");
+     eq(t0({st:1}).flatMap(r=>mlistT(r,"a")).join(),all.join(),"Endgame (04.12.2026): every T0 line is kept, a T0 pick does not narrow it");
+     eq(t0({st:1,t0:["life_large"]}).flatMap(r=>mlistT(r,"a")).join(),all.join(),"Endgame keeps every T0 line even with a T0 pick");
+     { const gl=g=>easyGen(ezSane(g)).rules.filter(r=>r.type===14&&/Idol lines/.test(r.name)).flatMap(r=>mlistT(r,"a")),G=EZ_IDOLG.map(x=>x.id);
+       ok(G.every(id=>gl({st:1}).includes(id)),"Endgame beams every Grand Idol line");
+       ok(G.every(id=>gl({st:1,ia:["idol_grand_trap_plus"]}).includes(id)),"Endgame beams every Grand Idol line even with an Idol pick");
+       ok(G.every(id=>gl({st:2}).includes(id)),"Uber Strict beams every Grand Idol line while none is picked");
+       eq(gl({st:2,ia:["idol_grand_trap_plus"]}).join(),"idol_grand_trap_plus","Uber Strict beams only the picked Idol lines"); } }
    { const idl=g=>easyGen(ezSane(Object.assign({st:2,arch:{fire:1}},g))).rules.filter(r=>r.type===14);
      ok(idl({}).every(r=>!mlistT(r,"b").length),"no Idol shape chosen: no base list on Idol rules");
      const sh=idl({isz:["3"]});
@@ -1377,6 +1384,14 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   { const lw=Math.min(...EZ_IDOLG.map(x=>x.w));eq(EZ_IDOLRARE.length,EZ_IDOLG.filter(x=>x.w===lw).length,"auto Idol lines = the Grand lines with the lowest weight (read from the data)"); }
   ok(EZ_IDOLN.length>0&&!EZ_IDOLN.some(x=>EZ_IDOLG.find(g=>g.id===x.id)),"normal and Grand Idol lines do not overlap");
   ok(EZ_IDOLN.some(x=>x.t==="Your Ignites deal X% increased damage"&&LINEN.idol_ignite_damage_m===LINEN.ignite_effect)&&EZ_IDOLN.some(x=>x.id==="idol_block_m")&&DATA.lines.some(x=>x[1]==="es_pct_ng"),"patch 102: the new Idol lines (Ignite damage, Chance to Block) and % Energy Shield are pickable lines");
+  { const hid=id=>easyGen(ezPreset(id,ezSane({}))).rules.filter(r=>r.type===14&&r.action===0&&!mval(r,"b"));
+    const e=hid("endgame"),u=hid("uber"),l=hid("leveling");
+    ok(e.length===1&&e[0].rarity===3,"Endgame without picks hides Normal and Magic Idols (after the Idol lines)");
+    ok(u.length===1&&u[0].rarity===3,"Uber Strict without picks hides Normal and Magic Idols");
+    ok(l.length===1&&l[0].rarity===1,"Leveling without picks still hides only Normal Idols");
+    const r=easyGen(ezPreset("endgame",ezSane({}))).rules,hi=r.findIndex(x=>x.type===14&&x.action===0),sh=r.reduce((n,x,k)=>x.type===14&&x.action!==0?k:n,-1);
+    ok(hi>sh,"the Idol hide sits below every Idol show and highlight");
+    eq(easyGen(ezSane(Object.assign({},ezPreset("endgame",ezSane({})),{idol:"all"}))).rules.filter(x=>x.type===14&&x.action===0).length,0,"Idols set to stay shown get no Idol hide"); }
   eq(ezSane({}).ia,null,"ia defaults to null (auto)");
   eq(JSON.stringify(ezSane({ia:["nonsense",EZ_IDOLG[0].id,EZ_IDOLG[0].id]}).ia),JSON.stringify([EZ_IDOLG[0].id]),"ezSane drops unknown Idol lines and duplicates");
   eq(JSON.stringify(ezSane({ia:[]}).ia),"[]","an empty ia means none");
