@@ -135,7 +135,8 @@ function easyGen(s,pack,merge){
   const idolWhy=s.idol==="none"?" All Idols are hidden.":idolWhite?" Idols without your picked affixes are hidden.":s.idol==="all"?" All Idols stay shown.":" Idols are not touched.";
   why+=idolWhy;
   if(act.length||hasB)why+=s.hm?" Match rules use Rarity Rare, because Magic is hidden.":" Match rules use any Rarity, because Magic is not hidden.";
-  const anyHide=white||rarHide;
+  const lvBase=s.lv&&!white&&!rarHide; /* Leveling without picks or build: Normal and Magic gear stop being shown at item level 20 and 40 (see lvBaseR) */
+  const anyHide=white||rarHide||lvBase;
   /* 1 specials: the game's own End Game preset rules (kept above every hide so they are never caught) */
   if(s.keep.core)mk({type:13,action:3,colour:0},"Core-touched");
   if(s.keep.runes&&anyHide)mk({type:4,rarity:1,action:1},"Rune bases");
@@ -173,7 +174,9 @@ function easyGen(s,pack,merge){
     if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");
     if(s.st===2)mk({type:0,rarity:4,action:0},"Hide other Rare gear");
   };
-  if(!white){bz.rules.forEach(r=>R.push(r));stT0();stTop();ga();stHide();hideR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
+  /* Leveling base (04.12.2026): with no picks and no build, only the junk that stops being an upgrade is hidden: Normal gear from item level 20, Magic gear from 40. Rares are never touched. The item-level floors follow the 20/40 steps of the Leveling ladder; that nobody wants Normal or Magic gear above them is an assumption, not measured in game. */
+  const lvBaseR=()=>{if(lvBase){mk({type:0,rarity:1,action:s.hs?4:0},(s.hs?"Sell":"Hide")+" Normal gear from item level 20",r=>msetRng(r,"i",20,0));mk({type:0,rarity:2,action:s.hs?4:0},(s.hs?"Sell":"Hide")+" Magic gear from item level 40",r=>msetRng(r,"i",40,0));}};
+  if(!white){bz.rules.forEach(r=>R.push(r));stT0();stTop();ga();stHide();hideR();lvBaseR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
   /* 4 gear picks and the level floor */
   if(white){
     bz.rules.forEach(r=>R.push(r));stT0(); /* the build first: its rules are per item type with their own tier limits */
@@ -189,7 +192,7 @@ function easyGen(s,pack,merge){
     else{const rest=s.hn?2:s.hm?1:3;mk({type:0,rarity:rest,action:0},"Everything else: "+(rest===3?"Normal and magic":rest===1?"Normal":"Magic")+" gear",r=>fl(r,20));mk({type:0,rarity:4,action:0},"Everything else: Rare gear",r=>fl(r,60));}
   }
   R.push(...H);
-  if(act.length&&!gearA.length&&!white&&act.every(a=>!a.ids.length))notes.push("Your picks are Idol-only, so gear is not touched.");
+  if(act.length&&!gearA.length&&!white&&!lvBase&&act.every(a=>!a.ids.length))notes.push("Your picks are Idol-only, so gear is not touched.");
   if(!pack&&R.length>EASY_PACK_LIMIT&&act.length){
     const g=merge?easyGen(s,true):easyGen(s,false,true);
     if(g.rules.length<R.length){g.notes.push(merge?"Too many rules for Easy Mode ("+EASY_PACK_LIMIT+"), so the picks share rules and one colour: "+R.length+" rules became "+g.rules.length+".":"Too many separate rules for Easy Mode ("+EASY_PACK_LIMIT+"), so picks of the same colour share rules: "+R.length+" rules became "+g.rules.length+".");return g;}
