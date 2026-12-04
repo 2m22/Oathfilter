@@ -751,15 +751,18 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   }));
   const rn=id=>easyGen(ezPreset(id,ezSane({}))).rules.map(r=>r.name);
   ok(!rn("leveling").some(n=>/^Keep/.test(n)||/^Everything else/.test(n)||/Rare/.test(n)&&/^Hide/.test(n)),"Leveling without picks has no catch-all and never hides Rares");
-  { /* Leveling base (04.12.2026): without picks or build only Normal and Magic gear from item level 20 are hidden; Rares are never touched, and most of the rule budget stays free */
+  { /* Leveling base (04.12.2026): without picks or build only Normal gear from item level 10, Magic gear from 20 and Normal Idols are hidden; Rares are never touched, and most of the rule budget stays free */
     const lvR=easyGen(ezPreset("leveling",ezSane({}))).rules,L=await import("./bz-lib.mjs"),G=genItem;
-    ok(lvR.length<=20&&rulesIssues(lvR).length===0,"Leveling base: "+lvR.length+" rules, no rule issues, at least 180 of 200 free");
-    ok(rn("leveling").includes("Hide Normal and magic gear (ilvl 20+)"),"Leveling base: Normal and Magic gear are hidden from item level 20");
-    L.seed(11);const c={low:[0,0],mid:[0,0],rare:[0,0]};
-    for(let i=0;i<6000;i++){const lv=1+Math.floor(Math.random()*99),it=G({real:true,lvl:lv});if(it.kind==="misc"||it.kind==="idol"||it.rar==="U")continue;const r=L.first(lvR,it),shown=!r||(r.action!==0&&r.action!==4);
-      if(it.rar==="R"){c.rare[1]++;if(shown)c.rare[0]++;}else if((it.rar==="N"||it.rar==="M")&&lv<20){c.low[1]++;if(shown)c.low[0]++;}}
+    ok(lvR.length<=25&&rulesIssues(lvR).length===0,"Leveling base: "+lvR.length+" rules, no rule issues, at least 175 of 200 free");
+    const ln=rn("leveling");ok(ln.includes("Hide Normal gear (ilvl 10+)")&&ln.includes("Hide Magic gear (ilvl 20+)")&&ln.includes("Hide Normal Idols"),"Leveling base: Normal gear from item level 10, Magic gear from 20 and Normal Idols are hidden");
+    L.seed(11);const c={low:[0,0],rare:[0,0],idolKeep:[0,0],idolN:[0,0]},keepN=/^(Rune bases|Core-touched|Truesworn)/;
+    for(let i=0;i<8000;i++){const lv=1+Math.floor(Math.random()*99),it=G({real:true,lvl:lv});if(it.kind==="misc"||it.rar==="U")continue;const r=L.first(lvR,it),shown=!r||(r.action!==0&&r.action!==4);
+      if(it.kind==="idol"){if(it.rar==="N"){c.idolN[1]++;if(shown&&!keepN.test(r.name))c.idolN[0]++;}else{c.idolKeep[1]++;if(shown)c.idolKeep[0]++;}continue;}
+      if(it.rar==="R"){c.rare[1]++;if(shown)c.rare[0]++;}else if(it.rar==="N"&&lv<10||it.rar==="M"&&lv<20){c.low[1]++;if(shown)c.low[0]++;}}
     ok(c.rare[1]>0&&c.rare[0]===c.rare[1],"Leveling base: every Rare is shown");
-    ok(c.low[1]>0&&c.low[0]/c.low[1]>=.95,"Leveling base: Normal and Magic gear under item level 20 stay shown (>= 95 %)");}
+    ok(c.low[1]>0&&c.low[0]/c.low[1]>=.95,"Leveling base: Normal gear under item level 10 and Magic under 20 stay shown (>= 95 %)");
+    ok(c.idolN[1]>0&&c.idolN[0]===0,"Leveling base: no Normal Idol is shown (except Rune base, Core-touched and Truesworn keeps)");
+    ok(c.idolKeep[1]>0&&c.idolKeep[0]===c.idolKeep[1],"Leveling base: Magic and Rare Idols stay shown");}
     { /* Leveling Idol picks follow the item level like gear picks (04.12.2026); Idol lines without a known tier limit stay on at every level */
       const ir=easyGen(ezPreset("leveling",ezSane({arch:{life:1,es:1}}))).rules,id=ir.filter(r=>r.type===14&&/^Idols:/.test(r.name));
       ok(rulesIssues(ir).length===0&&ir.length<=200,"Leveling Idol picks: "+ir.length+" rules, no rule issues");

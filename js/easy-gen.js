@@ -141,7 +141,7 @@ function easyGen(s,pack,merge){
   const idolWhy=s.idol==="none"?" All Idols are hidden.":idolWhite?" Idols without your picked affixes are hidden.":s.idol==="all"?" All Idols stay shown.":" Idols are not touched.";
   why+=idolWhy;
   if(act.length||hasB)why+=s.hm?" Match rules use Rarity Rare, because Magic is hidden.":" Match rules use any Rarity, because Magic is not hidden.";
-  const lvBase=s.lv&&!white&&!rarHide; /* Leveling without picks or build: Normal and Magic gear stop being shown at item level 20 (see lvBaseR) */
+  const lvBase=s.lv&&!white&&!rarHide; /* Leveling without picks or build: junk stops being shown (see lvBaseR) */
   const anyHide=white||rarHide||lvBase;
   /* 1 specials: the game's own End Game preset rules (kept above every hide so they are never caught) */
   if(s.keep.core)mk({type:13,action:3,colour:0},"Core-touched");
@@ -180,8 +180,11 @@ function easyGen(s,pack,merge){
     if(s.st===1)mk({type:0,rarity:4,level:4,action:0},"Hide Rare gear under item level 75");
     if(s.st===2)mk({type:0,rarity:4,action:0},"Hide other Rare gear");
   };
-  /* Leveling base (04.12.2026): with no picks and no build, only the junk that stops being an upgrade is hidden: Normal and Magic gear from item level 20 (Mathies: Magic should drop off after 19). Rares are never touched. One rule with Rarity Normal and Magic. That nobody wants Normal or Magic gear above that level is an assumption, not measured in game. */
-  const lvBaseR=()=>{if(lvBase)mk({type:0,rarity:3,action:s.hs?4:0},(s.hs?"Sell":"Hide")+" Normal and magic gear (ilvl 20+)",r=>msetRng(r,"i",20,0));};
+  /* Leveling base (04.12.2026, noise cut 04.12.2026): with no picks and no build only junk is hidden. Normal gear from item level 10 (it has no affixes; below 10 any gear helps), Magic gear from 20 (Mathies: Magic should drop off after 19), Normal Idols (no lines at all). Rares are never touched, Idols with a Rare line or a T1 line are kept by the rules above. The 10 is a judgement call, not measured in game; hiding by Rarity on Idol rules is assumed to work like on gear and is not confirmed in game. No level or tier limit on Idol rules is used here. */
+  const lvBaseR=()=>{if(!lvBase)return;const a=s.hs?4:0,w=s.hs?"Sell":"Hide";
+    mk({type:0,rarity:1,action:a},w+" Normal gear (ilvl 10+)",r=>msetRng(r,"i",10,0));
+    mk({type:0,rarity:2,action:a},w+" Magic gear (ilvl 20+)",r=>msetRng(r,"i",20,0));
+    if(s.idol==="match")mk({type:14,rarity:1,action:0},"Hide Normal Idols");};
   if(!white){bz.rules.forEach(r=>R.push(r));stT0();stTop();ga();stHide();hideR();lvBaseR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
   /* 4 gear picks and the level floor */
   if(white){
