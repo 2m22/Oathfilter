@@ -1232,7 +1232,10 @@
    ["+#% Entropy Multiplier","entropy_multi_wpn"],
    ["Entropy implodes # seconds sooner","idol_entropy_sooner_l"],
    ["Implosions ignore #% Chaos Resistance","idol_chaospen_x"],
-   ["#% faster Energy Shield Recharge","es_recharge"]
+   ["#% faster Energy Shield Recharge","es_recharge"],
+   ["Your Ignites deal #% increased damage","idol_ignite_damage_m"],
+   ["+#% Chance to Block","idol_block_m"],
+   ["#% increased maximum Energy Shield","es_pct_ng"]
   ],
   "lid": {
    "life_large": "+# to maximum Life",

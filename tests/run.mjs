@@ -1376,6 +1376,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(EZ_IDOLRARE.length>0&&EZ_IDOLRARE.every(id=>EZ_IDOLG.find(x=>x.id===id).w<=4),"auto Idol lines are the Grand lines with the lowest weight, patch 102: all ten have weight 1");
   { const lw=Math.min(...EZ_IDOLG.map(x=>x.w));eq(EZ_IDOLRARE.length,EZ_IDOLG.filter(x=>x.w===lw).length,"auto Idol lines = the Grand lines with the lowest weight (read from the data)"); }
   ok(EZ_IDOLN.length>0&&!EZ_IDOLN.some(x=>EZ_IDOLG.find(g=>g.id===x.id)),"normal and Grand Idol lines do not overlap");
+  ok(EZ_IDOLN.some(x=>x.id==="idol_ignite_damage_m")&&EZ_IDOLN.some(x=>x.id==="idol_block_m")&&DATA.lines.some(x=>x[1]==="es_pct_ng"),"patch 102: the new Idol lines (Ignite damage, Chance to Block) and % Energy Shield are pickable lines");
   eq(ezSane({}).ia,null,"ia defaults to null (auto)");
   eq(JSON.stringify(ezSane({ia:["nonsense",EZ_IDOLG[0].id,EZ_IDOLG[0].id]}).ia),JSON.stringify([EZ_IDOLG[0].id]),"ezSane drops unknown Idol lines and duplicates");
   eq(JSON.stringify(ezSane({ia:[]}).ia),"[]","an empty ia means none");

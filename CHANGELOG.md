@@ -14,6 +14,7 @@ All notable changes for players. Newest first.
 
 ### Changed
 - Game data updated to patch 102 (Drop Test text and About): new Idol lines (Ignite damage, Chance to Block), new % Life and % Energy Shield lines, a new Primal red (The Red Carousel), the Rupture Sigil base, and several reds now drop only as Chase items. Curse limit and the Grand Idol lines are rarer.
+- The new patch 102 Idol lines (Your Ignites deal increased damage, Chance to Block) and % maximum Energy Shield can be picked in Easy Mode (Idols, More) and in Named lines.
 - Easy Mode: the automatic Idol lines are now the rarest Grand Idol lines (lowest weight, now all ten 2x2 Grand lines), so Leveling without picks keeps its three hide rules.
 - Easy Mode Leveling without picks and without an imported build now hides Normal gear from item level 10, Magic gear from item level 20 and Normal Idols. Rares are never hidden by this. Leveling with picks or a build is unchanged (Normal and Magic from item level 20).
 - Easy Mode Leveling: Idol picks follow the item level with tier limits like gear picks; Idol lines without a known limit stay on at every level. Endgame and Uber Strict keep their Idol picks as before.
