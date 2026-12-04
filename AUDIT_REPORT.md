@@ -1,5 +1,7 @@
 # Oathfilter Audit Report
 
+> **Snapshot of 2026-12-03.** Counts in this report (3338 tests, 704 smoke checks, 488 `ui3` keys) and findings such as Q-05 ("No `CONTRIBUTING.md`") describe that day, not the current `test` branch. Current rules are in `CLAUDE.md` and `CONTRIBUTING.md`; the project spec is `claude/oathfilter-spec.md` in the Claude project.
+
 - **Branch / commit audited:** `test` at `b4b9abe` (the merge `9cae6e0` plus the Module Organizer commit "drop the card Insert button, make drag and drop visible", pushed to `test` by someone else while this audit was running). `origin/main` is at `3d64b72` (`9cae6e0` plus two issue-template commits)
 - **Date:** 2026-12-03
 - **Scope:** `index.html`, `js/`, `css/`, `data/`, `tools/`, `tests/`, `lang/`, `.github/`

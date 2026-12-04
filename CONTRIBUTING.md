@@ -17,6 +17,8 @@ node tools/i18n.mjs check   # translations: must report 0 errors
 ```
 The checks are not run in CI yet, so run all three yourself.
 
+Optional: `node tools/sim-bench.mjs` (drop benchmark: how many drops a filter shows or highlights; options in the file header, e.g. `--n 100000 --workers 4`).
+
 `tests/ui-smoke.mjs` needs Playwright (outside the repo). The libraries are self-hosted in `vendor/` (Vue, Lucide, Sortable, Tailwind browser build, tesseract.js main script; exact version in each file name), so the tests need no network:
 ```
 export OF_PLAYWRIGHT=$(npm root -g)/playwright/index.js   # Playwright module
