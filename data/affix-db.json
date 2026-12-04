@@ -1631,7 +1631,7 @@
   },
   {
    "id": "phys_as_elem",
-   "text": "X% of Physical Damage taken as Fire, Cold and Lightning",
+   "text": "X% of Physical Damage taken as Fire, Cold and Lightning, split evenly",
    "type": "Suffix",
    "group": "PhysAsElem",
    "slots": [
@@ -2262,7 +2262,7 @@
   },
   {
    "id": "mana_on_kill",
-   "text": "+X Mana gained on Kill",
+   "text": "Gain X Mana per enemy killed",
    "type": "Suffix",
    "group": "ManaOnKill",
    "slots": [
@@ -2290,7 +2290,7 @@
   },
   {
    "id": "ring_mana_on_kill",
-   "text": "+X Mana gained on Kill",
+   "text": "Gain X Mana per enemy killed",
    "type": "Prefix",
    "group": "ManaOnKill",
    "slots": [
@@ -2588,7 +2588,7 @@
   },
   {
    "id": "ignite_effect",
-   "text": "X% increased Burning damage (your Ignites)",
+   "text": "Your Ignites deal X% increased damage",
    "type": "Prefix",
    "group": "IgniteDamage",
    "slots": [
@@ -2618,7 +2618,7 @@
   },
   {
    "id": "poison_effect",
-   "text": "X% increased Poison damage over time (your Poisons)",
+   "text": "Your Poisons deal X% increased damage",
    "type": "Prefix",
    "group": "PoisonDamage",
    "slots": [
@@ -2678,7 +2678,7 @@
   },
   {
    "id": "freeze_duration",
-   "text": "X% increased Freeze duration",
+   "text": "Cold hits count as X% bigger for Chill, Freeze and Crack",
    "type": "Suffix",
    "group": "FreezeDuration",
    "slots": [
@@ -2737,7 +2737,7 @@
   },
   {
    "id": "bleed_effect",
-   "text": "X% increased Bleeding damage (your Bleeds)",
+   "text": "Your Bleeds deal X% increased damage",
    "type": "Prefix",
    "group": "BleedDamage",
    "slots": [
@@ -2769,7 +2769,7 @@
   },
   {
    "id": "dot_multi",
-   "text": "+X% to Damage over Time Multiplier (Burning, Poison and Bleeding)",
+   "text": "Your Ignites, Poisons and Bleeds deal X% increased damage",
    "type": "Prefix",
    "group": "DotMulti",
    "slots": [
@@ -3653,7 +3653,7 @@
   },
   {
    "id": "entropy_multi_wpn",
-   "text": "+X% Entropy Multiplier",
+   "text": "Your Ignites, Poisons and Bleeds deal X% increased damage (Entropy)",
    "type": "Prefix",
    "group": "EntropyMulti",
    "slots": [
@@ -3683,7 +3683,7 @@
   },
   {
    "id": "entropy_multi_jwl",
-   "text": "+X% Entropy Multiplier",
+   "text": "Your Ignites, Poisons and Bleeds deal X% increased damage (Entropy)",
    "type": "Suffix",
    "group": "EntropyMulti",
    "slots": [
@@ -7165,7 +7165,7 @@
   },
   {
    "id": "IdolChannelCost_m",
-   "text": "X% less Channelling Cost",
+   "text": "Channelling Skills cost X% less",
    "type": "Suffix",
    "group": "IdolChannelCost",
    "slots": [
@@ -7193,7 +7193,7 @@
   },
   {
    "id": "IdolChannelCost_l",
-   "text": "X% less Channelling Cost",
+   "text": "Channelling Skills cost X% less",
    "type": "Suffix",
    "group": "IdolChannelCost",
    "slots": [
@@ -7221,7 +7221,7 @@
   },
   {
    "id": "IdolChannelCost_x",
-   "text": "X% less Channelling Cost",
+   "text": "Channelling Skills cost X% less",
    "type": "Suffix",
    "group": "IdolChannelCost",
    "slots": [
@@ -8419,7 +8419,7 @@
   },
   {
    "id": "IdolBleed_m",
-   "text": "X% increased Bleeding damage (your Bleeds)",
+   "text": "Your Bleeds deal X% increased damage",
    "type": "Prefix",
    "group": "IdolBleed",
    "slots": [
@@ -8447,7 +8447,7 @@
   },
   {
    "id": "IdolBleed_l",
-   "text": "X% increased Bleeding damage (your Bleeds)",
+   "text": "Your Bleeds deal X% increased damage",
    "type": "Prefix",
    "group": "IdolBleed",
    "slots": [
@@ -8475,7 +8475,7 @@
   },
   {
    "id": "IdolBleed_x",
-   "text": "X% increased Bleeding damage (your Bleeds)",
+   "text": "Your Bleeds deal X% increased damage",
    "type": "Prefix",
    "group": "IdolBleed",
    "slots": [
@@ -8559,7 +8559,7 @@
   },
   {
    "id": "IdolEntropyMulti_s",
-   "text": "+X% Entropy Multiplier",
+   "text": "Your Ignites, Poisons and Bleeds deal X% increased damage (Entropy)",
    "type": "Suffix",
    "group": "IdolEntropyMulti",
    "slots": [
@@ -8586,7 +8586,7 @@
   },
   {
    "id": "IdolEntropyMulti_m",
-   "text": "+X% Entropy Multiplier",
+   "text": "Your Ignites, Poisons and Bleeds deal X% increased damage (Entropy)",
    "type": "Suffix",
    "group": "IdolEntropyMulti",
    "slots": [
@@ -8685,7 +8685,9 @@
    "excluded": false,
    "switch_dependent": false,
    "style": "",
-   "easy_mode": []
+   "easy_mode": [
+    "ign"
+   ]
   },
   {
    "id": "IdolIgnite_l",
@@ -8709,7 +8711,9 @@
    "excluded": false,
    "switch_dependent": false,
    "style": "",
-   "easy_mode": []
+   "easy_mode": [
+    "ign"
+   ]
   },
   {
    "id": "IdolIgnite_x",
@@ -8733,7 +8737,9 @@
    "excluded": false,
    "switch_dependent": false,
    "style": "",
-   "easy_mode": []
+   "easy_mode": [
+    "ign"
+   ]
   },
   {
    "id": "IdolBlock_m",
@@ -8832,7 +8838,7 @@
   },
   {
    "id": "idol_grand_ballista_plus",
-   "text": "+X to the maximum number of Ballistas and Totems (adds to your bow engines and Totems from all sources; at most 7 Ballistas and 11 Totems in all, and each bow engine count past 7 gives 5% more damage instead)",
+   "text": "+X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage)",
    "type": "Prefix",
    "group": "IdolGrand",
    "slots": [
@@ -8882,7 +8888,7 @@
   },
   {
    "id": "idol_grand_skeleton_plus",
-   "text": "+X to maximum Skeleton Warriors (Summon Skeletons, Gravereap) (adds to your Minions from all sources; army max 28 minions in all)",
+   "text": "+X to maximum Minions of each kind (36 Minions at most) (Skeleton Warriors)",
    "type": "Prefix",
    "group": "IdolGrand",
    "slots": [
@@ -8957,7 +8963,7 @@
   },
   {
    "id": "idol_grand_channel_ramp",
-   "text": "Up to X% more Damage over the first second of Channelling",
+   "text": "Channelling Skills build up to X% more Damage over their first second",
    "type": "Prefix",
    "group": "IdolGrand",
    "slots": [
@@ -9186,7 +9192,7 @@
   },
   {
    "id": "idol_grand_skeleton_wizard_plus",
-   "text": "+X to the maximum number of Skeletal Mages (adds to your Minions from all sources; army max 28 minions in all)",
+   "text": "+X to maximum Minions of each kind (36 Minions at most) (Skeletal Mages)",
    "type": "Prefix",
    "group": "IdolGrand",
    "slots": [
@@ -9393,7 +9399,7 @@
   },
   {
    "id": "idol_grand_trap_plus",
-   "text": "+X to the maximum number of Traps",
+   "text": "+X to maximum Traps (shared by all your Trap skills, at most 10 Traps; each extra past 10 gives them 5% more damage)",
    "type": "Prefix",
    "group": "IdolGrand",
    "slots": [
@@ -9418,7 +9424,7 @@
   },
   {
    "id": "idol_grand_spark_plus",
-   "text": "+X to the maximum number of Sparks (adds to your Sparks from all sources; at most 27 Sparks)",
+   "text": "+X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)",
    "type": "Prefix",
    "group": "IdolGrand",
    "slots": [

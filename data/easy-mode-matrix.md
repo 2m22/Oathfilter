@@ -12,11 +12,11 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 
 ### Spells (`spell`)
 - Gear: X% increased Spell Damage; X% increased Cast Speed; +X to Level of all Skill Gems; X% increased Critical Strike Chance; +X% to Critical Strike Multiplier
-- Idols: X% increased Damage with Sparks; +X to the maximum number of Sparks (adds to your Sparks from all sources; at most 27 Sparks)
+- Idols: X% increased Damage with Sparks; +X to maximum Sparks (at most 27 Sparks; each extra past 27 gives them 5% more damage)
 
 ### Minions (`minion`)
 - Gear: Minions deal X% increased Damage; Minions have X% increased maximum Life; Minions have X% increased Attack and Movement Speed; Your Minions have X% increased Critical Strike Chance; Your Minions have +X% to Critical Strike Multiplier
-- Idols: +X to maximum Skeleton Warriors (Summon Skeletons, Gravereap) (adds to your Minions from all sources; army max 28 minions in all); +X to the maximum number of Skeletal Mages (adds to your Minions from all sources; army max 28 minions in all)
+- Idols: +X to maximum Minions of each kind (36 Minions at most) (Skeleton Warriors); +X to maximum Minions of each kind (36 Minions at most) (Skeletal Mages)
 
 ### Physical (`phys`)
 - Gear: X% increased Physical Damage; Adds X to Y Physical Damage; Adds X to Y Physical Attack Damage
@@ -27,7 +27,7 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 - Idols: X% increased Elemental Damage; Damage Penetrates X% Elemental Resistances
 
 ### Cold (`cold`)
-- Gear: X% increased Cold Damage; Penetrates X% Cold Resistance; X% increased effect of Chill; X% increased Freeze duration; Adds X to Y Cold Spell Damage; Adds X to Y Cold Damage; Adds X to Y Cold Attack Damage
+- Gear: X% increased Cold Damage; Penetrates X% Cold Resistance; X% increased effect of Chill; Cold hits count as X% bigger for Chill, Freeze and Crack; Adds X to Y Cold Spell Damage; Adds X to Y Cold Damage; Adds X to Y Cold Attack Damage
 - Idols: none
 
 ### Lightning (`light`)
@@ -39,19 +39,19 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 - Idols: X% increased Holy Damage
 
 ### Poison (`pois`)
-- Gear: X% increased Poison Damage; X% increased Poison damage over time (your Poisons); Penetrates X% Poison Resistance; +X% to Damage over Time Multiplier (Burning, Poison and Bleeding); Adds X to Y Poison Spell Damage
+- Gear: X% increased Poison Damage; Your Poisons deal X% increased damage; Penetrates X% Poison Resistance; Your Ignites, Poisons and Bleeds deal X% increased damage; Adds X to Y Poison Spell Damage
 - Idols: none
 
 ### Bleed (`bleed`)
-- Gear: +X% chance to cause Bleeding with Physical hits; X% increased Bleeding damage (your Bleeds); +X% to Damage over Time Multiplier (Burning, Poison and Bleeding)
+- Gear: +X% chance to cause Bleeding with Physical hits; Your Bleeds deal X% increased damage; Your Ignites, Poisons and Bleeds deal X% increased damage
 - Idols: none
 
 ### Ignite (`ign`)
-- Gear: +X% chance to Ignite with Fire hits; X% increased Burning damage (your Ignites); +X% to Damage over Time Multiplier (Burning, Poison and Bleeding)
+- Gear: +X% chance to Ignite with Fire hits; Your Ignites deal X% increased damage; Your Ignites, Poisons and Bleeds deal X% increased damage
 - Idols: none
 
 ### Chaos (`chaos`)
-- Gear: +X% Entropy Multiplier; Entropy implodes X seconds sooner; Implosions ignore X% Chaos Resistance
+- Gear: Your Ignites, Poisons and Bleeds deal X% increased damage (Entropy); Entropy implodes X seconds sooner; Implosions ignore X% Chaos Resistance
 - Idols: none
 
 ### Curse / Vow (`curse`)
@@ -84,15 +84,15 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 
 ### Trap (`trap`)
 - Gear: none
-- Idols: X% increased Trap Damage; +X to the maximum number of Traps; Traps re-arm X% faster
+- Idols: X% increased Trap Damage; +X to maximum Traps (shared by all your Trap skills, at most 10 Traps; each extra past 10 gives them 5% more damage); Traps re-arm X% faster
 
 ### Totem / Ballista (`totem`)
 - Gear: none
-- Idols: Ballistas and Totems fire X% faster; Ballistas and Totems have X% increased Life; +X to the maximum number of Ballistas and Totems (adds to your bow engines and Totems from all sources; at most 7 Ballistas and 11 Totems in all, and each bow engine count past 7 gives 5% more damage instead); X% increased Totem Damage
+- Idols: Ballistas and Totems fire X% faster; Ballistas and Totems have X% increased Life; +X to maximum Ballistas and Totems (Ballistas and Arrow Totems share one total of 7, spell Totems one total of 11; each extra past its total gives them 5% more damage); X% increased Totem Damage
 
 ### Channelling (`channel`)
 - Gear: none
-- Idols: X% less Channelling Cost; Up to X% more Damage over the first second of Channelling
+- Idols: Channelling Skills cost X% less; Channelling Skills build up to X% more Damage over their first second
 
 ### Orbiting (`orbit`)
 - Gear: none
@@ -111,7 +111,7 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 - Idols: none
 
 ### Resists (`res`)
-- Gear: +X% to Fire Resistance; +X% to Cold Resistance; +X% to Lightning Resistance; +X% to Poison Resistance; +X% to all Elemental Resistances; +X% to maximum Fire Resistance; +X% to maximum Cold Resistance; +X% to maximum Lightning Resistance; +X% to maximum Poison Resistance; X% of Physical Damage taken as Fire, Cold and Lightning
+- Gear: +X% to Fire Resistance; +X% to Cold Resistance; +X% to Lightning Resistance; +X% to Poison Resistance; +X% to all Elemental Resistances; +X% to maximum Fire Resistance; +X% to maximum Cold Resistance; +X% to maximum Lightning Resistance; +X% to maximum Poison Resistance; X% of Physical Damage taken as Fire, Cold and Lightning, split evenly
 - Idols: none
 
 ### Armour (`armour`)
@@ -130,7 +130,6 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 
 | Line | Ids | Groups | Slots | Tiers |
 |---|---|---|---|---|
-| +X Mana gained on Kill | mana_on_kill, ring_mana_on_kill | excluded | Weapon, Ring | 6 |
 | +X to all Attributes | all_attr | armour, es, evasion | Amulet | 7 |
 | +X to Armour | armour_local, armour_local_small | armour | Armour, Shield | 8 |
 | +X to Dexterity | dex_flat | evasion | Helm, Chest, Gloves, Boots, Belt, Ring, Amulet, Weapon, Quiver, Shield | 8 |
@@ -144,11 +143,9 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 | +X% chance to cause Bleeding with Physical hits | bleed_chance | bleed | Weapon, Gloves, Quiver | 4 |
 | +X% chance to Ignite with Fire hits | ignite_chance | ign | Weapon, Gloves, Quiver, Tome | 4 |
 | +X% chance to Shock with Lightning hits | shock_chance | light | Weapon, Gloves, Quiver, Tome | 4 |
-| +X% Entropy Multiplier | entropy_multi_wpn, entropy_multi_jwl | chaos | Weapon, Tome, Quiver, Amulet, Ring | 4 |
 | +X% to all Elemental Resistances | all_res | res | Ring, Amulet | 6 |
 | +X% to Cold Resistance | cold_res | res | Helm, Chest, Gloves, Boots, Belt, Ring, Amulet, Quiver, Shield | 8 |
 | +X% to Critical Strike Multiplier | crit_multi | attack, bow, spell | Weapon, Amulet | 6 |
-| +X% to Damage over Time Multiplier (Burning, Poison and Bleeding) | dot_multi | bleed, ign, pois | Weapon, Amulet, Quiver, Tome | 4 |
 | +X% to Fire Resistance | fire_res | res | Helm, Chest, Gloves, Boots, Belt, Ring, Amulet, Quiver, Shield | 8 |
 | +X% to Lightning Resistance | lightning_res | res | Helm, Chest, Gloves, Boots, Belt, Ring, Amulet, Quiver, Shield | 8 |
 | +X% to maximum Cold Resistance | max_cold_res91 | res | Shield, Chest | 2 |
@@ -169,8 +166,10 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 | Adds X to Y Physical Damage | phys_added_local | bow, phys | Melee, Bow | 8 |
 | Adds X to Y Poison Spell Damage | poison_spell_added, poison_spell_added_2h | pois | Caster, RuneDagger, Staff | 8 |
 | Attribute Requirements Reduced by X% | req_reduce | excluded | Weapon, Chest, Helm, Gloves, Boots, Shield, Tome | 6 |
+| Cold hits count as X% bigger for Chill, Freeze and Crack | freeze_duration | cold | Weapon, Ring | 4 |
 | Damage Penetrates X% Elemental Resistances | elemental_pen95_amulet | fire | Amulet | 4 |
 | Gain X Life per Enemy Killed | life_on_kill, ring_life_on_kill | excluded | Weapon, Gloves, Ring | 6 |
+| Gain X Mana per enemy killed | mana_on_kill, ring_mana_on_kill | excluded | Weapon, Ring | 6 |
 | Minions deal X% increased Damage | minion_dmg, minion_dmg_2h, minion_dmg_jewel | minion | Wand, Tome, Staff, Scythe, Amulet, Helm | 8 |
 | Minions have X% increased Attack and Movement Speed | minion_speed | minion | Gloves, Amulet, Boots | 4 |
 | Minions have X% increased maximum Life | minion_life | minion | Helm, Chest, Belt, Shield, Tome | 7 |
@@ -182,8 +181,6 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 | X% faster Energy Shield Recharge | es_recharge | es | Amulet, Belt, EnergyShield | 4 |
 | X% increased Area of Effect | area | aoe | Amulet, Helm | 5 |
 | X% increased Attack Speed | attack_speed_local, attack_speed, ring_attack_speed | attack, bow | Melee, Wand, Staff, Bow, Gloves, Quiver, Ring | 8 |
-| X% increased Bleeding damage (your Bleeds) | bleed_effect | bleed | Weapon, Amulet, Belt, Quiver, Gloves | 4 |
-| X% increased Burning damage (your Ignites) | ignite_effect | ign | Weapon, Amulet, Belt | 4 |
 | X% increased Cast Speed | cast_speed, cast_speed_2h, cast_speed_jewel, gloves_cast_speed, ring_cast_speed | spell | Caster, RuneDagger, Staff, Amulet, Gloves, Ring | 8 |
 | X% increased Cold Damage | cold_dmg_inc, cold_dmg_inc_2h | cold | Caster, Amulet, RuneDagger, Staff | 8 |
 | X% increased Cooldown Recovery Rate | cooldown_recovery | excluded | Amulet, Weapon | 3 |
@@ -194,7 +191,6 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 | X% increased effect of your Curses | curse_effect | curse | Amulet, Helm, Wand, Tome | 4 |
 | X% increased effect of your Vows | vow_effect98 | curse | Amulet | 4 |
 | X% increased Fire Damage | fire_dmg_inc, fire_dmg_inc_2h | fire | Caster, Amulet, RuneDagger, Staff | 8 |
-| X% increased Freeze duration | freeze_duration | cold | Weapon, Ring | 4 |
 | X% increased Lightning Damage | lightning_dmg_inc, lightning_dmg_inc_2h | light | Caster, Amulet, RuneDagger, Staff | 8 |
 | X% increased Mana Regeneration Rate | mana_regen | mana | Ring, Amulet, Caster, Helm, RuneDagger | 7 |
 | X% increased maximum Energy Shield | es_pct_ng | **none** | EnergyShield | 2 |
@@ -202,15 +198,19 @@ Idol tiers exist in the game data, but Easy Mode puts no tier limit on Idol rule
 | X% increased Movement Speed | move_speed, ring_move_speed | move | Boots, Ring | 6 |
 | X% increased Physical Damage | phys_inc_local | bow, phys | Melee, Bow | 8 |
 | X% increased Poison Damage | poison_dmg_inc, poison_dmg_inc_2h | pois | Caster, RuneDagger, Staff | 8 |
-| X% increased Poison damage over time (your Poisons) | poison_effect | pois | Weapon, Amulet, Belt | 4 |
 | X% increased Spell Damage | spell_inc, spell_inc_2h | spell | Caster, RuneDagger, Staff | 8 |
 | X% of Damage Leeched as Energy Shield | es_leech, ring_es_leech | leech | Gloves, Amulet, EnergyShield, Ring | 4 |
 | X% of Damage Leeched as Life | life_leech, ring_life_leech | leech | Weapon, Gloves, Ring | 4 |
 | X% of Damage Leeched as Mana | mana_leech, ring_mana_leech | leech | Gloves, Amulet, Ring | 3 |
-| X% of Physical Damage taken as Fire, Cold and Lightning | phys_as_elem | res | Chest, Shield, Helm | 4 |
+| X% of Physical Damage taken as Fire, Cold and Lightning, split evenly | phys_as_elem | res | Chest, Shield, Helm | 4 |
 | You can lay +X more Woe(s) on each enemy | curse_limit | curse | Amulet | 1 |
+| Your Bleeds deal X% increased damage | bleed_effect | bleed | Weapon, Amulet, Belt, Quiver, Gloves | 4 |
+| Your Ignites deal X% increased damage | ignite_effect | ign | Weapon, Amulet, Belt | 4 |
+| Your Ignites, Poisons and Bleeds deal X% increased damage | dot_multi | bleed, ign, pois | Weapon, Amulet, Quiver, Tome | 4 |
+| Your Ignites, Poisons and Bleeds deal X% increased damage (Entropy) | entropy_multi_wpn, entropy_multi_jwl | chaos | Weapon, Tome, Quiver, Amulet, Ring | 4 |
 | Your Minions have +X% to Critical Strike Multiplier | minion_crit_multi | minion | Wand, Tome, Amulet | 5 |
 | Your Minions have X% increased Critical Strike Chance | minion_crit | minion | Wand, Tome, Staff, Scythe, Amulet | 6 |
+| Your Poisons deal X% increased damage | poison_effect | pois | Weapon, Amulet, Belt | 4 |
 
 ## Not in any group (1)
 
@@ -222,5 +222,5 @@ These lines are in no group on purpose (`excluded` in data/easy-mode.json).
 
 - X% increased Cooldown Recovery Rate
 - Gain X Life per Enemy Killed
-- +X Mana gained on Kill
+- Gain X Mana per enemy killed
 - Attribute Requirements Reduced by X%
