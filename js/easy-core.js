@@ -2,7 +2,7 @@
    and the build's sanitiser and rules (bzSane, bzEzRules). Lowest Easy layer: easy-gen.js, easy-state.js and build-import.js import it, it imports none of them. */
 import EZ_JSON from "../data/easy-mode.json" with {type:"json"};
 import {BUILD_RULES,EZ_TMAX,MAXL,NAME_MAX} from "./config.js";
-import {AFF,BASE_BY_ID,DATA,LINEN,LINE_IDS,REDN} from "./catalog.js";
+import {AFF,BASE_BY_ID,DATA,LINEN,LINE_IDS,REDN,idolLineId} from "./catalog.js";
 import {tierLvl} from "./drop-sim.js";
 import {mset,msetList,newRule} from "./rule-format.js";
 /* g: gear lines (type 0). Idol rules use the gear lines whose text also exists on Idols, plus the Idol-only lines in "idol". */
@@ -12,9 +12,9 @@ const EZ_KNOWN=new Set(DATA.lines.map(x=>x[1]));
 const EZ_EXCLUDED=EZ_DATA.excluded||[];
 const EZ_EXCL=new Set(EZ_EXCLUDED);
 const EZ_ARCH=EZ_DATA.groups.map(g=>{const ok=id=>(EZ_KNOWN.has(id)||/^idol_/.test(id))&&!EZ_EXCL.has(id);const bad=g.ids.concat(g.idol).filter(id=>!ok(id));if(bad.length&&typeof console!=="undefined")console.warn("easy-mode.json: unknown or excluded affix id(s) in "+g.k+": "+bad.join(", "));return{...g,ids:g.ids.filter(ok),idol:g.idol.filter(ok)};});
-function ezThr(id,rl,keep){
-  if(!rl)return 0;const t=LINEN[id];let thr=0,top=0;
-  AFF.forEach(a=>{if(/^idol/i.test(a.id)||LINEN[a.id]!==t)return; /* Idol affixes (also the idol_grand_* ones) never drop on gear, so they must not loosen a gear rule */
+function ezThr(id,rl,keep,idol){
+  if(!rl)return 0;const t=LINEN[id];let thr=0,top=0;if(idol&&!t)return 0;
+  AFF.forEach(a=>{if(/^idol/i.test(a.id)!==!!idol||(idol?LINEN[idolLineId(a.id)]:LINEN[a.id])!==t)return; /* Idol affixes (also the idol_grand_* ones) never drop on gear, so they must not loosen a gear rule */
    top=Math.max(top,a.n);
     let kb=0;for(let k=1;k<=a.n;k++)if(tierLvl(a,k)<=rl){kb=k;break;}
     if(kb)thr=Math.max(thr,kb+keep-1);});

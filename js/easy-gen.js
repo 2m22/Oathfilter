@@ -77,7 +77,7 @@ function ezTP(ids){const parts=[];[ids.filter(x=>x.t!==99),ids.filter(x=>x.t===9
   const free=ids.filter(x=>x.t===99);
   free.forEach(x=>{if(!x.top)return;const host=parts.find(q=>q.t&&q.t>=x.top&&q.p.length<MAXL.a&&!q.own);if(!host)return;const own=parts.find(q=>!q.t&&q.p.includes(x.id));if(!own)return;own.p.splice(own.p.indexOf(x.id),1);host.p.push(x.id);});
   return parts.filter(q=>q.p.length);}
-const ezTop=id=>{const t=LINEN[id];let top=0;AFF.forEach(a=>{if(!/^idol/i.test(a.id)&&LINEN[a.id]===t)top=Math.max(top,a.n);});return top;}; /* most tiers any gear affix of this line has (0 = unknown) */ /* lines without a known tier limit get their own rules, so they never lift the limit of the other lines */
+const ezTop=(id,idol)=>{const t=LINEN[id];let top=0;AFF.forEach(a=>{if(/^idol/i.test(a.id)===!!idol&&(idol?LINEN[idolLineId(a.id)]:LINEN[a.id])===t)top=Math.max(top,a.n);});return top;}; /* most tiers any gear affix of this line has (0 = unknown) */ /* lines without a known tier limit get their own rules, so they never lift the limit of the other lines */
 const ezChunks=ids=>{const p=[];for(let i=0;i<ids.length;i+=MAXL.a)p.push(ids.slice(i,i+MAXL.a));return p;};
 /* ids: [{id,t,top,c}] with c = cap per step (99 = no cap). Returns [{lv,n,parts}]. <20 .. <75 are nested, so a narrow step is only written where its cap is looser than the next wider one; when <75 and 75+ have the same cap one rule without a level covers both. */
 function ezStages(ids,lvOn){
@@ -112,21 +112,27 @@ function easyGen(s,pack,merge){
   const gearA=act.map(a=>{const ids=ezGearIds(a,s).filter(og).map(id=>({id,t:ezThr(id,rl,s.tk)||99,top:ezTop(id),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk)||99):null})).sort((x,y)=>x.t-y.t);
     const parts=pack?[]:ezStages(ids,s.lv); /* sorted by limit, up to 6 per rule, the loosest line of a rule sets its limit */
     return{a,parts,ids};}).filter(x=>x.ids.length);
-  let idolA=act.map(a=>({a,parts:ezChunks(ezIdolIds(a,s).filter(oi))})).filter(x=>x.parts.length);
+  /* Idol picks: in Leveling the tier limit follows the item level like the gear picks (Mathies, 04.12.2026); the Idol tier item levels come from the Idol affixes. Other presets keep Idol lines without a tier limit (23.11.2026). The level and tier conditions on Idol rules are not measured in game. */
+  const idolIds=a=>ezIdolIds(a,s).filter(oi).map(id=>({id,t:99,top:ezTop(id,1),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk,1)||99):null}));
+  const idolSt=ids=>{ /* Idol lines without a known tier limit at any step stay on at every level (unlike untiered gear lines, which run out at 75): an Idol line that cannot be limited must not vanish */
+    if(!s.lv)return[{lv:0,n:"",parts:ezChunks(ids.map(x=>x.id)).map(p=>({p,t:0}))}];
+    const open=ids.filter(x=>x.c.every(v=>v===99)),rest=ids.filter(x=>!open.includes(x)),out=ezStages(rest,1);
+    if(open.length)out.push({lv:0,n:"",parts:ezChunks(open.map(x=>x.id)).map(p=>({p,t:0}))});return out;};
+  let idolA=act.map(a=>{const ids=idolIds(a);return{a,ids,stages:idolSt(ids)};}).filter(x=>x.ids.length);
   let gearP=gearA;
   /* too many rules: one shared list for all picks (up to 6 lines per rule across picks, one colour). The caller falls back to this only when the normal build is over the limit. */
   if(pack){
-    const gi=gearA.flatMap(x=>x.ids),ii=idolA.flatMap(x=>x.parts.flat());
+    const gi=gearA.flatMap(x=>x.ids),ii=idolA.flatMap(x=>x.ids);
     const col=act[0]?act[0].col:6;
     gearP=gi.length?[{a:{n:"Gear picks",col},parts:ezStages(gi,s.lv)}]:[];
-    idolA=ii.length?[{a:{n:"Idol picks",col},parts:ezChunks(ii)}]:[];
+    idolA=ii.length?[{a:{n:"Idol picks",col},ids:ii,stages:idolSt(ii)}]:[];
   }
   /* picks with the same colour share rules (any-of lines with the same action, colour and tier limit behave exactly like one rule), so 6 lines fill a rule even across picks */
   /* each pick keeps its own rules by default; picks of the same colour share rules only when the separate build would pass the rule limit (merge), and everything shares one list as the last step (pack) */
   if(!pack&&merge){
     const byCol=(list,get)=>{const m=new Map();list.forEach(x=>{const c=x.a.col;if(!m.has(c))m.set(c,{n:[],col:c,ids:[]});const g=m.get(c);g.n.push(x.a.n);g.ids.push(...get(x));});return[...m.values()];};
     gearP=byCol(gearA,x=>x.ids).map(g=>({a:{n:g.n.length>3?"Picks":g.n.join(" + "),col:g.col},parts:ezStages(g.ids,s.lv)}));
-    idolA=byCol(idolA,x=>x.parts.flat()).map(g=>({a:{n:g.n.length>3?"Picks":g.n.join(" + "),col:g.col},parts:ezChunks(g.ids)}));
+    idolA=byCol(idolA,x=>x.ids).map(g=>({a:{n:g.n.length>3?"Picks":g.n.join(" + "),col:g.col},ids:g.ids,stages:idolSt(g.ids)}));
   }
   const rarHide=(s.hn||s.hm)?1:0;
   const white=gearA.length>0||hasB;
@@ -155,7 +161,7 @@ function easyGen(s,pack,merge){
     if(gOk)ezChunks(gi).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:4,sound:1},"Rare Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>msetList(r,"a",c)));
     ezChunks(ni).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:4,sound:1},"Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>{msetList(r,"a",c);shp(r);}));
   }
-  if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.parts.forEach((p,i)=>mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col},"Idols: "+x.a.n+(x.parts.length>1?" "+(i+1)+"/"+x.parts.length:""),r=>{msetList(r,"a",p);shp(r);})));
+  if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.stages.forEach(st=>st.parts.forEach((q,i)=>mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},"Idols: "+x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);shp(r);}))));
   const idolTop=s.st===2&&s.idol!=="none";
   if(idolTop)mk({type:14,rarity:0,quality:2,action:3,colour:4,sound:1},"Top-roll Idols",shp); /* Uber Strict: an Idol with a top-roll line gets the gold beam and Chime. Top roll on Idols works in game (tested several times by Mathies, 02.12.2026; idea from two Uber Strict streamers) */
   if(!idolTop)mk({type:14,rarity:0,action:s.hl?3:2,colour:5},"Show T1 Idols",r=>{mset(r,"t","1");shp(r);}); /* T1 Idols stay shown before any Idol hide. The tier limit on Idol rules works in game (confirmed 28.11.2026). */

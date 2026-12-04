@@ -760,6 +760,13 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
       if(it.rar==="R"){c.rare[1]++;if(shown)c.rare[0]++;}else if((it.rar==="N"||it.rar==="M")&&lv<20){c.low[1]++;if(shown)c.low[0]++;}}
     ok(c.rare[1]>0&&c.rare[0]===c.rare[1],"Leveling base: every Rare is shown");
     ok(c.low[1]>0&&c.low[0]/c.low[1]>=.95,"Leveling base: Normal and Magic gear under item level 20 stay shown (>= 95 %)");}
+    { /* Leveling Idol picks follow the item level like gear picks (04.12.2026); Idol lines without a known tier limit stay on at every level */
+      const ir=easyGen(ezPreset("leveling",ezSane({arch:{life:1,es:1}}))).rules,id=ir.filter(r=>r.type===14&&/^Idols:/.test(r.name));
+      ok(rulesIssues(ir).length===0&&ir.length<=200,"Leveling Idol picks: "+ir.length+" rules, no rule issues");
+      ok(id.some(r=>r.level===6&&r.m.some(x=>x[0]==="t")),"Leveling Idol picks: a tier limit applies from item level 75");
+      ok(id.some(r=>r.level===0&&!r.m.some(x=>x[0]==="t")),"Leveling Idol picks: lines without a known tier limit have a rule at every level");
+      const eg=easyGen(ezPreset("endgame",ezSane({arch:{life:1,es:1}}))).rules.filter(r=>r.type===14&&/^Idols:/.test(r.name));
+      ok(eg.length>0&&eg.every(r=>r.level===0&&!r.m.some(x=>x[0]==="t")),"Endgame Idol picks stay without level and tier limit");}
   ok(rn("endgame").includes("Hide Rare gear under item level 75")&&rn("endgame").includes("Normal and magic gear"),"Endgame without picks: hides Rares under 75 and Normal/Magic");
   const u=easyGen(ezPreset("uber",ezSane({}))).rules,e=easyGen(ezPreset("endgame",ezSane({}))).rules;
   ok(!u.some(r=>/^Keep top-roll Rares/.test(r.name)),"Uber Strict has no top-roll Rares rule (only T0 Rares are kept)");
