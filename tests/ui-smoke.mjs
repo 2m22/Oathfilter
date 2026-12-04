@@ -187,6 +187,21 @@ async function run(name,mode){
   /* Advanced folds: mouse, keyboard, remembered state */
   const sum="details.fold[data-fold=preset]>summary",det="details.fold[data-fold=preset]";
   ok(await page.$eval(det,d=>d.open),"preset fold starts open");
+  /* #7: loading a game preset over your own rules asks first; an untouched preset or an empty filter loads straight away */
+  {const cnt=()=>page.evaluate(()=>document.querySelectorAll("#rows .rc,#rows [data-rid]").length),ask=()=>page.$("#presetAsk:not([hidden]) #presetYes");
+   await page.selectOption("#preset","0");await page.waitForTimeout(200);if(await ask()){await page.click("#presetYes");await page.waitForTimeout(200);}
+   await page.selectOption("#preset","1");await page.waitForTimeout(200);
+   ok(!(await ask()),"an untouched game preset is replaced by another one without asking");
+   await page.selectOption("#preset","0");await page.waitForTimeout(200);
+   await page.$eval("#addRule",b=>b.click());await page.waitForTimeout(150);const mine=await cnt(); /* DOM click: a toast can sit over the button */
+   await page.selectOption("#preset","1");await page.waitForTimeout(200);
+   ok(!!(await ask())&&/Replace your current \d+ rules? with/.test(await page.textContent("#presetAsk")),"your own rules: the preset asks first");
+   ok(await cnt()===mine,"nothing changed while the question is open");
+   await page.click("#presetNo");await page.waitForTimeout(150);
+   ok(!(await ask())&&await cnt()===mine&&(await page.$eval("#preset",e=>e.value))==="","Cancel keeps the filter and resets the dropdown");
+   await page.selectOption("#preset","1");await page.waitForTimeout(150);await page.click("#presetYes");await page.waitForTimeout(250);
+   ok(!(await ask())&&await cnt()!==mine&&/Ctrl\+Z|Undo/i.test(await page.evaluate(()=>document.body.innerText)),"Replace loads the preset and the toast names Undo");
+   await page.keyboard.press("Control+z");await page.waitForTimeout(200);}
   ok(await page.evaluate(ROT,det+" .fold-chev")===ROTATED,"open fold: chevron is turned down");
   await page.click(sum);await page.waitForTimeout(200);
   ok(!(await page.$eval(det,d=>d.open)),"click closes the fold");

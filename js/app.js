@@ -519,7 +519,20 @@ function fullRender(){bumpRev();renderHead();renderRows();renderEditor();if(dtOp
 function touch(){bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();if(window.shSync)window.shSync();}
 
 /* ---- events ---- */
+/* Game preset dropdown: loading replaces the whole filter, so with rules in the editor it asks first (Ctrl+Z still undoes it). An untouched game preset is replaced without asking: nothing is lost. */
+const ruleBody=f=>encode(f).split("|").slice(1).join("|");
+function presetClose(){const a=$("#presetAsk"),sel=$("#preset");if(a){a.hidden=true;a.innerHTML="";}if(sel)sel.value="";}
+function presetLoad(i){const p=PRESETS[i];presetClose();if(p){setFilter(p.build());toast("Loaded preset: "+p.label+". "+COPY.undo);}}
+function presetPick(i){
+  const p=PRESETS[i],a=$("#presetAsk");if(!p){presetClose();return;}
+  if(!F.rules.length||PRESETS.some(q=>ruleBody(q.build())===ruleBody(F))||!a){presetLoad(i);return;}
+  const n=F.rules.length;a.hidden=false;a.dataset.pick=String(i);
+  a.innerHTML=`<div class="ezbanner" role="alert"><b>Replace your current ${n} rule${n===1?"":"s"} with “${esc(p.label)}”?</b><p class="hint u-margin-6px-0-8px">The preset loads instead of your rules. Ctrl+Z brings them back.</p><div class="ezrow"><button type="button" class="btn gold" id="presetYes">Replace my filter</button><button type="button" class="btn" id="presetNo">Cancel</button></div></div>`;
+  const y=$("#presetYes");if(y)y.focus();
+}
 document.addEventListener("click",e=>{
+  if(e.target.id==="presetYes"){presetLoad(+$("#presetAsk").dataset.pick);return;}
+  if(e.target.id==="presetNo"){presetClose();const sel=$("#preset");if(sel)sel.focus();return;}
   if(S.pal&&!e.target.closest(".qpal,[data-qcol]")){S.pal=null;renderRows();if(!e.target.isConnected)return;}
   const rc=e.target.closest(".rc");if(rc&&!e.target.closest("button,input,label,.grip,.qpal")){openRule(rc.dataset.rid,!(S.open&&S.cur===rc.dataset.rid));return;}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
@@ -574,7 +587,7 @@ document.addEventListener("change",e=>{
   if(t.dataset.on){const r=F.rules.find(x=>x.id===t.dataset.on);if(r){const want=t.checked;t.checked=!!r.on;setRuleOn(r,want);}return;}
   if(t.id==="f-on"){const r=curRule();if(r){r.on=t.checked?1:0;touch();}return;}
   if(t.id==="theme"){const v=t.value;if(!v)return;if(v!=="orig")lookSnapshot(F.rules,S.looks);const n=v==="orig"?restoreLooks(F.rules,S.looks):applyTheme(F.rules,v);if(n){touch();renderEditor();toast("Changed the look of "+n+" rule"+(n===1?"":"s")+". "+COPY.undo);}else renderRows();return;}
-  if(t.id==="preset"){const p=PRESETS[+t.value];if(p){setFilter(p.build());toast("Loaded preset: "+p.label+".");}t.value="";return;}
+  if(t.id==="preset"){presetPick(+t.value);return;}
   if(t.dataset.m&&t.tagName==="SELECT"){const r=curRule();if(r){mset(r,t.dataset.m,t.value);chgMark(t);touch();if(t.dataset.m==="rt")renderEditor();if(t.dataset.m==="d")refreshFit();}return;}
   if(t.dataset.mr&&t.tagName==="SELECT"){const r=curRule(),k=t.dataset.mr.split(",")[0];if(r){msetRng(r,k,+$("#m-"+k+"0").value||0,+$("#m-"+k+"1").value||0);chgMark(t);touch();}return;}
   if(t.dataset.pkscope){S.sc=t.value;refreshFit();return;}
