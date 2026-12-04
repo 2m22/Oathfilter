@@ -65,7 +65,15 @@ All notable changes for players. Newest first.
 
 ## 2026-11-30
 
+### Added
+- Rule list sections (for example Idols, Gear highlights, Hide & sell and Dwarven Runes) with rule counts. You can close each one. They only organise the view and add no rules.
+- Style themes for highlight rules: they change action, colour and sound, never what a rule matches. "Original look" brings your own settings back.
+- Test a drop: pick an item above the rule list and see which rule catches it first, or why none does.
+- Highlight colour and light beam can be changed directly in the rule row.
+
 ### Changed
+- The rule list uses the full width, rows are slimmer and the rule editor opens below the selected rule.
+- Drag a rule anywhere on its row to move it, also past closed sections.
 - Easy Mode Endgame is stricter: with Build focus picks, tiered lines are now limited to the best tier (before: one tier more).
 - Easy Mode Uber Strict is stricter: tiered Gear pick rules that list two or more lines now need at least 2 of them.
 - Drop Test: affix tiers now roll with the game's tier weights, so T1 is the rarest.
