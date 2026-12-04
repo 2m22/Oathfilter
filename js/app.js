@@ -992,7 +992,7 @@ function bzEasy(j,mode){
   const body=`<dl class="shl">${nm?`<dt>Build</dt><dd>${esc(nm)}</dd>`:""}<dt>Gear pieces</dt><dd>${p.items}</dd><dt>Gear affixes</dt><dd>${nl}</dd>${nu?`<dt>Uniques</dt><dd>${nu}</dd>`:""}</dl>`
     +`<p class="u-margin-top-8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===mode?" selected":""}>${n}</option>`).join("")}</select></p>`
     +(nu?`<p class="u-margin-top-6px"><label class="pkchk"><input type="checkbox" id="bzU" checked> Highlight the build's uniques</label></p>`:"")
-    +(pk.length?`<p class="shw u-margin-8px-0-4px">Also pick these Build focus pills (optional)</p>${pk.map(x=>`<label class="pkchk" style="display:flex;margin:4px 0"><input type="checkbox" class="bzpk" value="${esc(x.k)}"${EZ.s.arch[x.k]?" checked":""}> ${esc(x.n)}</label>`).join("")}`:"")
+    +(pk.length?`<p class="shw u-margin-8px-0-4px">Also pick these Build focus pills (optional)</p>${pk.map(x=>`<label class="pkchk" style="display:flex;margin:4px 0"><input type="checkbox" class="bzpk" value="${esc(x.k)}" checked> ${esc(x.n)}</label>`).join("")}`:"")
     +(p.notes.length?`<p class="shw u-margin-top-8px">${p.notes.map(esc).join(" ")}</p>`:"")
     +`<p class="shw u-margin-top-8px">Easy Mode writes rules for the affixes on each gear piece of this build, every affix at its own tier. Your Build focus pills stay.</p>`;
   shrShow({title:"Use this build in Easy Mode?",desc:"Nothing changes until you choose.",body,focus:"bzApply",buttons:[
