@@ -9,6 +9,8 @@ All notable changes for players. Newest first.
 - Setup Wizard: a "Test a drop" button on every step opens Drop Test & Screenshot Check as a dialog; closing it returns you to the same step with your picks kept.
 - The "Check rules" button shows a badge with the number of notes and conflicts (grey for notes only, orange when there is a conflict, hidden when there are none).
 - Short "not tested in the game yet" hints for Idol shape lists, the Endgame count and Tier 6 with named lines; colour names and approximations are listed under "Real vs. guessed".
+- Rule check: new notes for a Show rule that Hide rules above it cover only in part, that several Hides above it cover together, or that a Hide with "none of these" lists, Any N or All of them may catch. They are notes only, never conflicts.
+- Rule budget by kind (Gear, Idols, Ashen, Bases, Hide, Other, rules left of 200) in the Setup Wizard and in both Import build dialogs, before you apply anything.
 
 ### Changed
 - Easy Mode Leveling without picks and without an imported build now hides Normal gear from item level 10, Magic gear from item level 20 and Normal Idols. Rares are never hidden by this. Leveling with picks or a build is unchanged (Normal and Magic from item level 20).
@@ -28,6 +30,7 @@ All notable changes for players. Newest first.
 - Easy Mode no longer cuts ticked Idol lines when there are many.
 - Names with a single quote (rules, modules, shared filters) are shown safely.
 - Czech, Hungarian, Polish, Romanian and Turkish headings now use the Cinzel font for every letter (Vietnamese still falls back to another font).
+- Choosing a game preset while you have your own rules now asks before replacing them (Ctrl+Z still brings them back).
 
 ## 2026-12-03
 
