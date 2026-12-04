@@ -762,7 +762,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(!easyGen(ezPreset("leveling",ezSane({}))).rules.some(r=>/^Keep top-roll Rares/.test(r.name)),"Leveling has no top-roll Rares rule");
   { const t=u.filter(r=>r.type===16);
     eq(JSON.stringify(t.map(r=>[r.rarity,r.action,r.level])),JSON.stringify([[3,0,6],[4,0,6]]),"Uber Strict hides Truesworn bases (Normal/Magic and Rare, no Any rarity) and keeps none");
-    ok(ezPreset("uber",ezSane({})).keep.tsw===0&&ezPreset("endgame",ezSane({})).keep.tsw===1,"the Uber Strict preset turns the Truesworn keep off, the others keep it");
+    ok(ezPreset("uber",ezSane({})).keep.tsw===0&&ezPreset("endgame",ezSane({})).keep.tsw===0&&ezPreset("leveling",ezSane({})).keep.tsw===1,"Endgame and Uber Strict turn the Truesworn keep off, Leveling keeps it");
     ok(easyGen(ezPreset("endgame",ezSane({}))).rules.filter(r=>r.type===16).every(r=>r.action===2),"Endgame still keeps Truesworn bases");
     ok(rulesIssues(u).filter(x=>x.code==="ga-below-hide").length===0,"the Truesworn hide is not flagged as hiding Ashen gear"); }
   ok(u.some(r=>r.type===33&&r.action===0),"Uber Strict hides Normal and Magic Dwarven Runes");
