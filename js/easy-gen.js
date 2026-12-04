@@ -112,7 +112,7 @@ function easyGen(s,pack,merge){
   const gearA=act.map(a=>{const ids=ezGearIds(a,s).filter(og).map(id=>({id,t:ezThr(id,rl,s.tk)||99,top:ezTop(id),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk)||99):null})).sort((x,y)=>x.t-y.t);
     const parts=pack?[]:ezStages(ids,s.lv); /* sorted by limit, up to 6 per rule, the loosest line of a rule sets its limit */
     return{a,parts,ids};}).filter(x=>x.ids.length);
-  /* Idol picks: in Leveling the tier limit follows the item level like the gear picks (Mathies, 04.12.2026); the Idol tier item levels come from the Idol affixes. Other presets keep Idol lines without a tier limit (23.11.2026). The level and tier conditions on Idol rules are not measured in game. */
+  /* Idol picks: in Leveling the tier limit follows the item level like the gear picks (Mathies, 04.12.2026); the Idol tier item levels come from the Idol affixes. Other presets keep Idol lines without a tier limit (23.11.2026). Item level = drop level is confirmed (Mathies, 04.12.2026); the level condition on Idol rules themselves is not measured in game. */
   const idolIds=a=>ezIdolIds(a,s).filter(oi).map(id=>({id,t:99,top:ezTop(id,1),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk,1)||99):null}));
   const idolSt=ids=>{ /* Idol lines without a known tier limit at any step stay on at every level (unlike untiered gear lines, which run out at 75): an Idol line that cannot be limited must not vanish */
     if(!s.lv)return[{lv:0,n:"",parts:ezChunks(ids.map(x=>x.id)).map(p=>({p,t:0}))}];
