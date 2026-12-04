@@ -1184,6 +1184,20 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(sets.every(s=>G.ruleIssues(s).length===0),"game presets and Easy Mode presets: no issues");
   const allMods=BUILTIN.flatMap(b=>builtinRules(b).rules),iss=G.ruleIssues(allMods),items=[];for(let i=0;i<3000;i++)items.push(genItem(i%3?{}:{real:1}));
   ok(iss.filter(i=>i.b>=0).every(i=>items.every(it=>!matches(allMods[i.a],it)||matches(allMods[i.b],it))),"every reported cover holds on 3000 sample items"); }
+/* ---- 7C: rule budget breakdown (ergo.js ruleBudgetBreakdown / budgetText): groups always add up to the total ---- */
+{ const E=await import("../js/ergo.js");
+  const bd=rs=>E.ruleBudgetBreakdown(rs),g=b=>Object.fromEntries(b.groups.map(x=>[x.k,x.n])),sum=b=>b.groups.reduce((t,x)=>t+x.n,0);
+  const pk=a=>{const arch={};a.forEach(k=>arch[k]=1);return easyGen(ezPreset("leveling",ezSane({arch}))).rules;};
+  let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'19:{"gear":0,"idols":3,"ashen":9,"bases":4,"hide":3,"other":0}',"Leveling without picks: 19 = Idols 3, Ashen 9, Bases 4, Hide 3");
+  eq(E.budgetText(b),"Idols 3 · Ashen 9 · Bases 4 · Hide 3","empty groups are left out of the text");
+  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'50:{"gear":19,"idols":15,"ashen":9,"bases":4,"hide":3,"other":0}',"Leveling with 5 picks: 50 = Gear 19, Idols 15, Ashen 9, Bases 4, Hide 3");
+  eq(b.free,150,"free rules to the limit of 200");
+  for(const id of EZ_PRE_IDS){const x=bd(easyGen(ezPreset(id,ezSane({}))).rules);eq(sum(x),x.total,"the groups add up to the total: "+id);}
+  b=bd(easyGen(ezPreset("uber",ezSane({}))).rules);ok(g(b).other>0&&sum(b)===b.total,"Uber: uniques and Dwarven Runes land in Other, the sum still holds");
+  b=bd([]);eq(b.total+":"+sum(b)+":"+b.free+":"+E.budgetText(b),"0:0:200:","0 rules: all zero, 200 free, empty text");
+  b=bd(Array.from({length:203},()=>Object.assign(newRule(),{action:0})));eq(b.over+":"+b.free+":"+g(b).hide,"3:0:203","over the limit: over counted, free stays 0");
+  const gm=decode("BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:rn=kingbreaker|1,33,0,0,0,0,0,0,0,255|1,14,0,0,0,2,0,0,0,255|1,14,1,0,0,0,0,0,0,255").filter.rules;
+  eq(JSON.stringify(g(bd(gm))),'{"gear":0,"idols":1,"ashen":0,"bases":0,"hide":1,"other":2}',"a custom filter: unique/rune rules are Other, Idol hides are Hide"); }
 /* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
 { const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
   const maps=[...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];

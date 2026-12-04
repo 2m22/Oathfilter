@@ -3,7 +3,7 @@ import {createI18n} from "./i18n.js";
 import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN} from "./config.js";
 import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
-import {THEMES,SECTION_NAMES,ruleIssues,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
+import {THEMES,SECTION_NAMES,ruleBudgetBreakdown,budgetText,ruleIssues,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
@@ -965,9 +965,11 @@ function shLfSave(b){
   if(s.err)return {err:s.err};
   if(!MD.put(s.list))return {err:COPY.storage};
   renderMD();return {name:s.name};}
+/* rule budget line for the wizard and the build import: "Gear 18 · Idols 15 · ... · 150 free" (read-only count of rules that already exist) */
+function budgetLine(rules){const b=ruleBudgetBreakdown(rules,MAX_RULES),t=budgetText(b);return (t||"No rules")+" · "+(b.over?b.over+" over the limit of "+b.max:b.free+" of "+b.max+" free");}
 function shPreview(b,views){
   const named=b.f.rules.map(r=>r.name).filter(Boolean),cur=F.rules.length;
-  const rows=[];if(b.filterName)rows.push(["Filter",b.filterName]);if(b.authorName)rows.push(["Created by",b.authorName]);if(b.bz)rows.push(["Gear pieces",String(b.items)]);rows.push(["Rules",String(b.f.rules.length)]);
+  const rows=[];if(b.filterName)rows.push(["Filter",b.filterName]);if(b.authorName)rows.push(["Created by",b.authorName]);if(b.bz)rows.push(["Gear pieces",String(b.items)]);rows.push(["Rules",String(b.f.rules.length)]);if(b.f.rules.length)rows.push(["Rule budget",budgetLine(b.f.rules)]);
   if(views!=null)rows.push(["Opened",views+(views===1?" time":" times")]);
   const lst=named.slice(0,8).map(n=>"<li>"+esc(n)+"</li>").join("")+(named.length>8?"<li>+ "+(named.length-8)+" more</li>":"");
   const body=`<dl class="shl">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}${b.bz?"":`<dt>Rule names</dt><dd>${named.length?named.length+" included":"none"}</dd>`}</dl>${named.length?`<ul class="shn">${lst}</ul>`:""}`
@@ -994,12 +996,17 @@ function bzEasy(j,mode){
     +(nu?`<p class="u-margin-top-6px"><label class="pkchk"><input type="checkbox" id="bzU" checked> Highlight the build's uniques</label></p>`:"")
     +(pk.length?`<p class="shw u-margin-8px-0-4px">Also pick these Build focus pills (optional)</p>${pk.map(x=>`<label class="pkchk" style="display:flex;margin:4px 0"><input type="checkbox" class="bzpk" value="${esc(x.k)}" checked> ${esc(x.n)}</label>`).join("")}`:"")
     +(p.notes.length?`<p class="shw u-margin-top-8px">${p.notes.map(esc).join(" ")}</p>`:"")
-    +`<p class="shw u-margin-top-8px">Easy Mode writes rules for the affixes on each gear piece of this build, every affix at its own tier. Your Build focus pills stay.</p>`;
+    +`<p class="shw u-margin-top-8px">Easy Mode writes rules for the affixes on each gear piece of this build, every affix at its own tier. Your Build focus pills stay.</p>`
+    +`<p class="shw bzbd" id="bzBd" role="status" aria-live="polite"></p>`;
+  /* what Easy Mode would build with the choices made so far (the same call Apply makes; nothing is changed here) */
+  const bzState=()=>{const arch=Object.assign({},EZ.s.arch);document.querySelectorAll(".bzpk").forEach(c=>{arch[c.value]=c.checked?1:0;});const u=$("#bzU");return ezPreset($("#bzMode").value,Object.assign({},EZ.s,{arch,bld:Object.assign({},p.bld,{ou:u&&!u.checked?0:1})}));};
+  const bzBdShow=()=>{const el=$("#bzBd");if(!el)return;try{const n=easyGen(bzState()).rules;el.textContent="Rule budget after Apply: "+n.length+" / "+MAX_RULES+" · "+budgetLine(n);}catch(e){el.textContent="";}};
   shrShow({title:"Use this build in Easy Mode?",desc:"Nothing changes until you choose.",body,focus:"bzApply",buttons:[
     {id:"bzApply",text:"Apply",cls:"gold",fn:()=>{const arch=Object.assign({},EZ.s.arch);document.querySelectorAll(".bzpk").forEach(c=>{arch[c.value]=c.checked?1:0;});
       const u=$("#bzU"),bld=Object.assign({},p.bld,{ou:u&&!u.checked?0:1});
       EZ.s=ezPreset($("#bzMode").value,Object.assign({},EZ.s,{arch,bld}));ezTouched();shrClose();toast("Build loaded into Easy Mode"+(nm?" “"+nm+"”":"")+".");}},
-    {id:"shrNo",text:"Cancel",fn:shrClose}]});}
+    {id:"shrNo",text:"Cancel",fn:shrClose}]});
+  bzBdShow();[$("#bzMode"),$("#bzU"),...document.querySelectorAll(".bzpk")].forEach(e=>{if(e)e.addEventListener("change",bzBdShow);});}
 function bzAsk(msg){
   shrShow({title:"Import build",desc:"Paste the link from the build simulator. It is read in your browser and nothing is uploaded.",
     body:`<label class="sr" for="bzIn">Paste the build link or code</label><input id="bzIn" class="field u-width-100" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the build link or code"><p class="shw" id="bzErr" role="status" style="margin-top:8px;color:var(--hide-fg)">${msg?esc(msg):""}</p>`,focus:"bzGo",
@@ -1225,7 +1232,7 @@ function ezSampleDrops(s){
 }
 function ezLive(g){
   const box=$("#ezDrops");if(!box)return;
-  g=g||easyGen(EZ.s);if(window.wizRules)window.wizRules(g.rules.length,ezBadge(EZ.s,ezLinked(),!!EZ.h));const lf=$("#ezLiveF");if(lf)lf.innerHTML=ezFormulaHTML(EZ.s,g.rules.length);
+  g=g||easyGen(EZ.s);if(window.wizRules)window.wizRules(g.rules.length,ezBadge(EZ.s,ezLinked(),!!EZ.h),budgetLine(g.rules));const lf=$("#ezLiveF");if(lf)lf.innerHTML=ezFormulaHTML(EZ.s,g.rules.length);
   box.innerHTML=ezSampleDrops(EZ.s).map(([lab,it])=>{const t=testDrop(g.rules,it),[w,c]=EZ_VERB[t.v]||EZ_VERB[1];
     const why=t.guard?"never hidden":t.i>=0?"Rule #"+(t.i+1):"no rule, so shown";
     return `<div class="ezdrop"><span class="ezdn">${esc(lab)}</span><b class="${c}">${w}</b><small>${esc(why)}</small></div>`;}).join("");
@@ -1349,7 +1356,7 @@ function ezTouched(){
     /* a filter of your own (not an untouched game preset such as the start filter, not the last Easy Mode output) is never replaced without asking, even when Easy Mode was never applied (audit E-01) */
     onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&String(F.preset)==="-1"&&!ezLinked()){ezAsk=true;wizAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else{ezPreview();ok=false;}if(copy)ezCopy();return ok&&copy;},
     onDrop:()=>dtModal(true),onAdv:()=>ezMode("adv"),onShare:()=>{$("#shMake").click();const p=$("#shPanel");if(p&&p.scrollIntoView)p.scrollIntoView({block:"nearest",behavior:"smooth"});}});
-  window.wizRules=(n,b)=>{if(wiz)wiz.rules(n,b);};
+  window.wizRules=(n,b,t)=>{if(wiz)wiz.rules(n,b,t);};
   window.wizFinish=()=>{if(wiz)wiz.finish();};
   /* Start hub / Quick Search: "Quick Filter (Easy Mode)" opens the wizard (EZ.w=1); the cockpit keeps its replay button */
   window.wizStart=()=>{if(!wiz)return false;ezMode("easy");EZ.w=1;ezSave();wiz.open(1);ezPreview();return true;};

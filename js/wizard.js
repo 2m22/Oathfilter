@@ -6,7 +6,7 @@ function wizMount(h){
   const box=document.getElementById("ezBox"),ctl=document.getElementById("ezCtl");
   if(!box||!ctl||box.querySelector("#wizBar"))return null;
   const bar=document.createElement("div");bar.id="wizBar";bar.className="wizbar l1-surface";bar.hidden=true;
-  bar.innerHTML=`<ol class="wizsteps" aria-label="Onboarding">${STEPS.map((t,i)=>`<li><button type="button" class="wizstep" data-wiz="go,${i+1}"><span class="wizn">${i+1}</span><span>${t}</span></button></li>`).join("")}</ol><span class="wizpills"><span class="ezpill" id="wizPre"></span><span class="ezpill wizrules" aria-live="polite"><b id="wizRules"></b> <span>rules</span></span></span>`;
+  bar.innerHTML=`<ol class="wizsteps" aria-label="Onboarding">${STEPS.map((t,i)=>`<li><button type="button" class="wizstep" data-wiz="go,${i+1}"><span class="wizn">${i+1}</span><span>${t}</span></button></li>`).join("")}</ol><span class="wizpills"><span class="ezpill" id="wizPre"></span><span class="ezpill wizrules" aria-live="polite"><b id="wizRules"></b> <span>rules</span></span></span><p class="wizbd" id="wizBd" role="status" aria-live="polite"></p>`;
   const nav=document.createElement("div");nav.id="wizNav";nav.className="wiznav";nav.hidden=true;
   nav.innerHTML=`<button type="button" class="btn" data-wiz="back">← Back</button><button type="button" class="btn gold" data-wiz="next"><span></span></button><button type="button" class="btn" data-wiz="drop" aria-haspopup="dialog">Test a drop</button><button type="button" class="btn gold" data-wiz="done">Generate &amp; Copy Filter</button><button type="button" class="btn" data-wiz="open">Skip copying, open Easy Mode</button><button type="button" class="linkbtn" data-wiz="skip">Skip the wizard</button>`;
   ctl.before(bar);
@@ -33,7 +33,7 @@ function wizMount(h){
     close(){on=false;done=false;sync();},finish(){on=false;done=true;sync();},
     go(n){step=Math.max(1,Math.min(LAST,n));sync();},
     isOn:()=>on,
-    rules(n,bg){const e=document.getElementById("wizRules"),p=document.getElementById("wizPre");if(e)e.textContent=n+" / "+h.max;if(p)p.innerHTML="<span>"+(bg?bg.label:"Custom")+"</span>";}
+    rules(n,bg,bd){const e=document.getElementById("wizRules"),p=document.getElementById("wizPre"),d=document.getElementById("wizBd");if(e)e.textContent=n+" / "+h.max;if(d)d.textContent=bd||"";if(p)p.innerHTML="<span>"+(bg?bg.label:"Custom")+"</span>";}
   };
   box.addEventListener("click",e=>{
     const b=e.target.closest("[data-wiz]");if(!b)return;

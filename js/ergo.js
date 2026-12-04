@@ -16,6 +16,18 @@ export function sectionKind(r){
   if(isHlAct(r.action)&&(r.line||r.quality||r.count||mlist(r,"a").length||mval(r,"t")||mval(r,"n")))return "gear";
   return "bases";
 }
+/* Rule budget by kind (for the wizard and the build import): every rule counts once, so the groups always add up to the total.
+   Gear = affix highlights, Idols = Idol rules without hides, Ashen = Ashen & Gnome-made block, Bases = keeps and base rules, Hide = every Hide / Sell / Salvage rule (Idol hides too),
+   Other = uniques, reds and Dwarven Runes (only what falls outside the five main groups). Same reading as sectionKind, so the editor sections and this count never disagree. */
+export const BUDGET_GROUPS=[["gear","Gear"],["idols","Idols"],["ashen","Ashen"],["bases","Bases"],["hide","Hide"],["other","Other"]];
+export function ruleBudgetBreakdown(rules,max=200){
+  const n={gear:0,idols:0,ashen:0,bases:0,hide:0,other:0};
+  for(const r of rules){const k=sectionKind(r);n[k==="uniques"||k==="runes"?"other":k]++;}
+  const total=rules.length;
+  return{total,max,free:Math.max(0,max-total),over:Math.max(0,total-max),groups:BUDGET_GROUPS.map(([k,label])=>({k,label,n:n[k]}))};
+}
+/* one line for the UI: "Gear 18 · Idols 15 · ..." (groups with 0 are left out) */
+export const budgetText=b=>b.groups.filter(g=>g.n).map(g=>g.label+" "+g.n).join(" · ");
 /* consecutive rules of one kind form a section, so the headers never change the top-down order */
 export function sectionsOf(rules){
   const out=[],seen={};

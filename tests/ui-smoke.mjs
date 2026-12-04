@@ -438,7 +438,7 @@ async function runBuildz(){
   await page.goto(BASE+"#buildz="+tok(bd));await page.waitForTimeout(900);
   ok(await page.isVisible("#shrLoad"),"a #buildz link opens the import dialog");
   const t=await page.textContent("#shrLoad").catch(()=>"");const dlg=await page.evaluate(()=>document.body.innerText);
-  ok(/Import this build/.test(dlg)&&/Rangtest/.test(dlg)&&/Gear pieces/.test(dlg),"the dialog names the build and its gear");
+  ok(/Import this build/.test(dlg)&&/Rangtest/.test(dlg)&&/Gear pieces/.test(dlg),"the dialog names the build and its gear");ok(/Rule budget/.test(dlg)&&/Gear \d+/.test(dlg)&&/of 200 free/.test(dlg),"the import dialog shows the rule budget by kind");
   await page.selectOption("#bzMode","uber");await page.waitForTimeout(200);
   ok(/best tier only/.test(await page.textContent("#shrBody")),"the strictness select switches the import to Uber Strict");
   await page.selectOption("#bzMode","leveling");await page.waitForTimeout(200);
@@ -458,6 +458,7 @@ async function runBuildz(){
   ok(await page.isVisible("#ezBzIn")&&await page.isVisible('#ezCtl [data-ezact="bzin"]')&&await page.isVisible('#ezCtl [data-ezact="demo"]'),"Easy Mode: the build field with Import, Demo and Clear sits in Build highlights");
   await page.fill("#ezBzIn",tok(bd));await page.click('#ezCtl [data-ezact="bzin"]');await page.waitForTimeout(500);
   ok(/Use this build in Easy Mode\?/.test(await page.evaluate(()=>document.body.innerText)),"Easy Mode: the build opens the Easy Mode build dialog");
+  {const b0=await page.textContent("#bzBd");ok(/^Rule budget after Apply: \d+ \/ 200 · .*Ashen 9/.test(b0),"Easy Mode build dialog: the rule budget is shown ("+b0+")");await page.selectOption("#bzMode","leveling");await page.waitForTimeout(150);const b1=await page.textContent("#bzBd");ok(b1!==b0&&/Rule budget after Apply/.test(b1),"the budget updates when the strictness changes ("+b1+")");}
   await page.click("#bzApply");await page.waitForTimeout(500);
   ok(await page.isVisible("#ezBld")&&/Build/.test(await page.textContent("#ezBld"))&&/\+ Build/.test(await page.textContent("#ezFormula")),"Easy Mode: Apply loads the build (named in Build highlights and in the formula)");
   ok(/Build /.test(await page.textContent("#ezOut2")),"Easy Mode: the preview lists the build's rules");
@@ -479,7 +480,7 @@ async function runWizard(){
   const {browser,page,errors}=await openPage("on");
   const r=await page.evaluate(()=>{const q=s=>document.querySelector(s),c=s=>q('#wizNav [data-wiz="'+s+'"]').click(),r={};
     c("next");q('[data-ez="arch,life"]').click();r.hit=document.querySelectorAll("#ezT0 button.hit").length;c("next");c("next");
-    r.pre=q("#wizPre").textContent.trim();r.count=/^\d+ \/ 200$/.test(q("#wizRules").textContent.trim());
+    r.pre=q("#wizPre").textContent.trim();r.count=/^\d+ \/ 200$/.test(q("#wizRules").textContent.trim());r.bd=q("#wizBd").textContent.trim();
     c("done");r.card=!q("#wizDone").hidden&&getComputedStyle(q("#ezCtl")).display==="none";
     q('#wizDone [data-wiz="replay"]').click();r.replay=!q("#wizBar").hidden&&q("#ezBox").dataset.step==="1"&&getComputedStyle(q("#ezCtl")).display!=="none"&&q("#wizDone").hidden;
     c("next");c("next");c("next");c("open");r.closed=q("#wizBar").hidden&&q("#wizDone").hidden;r.replayBtn=!q("#wizReplay").hidden;return r;});
@@ -499,7 +500,7 @@ async function runWizard(){
   ok(await page.isVisible('#wizDone [data-wiz="share"]'),"done card has a Share button");
   await page.click('#wizDone [data-wiz="share"]');await page.waitForTimeout(400);
   ok(await page.isVisible("#shPanel"),"Share on the done card opens the share panel");
-  ok(r.hit>0,"a picked highlight marks T0 lines ("+r.hit+")");ok(r.pre==="Endgame"&&r.count,"the stepper shows the preset and the rule count ("+JSON.stringify(r)+")");
+  ok(r.hit>0,"a picked highlight marks T0 lines ("+r.hit+")");ok(r.pre==="Endgame"&&r.count,"the stepper shows the preset and the rule count ("+JSON.stringify(r)+")");ok(/^Gear \d+/.test(r.bd)&&/Ashen 9/.test(r.bd)&&/\d+ of 200 free$/.test(r.bd),"the wizard shows the rule budget by kind ("+r.bd+")");
   ok(r.card,"Generate & Copy ends in the done card");ok(r.replay,"the done card replays the wizard on step 1");
   ok(r.closed&&r.replayBtn,"Skip copying, open Easy Mode closes the wizard and shows the replay button");
   ok(errors.length===0,"wizard: no page errors ("+errors.join("; ")+")");
