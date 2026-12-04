@@ -88,7 +88,9 @@ function bzEzRulesOnce(bld,s,cover){
       for(let i=0;i<ids.length;i+=MAXL.a){const p=ids.slice(i,i+MAXL.a);if(p.length>=need)out.push({t:c===99?0:c,p});}});return out;};
     const ladderCover=caps=>{const out=[],tg=[],un=[];L.forEach((x,i)=>(caps[i]===99?un:tg).push({id:x.id,c:caps[i]}));
       coverSets(tg).forEach(q=>{if(q.p.length>=need)out.push({t:q.t,p:q.p});});
-      coverSets(un).forEach(q=>{if(q.p.length>=need)out.push({t:0,p:q.p});});return out;};
+      coverSets(un).forEach(q=>{if(q.p.length>=need)out.push({t:0,p:q.p});});
+      if(s.lv&&tg.length&&un.length&&need>1)coverSets(tg.concat(un)).forEach(q=>{if(q.p.length>=need&&q.p.some(i=>un.some(u=>u.id===i))&&q.p.some(i=>tg.some(u=>u.id===i)))out.push({t:0,p:q.p});}); /* Leveling: a pair of one capped and one free line cannot share a rule with a tier limit, so such pairs get a rule without one (a looser tier for that pair, instead of never matching) */
+      return out;};
     const ladder=caps=>{if(!cover)return ladderChunk(caps);const c=ladderCover(caps),h=ladderChunk(caps);return c.length<=h.length*1.6+2?c:h;};
     const write=(sp,lv,sn)=>{sp.forEach((q,i)=>{const same=sp.filter(z=>z.t===q.t);
       mk({type:t,rarity:rar,action:act,colour:4,level:lv},"Build "+tn(t)+(q.t?" T"+q.t:"")+(sn?" "+sn:"")+(same.length>1?" "+(same.indexOf(q)+1):""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);mset(r,"n",String(need));});});typed+=sp.length;};
