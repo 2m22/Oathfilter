@@ -11,6 +11,11 @@ All notable changes for players. Newest first.
 - Short "not tested in the game yet" hints for Idol shape lists, the Endgame count and Tier 6 with named lines; colour names and approximations are listed under "Real vs. guessed".
 
 ### Changed
+- Easy Mode Leveling without picks and without an imported build now hides Normal gear from item level 10, Magic gear from item level 20 and Normal Idols. Rares are never hidden by this. Leveling with picks or a build is unchanged (Normal and Magic from item level 20).
+- Easy Mode Leveling: Idol picks follow the item level with tier limits like gear picks; Idol lines without a known limit stay on at every level. Endgame and Uber Strict keep their Idol picks as before.
+- Easy Mode Endgame no longer highlights Truesworn bases (a Truesworn Rare with matching lines is still shown).
+- Import build: the Build focus picks are ticked by default (you can untick them), so Idol highlights follow the build.
+- Import build in Leveling: a pair of lines where only one has a tier limit is now always covered, with the looser limit instead of never.
 - Module organizer: draggable cards show a grip icon, a hint above the rules and a thicker labelled drop line; the card Insert button is gone.
 - The wizard's Back / Next bar stays in view while you scroll; Blood and rarity text colours are easier to read.
 - The automatic Idol lines are the two lowest-weight 2x2 Grand lines, read from the game data.
