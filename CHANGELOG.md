@@ -13,6 +13,7 @@ All notable changes for players. Newest first.
 - Rule budget by kind (Gear, Idols, Ashen, Bases, Hide, Other, rules left of 200) in the Setup Wizard and in both Import build dialogs, before you apply anything.
 
 ### Changed
+- Easy Mode Endgame and Uber Strict now hide Normal and Magic Idols that no rule shows (Rare Idols stay shown). Not yet tested in game for Magic.
 - Affix line names now use the game's current wording (for example "Your Ignites deal #% increased damage", "Gain # Mana per enemy killed", "Channelling Skills cost #% less"). The Entropy lines read "Your Ignites, Poisons and Bleeds deal #% increased damage (Entropy)". Saved filters keep working; some line names are English until translated.
 - Game data updated to patch 102 (Drop Test text and About): new Idol lines (Ignite damage, Chance to Block), new % Life and % Energy Shield lines, a new Primal red (The Red Carousel), the Rupture Sigil base, and several reds now drop only as Chase items. Curse limit and the Grand Idol lines are rarer.
 - The new patch 102 Idol lines (Your Ignites deal increased damage, Chance to Block) and % maximum Energy Shield can be picked in Easy Mode (Idols, More) and in Named lines.
@@ -30,6 +31,7 @@ All notable changes for players. Newest first.
 - The page now loads its libraries from its own server and sets a Content-Security-Policy; only the screenshot reader's worker and language files still come from jsDelivr.
 
 ### Fixed
+- Easy Mode Endgame no longer hides T0 lines: it keeps every T0 Rare line and every Grand Idol line whatever you picked. Uber Strict keeps your Idol picks, or every Grand Idol line while you picked none.
 - Finishing the Setup Wizard no longer replaces a filter of your own without asking first.
 - Easy Mode no longer cuts ticked Idol lines when there are many.
 - Names with a single quote (rules, modules, shared filters) are shown safely.
