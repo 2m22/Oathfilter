@@ -1,7 +1,7 @@
 {
- "_doc": "Affix database of Oathfilter. Generated from data/game.json (AFF) and data/easy-mode.json (EZ_ARCH). Data: local game files, build 100 (read 2026-12-03). Not official.",
- "build": 100,
- "count": 313,
+ "_doc": "Affix database of Oathfilter. Generated from data/game.json (AFF) and data/easy-mode.json (EZ_ARCH). Data: local game files, build 102 (read 2026-12-04). Not official.",
+ "build": 102,
+ "count": 322,
  "affixes": [
   {
    "id": "life_large",
@@ -53,10 +53,11 @@
    ],
    "excludes": [],
    "weight": 110,
-   "tiers": 7,
-   "ilvl_top": 70,
+   "tiers": 8,
+   "ilvl_top": 84,
    "ilvl_low": 1,
    "tier_ilvls": [
+    84,
     70,
     56,
     44,
@@ -87,7 +88,8 @@
     "Caster",
     "RuneDagger",
     "Chest",
-    "Boots"
+    "Boots",
+    "Shield"
    ],
    "excludes": [],
    "weight": 80,
@@ -2742,7 +2744,8 @@
     "Weapon",
     "Amulet",
     "Belt",
-    "Quiver"
+    "Quiver",
+    "Gloves"
    ],
    "excludes": [],
    "weight": 40,
@@ -3096,7 +3099,7 @@
     "Amulet"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,
@@ -3705,6 +3708,102 @@
    "easy_mode": [
     "chaos"
    ]
+  },
+  {
+   "id": "life_large_evasion_ng",
+   "text": "+X to maximum Life",
+   "type": "Prefix",
+   "group": "Life",
+   "slots": [
+    "Evasion"
+   ],
+   "excludes": [
+    "Armour",
+    "Gloves",
+    "Boots",
+    "Helm",
+    "Shield",
+    "OffHand"
+   ],
+   "weight": 60,
+   "tiers": 8,
+   "ilvl_top": 84,
+   "ilvl_low": 1,
+   "tier_ilvls": [
+    84,
+    70,
+    56,
+    44,
+    32,
+    20,
+    10,
+    1
+   ],
+   "idol": false,
+   "tier_in_filter": true,
+   "excluded": false,
+   "switch_dependent": false,
+   "style": "",
+   "easy_mode": [
+    "life"
+   ]
+  },
+  {
+   "id": "life_pct_ng",
+   "text": "X% increased maximum Life",
+   "type": "Suffix",
+   "group": "PoolPctNG",
+   "slots": [
+    "Chest",
+    "Belt",
+    "Shield",
+    "Helm"
+   ],
+   "excludes": [],
+   "weight": 40,
+   "tiers": 2,
+   "ilvl_top": 70,
+   "ilvl_low": 56,
+   "tier_ilvls": [
+    70,
+    56
+   ],
+   "idol": false,
+   "tier_in_filter": true,
+   "excluded": false,
+   "switch_dependent": false,
+   "style": "",
+   "easy_mode": [
+    "life"
+   ]
+  },
+  {
+   "id": "es_pct_ng",
+   "text": "X% increased maximum Energy Shield",
+   "type": "Suffix",
+   "group": "PoolPctNG",
+   "slots": [
+    "EnergyShield"
+   ],
+   "excludes": [
+    "Gloves",
+    "Boots",
+    "Tome"
+   ],
+   "weight": 40,
+   "tiers": 2,
+   "ilvl_top": 70,
+   "ilvl_low": 56,
+   "tier_ilvls": [
+    70,
+    56
+   ],
+   "idol": false,
+   "tier_in_filter": true,
+   "excluded": false,
+   "switch_dependent": false,
+   "style": "",
+   "easy_mode": []
   },
   {
    "id": "IdolLife_s",
@@ -8565,6 +8664,148 @@
    ]
   },
   {
+   "id": "IdolIgnite_m",
+   "text": "Your Ignites deal X% increased damage",
+   "type": "Prefix",
+   "group": "IdolIgnite",
+   "slots": [
+    "Idol2"
+   ],
+   "excludes": [],
+   "weight": 100,
+   "tiers": 2,
+   "ilvl_top": 84,
+   "ilvl_low": 56,
+   "tier_ilvls": [
+    84,
+    56
+   ],
+   "idol": true,
+   "tier_in_filter": false,
+   "excluded": false,
+   "switch_dependent": false,
+   "style": "",
+   "easy_mode": []
+  },
+  {
+   "id": "IdolIgnite_l",
+   "text": "Your Ignites deal X% increased damage",
+   "type": "Prefix",
+   "group": "IdolIgnite",
+   "slots": [
+    "Idol3"
+   ],
+   "excludes": [],
+   "weight": 100,
+   "tiers": 2,
+   "ilvl_top": 84,
+   "ilvl_low": 56,
+   "tier_ilvls": [
+    84,
+    56
+   ],
+   "idol": true,
+   "tier_in_filter": false,
+   "excluded": false,
+   "switch_dependent": false,
+   "style": "",
+   "easy_mode": []
+  },
+  {
+   "id": "IdolIgnite_x",
+   "text": "Your Ignites deal X% increased damage",
+   "type": "Prefix",
+   "group": "IdolIgnite",
+   "slots": [
+    "Idol4"
+   ],
+   "excludes": [],
+   "weight": 100,
+   "tiers": 2,
+   "ilvl_top": 84,
+   "ilvl_low": 56,
+   "tier_ilvls": [
+    84,
+    56
+   ],
+   "idol": true,
+   "tier_in_filter": false,
+   "excluded": false,
+   "switch_dependent": false,
+   "style": "",
+   "easy_mode": []
+  },
+  {
+   "id": "IdolBlock_m",
+   "text": "+X% Chance to Block",
+   "type": "Suffix",
+   "group": "IdolBlock",
+   "slots": [
+    "Idol2"
+   ],
+   "excludes": [],
+   "weight": 100,
+   "tiers": 1,
+   "ilvl_top": 56,
+   "ilvl_low": 56,
+   "tier_ilvls": [
+    56
+   ],
+   "idol": true,
+   "tier_in_filter": false,
+   "excluded": false,
+   "switch_dependent": false,
+   "style": "",
+   "easy_mode": []
+  },
+  {
+   "id": "IdolBlock_l",
+   "text": "+X% Chance to Block",
+   "type": "Suffix",
+   "group": "IdolBlock",
+   "slots": [
+    "Idol3"
+   ],
+   "excludes": [],
+   "weight": 100,
+   "tiers": 1,
+   "ilvl_top": 56,
+   "ilvl_low": 56,
+   "tier_ilvls": [
+    56
+   ],
+   "idol": true,
+   "tier_in_filter": false,
+   "excluded": false,
+   "switch_dependent": false,
+   "style": "",
+   "easy_mode": []
+  },
+  {
+   "id": "IdolBlock_x",
+   "text": "+X% Chance to Block",
+   "type": "Suffix",
+   "group": "IdolBlock",
+   "slots": [
+    "Idol4",
+    "IdolGrand"
+   ],
+   "excludes": [],
+   "weight": 100,
+   "tiers": 1,
+   "ilvl_top": 56,
+   "ilvl_low": 56,
+   "tier_ilvls": [
+    56
+   ],
+   "idol": true,
+   "tier_in_filter": false,
+   "excluded": false,
+   "switch_dependent": false,
+   "style": "",
+   "easy_mode": []
+  },
+  {
    "id": "idol_grand_chain_plus",
    "text": "Chains X additional time(s)",
    "type": "Prefix",
@@ -8573,7 +8814,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,
@@ -8623,7 +8864,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,
@@ -8648,7 +8889,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,
@@ -8673,7 +8914,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,
@@ -8698,7 +8939,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,
@@ -8927,7 +9168,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,
@@ -8952,7 +9193,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,
@@ -9159,7 +9400,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,
@@ -9184,7 +9425,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 4,
+   "weight": 1,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,

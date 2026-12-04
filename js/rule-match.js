@@ -14,7 +14,7 @@ const RAR={0:"NMRU",1:"N",2:"M",3:"NM",4:"R",5:"RU"};
 function typeMatch(t,it){
   if(it.kind==="misc")return false;
   switch(t){
-    case 0:return it.kind!=="idol"&&it.kind!=="rune"; /* Any gear catches quivers (Patch 87) but not Dwarven Runes: those only match an explicit rule */ /* "Any gear" does not catch idols (game: tooltip named the Idols rule, not an earlier Any-gear rule) */
+    case 0:return it.kind!=="idol"&&it.kind!=="rune"&&it.kind!=="sigil"; /* Any gear catches quivers (Patch 87) but not Dwarven Runes: those only match an explicit rule */ /* "Any gear" does not catch idols (game: tooltip named the Idols rule, not an earlier Any-gear rule) */
     case 1:return it.kind==="weapon";
     case 2:return["helm","chest","gloves","boots"].includes(it.kind);
     case 3:return["ring","amulet","belt"].includes(it.kind);
