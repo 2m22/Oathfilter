@@ -217,6 +217,8 @@ eq(DATA_BUILD.build,102,"data build is 102");eq(DATA_BUILD.apiChecked,102,"publi
      eq(t0({st:2,t0:["life_large","armour_local"]}).flatMap(r=>mlistT(r,"a")).join(),"life_large,armour_local","a user pick replaces the default T0 list");
      eq(t0({st:2,t0:["fire_res"]}).flatMap(r=>mlistT(r,"a")).join(),"fire_res","a picked resistance line is kept (user choice wins)");
      eq(t0({st:0}).length,0,"no T0 rule in Leveling");
+     ok(t0({st:1}).concat(t0({st:2})).every(r=>r.colour===7),"T0 Rares are white (04.12.2026, Mathies)");
+     ok(easyGen(ezSane({st:1})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===7)&&easyGen(ezSane({st:2})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===7),"Grand (T0) Idol lines are white in Endgame and Uber Strict");
      eq(t0({st:1}).flatMap(r=>mlistT(r,"a")).join(),all.join(),"Endgame (04.12.2026): every T0 line is kept, a T0 pick does not narrow it");
      eq(t0({st:1,t0:["life_large"]}).flatMap(r=>mlistT(r,"a")).join(),all.join(),"Endgame keeps every T0 line even with a T0 pick");
      { const gl=g=>easyGen(ezSane(g)).rules.filter(r=>r.type===14&&/Idol lines/.test(r.name)).flatMap(r=>mlistT(r,"a")),G=EZ_IDOLG.map(x=>x.id);
