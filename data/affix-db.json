@@ -1,6 +1,6 @@
 {
- "_doc": "Affix database of Oathfilter. Generated from data/game.json (AFF) and data/easy-mode.json (EZ_ARCH). Data: local game files, build 102 (read 2026-12-04). Not official.",
- "build": 102,
+ "_doc": "Affix database of Oathfilter. Generated from data/game.json (AFF) and data/easy-mode.json (EZ_ARCH). Data: local game files, build 104 (read 2026-12-06). Not official.",
+ "build": 104,
  "count": 322,
  "affixes": [
   {
@@ -2771,7 +2771,7 @@
    "id": "dot_multi",
    "text": "Your Ignites, Poisons and Bleeds deal X% increased damage",
    "type": "Prefix",
-   "group": "DotMulti",
+   "group": "EntropyMulti",
    "slots": [
     "Weapon",
     "Amulet",
@@ -3803,7 +3803,9 @@
    "excluded": false,
    "switch_dependent": false,
    "style": "",
-   "easy_mode": []
+   "easy_mode": [
+    "es"
+   ]
   },
   {
    "id": "IdolLife_s",
@@ -8895,7 +8897,7 @@
     "IdolGrand"
    ],
    "excludes": [],
-   "weight": 1,
+   "weight": 4,
    "tiers": 1,
    "ilvl_top": 84,
    "ilvl_low": 84,

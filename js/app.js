@@ -490,7 +490,7 @@ function renderOut(){$("#out").textContent=encode(F);if(window.shSync)window.shS
 function toast(m,bad){const e=$("#gt");e.hidden=false;e.textContent=m;e.className="gt"+(bad?" bad":"");clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3600);}
 async function copyCode(arg,adv){
   const own=typeof arg==="string",txt=own?arg:encode(F);
-  const done=()=>{if(!own&&F.rules.length>MAX_RULES)toast("Copied, but this filter has "+F.rules.length+" rules. "+COPY.limit,true);else toast("Copied.");};
+  const done=()=>toast("Copied."); /* the 200-rule gate (exportGate) runs before every copy, so no over-limit toast is needed here */
   try{await navigator.clipboard.writeText(txt);done();return;}catch(e){}
   try{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(ok){done();return;}}catch(e){}
   if(own&&!adv){ezShowCode(txt);toast(COPY.blocked+" The code is selected below: press Ctrl+C.",true);return;}
