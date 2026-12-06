@@ -37,4 +37,3 @@ Diese Read-Only-Agents ohne Rückfrage starten, wenn der Anlass passt:
 ## Kommunikation
 - Seitentexte auf Englisch, Antworten an Mathies auf Deutsch, kurz und knapp.
 - Änderungen direkt ausführen, nicht erst fragen.
-- Plugin `ponytail` ist für dieses Projekt aktiviert (`.claude/settings.json`); kleine Änderungen minimal halten, Diffs prüfen. Sicherheits- und Datenverlust-Prüfungen bleiben immer erhalten.
