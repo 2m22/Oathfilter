@@ -1,10 +1,10 @@
 {
  "_doc": "Game catalog of Oathfilter: bases, reds (uniques), affix lines, tier weights, Idols. Written by tools/import-gamefiles.mjs from the local Broken Oath game files (Data/Items); do not edit by hand, run the importer. Read by js/catalog.js. data: display names (bases, reds) and raw line texts (lines = picker lines [text, id], lid = every line id -> text). baseGroups: droppable bases per kind/sub with shared tags, rows [id, name, level, extra tag]. armour: body armour families (names per slot, ids family_slot_N). variants: Ashen / Core Touched [id, name, base id, level]. special: Gnome-made [id, name, kind, level]. affixes: gear affixes. tierWeights: weight per tier, T1 first. idol: groups [group, P/S, sizes, tiers], lv (item levels per tier), grand [name, weight, tiers, top, lowest]. uniques: reds with a drop weight, each with its own id. chase / primal / condLines: chase red names, Primal red ids, lines behind a game switch.",
  "source": {
-  "build": 102,
+  "build": 104,
   "from": "local game files (Steam, Broken Oath Playtest, BrokenOath/Data)",
   "files": ["Items/item_bases.json","Items/uniques.json","Items/affixes.json","Items/affixes_riven95.json","Items/affixes_pen95.json","Items/affixes_vowfx98.json","Items/stat_text.json"],
-  "read": "2026-12-04",
+  "read": "2026-12-06",
   "note": "A fan project, not official data."
  },
  "data": {
@@ -2526,7 +2526,7 @@
   {"id":"freeze_duration","type":"S","group":"FreezeDuration","tags":["Weapon","Ring"],"ex":[],"w":40,"n":4,"hi":84,"lo":20,"lv":[84,44,32,20]},
   {"id":"bleed_chance","type":"S","group":"BleedChance","tags":["Weapon","Gloves","Quiver"],"ex":[],"w":40,"n":4,"hi":84,"lo":20,"lv":[84,44,32,20]},
   {"id":"bleed_effect","type":"P","group":"BleedDamage","tags":["Weapon","Amulet","Belt","Quiver","Gloves"],"ex":[],"w":40,"n":4,"hi":84,"lo":20,"lv":[84,44,32,20]},
-  {"id":"dot_multi","type":"P","group":"DotMulti","tags":["Weapon","Amulet","Quiver","Tome"],"ex":[],"w":30,"n":4,"hi":70,"lo":32,"lv":[70,56,44,32]},
+  {"id":"dot_multi","type":"P","group":"EntropyMulti","tags":["Weapon","Amulet","Quiver","Tome"],"ex":[],"w":30,"n":4,"hi":70,"lo":32,"lv":[70,56,44,32]},
   {"id":"chill_effect","type":"S","group":"ChillEffect","tags":["Weapon","Ring","Quiver","Tome"],"ex":[],"w":40,"n":4,"hi":84,"lo":20,"lv":[84,44,32,20]},
   {"id":"minion_dmg","type":"P","group":"MinionDamage","tags":["Wand","Tome"],"ex":[],"w":50,"n":8,"hi":84,"lo":1,"lv":[84,70,56,44,32,20,10,1]},
   {"id":"minion_dmg_2h","type":"P","group":"MinionDamage","tags":["Staff","Scythe"],"ex":[],"w":50,"n":8,"hi":84,"lo":1,"lv":[84,70,56,44,32,20,10,1]},
@@ -2944,7 +2944,7 @@
    "IdolBlock_l": [56],
    "IdolBlock_x": [56]
   },
-  "grand": [["chain_plus",1,1,84,84],["ballista_plus",1,1,84,84],["orbit_plus",1,1,84,84],["skeleton_plus",1,1,84,84],["slam_spike",1,1,84,84],["bow_projectile",1,1,84,84],["channel_ramp",60,2,70,56],["phys_as_fire",60,2,70,56],["phys_as_cold",60,2,70,56],["phys_as_lightning",60,2,70,56],["elemental_pen",60,2,70,56],["life_inc",70,2,70,56],["max_res",40,1,56,56],["max_poison_res",40,1,56,56],["melee_afterimage",1,1,84,84],["skeleton_wizard_plus",1,1,84,84],["eng_totem",30,2,84,70],["eng_afterimage",30,2,84,70],["eng_orbit",30,2,84,70],["eng_trap",30,2,84,70],["eng_minion",30,2,84,70],["eng_brand",30,2,84,70],["eng_slam",30,2,84,70],["trap_plus",1,1,84,84],["spark_plus",1,1,84,84]]
+  "grand": [["chain_plus",1,1,84,84],["ballista_plus",1,1,84,84],["orbit_plus",1,1,84,84],["skeleton_plus",4,1,84,84],["slam_spike",1,1,84,84],["bow_projectile",1,1,84,84],["channel_ramp",60,2,70,56],["phys_as_fire",60,2,70,56],["phys_as_cold",60,2,70,56],["phys_as_lightning",60,2,70,56],["elemental_pen",60,2,70,56],["life_inc",70,2,70,56],["max_res",40,1,56,56],["max_poison_res",40,1,56,56],["melee_afterimage",1,1,84,84],["skeleton_wizard_plus",1,1,84,84],["eng_totem",30,2,84,70],["eng_afterimage",30,2,84,70],["eng_orbit",30,2,84,70],["eng_trap",30,2,84,70],["eng_minion",30,2,84,70],["eng_brand",30,2,84,70],["eng_slam",30,2,84,70],["trap_plus",1,1,84,84],["spark_plus",1,1,84,84]]
  },
  "condLines": [
   "fire_pen95_2h",
