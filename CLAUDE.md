@@ -10,6 +10,7 @@
 - UI/Styling nutzt **Vue**, **Tailwind** und **Lucide**; bestehende Strukturen sowie `css/theme.css` und `css/fonts.css` respektieren und keine fremden UI-Frameworks einführen.
 - Rechtliche Bereiche (Impressum, Privacy, Legal) niemals anfassen.
 - Große Spieldaten- oder Affix-Dateien nie komplett in den Kontext lesen; Struktur und Einträge gezielt per `head` oder Node-Einzeiler prüfen.
+- `CHANGELOG.md` und `AUDIT_REPORT.md` sind groß: nicht komplett lesen, nur gezielt per Grep/Zeilenbereich.
 
 ## Format, Limits & Tests
 - `BOFILTER`-Export strikt spielkompatibel halten: keine Filter-, Regel- oder Autorennamen in den Ingame-Code schreiben (Namen nur in `localStorage` und Share-Daten).
@@ -28,6 +29,7 @@ Diese Read-Only-Agents ohne Rückfrage starten, wenn der Anlass passt:
 - Änderung an UI, Texten oder `lang/*.json` → `ui-i18n-auditor`
 - Neuer Patch/Hotfix oder Daten-Update → `api-checker`, bei lokalen Spieldateien zusätzlich `gamefiles-reader`
 - Unabhängige Prüfungen parallel. Bei reinen Doku- oder Mini-Änderungen keine Agents.
+- Breite Suchen im Repo (wo wird X benutzt, welche Dateien betrifft Y) → Agent `Explore` (Haiku, nur lesend), damit Dateiinhalte nicht im Hauptkontext landen.
 - Subagents laufen nur mit Haiku (`model: haiku`), auch beim Aufruf kein anderes Modell wählen.
 - Ausnahme `issue-triage` (`model: opus`, auf ausdrücklichen Wunsch von Mathies): nur auf Anfrage (Issues lesen, triagieren, taggen, nach einem Fix pflegen), nie automatisch. Liest das Repo nur und schreibt ausschließlich auf GitHub-Issues; Code und Git bleiben beim Haupt-Agenten.
 - Befunde vor dem Handeln selbst nachprüfen. Code und Git bleiben beim Haupt-Agenten.
@@ -35,3 +37,4 @@ Diese Read-Only-Agents ohne Rückfrage starten, wenn der Anlass passt:
 ## Kommunikation
 - Seitentexte auf Englisch, Antworten an Mathies auf Deutsch, kurz und knapp.
 - Änderungen direkt ausführen, nicht erst fragen.
+- Plugin `ponytail` ist für dieses Projekt aktiviert (`.claude/settings.json`); kleine Änderungen minimal halten, Diffs prüfen. Sicherheits- und Datenverlust-Prüfungen bleiben immer erhalten.
