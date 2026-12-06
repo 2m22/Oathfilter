@@ -2,6 +2,17 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-06
+
+### Changed
+- Easy Mode Uber Strict: Idol lines you picked now beam only at tier 1, and Idols without your picked lines are hidden (Top-roll Idols stay shown).
+- Game data updated to patch 104 (new Skeleton Grand Idol line, Entropy line grouping).
+- Drop Test: item drops now use the game's rarity weights by item level, so Rare and Magic shares are closer to real runs.
+
+### Fixed
+- Easy Mode no longer generates gear rules for lines that only Idols have (they never matched).
+- Easy Mode: "% Energy Shield" is part of the Energy Shield chip.
+
 ## 2026-12-04
 
 ### Added
