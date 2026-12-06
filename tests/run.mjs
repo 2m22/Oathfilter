@@ -208,7 +208,11 @@ eq(DATA_BUILD.build,104,"data build is 104");eq(DATA_BUILD.apiChecked,104,"publi
 /* ---- Easy Mode gems setting ---- */
 {
   {const top=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Top-roll Idols");
-   ok(top({st:2,arch:{fire:1}}).length===1&&top({st:2,arch:{fire:1}})[0].quality===2&&top({st:2,arch:{fire:1}})[0].type===14,"Uber Strict adds one Top-roll Idols rule (type 14, Top roll)");
+   ok(top({st:2,idol:"all",arch:{fire:1}}).length===1&&top({st:2,idol:"all",arch:{fire:1}})[0].quality===2&&top({st:2,idol:"all",arch:{fire:1}})[0].type===14,"Uber Strict with all Idols shown adds one Top-roll Idols rule (type 14, Top roll)");
+   ok(top({st:2,arch:{fire:1}}).length===0,"Uber Strict with Idol picks: no Top-roll Idols rule (only picked lines stay shown, 06.12.2026)");
+   {const ir=easyGen(ezSane({st:2,arch:{fire:1}})).rules.filter(r=>r.type===14),pk=ir.filter(r=>/^(Rare )?Idol lines/.test(r.name)&&r.action===3&&mval(r,"a"));
+    ok(pk.length>0&&pk.every(r=>mval(r,"a")&&(/^Rare/.test(r.name)||mval(r,"t")==="1")),"Uber Strict: picked non-Grand Idol lines beam only at t=1");
+    ok(ir.some(r=>r.name==="Other idols"&&r.action===0)&&!ir.some(r=>r.name==="Show T1 Idols"),"Uber Strict with Idol picks: other Idols hidden, no Show T1 Idols");}
    ok(top({st:0,arch:{fire:1}}).length===0&&top({st:2,idol:"none",arch:{fire:1}}).length===0,"no Top-roll Idols rule without Uber Strict or when Idols are hidden");}
   {const t0=g=>easyGen(ezSane(g)).rules.filter(r=>/^Keep T0 \(Riven\) Rares/.test(r.name));
    ok(t0({st:2,arch:{fire:1}}).length>=1&&t0({st:2,arch:{fire:1}}).every(r=>mval(r,"t")==="6"&&r.rarity===4),"Uber Strict keeps T0 Rares (t=6 is the game's T0 lines entry)");
@@ -238,7 +242,7 @@ eq(DATA_BUILD.build,104,"data build is 104");eq(DATA_BUILD.apiChecked,104,"publi
    ok(t0({st:0,arch:{fire:1}}).length===0,"no T0 Rares rule below Uber Strict");
    ok(!easyGen(ezSane({lv:1,tk:2,arch:{fire:1,cold:1,spell:1}})).rules.some(r=>+mval(r,"t")>=6&&r.name!=="Show T0 lines"),"no generated rule uses t>=6 except the T0 rule (6 = T0 lines in game)");}
   {const nm=g=>easyGen(ezSane(g)).rules.map(r=>r.name),ub={st:2,arch:{fire:1}};
-   ok(nm(ub).includes("Top-roll Idols")&&!nm(ub).includes("Show T1 Idols"),"Uber Strict: one Idol identity (Top-roll Idols), no second T1 Idol rule");
+   ok(nm({...ub,idol:"all"}).includes("Top-roll Idols")&&!nm({...ub,idol:"all"}).includes("Show T1 Idols"),"Uber Strict (all Idols shown): one Idol identity (Top-roll Idols), no second T1 Idol rule");
    ok(nm({arch:{fire:1}}).includes("Show T1 Idols")&&!nm({arch:{fire:1}}).includes("Top-roll Idols"),"other presets keep Show T1 Idols");
    const rr=easyGen(ezSane({st:2,hr:1,arch:{fire:1}})).rules.filter(r=>r.type===33);
    ok(rr.some(r=>r.rarity===3&&r.action===0)&&rr.some(r=>r.rarity===4&&r.action===0)&&!rr.some(r=>r.rarity===0),"Uber Strict hides Normal/Magic and Rare Dwarven Runes (never rarity Any)");}
