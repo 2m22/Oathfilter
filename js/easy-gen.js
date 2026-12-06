@@ -18,6 +18,7 @@ const EZ_GRP=EZ_DATA.layout.map(x=>[x.n,x.k,x.rows.map(r=>[r.n,r.chips])]); /* [
 const EZ_RL=[["0","Any"]].concat(LVSTEPS.filter(v=>v<=84).map(v=>[String(v),String(v)])); /* Rupture Level = monster level = drop (item) level; it decides which affix tiers can drop */
 const EZ_KEEP=[["1","Best tier only"],["2","Best 2 tiers"],["3","Best 3 tiers"]]; /* how many of the tiers that can drop at that level a rule keeps */
 const EZ_LINEIDS=new Set(DATA.lines.map(x=>x[1]));
+const EZ_GEARTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")!==0).map(k=>LINEN[k])); /* line texts that exist on gear: a line only Idols have (Chaos: entropy sooner, chaos pen) never matches in a gear rule */
 const EZ_IDOLTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")===0).map(k=>LINEN[k]));
 /* T0 (Riven) lines, one per distinct text; the resistance lines are the ones Uber Strict does not keep by default (Mathies, 03.12.2026) */
 const EZ_T0=(()=>{const seen=new Set();return RIVEN_IDS.filter(id=>{const t=LINEN[id];if(!t||!EZ_LINEIDS.has(id)||seen.has(t))return false;seen.add(t);return true;});})();
@@ -69,7 +70,7 @@ function ezEff(a,s){
   if((a.k==="attack"||a.k==="spell")&&!EZ_ARCH.some(x=>x.el&&s.arch[x.k]))return a.ids.concat(EZ_ARCH.filter(x=>x.el).flatMap(x=>x.ids.filter(id=>EZ_ST[id]===a.k)));
   return a.ids;
 }
-const ezGearIds=(a,s)=>ezLines(ezEff(a,s));
+const ezGearIds=(a,s)=>ezLines(ezEff(a,s),(id,t)=>EZ_GEARTXT.has(t));
 const ezIdolIds=(a,s)=>ezLines(ezEff(a,s).concat(a.idol),(id,t)=>a.idol.includes(id)||(a.k!=="res"&&EZ_IDOLTXT.has(t))); /* Resists: an Idol with +2% Cold Resistance is not wanted, so the pick never matches Idols by text */
 /* tier limit t for one gear line at Rupture Level rl: for each affix with this text, the best tier whose item level is <= rl, plus (keep-1) tiers; the loosest affix decides. 0 = no limit. */
 function ezTP(ids){const parts=[];[ids.filter(x=>x.t!==99),ids.filter(x=>x.t===99)].forEach(g=>{for(let i=0;i<g.length;i+=MAXL.a){const c=g.slice(i,i+MAXL.a),m=Math.max(...c.map(x=>x.t));parts.push({p:c.map(x=>x.id),t:m===99?0:m});}});

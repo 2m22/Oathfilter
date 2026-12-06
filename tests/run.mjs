@@ -1439,5 +1439,10 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     eq(miss.join(""),"","fonts.css: every letter of the "+code+" texts lies in a Cinzel unicode-range"+(miss.length?" (missing: "+miss.join("")+")":""));}
   ok(/@font-face\{font-family:"Cinzel"[^}]*font-weight:700[^}]*src:url\(data:font\/woff2;base64,/.test(css),"fonts.css: Cinzel stays bundled (no external font host)");
 }
+{ const all={};EZ_ARCH.forEach(a=>{all[a.k]=1;});
+  const idolOnly=id=>/^idol_/.test(id)&&!AFF.some(a=>!/^idol_|^Idol/i.test(a.id)&&LINEN[a.id]===LINEN[id]);
+  ["endgame","uber","leveling"].forEach(m=>{const rs=easyGen(ezPreset(m,ezSane({arch:all}))).rules;
+    ok(rs.filter(x=>x.type!==14).every(x=>!mlist(x,"a").some(idolOnly)),m+": no gear rule lists a line only Idols have (it could never match)");}); }
+
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);
