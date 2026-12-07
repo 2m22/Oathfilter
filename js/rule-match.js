@@ -57,12 +57,12 @@ const defOf=tags=>{const a=tags.includes("Armour"),e=tags.includes("Evasion"),z=
 function rollOk(q,m){if(!q)return true;return q===1?m.tier<=2:m.tier<=1;}
 function moreMatch(r,it){
   const t=+mval(r,"t")||0,n=+mval(r,"n")||0,s=+mval(r,"s")||0,g=+mval(r,"g")||0,gx=+mval(r,"gx")||0,rd=+mval(r,"r")||0,u=+mval(r,"u")||0;
-  if(t===6)return false; /* t=6 is "T0 lines" (Riven T0); the Drop Test items have no Riven lines, so such a rule never matches there */
+  const tierOk=m=>!t||(t===6?!!m.t0:m.tier<=t); /* t=6 is "T0 lines" (Riven T0) */
   const k=+mval(r,"k")||0,dd=+mval(r,"d")||0;
   if(dd&&it.def!==dd)return false;
   const as=mlist(r,"a");
   /* t and n belong to the named lines when the rule has some (in-game test, Blood Reaver, 25.11.2026): t is checked on the named lines only, and n / Any N count the named lines that reach t (all named lines present when there is no t). Without named lines they run over every line on the item. k=1 only prefix lines, k=2 only suffix lines (confirmed in game). Top roll (quality) stays global: it is checked in matches(). */
-  if(!as.length&&(t||n)){const c=it.mods.filter(m=>(!t||m.tier<=t)&&(!k||m.pre===k)).length;if(c<Math.max(1,n))return false;}
+  if(!as.length&&(t||n)){const c=it.mods.filter(m=>tierOk(m)&&(!k||m.pre===k)).length;if(c<Math.max(1,n))return false;}
   if(s&&it.sock<s)return false;
   const[il,ih]=mrng(r,"i");if((il&&it.lvl<il)||(ih&&it.lvl>ih))return false;
   const[ql,qh]=mrng(r,"q");if((ql&&it.req<ql)||(qh&&it.req>qh))return false;
@@ -74,7 +74,7 @@ function moreMatch(r,it){
   const hasL=id=>it.mods.some(m=>m.lineLabel&&m.lineLabel===LINEN[id]);
   if(as.length){
     const an=+mval(r,"an")||0,lim=t||n; /* k only narrows the lines while t or n is set, as before */
-    const hit=id=>it.mods.some(m=>m.lineLabel&&m.lineLabel===LINEN[id]&&(!t||m.tier<=t)&&(!lim||!k||m.pre===k));
+    const hit=id=>it.mods.some(m=>m.lineLabel&&m.lineLabel===LINEN[id]&&tierOk(m)&&(!lim||!k||m.pre===k));
     const c=as.filter(hit).length;
     const ok=mval(r,"all")==="1"?c===as.length:c>=Math.max(1,an,n); /* All: every named line must reach t. Any: at least max(1, n, Any N) named lines do. */
     if(!ok)return false;

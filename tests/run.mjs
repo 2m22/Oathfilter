@@ -2,7 +2,7 @@
    Covers the 200 rule limit: encode / decode round trip, the limit warning, matching with a full rule list. */
 import * as MOD from "../js/modules.js";
 import {readFileSync,readdirSync,existsSync} from "node:fs";
-import {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,tierPick,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
+import {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,tierPick,t0Chance,moreMatch,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
 
 let failed=0,passed=0;
 const ok=(c,msg)=>{if(c){passed++;}else{failed++;console.error("FAIL: "+msg);}};
@@ -1458,6 +1458,15 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(Math.abs(t1(1.8)-450/6600)<.004,"drop sim: best tier is 1.8 times as heavy");
   let r=0,n=0;for(let i=0;i<N;i++){const it=genItem({real:true,lvl:84,plain:true});if(it.rar==="R")r++;n++;}
   ok(Math.abs(r/n-.58)<.02,"drop sim: thinned drop mix at level 84 is about 58 % Rare"); }
+/* Riven T0 in the drop sim (game log 07.12.2026) */
+{ ok(t0Chance(119)===0&&Math.abs(t0Chance(120)-.012)<1e-9&&Math.abs(t0Chance(200)-.04)<1e-9,"drop sim: T0 chance 1.2 % at 120, 4 % at 200, none below 120");
+  ok(Math.abs(t0Chance(300)-.108)<.001,"drop sim: T0 chance about 10.8 % at 300");
+  const many=rl=>{const o=[];for(let i=0;i<8000;i++)o.push(genItem({cls:"rarevaluable",n:3,lvl:84,rl}));return o;};
+  const hit=many(300).filter(i=>i.mods.some(m=>m.t0));
+  ok(hit.length>0&&hit.every(i=>i.kind!=="idol"&&i.mods.every(m=>!m.t0||m.tier===1)),"drop sim: T0 only on T1 lines of gear");
+  ok(many(100).every(i=>i.mods.every(m=>!m.t0)),"drop sim: no T0 lines below Rupture Level 120");
+  const r={rarity:0,type:0,level:0,line:0,quality:0,count:0,m:[["t","6"]]};
+  ok(moreMatch(r,hit[0])&&!moreMatch(r,{...hit[0],mods:hit[0].mods.map(m=>({...m,t0:false}))}),"drop sim: a T0 lines rule matches only items with a T0 line"); }
 
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

@@ -1,6 +1,6 @@
 /* Drop simulation: tier levels and weights, mod rolls, sample drops (genItem).
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
-import {AFF,BASES,CATKEYS,CHASE,LINEN,SPECIAL,UNIQUES,VARIANTS,idolLineId} from "./catalog.js";
+import {AFF,BASES,CATKEYS,CHASE,LINEN,SPECIAL,UNIQUES,VARIANTS,idolLineId,RIVEN_IDS} from "./catalog.js";
 import {uid} from "./rule-format.js";
 import {LINEMAP,defOf} from "./rule-match.js";
 /* sample drops: real names, levels, tags and affix groups come from the game catalog (js/catalog.js, data/game.json from the local game files).
@@ -14,9 +14,12 @@ function tierLvl(a,k){if(a.lv&&a.lv[k-1]!==undefined)return a.lv[k-1];return a.n
 const TIERW_DEF=[250,450,700,1000,1000,1000,1000,1000];
 const tierW=(a,t)=>a.tw&&a.tw[t-1]!==undefined?a.tw[t-1]:TIERW_DEF[Math.min(t-1,7)]; /* game weight of tier t; an affix without a table uses the default scheme */
 /* Loot95 rules, from the line the game writes into its log (07.12.2026): "from RL 10: keep white 0.50, magic 0.55, rare 0.95 -> 0.85 at RL 140, ...; best tier x1.80; rare lines 4/5/6 at 10/45/45%".
-   Assumed, not confirmed: "level 10" is applied to the item level, "best tier x1.80" multiplies the weight of T1, Idols are left as before, and the Rare keep value is 0.95 below item level 84 and 0.85 at 84 (the sim has no Rupture Level). */
-const LOOT95={from:10,best:1.8,four:.10,five:.45,keepN:.50,keepM:.55,keepR:.95,keepRdeep:.85,deep:84};
+   Assumed, not confirmed: "level 10" is applied to the item level, "best tier x1.80" multiplies the weight of T1, Idols are left as before, and the Rare keep value falls evenly from 0.95 at Rupture Level 10 to 0.85 at 140. Without a Rupture Level the item level decides: 0.95 below 84, 0.85 at 84. */
+const LOOT95={from:10,best:1.8,four:.10,five:.45,keepN:.50,keepM:.55,keepR:.95,keepRdeep:.85,deep:84,deepRL:140};
 const rareLines=il=>{if(il<LOOT95.from)return 3+rnd(3);const x=Math.random();return x<LOOT95.four?4:x<LOOT95.four+LOOT95.five?5:6;};
+/* Riven T0, from the game log (07.12.2026): a rolled T1 line is lifted to T0, 1.2 % at Rupture Level 120 up to 4.0 % at 200, past 200 1 % more (relative, compounding) per level. Only lines with a Riven row. Below 120 nothing is known, so nothing is lifted there. */
+const RIVEN_SET=new Set(RIVEN_IDS);
+const t0Chance=rl=>!rl||rl<120?0:rl<=200?.012+(rl-120)/80*.028:.04*Math.pow(1.01,rl-200);
 /* tier choice for one affix; mode: any (by the game tier weights, T1 is the rarest), t1, t2 (T1-T2), bad (the two lowest tiers) */
 function tierPick(a,lvl,mode,best){
   const ok=[];for(let t=1;t<=a.n;t++)if(tierLvl(a,t)<=lvl)ok.push(t);
@@ -58,14 +61,14 @@ const CLASSES={
 };
 /* Rarity by item level: scaling.json Loot.RarityWeights (read from the local game files, patch 104, 06.12.2026), linear between the Monster Level points and flat past the ends; they replace DropRarityWeights ("RarityWeights replace DropRarityWeights by item level", _doc of that block). Used by genItem({real:true,lvl}). */
 const RARITY_ML=[[1,42.15,6.3,0.7,0],[4,40.75,7.245,1.1,0],[5,40.21375,7.728,1,0.000717],[7,39.46375,8.274,1.2,0.000717],[15,25.4485,9.996,3.22,0.002869],[25,15.03025,10.71,9.775,0.005],[35,11.6352,8.2687,13.5125,0.0065],[45,8.58465,8.4262,13.8,0.0075],[55,7.1635,8.505,13.8,0.0092],[65,3.873,8.505,10.7812,0.014344],[75,3.88125,8.505,10.7812,0.01793]];
-function rarPick(ml){let w;const R=RARITY_ML;if(ml<=R[0][0])w=R[0].slice(1);else if(ml>=R[R.length-1][0])w=R[R.length-1].slice(1);else for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1];if(ml>=a[0]&&ml<=b[0]){const f=(ml-a[0])/(b[0]-a[0]);w=[1,2,3,4].map(k=>a[k]+(b[k]-a[k])*f);break;}}
-  if(ml>=LOOT95.from)w=[w[0]*LOOT95.keepN,w[1]*LOOT95.keepM,w[2]*(ml>=LOOT95.deep?LOOT95.keepRdeep:LOOT95.keepR),w[3]];
+function rarPick(ml,rl){let w;const R=RARITY_ML;if(ml<=R[0][0])w=R[0].slice(1);else if(ml>=R[R.length-1][0])w=R[R.length-1].slice(1);else for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1];if(ml>=a[0]&&ml<=b[0]){const f=(ml-a[0])/(b[0]-a[0]);w=[1,2,3,4].map(k=>a[k]+(b[k]-a[k])*f);break;}}
+  if(ml>=LOOT95.from)w=[w[0]*LOOT95.keepN,w[1]*LOOT95.keepM,w[2]*(rl?LOOT95.keepR+(LOOT95.keepRdeep-LOOT95.keepR)*Math.min(1,Math.max(0,(rl-LOOT95.from)/(LOOT95.deepRL-LOOT95.from))):ml>=LOOT95.deep?LOOT95.keepRdeep:LOOT95.keepR),w[3]];
   let x=Math.random()*(w[0]+w[1]+w[2]+w[3]);return x<w[0]?"N":(x-=w[0])<w[1]?"M":(x-=w[1])<w[2]?"R":"U";}
 function genItem(f){
   f=f||{};const cl=f.cls?CLASSES[f.cls]:null;
   const x=Math.random()*100;
   if(!cl&&!f.real&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:"never hidden"};}
-  const rar=f.forceRar?f.forceRar:cl?(cl.rar==="I"?(Math.random()<.5?"M":"R"):cl.rar):f.real?(f.lvl?rarPick(f.lvl):(x<70?"N":x<95?"M":x<99.5?"R":"U")):x<44?"N":x<72?"M":x<94?"R":"U"; /* f.real: the game drop weights 70 / 25 / 4.5 / 0.5 (scaling.json DropRarityWeights); without it the old guess 44 / 28 / 22 / 6 keeps the Drop Test busy */
+  const rar=f.forceRar?f.forceRar:cl?(cl.rar==="I"?(Math.random()<.5?"M":"R"):cl.rar):f.real?(f.lvl?rarPick(f.lvl,f.rl):(x<70?"N":x<95?"M":x<99.5?"R":"U")):x<44?"N":x<72?"M":x<94?"R":"U"; /* f.real: the game drop weights 70 / 25 / 4.5 / 0.5 (scaling.json DropRarityWeights); without it the old guess 44 / 28 / 22 / 6 keeps the Drop Test busy */
   if(rar==="U"){
     const u=pick(UNIQUES),b=u.base; /* every red is equally likely, so every named red can be tested */
     const sk=Math.random()<.06?4+rnd(3):rnd(4);
@@ -84,9 +87,10 @@ function genItem(f){
   const ml=Math.max(lvl,b.lvl),idol=b.kind==="idol",best=!idol&&ml>=LOOT95.from?LOOT95.best:1;
   if(rar==="M")mods=rollMods(b.tags,ml,1+rnd(2),1,tp,best);
   if(rar==="R")mods=rollMods(b.tags,ml,Math.min(6,Math.max(idol?3+rnd(3):rareLines(ml),tp&&tp.top||0)),3,tp,best);
+  const t0=idol?0:t0Chance(f.rl);if(t0)mods.forEach(m=>{if(m.tier===1&&RIVEN_SET.has(m.id)&&Math.random()<t0)m.t0=true;}); /* tier stays 1: a T0 line counts as T1 or better (assumed) */
   const nm={N:"Normal",M:"Magic",R:"Rare"}[rar];
   const sock=Math.random()<.06?4+rnd(3):rnd(4),tw=!f.plain&&Math.random()<.05,il=Math.max(lvl,b.lvl);
   return{id:uid(),name:nm+" "+b.name,def:defOf(b.tags),baseId:b.id,kind:b.kind,sub:b.sub,rar,lvl:il,mods,core:b.variant==="ct"||(!f.plain&&Math.random()<.04),cls:cl?(cl.rar==='I'?'Idol size '+f.size:cl.label+(cl.top==='n'?' '+mods.filter(m=>m.tier===1).length+'×T1'+(mods.filter(m=>m.tier===1).length<f.n?' (asked '+f.n+')':''):'')):'',sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90+rnd(11):1+rnd(89),req:Math.max(1,Math.round(il*.8)),unsworn:rar==="R"&&Math.random()<.12,runebase:!f.plain&&rar==="N"&&Math.random()<.2,label:""}; /* 20 % of Normal items are Rune bases: a guess, the real share is not in the game files */
 }
 
-export {rnd,pick,wpick,MISC,tierLvl,TIERW_DEF,tierW,tierPick,rollMods,CLASSES,genItem};
+export {rnd,pick,wpick,MISC,tierLvl,TIERW_DEF,tierW,tierPick,rollMods,CLASSES,genItem,t0Chance};

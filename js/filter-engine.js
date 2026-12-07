@@ -13,7 +13,7 @@ export {fixAn,COPY,T,COLOURS,FIELDS,NEW_RULE,ALPHA,alphaKeep,nameOf,colOf,uid,ne
 export {LANGS,LX,DC_REV,LANG,dl,BASED,REDD,LINED,dItemName,setLangId,setDcRev} from "./display-lang.js";
 export {GA_COLOUR,gaRules,isGaRule,rulesIssues,USER_CODE,GAME_PRESETS,PRESETS,F,rngText,setF} from "./presets.js";
 export {SIM,simRules,evaluate,REV,evalC,bumpRev} from "./rule-eval.js";
-export {rnd,pick,wpick,MISC,tierLvl,tierPick,rollMods,CLASSES,genItem} from "./drop-sim.js";
+export {rnd,pick,wpick,MISC,tierLvl,tierPick,rollMods,CLASSES,genItem,t0Chance} from "./drop-sim.js";
 export {ezHash,ezHashF,ezLoad,EZ,ezSave,ezSnap,ezRestore,ezLinked,EZ_PRESETS,EZ_PRE_IDS,ezPreset,EZ_OWNED,ezOwnedChanged,ezBadge} from "./easy-state.js";
 /* the live Easy Mode state (EZ) loads once all engine modules exist */
 initEz();

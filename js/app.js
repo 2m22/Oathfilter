@@ -450,7 +450,7 @@ function usedFlags(){
 let DROPR=[];
 function dropHTML(it,e,anim){
   const hc=colOf(e.col)[2];
-  const mods=it.label?it.label:it.mods.length?it.mods.map(m=>`${m.group} T${m.tier}`).join(" · "):it.rar==="U"?"fixed mods":"no mods";
+  const mods=it.label?it.label:it.mods.length?it.mods.map(m=>`${m.group} T${m.t0?0:m.tier}`).join(" · "):it.rar==="U"?"fixed mods":"no mods";
   const uf=usedFlags(),fa=[];
   if(it.core&&uf.has("core"))fa.push("core-touched");if(it.sock&&uf.has("sock"))fa.push(it.sock+" sockets");if(it.kind!=="misc"&&it.grade&&uf.has("grade"))fa.push("grade "+it.grade);
   if(it.unsworn&&uf.has("unsworn"))fa.push("unsworn");if(it.chase&&uf.has("chase"))fa.push("chase red");if(it.truesworn&&uf.has("truesworn"))fa.push("truesworn");if(it.runebase&&uf.has("runebase"))fa.push("rune base");
@@ -483,7 +483,10 @@ function renderDrops(animId){
   $("#nAll").textContent=t.all;$("#nHl").textContent=t.hl;$("#nShow").textContent=t.show;$("#nHide").textContent=t.hide;$("#nSell").textContent=t.sell;$("#stSell").classList.toggle("zero",!t.sell);{const g=$("#guardNote");if(g)g.hidden=!ev.some(e=>e.guard);}{const sr=sellRel(t.sell);$("#stSell").hidden=!sr;$("#stats").classList.toggle("has-sell",sr);}
   $("#bHl").style.width=t.hl/n*100+"%";$("#bShow").style.width=t.show/n*100+"%";$("#bHide").style.width=t.hide/n*100+"%";$("#bSell").style.width=t.sell/n*100+"%";
 }
-function addDrops(n,f){let last=null;for(let k=0;k<n;k++){last=f?genItem(f):genItem();const sl=(S.slot=(S.slot||0)+1)*7%15;last.x=10+(sl%5)*20+(Math.random()*6-3);last.y=6+Math.floor(sl/5)*30+(Math.random()*6-3);S.items.unshift(last);}S.items=S.items.slice(0,60);renderDrops(n===1?last.id:null);}
+/* Drop settings of the sliders. Drop 1 / 25 / Auto-drop roll with the real weights; item level "auto" follows the Rupture Level up to 84 */
+const sp={n:3,sz:1,c:1,lv:0,rl:200};
+const realDrop=()=>({real:true,lvl:sp.lv||Math.min(84,sp.rl),rl:sp.rl});
+function addDrops(n,f){let last=null;for(let k=0;k<n;k++){last=genItem(f||realDrop());const sl=(S.slot=(S.slot||0)+1)*7%15;last.x=10+(sl%5)*20+(Math.random()*6-3);last.y=6+Math.floor(sl/5)*30+(Math.random()*6-3);S.items.unshift(last);}S.items=S.items.slice(0,60);renderDrops(n===1?last.id:null);}
 
 /* ---- export ---- */
 function renderOut(){$("#out").textContent=encode(F);if(window.shSync)window.shSync();}
@@ -699,10 +702,10 @@ $("#loadNo").onclick=()=>{$("#loadConf").hidden=true;pendingImport=null;};
 $("#codeIn").addEventListener("input",()=>{$("#loadConf").hidden=true;pendingImport=null;clearTimeout(impLimT);impLimT=setTimeout(impLimit,250);});
 /* Import tab: name a code over the rule limit right away (Copy and Share still run the full check) */
 let impLimT=null;function impLimit(){const w=$("#impLim"),t=importLimitNote($("#codeIn").value);w.textContent=t;w.hidden=!t;}
-(function(){const sp={n:3,sz:1,c:1,lv:0};
-  const upd=()=>{$("#oN").textContent=sp.n;$("#oI").textContent=sp.sz;$("#oC").textContent=sp.c;$("#oL").textContent=sp.lv||"auto";$("#qVal").textContent="Rare valuable "+sp.n+"×T1";$("#qIdol").textContent="Idol size "+sp.sz;};
-  $("#sN").oninput=e=>{sp.n=+e.target.value;upd();};$("#sI").oninput=e=>{sp.sz=+e.target.value;upd();};$("#sC").oninput=e=>{sp.c=+e.target.value;upd();};$("#sL").oninput=e=>{sp.lv=+e.target.value;upd();};
-  $("#qs").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b)addDrops(sp.c,{cls:b.dataset.q,n:sp.n,size:sp.sz,lvl:sp.lv});});
+(function(){
+  const upd=()=>{$("#oN").textContent=sp.n;$("#oI").textContent=sp.sz;$("#oC").textContent=sp.c;$("#oL").textContent=sp.lv||"auto";$("#oR").textContent=sp.rl;$("#qVal").textContent="Rare valuable "+sp.n+"×T1";$("#qIdol").textContent="Idol size "+sp.sz;};
+  $("#sN").oninput=e=>{sp.n=+e.target.value;upd();};$("#sI").oninput=e=>{sp.sz=+e.target.value;upd();};$("#sC").oninput=e=>{sp.c=+e.target.value;upd();};$("#sL").oninput=e=>{sp.lv=+e.target.value;upd();};$("#sR").oninput=e=>{sp.rl=+e.target.value;upd();};
+  $("#qs").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b)addDrops(sp.c,{cls:b.dataset.q,n:sp.n,size:sp.sz,lvl:sp.lv,rl:sp.rl});});
 })();
 /* Rule check dialog (js/check-ui.js): conflicts found from the rules alone, Jump to rule, one-click fixes */
 function jumpToRule(id){
@@ -1404,7 +1407,7 @@ async function setLang(code,quiet){
   setF(start||PRESETS[4].build());F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
   try{const nm=JSON.parse(localStorage.getItem("oathfilter-names")||"null");if(nm&&Array.isArray(nm.n)&&nm.c===localStorage.getItem("oathfilter4"))F.rules.forEach((r,i)=>{r.name=String(nm.n[i]||"").slice(0,NAME_MAX);});}catch(e){}
   S.cur=F.rules[0]?F.rules[0].id:null;
-  for(let k=0;k<14;k++){const it=genItem();it.x=8+Math.random()*84;it.y=12+Math.random()*230;S.items.push(it);}
+  for(let k=0;k<14;k++){const it=genItem(realDrop());it.x=8+Math.random()*84;it.y=12+Math.random()*230;S.items.push(it);}
   tdUi=mountTestDrop($("#tdHost"),{esc,li,onShow:dcShowRule});
   /* START tab: every visit opens on it (a saved filter stays loaded; the Editor is one click away) */
   hero=mountStart($("#startHost"),{li,go:k=>{
