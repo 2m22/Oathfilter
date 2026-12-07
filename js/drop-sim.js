@@ -20,23 +20,26 @@ const rareLines=il=>{if(il<LOOT95.from)return 3+rnd(3);const x=Math.random();ret
 /* Riven T0, from the game log (07.12.2026): a rolled T1 line is lifted to T0, 1.2 % at Rupture Level 120 up to 4.0 % at 200, past 200 1 % more (relative, compounding) per level. Only lines with a Riven row. The straight line between 120 and 200 and "T0 counts as T1" are assumed. Below 120 nothing is known, so nothing is lifted there. */
 const RIVEN_SET=new Set(RIVEN_IDS);
 const t0Chance=rl=>!rl||rl<120?0:rl<=200?.012+(rl-120)/80*.028:.04*Math.pow(1.01,rl-200);
+/* Measured, not a known game rule: the log counters at Rupture Level 180-200 put roughly 27 to over 50 % of all drop lines on T1, far above what the tier weights give (about 7 %). The mechanic behind it is unknown. From item level 84 a gear line is T1 with this share (cautious end, decided 07.12.2026); the other tiers keep their weights among themselves. */
+const T1_SHARE={from:84,share:.30};
 /* tier choice for one affix; mode: any (by the game tier weights, T1 is the rarest), t1, t2 (T1-T2), bad (the two lowest tiers) */
-function tierPick(a,lvl,mode,best){
+function tierPick(a,lvl,mode,best,share){
   const ok=[];for(let t=1;t<=a.n;t++)if(tierLvl(a,t)<=lvl)ok.push(t);
   if(!ok.length)ok.push(a.n);
   let c=ok;
   if(mode==="t1")c=ok.filter(t=>t===1);else if(mode==="t2")c=ok.filter(t=>t<=2);else if(mode==="bad")c=ok.filter(t=>t>=a.n-1);
   if(mode&&mode!=="any")return c.length?c[rnd(c.length)]:(mode==="bad"?a.n:ok[0]);
+  if(share&&ok.length>1&&ok[0]===1)return Math.random()<share?1:wpick(ok.slice(1),t=>tierW(a,t));
   return wpick(ok,t=>tierW(a,t)*(t===1&&best||1));
 }
 /* tp: {top:n lines forced to tiers[T1 or T1-T2], rest:mode for every other line} */
-function rollMods(tags,lvl,want,maxEach,tp,best){
+function rollMods(tags,lvl,want,maxEach,tp,best,share){
   tp=tp||{};
   const pool=AFF.filter(a=>!/_pen95_/.test(a.id)&&a.tags.some(t=>tags.includes(t))&&!a.ex.some(t=>tags.includes(t))&&a.lo<=lvl); /* pen95 lines are loaded only while a game switch is on (bPen95): Easy Mode knows their tiers, but they do not drop in the test */
   const mods=[],used=new Set();let p=0,s=0;
   const add=(a,mode)=>{
     used.add(a.group);a.type==="P"?p++:s++;
-    const tier=tierPick(a,lvl,mode,best);
+    const tier=tierPick(a,lvl,mode,best,share);
     mods.push({id:a.id,pre:a.type==="P"?1:2,lineLabel:LINEN[a.id]||LINEN[idolLineId(a.id)]||"",group:a.group,tier,tiers:a.n,lines:LINEMAP[a.group]||[]});
   };
   const full=a=>used.has(a.group)||(a.type==="P"?p>=maxEach:s>=maxEach);
@@ -84,9 +87,9 @@ function genItem(f){
   {const vs=VARIANTS[b.id];if(!f.plain){if(vs&&Math.random()<.08)b=pick(vs);else if(SPECIAL.length&&b.kind!=="idol"&&Math.random()<.02)b=pick(SPECIAL);}} /* f.plain: no Ashen / Gnome / Core variants, no Truesworn, no extra Core-touched. Their real share is not in the game files, the percentages here are guesses */
   let mods=[];
   const tp=cl?{top:cl.top==="n"?f.n:cl.top,tiers:cl.tiers,rest:cl.rest}:null;
-  const ml=Math.max(lvl,b.lvl),idol=b.kind==="idol",best=!idol&&ml>=LOOT95.from?LOOT95.best:1;
-  if(rar==="M")mods=rollMods(b.tags,ml,1+rnd(2),1,tp,best);
-  if(rar==="R")mods=rollMods(b.tags,ml,Math.min(6,Math.max(idol?3+rnd(3):rareLines(ml),tp&&tp.top||0)),3,tp,best);
+  const ml=Math.max(lvl,b.lvl),idol=b.kind==="idol",best=!idol&&ml>=LOOT95.from?LOOT95.best:1,share=!idol&&ml>=T1_SHARE.from?T1_SHARE.share:0;
+  if(rar==="M")mods=rollMods(b.tags,ml,1+rnd(2),1,tp,best,share);
+  if(rar==="R")mods=rollMods(b.tags,ml,Math.min(6,Math.max(idol?3+rnd(3):rareLines(ml),tp&&tp.top||0)),3,tp,best,share);
   const t0=idol?0:t0Chance(f.rl);if(t0)mods.forEach(m=>{if(m.tier===1&&RIVEN_SET.has(m.id)&&Math.random()<t0)m.t0=true;}); /* tier stays 1: a T0 line counts as T1 or better (assumed) */
   const nm={N:"Normal",M:"Magic",R:"Rare"}[rar];
   const sock=Math.random()<.06?4+rnd(3):rnd(4),tw=!f.plain&&Math.random()<.05,il=Math.max(lvl,b.lvl);

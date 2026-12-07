@@ -1467,6 +1467,11 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(many(100).every(i=>i.mods.every(m=>!m.t0)),"drop sim: no T0 lines below Rupture Level 120");
   const r={rarity:0,type:0,level:0,line:0,quality:0,count:0,m:[["t","6"]]};
   ok(moreMatch(r,hit[0])&&!moreMatch(r,{...hit[0],mods:hit[0].mods.map(m=>({...m,t0:false}))}),"drop sim: a T0 lines rule matches only items with a T0 line"); }
+/* measured T1 share per gear line from item level 84 */
+{ const share=(lvl,idol)=>{let n=0,t=0;for(let i=0;i<12000;i++){const it=genItem(idol?{cls:"idol",size:1,lvl}:{cls:"raremid",lvl});if((it.kind==="idol")!==!!idol)continue;it.mods.forEach(m=>{if(m.tiers>1){n++;if(m.tier===1)t++;}});}return t/n;};
+  ok(Math.abs(share(84)-.30)<.015,"drop sim: about 30 % of multi-tier gear lines are T1 at item level 84");
+  ok(share(70)<.05,"drop sim: below 84 the measured share is not applied");
+  ok(share(84,true)<.2,"drop sim: Idols keep their tier weights"); }
 
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);
