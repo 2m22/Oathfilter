@@ -17,7 +17,7 @@ const tierW=(a,t)=>a.tw&&a.tw[t-1]!==undefined?a.tw[t-1]:TIERW_DEF[Math.min(t-1,
    Assumed, not confirmed: "level 10" is applied to the item level, "best tier x1.80" multiplies the weight of T1, Idols are left as before, and the Rare keep value falls evenly from 0.95 at Rupture Level 10 to 0.85 at 140. Without a Rupture Level the item level decides: 0.95 below 84, 0.85 at 84. */
 const LOOT95={from:10,best:1.8,four:.10,five:.45,keepN:.50,keepM:.55,keepR:.95,keepRdeep:.85,deep:84,deepRL:140};
 const rareLines=il=>{if(il<LOOT95.from)return 3+rnd(3);const x=Math.random();return x<LOOT95.four?4:x<LOOT95.four+LOOT95.five?5:6;};
-/* Riven T0, from the game log (07.12.2026): a rolled T1 line is lifted to T0, 1.2 % at Rupture Level 120 up to 4.0 % at 200, past 200 1 % more (relative, compounding) per level. Only lines with a Riven row. Below 120 nothing is known, so nothing is lifted there. */
+/* Riven T0, from the game log (07.12.2026): a rolled T1 line is lifted to T0, 1.2 % at Rupture Level 120 up to 4.0 % at 200, past 200 1 % more (relative, compounding) per level. Only lines with a Riven row. The straight line between 120 and 200 and "T0 counts as T1" are assumed. Below 120 nothing is known, so nothing is lifted there. */
 const RIVEN_SET=new Set(RIVEN_IDS);
 const t0Chance=rl=>!rl||rl<120?0:rl<=200?.012+(rl-120)/80*.028:.04*Math.pow(1.01,rl-200);
 /* tier choice for one affix; mode: any (by the game tier weights, T1 is the rarest), t1, t2 (T1-T2), bad (the two lowest tiers) */

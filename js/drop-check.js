@@ -624,7 +624,7 @@ function dcRule(r,d){
   const tt=+mval(r,"t")||0,nn=+mval(r,"n")||0;
   if(tt||nn){
     if(!d.mods.length)why.push("No affixes/tiers read from the screenshot");
-    else{const unk=d.mods.some(x=>x.tier===null),c=d.mods.filter(x=>x.tier!==null&&(!tt||x.tier<=tt)).length;if(c<Math.max(1,nn)){if(unk)why.push("Some tiers not readable");else no=true;}}
+    else{const unk=d.mods.some(x=>x.tier===null),c=d.mods.filter(x=>x.tier!==null&&(!tt||(tt===6?x.tier===0:x.tier<=tt))).length;if(c<Math.max(1,nn)){if(unk)why.push("Some tiers not readable");else no=true;}}
   }
   const s=+mval(r,"s")||0;if(s)need(d.sock===null?null:d.sock>=s,"Sockets not visible");
   const g=+mval(r,"g")||0,gx=+mval(r,"gx")||0;
