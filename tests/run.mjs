@@ -2,7 +2,7 @@
    Covers the 200 rule limit: encode / decode round trip, the limit warning, matching with a full rule list. */
 import * as MOD from "../js/modules.js";
 import {readFileSync,readdirSync,existsSync} from "node:fs";
-import {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
+import {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,tierPick,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
 
 let failed=0,passed=0;
 const ok=(c,msg)=>{if(c){passed++;}else{failed++;console.error("FAIL: "+msg);}};
@@ -1446,6 +1446,18 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const idolOnly=id=>/^idol_/.test(id)&&!AFF.some(a=>!/^idol_|^Idol/i.test(a.id)&&LINEN[a.id]===LINEN[id]);
   ["endgame","uber","leveling"].forEach(m=>{const rs=easyGen(ezPreset(m,ezSane({arch:all}))).rules;
     ok(rs.filter(x=>x.type!==14).every(x=>!mlist(x,"a").some(idolOnly)),m+": no gear rule lists a line only Idols have (it could never match)");}); }
+
+/* Drop sim: the Loot95 rules of the game log (07.12.2026): Rare lines 4/5/6, best tier x1.8, white / magic / rare thinning (from level 10) */
+{ const N=30000,gear=lvl=>{const out=[];while(out.length<N){const it=genItem({cls:"raremid",lvl});if(it.kind!=="idol")out.push(it);}return out;};
+  const hi=gear(84),share=n=>hi.filter(i=>i.mods.length===n).length/N;
+  ok(share(3)<.02,"drop sim: Rare gear from level 10 does not roll 3 lines");
+  ok(Math.abs(share(4)-.10)<.03&&Math.abs(share(5)-.45)<.03&&Math.abs(share(6)-.45)<.03,"drop sim: Rare gear lines 4/5/6 at about 10/45/45");
+  ok(gear(5).filter(i=>i.lvl<10).every(i=>i.mods.length<=5),"drop sim: below level 10 Rare gear keeps 3 to 5 lines");
+  const a=AFF.find(x=>x.id==="life_large"),t1=best=>{let c=0;for(let i=0;i<200000;i++)if(tierPick(a,84,"any",best)===1)c++;return c/200000;};
+  ok(Math.abs(t1()-250/6400)<.004,"drop sim: tier weights unchanged without the best-tier bonus");
+  ok(Math.abs(t1(1.8)-450/6600)<.004,"drop sim: best tier is 1.8 times as heavy");
+  let r=0,n=0;for(let i=0;i<N;i++){const it=genItem({real:true,lvl:84,plain:true});if(it.rar==="R")r++;n++;}
+  ok(Math.abs(r/n-.58)<.02,"drop sim: thinned drop mix at level 84 is about 58 % Rare"); }
 
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

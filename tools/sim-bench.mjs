@@ -1,9 +1,9 @@
 /* Drop benchmark: how many drops does a filter show or highlight? Headless, seedable, parallel (worker_threads).
    node tools/sim-bench.mjs [--n 1000000] [--seed 7] [--ilvl 70-84] [--workers 8]
         [--modes endgame,uber] [--picks "none;fire;fire+life"] [--code "BOFILTER:..."] [--vals tk=1,rl=84] [--legacy] [--specials] [--names]
-   Items come from genItem({real:true}): rarity by the game drop weights (Normal 70, Magic 25, Rare 4.5, Unique 0.5), affix tiers by the
-   game tier weights (T1 250, T2 450, T3 700, the rest 1000, only tiers that fit the item level). NOT from the game files, so only guesses:
-   the number of lines per Rare (3 to 5), the item level spread (--ilvl, uniform) and the share of each base category (equal). The share of Ashen, Gnome-made,
+   Items come from genItem({real:true}): rarity by scaling.json Loot.RarityWeights plus the thinning from the game log (js/drop-sim.js, LOOT95), affix tiers by the
+   game tier weights (T1 250, T2 450, T3 700, the rest 1000, only tiers that fit the item level; from level 10 T1 is 1.8 times as heavy and Rare gear has 4 / 5 / 6 lines). NOT from the game files, so only guesses:
+   the item level spread (--ilvl, uniform) and the share of each base category (equal). The share of Ashen, Gnome-made,
    Core-touched and Truesworn bases is not in the files either (Ashen, Core and Gnome bases have drop weight 0): without --specials the items are plain bases, so the
    table shows what the filter does with ordinary Rares. With --specials the old guesses (8 % variants, 2 % special, 4 % Core, 5 % Truesworn) are added.
    Output: per scenario the share of Rares (and of all gear) that stay visible and that are highlighted, plus the rules that highlight most. */
@@ -32,7 +32,7 @@ function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imu
 
 function runChunk(o,n,seed){
   Math.random=rng(seed);
-  const sc=scenarios(o),[lo,hi]=String(o.ilvl).split("-").map(Number);
+  const sc=scenarios(o),[lo,hi=lo]=String(o.ilvl).split("-").map(Number); /* a single level ("84") works too */
   const stat=sc.map(()=>({N:{n:0,v:0,h:0},M:{n:0,v:0,h:0},R:{n:0,v:0,h:0},U:{n:0,v:0,h:0},names:{}}));
   const G=o.guardian?(+o.sure+ +o.extra):1; /* --guardian: n counts Guardian kills; a kill drops --sure sure Rares plus --extra ordinary drops (counts from the game log, 29.11.2026: "+6 Guardian drops", "+1 sure rare (now +4 items)"; the real numbers per kill are not confirmed) */
   for(let i=0;i<n*G;i++){
