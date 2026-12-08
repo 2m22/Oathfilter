@@ -1018,3 +1018,17 @@ body.qs-open{overflow:hidden}
 #dtBack{position:fixed;inset:0;z-index:var(--z-10);background:rgba(6,8,12,.78)}
 #dtBack[hidden]{display:none}
 body.dtlock{overflow:hidden}
+
+/* ---- backup buttons (Import tab) and feedback dialog ---- */
+.bk-acts,.fb-acts,.fb-wait,.fb-prev{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mdm-back[hidden],.fb-wait[hidden],.fb-prev[hidden]{display:none}
+.fb-dlg{width:min(640px,100%);height:auto;max-height:100%;overflow:auto;gap:8px}
+.fb-dlg .mdm-x{margin-left:auto}
+.fb-dlg select.field,.fb-dlg textarea.field{flex:none}
+.fb-dlg textarea.fb-msg{min-height:170px;font-family:var(--font-ui);font-size:.9rem;word-break:normal}
+.fb-pic{flex:none;margin:0;padding:8px 10px;border:1px solid var(--border);border-radius:8px}
+.fb-prev{margin-top:8px}
+.fb-prev img{max-width:160px;max-height:90px;border:1px solid var(--border);border-radius:6px}
+.fb-opt{display:flex;align-items:center;gap:6px}
+.fb-acts{justify-content:flex-end}
+.fb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}

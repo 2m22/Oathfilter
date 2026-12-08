@@ -1473,5 +1473,45 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(share(70)<.05,"drop sim: below 84 the measured share is not applied");
   ok(share(84,true)<.2,"drop sim: Idols keep their tier weights"); }
 
+/* ---- 1-click backup (js/backup.js) ---- */
+{ const B=await import("../js/backup.js"),E=await import("../js/filter-engine.js");
+  const mem=(o={})=>({o,getItem:k=>k in o?o[k]:null,setItem(k,v){o[k]=String(v);},removeItem(k){delete o[k];}});
+  const code=E.encode({preset:"-1",rules:[E.newRule({}),E.newRule({})]});
+  const src=mem({"oathfilter4":code,"oathfilter-modules":'[{"id":"a","name":"n","c":"x"}]',"oathfilter-lang":"de","oathfilter-share-cache":"[]","other":"x"});
+  const text=B.makeBackup(src,"2026-12-08T09:00:00Z"),p=B.readBackup(text,E.decode);
+  ok(p.ok&&p.rules===2&&p.modules===1,"backup: round trip counts rules and modules");
+  ok(!/share-cache|"other"/.test(text),"backup: only the listed keys");
+  eq(B.backupName("2026-12-08T09:05:00Z"),"oathfilter-backup-2026-12-08-0905.json","backup: file name");
+  const dst=mem({"oathfilter-names":"old","oathfilter4":"old","keep":"1"});
+  ok(B.applyBackup(dst,p.data),"backup: restore succeeds");
+  ok(dst.o.oathfilter4===code&&dst.o["oathfilter-lang"]==="de"&&!("oathfilter-names" in dst.o)&&dst.o.keep==="1","backup: restore replaces the listed keys only");
+  const full=mem({"oathfilter4":"old"}),set=full.setItem.bind(full);let n=0;full.setItem=(k,v)=>{if(++n===2)throw new Error("quota");set(k,v);};
+  ok(!B.applyBackup(full,p.data)&&full.o.oathfilter4==="old"&&!("oathfilter-modules" in full.o),"backup: a failed restore changes nothing");
+  for(const bad of ["","{","{}",JSON.stringify({app:"oathfilter",v:1,data:{}}),JSON.stringify({app:"oathfilter",v:1,data:{oathfilter4:5}}),JSON.stringify({app:"oathfilter",v:1,data:{oathfilter4:"nonsense"}}),JSON.stringify({app:"oathfilter",v:2,data:{oathfilter4:code}})])
+    ok(!B.readBackup(bad,E.decode).ok,"backup: rejects "+bad.slice(0,40));
+}
+/* ---- feedback (js/feedback.js) ---- */
+{ const F=await import("../js/feedback.js");
+  const mem=()=>{const o={};return{o,getItem:k=>k in o?o[k]:null,setItem(k,v){o[k]=String(v);},removeItem(k){delete o[k];}};};
+  eq(Object.keys(F.CATEGORIES).join(","),"bug,rule,ocr,idea","feedback: categories as the worker expects");
+  ok(F.untouched("")&&F.untouched(F.CATEGORIES.bug.template)&&!F.untouched("my own text"),"feedback: template counts as untouched");
+  const ctx={build:104,mode:"adv",lang:"de",rules:201,modules:["gems"],viewport:"1920x1080"},img={type:"image/webp",data:"AAAA"};
+  const a=F.payload({category:"bug",message:" hi ",context:ctx,snapshot:img,useSnapshot:false,ocr:img,useOcr:false,website:""});
+  ok(a.message==="hi"&&!("snapshot" in a)&&!("ocr" in a)&&a.context.build==="104"&&a.context.mode==="advanced"&&a.context.rules===201,"feedback: images are left out without opt-in");
+  const b=F.payload({category:"bug",message:"hi",context:ctx,snapshot:img,useSnapshot:true,ocr:img,useOcr:true,website:""});
+  ok(b.snapshot===img&&b.ocr===img,"feedback: images go along with opt-in");
+  eq([202,400,403,413,415,404,429,500,502,503,0].map(F.outcome).join(","),"sent,reject,reject,reject,reject,queue,queue,queue,queue,queue,queue","feedback: what is kept for later");
+  const res=s=>async()=>({status:s});
+  eq(await F.send("u",a,res(202)),"sent","feedback: sent");
+  eq(await F.send("u",a,async()=>{throw new Error("net");}),"queue","feedback: network error is kept");
+  const st=mem();ok(F.keep(st,a)&&F.queued(st).length===1,"feedback: kept in the browser");
+  for(let i=0;i<9;i++)F.keep(st,{...a,message:"m"+i});
+  ok(F.queued(st).length===5&&F.queued(st)[4].message==="m8","feedback: only the newest 5 are kept");
+  const small=mem(),set=small.setItem.bind(small);small.setItem=(k,v)=>{if(v.includes('"snapshot"'))throw new Error("quota");set(k,v);};
+  ok(F.keep(small,b)&&!F.queued(small)[0].snapshot,"feedback: without room the images are dropped, the text is kept");
+  await F.flush(st,"u",res(503));eq(F.queued(st).length,5,"feedback: outage keeps everything");
+  eq(await F.flush(st,"u",res(202)),5,"feedback: all sent later");eq(F.queued(st).length,0,"feedback: queue empty");
+}
+
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

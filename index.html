@@ -41,7 +41,7 @@
 <script defer src="vendor/sortable-1.15.7.min.js"></script>
 <script defer src="vendor/lucide-1.77.0.min.js"></script>
 <!-- one import map: Vue (fixed version) and every own module / data file with ?v=__BUILD__ (the deploy writes the build id, so a new release is never served from an old cache). tests/run.mjs checks that every relative import is listed here. -->
-<script type="importmap">{"imports":{"vue":"./vendor/vue-3.5.46.esm-browser.prod.js","./js/config.js":"./js/config.js?v=__BUILD__","./js/texts.js":"./js/texts.js?v=__BUILD__","./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__","./js/modules.js":"./js/modules.js?v=__BUILD__","./js/i18n.js":"./js/i18n.js?v=__BUILD__","./js/intro.js":"./js/intro.js?v=__BUILD__","./js/ergo.js":"./js/ergo.js?v=__BUILD__","./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__","./js/wizard.js":"./js/wizard.js?v=__BUILD__","./js/module-ui.js":"./js/module-ui.js?v=__BUILD__","./data/easy-mode.json":"./data/easy-mode.json?v=__BUILD__","./js/catalog.js":"./js/catalog.js?v=__BUILD__","./js/quick-search.js":"./js/quick-search.js?v=__BUILD__","./js/check-ui.js":"./js/check-ui.js?v=__BUILD__","./js/drop-check.js":"./js/drop-check.js?v=__BUILD__","./js/display-lang.js":"./js/display-lang.js?v=__BUILD__","./js/rule-format.js":"./js/rule-format.js?v=__BUILD__","./js/rule-match.js":"./js/rule-match.js?v=__BUILD__","./js/rule-eval.js":"./js/rule-eval.js?v=__BUILD__","./js/drop-sim.js":"./js/drop-sim.js?v=__BUILD__","./js/presets.js":"./js/presets.js?v=__BUILD__","./js/easy-core.js":"./js/easy-core.js?v=__BUILD__","./js/easy-gen.js":"./js/easy-gen.js?v=__BUILD__","./js/easy-state.js":"./js/easy-state.js?v=__BUILD__","./js/build-import.js":"./js/build-import.js?v=__BUILD__","./data/game.json":"./data/game.json?v=__BUILD__"}}</script>
+<script type="importmap">{"imports":{"vue":"./vendor/vue-3.5.46.esm-browser.prod.js","./js/config.js":"./js/config.js?v=__BUILD__","./js/backup.js":"./js/backup.js?v=__BUILD__","./js/feedback.js":"./js/feedback.js?v=__BUILD__","./js/texts.js":"./js/texts.js?v=__BUILD__","./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__","./js/modules.js":"./js/modules.js?v=__BUILD__","./js/i18n.js":"./js/i18n.js?v=__BUILD__","./js/intro.js":"./js/intro.js?v=__BUILD__","./js/ergo.js":"./js/ergo.js?v=__BUILD__","./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__","./js/wizard.js":"./js/wizard.js?v=__BUILD__","./js/module-ui.js":"./js/module-ui.js?v=__BUILD__","./data/easy-mode.json":"./data/easy-mode.json?v=__BUILD__","./js/catalog.js":"./js/catalog.js?v=__BUILD__","./js/quick-search.js":"./js/quick-search.js?v=__BUILD__","./js/check-ui.js":"./js/check-ui.js?v=__BUILD__","./js/drop-check.js":"./js/drop-check.js?v=__BUILD__","./js/display-lang.js":"./js/display-lang.js?v=__BUILD__","./js/rule-format.js":"./js/rule-format.js?v=__BUILD__","./js/rule-match.js":"./js/rule-match.js?v=__BUILD__","./js/rule-eval.js":"./js/rule-eval.js?v=__BUILD__","./js/drop-sim.js":"./js/drop-sim.js?v=__BUILD__","./js/presets.js":"./js/presets.js?v=__BUILD__","./js/easy-core.js":"./js/easy-core.js?v=__BUILD__","./js/easy-gen.js":"./js/easy-gen.js?v=__BUILD__","./js/easy-state.js":"./js/easy-state.js?v=__BUILD__","./js/build-import.js":"./js/build-import.js?v=__BUILD__","./data/game.json":"./data/game.json?v=__BUILD__"}}</script>
 </head>
 <body>
 <header class="site-header">
@@ -144,6 +144,9 @@
     <p class="hint" id="impLim" role="status" hidden style="margin:8px 0 0;color:var(--hide-fg)"></p>
     <div class="u-margin-top-12px"><button type="button" class="btn gold" id="load">Load filter</button></div><div class="sub u-margin-top-10px" id="loadConf" hidden><p class="hint u-margin-0-0-8px" id="loadConfT"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn danger" id="loadYes">Replace my filter</button><button type="button" class="btn" id="loadNo">Cancel</button></div></div><div class="toast" id="loadMsg" role="status"></div>
     <p class="hint u-margin-8px-0-0">Copy the code from the game's loot filter window.</p></section>
+  <section class="plate u-flex-1-1-420px" aria-labelledby="h-bk"><h2 id="h-bk" class="coltitle">Backup</h2>
+    <p class="hint u-margin-0-0-8px">One file with your filter, rule names, Easy Mode choices, modules and lists. It stays on your computer.</p>
+    <div class="bk-acts"><button type="button" class="btn gold" id="bkSave">Download backup</button><button type="button" class="btn" id="bkLoad">Restore from file</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></section>
 </div></div>
 
 <div class="panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden><div class="guide">
@@ -188,7 +191,7 @@
     <ul class="pl">
      <li><b>Game code.</b> “Copy filter code” in the bar at the top copies the code you paste into the game. In Easy Mode it copies the Easy preview, otherwise your active filter.</li>
      <li><b>Share.</b> “Share” in the bar at the top makes a short link to your active filter with its rule names. In Easy Mode it shares the Easy preview, like Copy filter code; your active filter stays unchanged. Whoever opens it sees a preview first and can load it or save it as a module.</li>
-     <li><b>Saved in your browser.</b> Your current filter is kept automatically. Modules stay in this browser only. For a backup or another device, use Copy filter code.</li>
+     <li><b>Saved in your browser.</b> Your current filter is kept automatically. Modules stay in this browser only. For a backup or another device, use “Download backup” on the Import tab, or Copy filter code for the filter alone.</li>
     </ul>
    </div></details>
  </div>
@@ -340,7 +343,7 @@
 </main>
 <footer class="site-footer">
   <p class="u-margin-0">Oathfilter is an unofficial fan project and is not affiliated with Crater Studios. Thanks to <b>Lilshrimper</b> and his <a href="https://builder.lilshrimper.dev/lootfilter/" target="_blank" rel="noopener noreferrer">Broken Oath Builder</a>.</p>
-  <p class="u-margin-4px-0-0"><button type="button" class="linkbtn" data-view="about">About and credits</button><br><a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
+  <p class="u-margin-4px-0-0"><button type="button" class="linkbtn" data-view="about">About and credits</button> · <button type="button" class="linkbtn" id="fbOpen">Send feedback</button><br><a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
 </footer>
 <div class="gt" id="gt" role="status" hidden></div>
 <div class="upd" id="upd" hidden><div class="updbox" role="alertdialog" aria-modal="true" aria-labelledby="updT" aria-describedby="updD"><div><b id="updT">A new version is available</b><span id="updD">Your filter is saved in this browser and stays as it is.</span></div><div class="bt"><button type="button" class="btn gold" id="updNow">Reload now</button><button type="button" class="btn" id="updLater">Remind me in 5 minutes</button><button type="button" class="btn gold" id="updOk" hidden>Got it</button></div><div id="updLog" hidden><span class="updh">What's new</span><ul class="updlog" id="updList"></ul><a href="https://github.com/2m22/Oathfilter/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" id="updAll">Full changelog</a></div></div></div>
@@ -352,5 +355,6 @@
 <div id="chkHost"></div>
 <div id="qsHost"></div>
 <div id="cautionHost"></div>
+<div id="fbHost" hidden></div>
 </body>
 </html>

@@ -1,5 +1,7 @@
 import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote,sharedModuleEntry} from "./modules.js";
 import {createI18n} from "./i18n.js";
+import {makeBackup,readBackup,applyBackup,backupName,BACKUP_MAX_BYTES} from "./backup.js";
+import {mountFeedback} from "./feedback.js";
 import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN} from "./config.js";
 import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
@@ -913,6 +915,33 @@ const shRun=async()=>{
 $("#shCopy").onclick=()=>shCopyText($("#shUrl").value,"Link copied.");
 $("#shDisc").onclick=()=>shCopyText("[Oathfilter filter]("+$("#shUrl").value+")","Discord link copied.");
 $("#shUrl").addEventListener("focus",e=>e.target.select());
+
+/* ---- 1-click backup and restore (Import tab) ---- */
+function bkDownload(){
+  try{
+    save();const now=new Date().toISOString(),a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([makeBackup(localStorage,now)],{type:"application/json"}));a.download=backupName(now);
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Backup downloaded.");
+  }catch(e){toast("The backup could not be created. Copy the filter code to keep it.",true);}
+}
+async function bkRestore(file){
+  if(!file)return;
+  let b={ok:false};try{if(file.size<=BACKUP_MAX_BYTES)b=readBackup(await file.text(),decode);}catch(e){}
+  if(!b.ok){toast("This file is not an Oathfilter backup.",true);return;}
+  shrShow({title:"Restore this backup?",desc:"It replaces the filter, modules and lists in this browser.",
+    body:`<p class="shw">Rules: ${b.rules} · Modules: ${b.modules}${b.saved?" · "+esc(b.saved.slice(0,10)):""}</p>`,focus:"bkNo",
+    buttons:[{id:"bkYes",text:"Restore backup",cls:"gold",fn:()=>{if(applyBackup(localStorage,b.data))location.reload();else{shrClose();toast("The backup could not be restored. Nothing was changed.",true);}}},
+      {id:"bkNow",text:"Download current state first",fn:bkDownload},{id:"bkNo",text:"Cancel",fn:shrClose}]});
+}
+$("#bkSave").onclick=bkDownload;
+$("#bkLoad").onclick=()=>$("#bkFile").click();
+$("#bkFile").onchange=e=>{const f=e.target.files[0];e.target.value="";bkRestore(f);};
+
+/* ---- feedback form (footer): only the context named in the form goes along ---- */
+mountFeedback({context:()=>{
+  const em=!!EZ&&EZ.m==="easy",sr=em?simRules():null,rules=sr&&sr.easy?sr.rules:F.rules;
+  return{build:DATA_BUILD.build,mode:em?"easy":"adv",lang:LANG,rules:sr&&sr.n?sr.n:F.rules.length,modules:rules.some(r=>r.type===17)?["gems"]:[],viewport:innerWidth+"x"+innerHeight};
+}},$("#fbHost"),$("#fbOpen"));
 
 /* opening a share link: preview first, nothing changes until the person says so */
 let shTok=0,shPrev=null;

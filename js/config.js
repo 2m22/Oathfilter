@@ -30,5 +30,8 @@ export const TAG_SHOW_MAX=4;
 /* share links: the share service, name lengths, and the cap for an unpacked offline link (a 200 rule filter with names is about 30 KB) */
 export const SHARE=Object.freeze({url:"https://oathfilter-share.mathiesjng.workers.dev",nameMax:40,byMax:30,maxUnpacked:262144});
 
+/* feedback form: route on the share service and the limits it enforces */
+export const FEEDBACK=Object.freeze({path:"/feedback",textMax:4000,imageMax:122880,imageWidth:1280,queueMax:5});
+
 /* ---- libraries loaded only when needed ---- */
 export const CDN=Object.freeze({tesseract:"vendor/tesseract-5.1.1.min.js"});
