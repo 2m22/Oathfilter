@@ -41,7 +41,7 @@
 <script defer src="vendor/sortable-1.15.7.min.js"></script>
 <script defer src="vendor/lucide-1.77.0.min.js"></script>
 <!-- one import map: Vue (fixed version) and every own module / data file with ?v=__BUILD__ (the deploy writes the build id, so a new release is never served from an old cache). tests/run.mjs checks that every relative import is listed here. -->
-<script type="importmap">{"imports":{"vue":"./vendor/vue-3.5.46.esm-browser.prod.js","./js/config.js":"./js/config.js?v=__BUILD__","./js/backup.js":"./js/backup.js?v=__BUILD__","./js/feedback.js":"./js/feedback.js?v=__BUILD__","./js/snapshot.js":"./js/snapshot.js?v=__BUILD__","./js/texts.js":"./js/texts.js?v=__BUILD__","./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__","./js/modules.js":"./js/modules.js?v=__BUILD__","./js/i18n.js":"./js/i18n.js?v=__BUILD__","./js/intro.js":"./js/intro.js?v=__BUILD__","./js/ergo.js":"./js/ergo.js?v=__BUILD__","./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__","./js/wizard.js":"./js/wizard.js?v=__BUILD__","./js/module-ui.js":"./js/module-ui.js?v=__BUILD__","./data/easy-mode.json":"./data/easy-mode.json?v=__BUILD__","./js/catalog.js":"./js/catalog.js?v=__BUILD__","./js/quick-search.js":"./js/quick-search.js?v=__BUILD__","./js/check-ui.js":"./js/check-ui.js?v=__BUILD__","./js/drop-check.js":"./js/drop-check.js?v=__BUILD__","./js/display-lang.js":"./js/display-lang.js?v=__BUILD__","./js/rule-format.js":"./js/rule-format.js?v=__BUILD__","./js/rule-match.js":"./js/rule-match.js?v=__BUILD__","./js/rule-eval.js":"./js/rule-eval.js?v=__BUILD__","./js/drop-sim.js":"./js/drop-sim.js?v=__BUILD__","./js/presets.js":"./js/presets.js?v=__BUILD__","./js/easy-core.js":"./js/easy-core.js?v=__BUILD__","./js/easy-gen.js":"./js/easy-gen.js?v=__BUILD__","./js/easy-state.js":"./js/easy-state.js?v=__BUILD__","./js/build-import.js":"./js/build-import.js?v=__BUILD__","./data/game.json":"./data/game.json?v=__BUILD__"}}</script>
+<script type="importmap">{"imports":{"vue":"./vendor/vue-3.5.46.esm-browser.prod.js","./js/config.js":"./js/config.js?v=__BUILD__","./js/backup.js":"./js/backup.js?v=__BUILD__","./js/feedback.js":"./js/feedback.js?v=__BUILD__","./js/item-result.js":"./js/item-result.js?v=__BUILD__","./js/snapshot.js":"./js/snapshot.js?v=__BUILD__","./js/texts.js":"./js/texts.js?v=__BUILD__","./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__","./js/modules.js":"./js/modules.js?v=__BUILD__","./js/i18n.js":"./js/i18n.js?v=__BUILD__","./js/intro.js":"./js/intro.js?v=__BUILD__","./js/ergo.js":"./js/ergo.js?v=__BUILD__","./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__","./js/wizard.js":"./js/wizard.js?v=__BUILD__","./js/module-ui.js":"./js/module-ui.js?v=__BUILD__","./data/easy-mode.json":"./data/easy-mode.json?v=__BUILD__","./js/catalog.js":"./js/catalog.js?v=__BUILD__","./js/quick-search.js":"./js/quick-search.js?v=__BUILD__","./js/check-ui.js":"./js/check-ui.js?v=__BUILD__","./js/drop-check.js":"./js/drop-check.js?v=__BUILD__","./js/display-lang.js":"./js/display-lang.js?v=__BUILD__","./js/rule-format.js":"./js/rule-format.js?v=__BUILD__","./js/rule-match.js":"./js/rule-match.js?v=__BUILD__","./js/rule-eval.js":"./js/rule-eval.js?v=__BUILD__","./js/drop-sim.js":"./js/drop-sim.js?v=__BUILD__","./js/presets.js":"./js/presets.js?v=__BUILD__","./js/easy-core.js":"./js/easy-core.js?v=__BUILD__","./js/easy-gen.js":"./js/easy-gen.js?v=__BUILD__","./js/easy-state.js":"./js/easy-state.js?v=__BUILD__","./js/build-import.js":"./js/build-import.js?v=__BUILD__","./data/game.json":"./data/game.json?v=__BUILD__"}}</script>
 </head>
 <body>
 <header class="site-header">
@@ -91,7 +91,7 @@
     <div class="ergobar"><div class="sub" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn gold u-min-width-130px" id="newRule">+ New Rule</button><button type="button" class="btn" id="undo" disabled>Undo</button>
       <div class="u-flex-1-1-150px"><label class="sr" for="rq">Search rules</label><input id="rq" class="field" type="search" placeholder="Search rules"></div></div>
     <div class="sub mdm-entry"><button type="button" class="btn" id="mdOpen" aria-haspopup="dialog"><span class="mdm-ei" aria-hidden="true"></span><span>Modules</span></button><button type="button" class="btn u-margin-left-8px" id="bzOpen" aria-haspopup="dialog">Import build</button><button type="button" class="hlp" data-help="modules" aria-label="Help: Modules" aria-expanded="false">?</button></div><details class="sub fold" data-fold="preset" open><summary>Game preset</summary><div class="foldb"><label class="sr" for="preset">Game preset</label><div class="selwrap"><select id="preset"></select></div><div id="presetAsk" aria-live="polite" hidden></div></div></details><details class="sub fold" data-fold="check" open><summary>Rule check</summary><div class="foldb"><button type="button" class="btn u-width-100" id="chkOrder" aria-haspopup="dialog"><span>Check rules</span><span id="chkBadge" class="chkbadge" hidden></span></button><div id="chkOut" role="status" aria-live="polite"></div></div></details></div>
-    <details class="sub fold u-margin-top-12px" id="tdBox"><summary>Test a drop</summary><div class="foldb" id="tdHost"></div></details>
+    <div class="sub u-margin-top-12px"><button type="button" class="btn" id="tdOpen">Test a drop</button></div>
     <details class="fold u-margin-top-12px" data-fold="list" open><summary>Rule list</summary><div class="foldb">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:12px"><div class="seg u-flex-1-1-auto-margin-0" role="group" aria-label="Show rules" id="rfilter"><button type="button" data-rf="all" aria-pressed="true">All</button><button type="button" data-rf="mark" aria-pressed="false">Highlights</button><button type="button" data-rf="show" aria-pressed="false">Show</button><button type="button" data-rf="hide" aria-pressed="false">Hide</button><button type="button" data-rf="sell" aria-pressed="false">Sell</button></div><button type="button" class="btn actonly" id="rfAct" data-rfact="1" aria-pressed="false" title="Show only rules that are switched on">Active only</button></div>
     <div class="ergotools"><button type="button" class="btn" id="secAll">Collapse all sections</button><div class="selwrap ergotheme"><label class="sr" for="theme">Style theme</label><select id="theme"></select></div><button type="button" class="hlp" data-help="theme" aria-label="Help: Style theme" aria-expanded="false">?</button></div>
@@ -100,7 +100,23 @@
     <div class="hint u-margin-top-20px" id="actCount"></div></div></details></section>
 </div>
 <details class="fold dtfold l1" data-fold="droptest" data-fold-shut id="dtFold"><summary>Drop Test &amp; screenshot check</summary>
-<div id="p-test" class="foldb dtbody"><div class="dthead"><h2 class="coltitle">Drop Test &amp; screenshot check</h2><button type="button" class="btn" id="dtClose">Close</button></div><div class="cols">
+<div id="p-test" class="foldb dtbody"><div class="dthead"><h2 class="coltitle">Drop Test &amp; screenshot check</h2><button type="button" class="btn" id="dtClose">Close</button></div><section class="plate iccheck" id="itemCheck" aria-labelledby="h-dc"><h2 id="h-dc" class="coltitle">Check one item</h2>
+  <p class="hint u-margin-0">One item against your filter, top to bottom.</p>
+  <p class="hint icnote" id="icEasy" hidden>Checked against the rules in the Editor, not the Easy Mode preview.</p>
+  <div class="seg icways" role="group" aria-label="Input" id="icWays"><button type="button" data-icway="build" aria-pressed="true">Build an item</button><button type="button" data-icway="shot" aria-pressed="false">Screenshot or text</button></div>
+  <div id="icBuild"><div class="hint icnote" id="icCarry" role="status" hidden></div><div id="tdHost"></div></div>
+  <div id="icShot" hidden>
+    <div class="dcz" id="dcZone" tabindex="0" role="button" aria-label="Drop a screenshot here, paste it with Ctrl+V, or press Enter to choose a file"><b>Paste (Ctrl+V), drop or choose a screenshot</b><span>Drop or tooltip screenshot, like an idol or a rare item</span><button type="button" class="btn" id="dcPick" tabindex="-1">Choose file</button><input type="file" id="dcFile" accept="image/*" hidden></div>
+    <p class="hint hrow u-margin-8px-0-0" id="dcHint"><span>Read on your device. Not uploaded unless you tick it in the feedback form. Works best with the game in English. Other languages use the selected language (beta).</span><button type="button" class="hlp" data-help="dcOcr" aria-label="Help: Screenshot reader" aria-expanded="false">?</button></p>
+    <progress id="dcPg" max="1" value="0" hidden class="u-width-100-margin-top-8px"></progress>
+    <p class="hint u-margin-6px-0-0" id="dcSt" role="status" aria-live="polite"></p>
+    <img id="dcPv" alt="Your screenshot" hidden class="u-max-width-100-max-height-b29d6e">
+    <div class="hrow u-margin-top-10px"><label class="lab" for="dcTxt">Text from the screenshot (you can edit it)</label><button type="button" class="hlp" data-help="dcTier" aria-label="Help: Tier marker" aria-expanded="false">?</button></div>
+    <textarea id="dcTxt" rows="7" spellcheck="false" placeholder="Or type or paste the tooltip text here, for example:&#10;Magic Idol 2x1&#10;Item Level 84&#10;T3 [7-8]&#10;Requires Level 20"></textarea>
+    <div class="dctlb u-margin-top-8px"><button type="button" class="btn gold" id="dcCheck">Check text</button><button type="button" class="btn" id="dcClear">Clear</button><button type="button" class="btn" id="dcToBuild" disabled>Use in item builder</button></div>
+  </div>
+  <div id="icRes" class="dcres" role="status" aria-live="polite"></div></section>
+<div class="cols">
   <aside class="plate dctl" aria-labelledby="h-ctl"><h2 id="h-ctl" class="coltitle">Drops</h2>
     <div class="sub"><div class="dctlb"><button type="button" class="btn gold" id="roll1">Drop 1</button><button type="button" class="btn" id="roll25">Drop 25</button><button type="button" class="btn" id="auto" aria-pressed="false">Auto-drop: off</button><button type="button" class="btn danger" id="clear">Reset</button></div></div>
     <div class="sub qs" id="qs"><h3 class="subtitle">Quick spawn</h3><div class="qsb">
@@ -114,16 +130,6 @@
       <label for="sC">Per click<input id="sC" type="range" min="1" max="25" value="1"><output id="oC" aria-live="polite">1</output></label></div></div>
   </aside>
   <div class="stack dropwrap">
-  <section class="plate" aria-labelledby="h-dc"><h2 id="h-dc" class="coltitle">Check a drop screenshot</h2>
-    <div class="dcz" id="dcZone" tabindex="0" role="button" aria-label="Drop a screenshot here, paste it with Ctrl+V, or press Enter to choose a file"><b>Paste (Ctrl+V), drop or choose a screenshot</b><span>Drop or tooltip screenshot, like an idol or a rare item</span><button type="button" class="btn" id="dcPick" tabindex="-1">Choose file</button><input type="file" id="dcFile" accept="image/*" hidden></div>
-    <p class="hint hrow u-margin-8px-0-0" id="dcHint"><span>Read on your device. Not uploaded unless you tick it in the feedback form. Works best with the game in English. Other languages use the selected language (beta).</span><button type="button" class="hlp" data-help="dcOcr" aria-label="Help: Screenshot reader" aria-expanded="false">?</button></p>
-    <progress id="dcPg" max="1" value="0" hidden class="u-width-100-margin-top-8px"></progress>
-    <p class="hint u-margin-6px-0-0" id="dcSt" role="status" aria-live="polite"></p>
-    <img id="dcPv" alt="Your screenshot" hidden class="u-max-width-100-max-height-b29d6e">
-    <div class="hrow u-margin-top-10px"><label class="lab" for="dcTxt">Text from the screenshot (you can edit it)</label><button type="button" class="hlp" data-help="dcTier" aria-label="Help: Tier marker" aria-expanded="false">?</button></div>
-    <textarea id="dcTxt" rows="7" spellcheck="false" placeholder="Or type or paste the tooltip text here, for example:&#10;Magic Idol 2x1&#10;Item Level 84&#10;T3 [7-8]&#10;Requires Level 20"></textarea>
-    <div class="dctlb u-margin-top-8px"><button type="button" class="btn gold" id="dcCheck">Check text</button><button type="button" class="btn" id="dcClear">Clear</button></div>
-    <div id="dcRes" class="dcres" hidden aria-live="polite"></div></section>
   <section class="plate" aria-labelledby="h-drop"><h2 id="h-drop" class="coltitle">Result</h2>
     <p class="hint simnote" id="simNote" role="status" aria-live="polite"></p>
     <p class="hint guardnote" id="guardNote" hidden><b>SHOW*</b> means a Hide rule matched, but the game never hides this item type, so it stays visible.</p>
@@ -210,7 +216,7 @@
      <li><b>On or off.</b> The switch on a rule skips it without deleting it.</li>
      <li><b>Rule list.</b> Drag a rule anywhere on its row to move it. Click it to open its settings below the row. The colour dot and the beam button change a highlight directly.</li>
      <li><b>Sections.</b> Headers group neighbouring rules of one kind. They only organise the view: no rules are added and the order stays. You can drag a rule past a closed section.</li>
-     <li><b>Test a drop.</b> Pick an item above the list to see which rule catches it first, or why no rule does.</li>
+     <li><b>Test a drop.</b> The button above the list opens “Check one item”: build an item and see which rule catches it first, or why no rule does.</li>
      <li><b>One affix group per rule.</b> To look for two affix groups, use two rules.</li>
      <li><b>Clear filter.</b> The button next to Share removes all rules (Advanced Mode). Ctrl+Z brings them back.</li>
     </ul>
@@ -264,7 +270,7 @@
  <div class="gpanel" role="tabpanel" id="g-drop" aria-labelledby="gt-drop" data-gpanel="drop" tabindex="0" hidden>
    <h2 class="coltitle">Drop Test</h2>
    <p class="callout"><b>The Drop Test shows which rule catches which item.</b> Drop 1, Drop 25 and Auto-drop roll rarity and lines close to the game, but it is an estimate: how many items a map drops and how often each base drops are not simulated.</p>
-   <div class="gcard wide"><h3>Check a drop screenshot</h3><p>Paste (Ctrl+V), drop or choose a screenshot of a drop or tooltip. The text is read on your device and you can fix it before checking. The first matching rule is found top to bottom from what the screenshot shows: rarity, type, item level, tiers and affixes. Details it cannot show (for example an unexpanded Alt tooltip) are listed as open points.</p></div>
+   <div class="gcard wide"><h3>Check one item</h3><p>Build an item (type, base, rarity, item level, affixes, sockets) or paste, drop or choose a screenshot of a drop or tooltip. The text is read on your device and you can fix it before checking. Both ways show the same result: the first matching rule from top to bottom, or the closest rules and what does not fit, plus switched-off rules that would match first. Details a screenshot cannot show (for example an unexpanded Alt tooltip) are listed as open points. “Use in item builder” copies what was read into the builder so you can change values.</p></div>
    <details class="gacc" open><summary>Controls</summary><div class="gbody">
     <ul class="pl">
      <li><b>Drop 1 / Drop 25 / Auto-drop.</b> Sample drops for the chosen Rupture Level. Reset clears the log and the counters.</li>

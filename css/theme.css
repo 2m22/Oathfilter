@@ -1037,3 +1037,10 @@ body.dtlock{overflow:hidden}
 .fb-ctx dt{opacity:.7}.fb-ctx dd{margin:0}
 .fb-dlg .fb-prev img{width:100%;max-width:100%;height:auto;max-height:240px;object-fit:contain}
 .bk-note{color:var(--hide-fg)}
+/* single item check */
+.iccheck{display:flex;flex-direction:column;gap:10px;margin-bottom:var(--gap-card)}
+.icways{max-width:420px}
+.icnote{margin:0}
+.ichit .btn{display:block}.ichit.none{border-style:dashed;border-color:var(--border-strong)}
+.icstated p{margin:0}
+.icmiss{display:inline-flex;flex-wrap:wrap;gap:4px}

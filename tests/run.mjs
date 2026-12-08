@@ -1512,6 +1512,39 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     for(const k of ["leveling","endgame","uber"])for(const lv of [0,1,2]){const g=E.easyGen(E.ezSane({...E.ezPreset(k,E.ezDef()),gems:lv}));const rs=Array.isArray(g)?g:g.rules;n+=rs.length;bad+=unknown(rs);}
     ok(n>20&&bad===0,"backup: no unknown ids in generated Easy Mode filters ("+n+" rules, "+bad+" flagged)"); }
 }
+/* ---- single item check: one result view for builder and screenshot (js/item-result.js) ---- */
+{ const R=await import("../js/item-result.js"),E=await import("../js/ergo.js"),D=await import("../js/drop-check.js"),FE=await import("../js/filter-engine.js");
+  const keep=FE.F.rules;
+  const rare=newRule({action:2,rarity:4}),idol=newRule({action:0,type:14}),off=newRule({action:3,on:0});
+  [off,idol,rare].forEach((r,i)=>r.id="ic"+i);
+  FE.F.rules=[off,idol,rare];
+  const ring=BASES.find(b=>b.kind==="ring"&&!b.variant);
+  const ctx={rules:FE.F.rules,esc:s=>String(s),actWord:a=>"act"+a,summary:()=>"sum"};
+  const text="Rare "+ring.name+"\nItem Level 77";
+  const d=D.dcParse(text),shot=R.fromShot(D.dcCheck(d),FE.F.rules,D.DC_DET(d));
+  const built=R.fromBuild(E.testDrop(FE.F.rules,E.testItem({base:ring.id,rar:"R",lvl:77,lines:[]})));
+  eq([shot.hit&&shot.hit.i,shot.offAbove.join()].join("|"),[built.hit&&built.hit.i,built.offAbove.join()].join("|"),"both ways name the same first rule and the same switched-off rule");
+  ok(/First rule that fits/.test(R.resultHtml(shot,ctx))&&/First rule that fits/.test(R.resultHtml(built,ctx)),"one renderer for both ways");
+  FE.F.rules=[idol];ctx.rules=FE.F.rules;
+  const miss=R.fromShot(D.dcCheck(d),FE.F.rules,[]),bmiss=R.fromBuild(E.testDrop(FE.F.rules,E.testItem({base:ring.id,rar:"R",lvl:77,lines:[]})));
+  ok(miss.none&&miss.near.length===1&&miss.near[0].misses.includes("item type")&&bmiss.near[0].misses.includes("item type"),"without a hit both ways list the closest rule and what does not fit");
+  ok(/Closest rules/.test(R.resultHtml(miss,ctx)),"closest rules are drawn");
+  FE.F.rules=[idol,rare];ctx.rules=FE.F.rules;
+  const named=D.dcParse(text+"\nLoot filter rule 1"),m=R.fromShot(D.dcCheck(named),FE.F.rules,[]);
+  eq(m.stated&&m.stated.state,"differ","a tooltip rule that differs from our check is said so");
+  FE.F.rules=[idol,Object.assign({},rare,{on:0})];ctx.rules=FE.F.rules;
+  const dis=R.fromShot(D.dcCheck(D.dcParse(text+"\nLoot filter rule 2")),FE.F.rules,[]);
+  ok(dis.stated.state==="off"&&/switched off in your filter/.test(R.resultHtml(dis,ctx))&&!/Cannot confirm/.test(R.resultHtml(dis,ctx)),"a tooltip rule that is switched off is said so");
+  const s=R.specFromShot(d);
+  eq([s.spec.base,s.spec.rar,s.spec.lvl].join(","),[ring.id,"R",77].join(","),"the read values go into the builder");
+  ok(s.missed.includes("sockets")&&!s.missed.includes("item level"),"what was not read is named");
+  const life=E.linesForBase(ring.id).find(a=>/Life/.test(a.label));
+  const w=R.specFromShot(Object.assign({},d,{mods:[{label:life.label,tier:null},{label:"",tier:1}]}));
+  eq([w.spec.lines.length,w.spec.lines[0].tier].join(","),[1,life.tiers].join(","),"an unknown tier becomes the lowest one");
+  ok(w.missed.includes("some tiers")&&w.missed.includes("some affixes"),"and is reported, like unread affixes");
+  eq(R.specFromShot(D.dcParse("nothing here")),null,"no item, nothing to take over");
+  FE.F.rules=keep; }
+
 /* ---- feedback (js/feedback.js) ---- */
 { const F=await import("../js/feedback.js");
   const mem=()=>{const o={};return{o,getItem:k=>k in o?o[k]:null,setItem(k,v){o[k]=String(v);},removeItem(k){delete o[k];}};};

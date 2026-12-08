@@ -595,58 +595,63 @@ function dcParse(text){
 }
 /* three-way check of one rule: yes / no / maybe (a needed detail is not visible in the screenshot) */
 function dcRule(r,d){
-  const why=[],soft=[];let no=false;
-  const need=(c,msg)=>{if(c===null)why.push(msg);else if(!c)no=true;};
+  const why=[],soft=[],miss=[];let no=false;
+  const fail=cat=>{no=true;if(cat&&!miss.includes(cat))miss.push(cat);}; /* miss: what does not fit, words like ruleMisses(), screenshots know a few more */
+  const need=(c,msg,cat)=>{if(c===null)why.push(msg);else if(!c)fail(cat);};
   const rt=+mval(r,"rt")||0;
-  if(d.rune){need(rt?(d.rtier===null?null:d.rtier<=rt):false,"Rune tier not visible");return dcOut(no,why,soft);}
-  if(rt){return{s:"no",why:[],soft:[]};}
-  if(d.gem){return{s:r.type===17&&r.rarity===0&&r.level===0&&!r.line&&!r.quality&&!r.count&&!r.m.length?"yes":"no",why:[],soft:[]};}
-  need(d.rar===null?null:!!(RAR[r.rarity]&&RAR[r.rarity].includes(d.rar)),"Rarity not detected");
+  if(d.rune){need(rt?(d.rtier===null?null:d.rtier<=rt):false,"Rune tier not visible","rune tier");return dcOut(no,why,soft,miss);}
+  if(rt){return{s:"no",why:[],soft:[],miss:["rune tier"]};}
+  if(d.gem){return{s:r.type===17&&r.rarity===0&&r.level===0&&!r.line&&!r.quality&&!r.count&&!r.m.length?"yes":"no",why:[],soft:[],miss:["item type"]};}
+  need(d.rar===null?null:!!(RAR[r.rarity]&&RAR[r.rarity].includes(d.rar)),"Rarity not detected","rarity");
   const t=r.type,kinds={5:"helm",6:"chest",7:"gloves",8:"boots",10:"ring",11:"amulet",12:"belt",14:"idol"};
-  if(t===0)need(d.kind==="idol"?false:true,"");
-  else if(t===13)need(d.core,"Core-touched not detected");
-  else if(t===15)need(d.sock===null?null:d.sock>=4,"Sockets not visible");
-  else if(t===16)need(d.grade===null?(d.truesworn?true:null):d.grade>=90,"Grade not visible (Truesworn = grade 90+)");
-  else if(t===17)need(false,"");
-  else if(t===4)need(d.runeBase?true:(d.rar&&d.kind?false:null),"Rune base not detectable");
+  if(t===0)need(d.kind==="idol"?false:true,"","item type");
+  else if(t===13)need(d.core,"Core-touched not detected","item type");
+  else if(t===15)need(d.sock===null?null:d.sock>=4,"Sockets not visible","sockets");
+  else if(t===16)need(d.grade===null?(d.truesworn?true:null):d.grade>=90,"Grade not visible (Truesworn = grade 90+)","grade");
+  else if(t===17)need(false,"","item type");
+  else if(t===4)need(d.runeBase?true:(d.rar&&d.kind?false:null),"Rune base not detectable","item type");
   else if(d.kind===null)why.push("Item type not detected");
-  else need(typeMatch(t,{kind:d.kind,sub:d.sub,runebase:!!d.runeBase,core:d.core,sockets4Plus:d.sock>=4,truesworn:d.truesworn}),"");
+  else need(typeMatch(t,{kind:d.kind,sub:d.sub,runebase:!!d.runeBase,core:d.core,sockets4Plus:d.sock>=4,truesworn:d.truesworn}),"","item type");
   const lv=LEVEL[r.level]||LEVEL[0];
-  if(r.level)need(d.ilvl===null?null:(d.ilvl>=lv[0]&&d.ilvl<=lv[1]),"Item Level not visible");
+  if(r.level)need(d.ilvl===null?null:(d.ilvl>=lv[0]&&d.ilvl<=lv[1]),"Item Level not visible","item level");
   const labelled=d.mods.filter(x=>x.label),unl=d.mods.filter(x=>!x.label).length;
   if(r.line||r.quality||r.count){
     if(!d.mods.length)why.push("No affixes read from the screenshot");
     else{
       const n=d.mods.filter(x=>(!r.line||x.lines.includes(r.line))&&(!r.quality||(x.tier!==null&&x.tiers&&rollOk(r.quality,{tier:x.tier,tiers:x.tiers})))).length;
-      if(n<r.count+1){if(unl||d.mods.some(x=>x.tier===null&&r.quality))why.push("Some affixes were not recognised");else no=true;}
+      if(n<r.count+1){if(unl||d.mods.some(x=>x.tier===null&&r.quality))why.push("Some affixes were not recognised");else fail("affixes");}
     }
   }
   const tt=+mval(r,"t")||0,nn=+mval(r,"n")||0;
   if(tt||nn){
     if(!d.mods.length)why.push("No affixes/tiers read from the screenshot");
-    else{const unk=d.mods.some(x=>x.tier===null),c=d.mods.filter(x=>x.tier!==null&&(!tt||(tt===6?x.tier===0:x.tier<=tt))).length;if(c<Math.max(1,nn)){if(unk)why.push("Some tiers not readable");else no=true;}}
+    else{const unk=d.mods.some(x=>x.tier===null),c=d.mods.filter(x=>x.tier!==null&&(!tt||(tt===6?x.tier===0:x.tier<=tt))).length;if(c<Math.max(1,nn)){if(unk)why.push("Some tiers not readable");else fail("affixes");}}
   }
-  const s=+mval(r,"s")||0;if(s)need(d.sock===null?null:d.sock>=s,"Sockets not visible");
+  const s=+mval(r,"s")||0;if(s)need(d.sock===null?null:d.sock>=s,"Sockets not visible","sockets");
   const g=+mval(r,"g")||0,gx=+mval(r,"gx")||0;
-  if(g)need(d.grade===null?null:d.grade>=g,"Grade not visible");if(gx)need(d.grade===null?null:d.grade<gx,"Grade not visible");
-  const rd=+mval(r,"r")||0;if(rd===1)need(d.rar===null?null:d.rar==="U","");if(rd===2)need(d.rar&&d.rar!=="U"?false:null,"Chase red cannot be told from the screenshot");
-  const u=+mval(r,"u")||0;if(u===1)need(d.unsworn===null?null:!d.unsworn,"Unsworn state not visible");if(u===2)need(d.unsworn===null?null:d.unsworn,"Unsworn state not visible");
-  const[il,ih]=mrng(r,"i");if(il||ih)need(d.ilvl===null?null:!((il&&d.ilvl<il)||(ih&&d.ilvl>ih)),"Item Level not visible");
-  const[ql,qh]=mrng(r,"q");if(ql||qh)need(d.req===null?null:!((ql&&d.req<ql)||(qh&&d.req>qh)),"Required Level not visible");
-  const bs=mlist(r,"b");if(bs.length)need(d.baseId?bs.includes(d.baseId):null,"Base not recognised");
-  const rs=mlist(r,"rn");if(rs.length)need(d.rar&&d.rar!=="U"?false:(d.redId?rs.includes(d.redId):null),"Red not recognised");
+  if(g)need(d.grade===null?null:d.grade>=g,"Grade not visible","grade");if(gx)need(d.grade===null?null:d.grade<gx,"Grade not visible","grade");
+  const rd=+mval(r,"r")||0;if(rd===1)need(d.rar===null?null:d.rar==="U","","reds");if(rd===2)need(d.rar&&d.rar!=="U"?false:null,"Chase red cannot be told from the screenshot","reds");
+  const u=+mval(r,"u")||0;if(u===1)need(d.unsworn===null?null:!d.unsworn,"Unsworn state not visible","unsworn");if(u===2)need(d.unsworn===null?null:d.unsworn,"Unsworn state not visible","unsworn");
+  const[il,ih]=mrng(r,"i");if(il||ih)need(d.ilvl===null?null:!((il&&d.ilvl<il)||(ih&&d.ilvl>ih)),"Item Level not visible","item level");
+  const[ql,qh]=mrng(r,"q");if(ql||qh)need(d.req===null?null:!((ql&&d.req<ql)||(qh&&d.req>qh)),"Required Level not visible","required level");
+  const bs=mlist(r,"b");if(bs.length)need(d.baseId?bs.includes(d.baseId):null,"Base not recognised","bases");
+  const rs=mlist(r,"rn");if(rs.length)need(d.rar&&d.rar!=="U"?false:(d.redId?rs.includes(d.redId):null),"Red not recognised","named reds");
   const as=mlist(r,"a");
   if(as.length){
     const has=id=>labelled.some(x=>x.label===LINEN[id]),ok=mval(r,"all")==="1"?as.every(has):as.some(has);
-    if(!ok){if(unl||!labelled.length)why.push("Some affixes were not recognised");else no=true;}
+    if(!ok){if(unl||!labelled.length)why.push("Some affixes were not recognised");else fail("named affixes");}
   }
-  return dcOut(no,why,soft);
+  return dcOut(no,why,soft,miss);
 }
-const dcOut=(no,why,soft)=>({s:no?"no":(why.filter(Boolean).length?"maybe":"yes"),why:[...new Set(why.filter(Boolean))],soft});
+const dcOut=(no,why,soft,miss=[])=>({s:no?"no":(why.filter(Boolean).length?"maybe":"yes"),why:[...new Set(why.filter(Boolean))],soft,miss});
 function dcCheck(d){
-  const res={d,win:null,maybe:[],stated:null,notes:[],none:false};
+  const res={d,win:null,maybe:[],stated:null,notes:[],none:false,near:[],offAbove:[]};
   if(d.rune||d.dwarven||d.jewel){res.notes.push((d.jewel?"Jewels":"Runes")+" are not checked here. Only gear, idols and rune bases (Normal items with an Oathword line) are.");return res;}
-  F.rules.forEach((r,i)=>{if(!r.on)return;const c=dcRule(r,d);if(res.win)return;if(c.s==="yes"){res.win={i,c};}else if(c.s==="maybe")res.maybe.push({i,c});});
+  const near=[];
+  F.rules.forEach((r,i)=>{if(res.win)return;const c=dcRule(r,d);
+    if(!r.on){if(c.s==="yes")res.offAbove.push(i);return;}
+    if(c.s==="yes"){res.win={i,c};}else if(c.s==="maybe")res.maybe.push({i,c});else near.push({i,misses:c.miss.length?c.miss:["other conditions"]});});
+  if(!res.win&&!res.maybe.length)res.near=near.sort((a,b)=>a.misses.length-b.misses.length||a.i-b.i).slice(0,5);
   const guard=i=>(F.rules[i].action===0||F.rules[i].action===4||F.rules[i].action===5)&&(d.rar==="U"||d.dwarven);
   if(res.win){res.win.guard=guard(res.win.i);}
   if(d.ruleNo!==null){

@@ -8,6 +8,7 @@ import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
 import {THEMES,SECTION_NAMES,ruleBudgetBreakdown,budgetText,ruleIssues,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
+import {fromBuild,fromShot,resultHtml,specFromShot} from "./item-result.js";
 import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountCheckUi} from "./check-ui.js";
@@ -119,7 +120,7 @@ watchEffect(()=>{const m=ui.mode;$$("#ezMode button").forEach(b=>b.setAttribute(
 watchEffect(()=>{const n=ui.count,mx=ui.max;$("#cap").innerHTML=`<span class="hint">Rules</span><b class="gold-t" style="font-size:17px;${n>mx?"color:var(--hide-fg)":""}">${n} / ${mx}</b>`;const mc=$("#mdCount");if(mc){mc.textContent=n+" / "+mx;mc.classList.toggle("bad",n>mx);}});
 /* Drop Test: a fold in the Editor (no tab of its own). Drops render while it is open. */
 const dtOpen=()=>V.view==="edit"&&!!$("#dtFold")&&$("#dtFold").open;
-function openDropTest(target){if(V.view!=="edit")setView("edit");const f=$("#dtFold");if(f&&!f.open)f.open=true;renderDrops();const t=$(target||"#dtFold");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});}
+function openDropTest(target){if(V.view!=="edit")setView("edit");const f=$("#dtFold");if(f&&!f.open)f.open=true;renderDrops();icOpen();const t=$(target||"#dtFold");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});}
 /* #4: the Drop Test & screenshot check as a dialog over the Setup Wizard. It is the same fold (same controls, same state), only shown as an overlay; closing restores the fold and the wizard step. */
 {let opener=null,was=false;
   const FOC="button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex='-1'])";
@@ -205,7 +206,7 @@ function renderRowsRaw(){
   $("#rhint").textContent=free?"The numbers show the order the game checks the rules. The top matching rule decides.":"Filtered view. Clear the search and choose All to reorder rules.";
   {const b=$("#secAll");b.textContent=anyShut?"Open all sections":"Collapse all sections";b.disabled=!free||!F.rules.length;}
   {const t=$("#theme"),cur=activeTheme(F.rules);t.innerHTML=`<option value="">Style theme…</option>`+THEMES.map(x=>`<option value="${x.id}" ${x.id===cur?"selected":""}>${esc(x.name)}</option>`).join("")+(S.looks.size?`<option value="orig">Original look</option>`:"");t.disabled=!F.rules.some(r=>isHl(r.action));}
-  if(tdUi)tdUi.refresh();
+  icRefresh();
 }
 /* open the section a rule sits in */
 function revealRule(id){const i=F.rules.findIndex(r=>r.id===id);if(i<0)return;const s=sectionsOf(F.rules).find(x=>i>=x.from&&i<=x.to);if(s)secIds(s).forEach(x=>S.shut.delete(x));}
@@ -1101,39 +1102,43 @@ async function shOpenFromHash(){
     shrShow({title:shErr[k][0],desc:shErr[k][1]+(k==="srv"&&e.status?" (HTTP "+e.status+")":""),body:"",buttons:(k==="net"||k==="srv"?[{id:"shrRetry",text:"Try again",cls:"gold",fn:retry}]:[]).concat([{id:"shrNo",text:"Close",fn:shrClose}])});return;}
   if(tok!==shTok)return;shPreview(b,views);}
 window.addEventListener("hashchange",shOpenFromHash);
-function dcRender(res){
-  const box=$("#dcRes");if(!box)return;
-  const d=res.d,det=DC_DET(d).map(x=>`<span class="dcchip">${esc(x)}</span>`).join("");
-  const ruleLine=(i,c,tag)=>{const r=F.rules[i];return `<div class="dcrule"><b>Rule #${i+1}${(r.name||"").trim()?` “${esc(r.name.trim())}”`:""}</b> · <span class="dcact a${r.action}">${esc(actWord(r.action))}</span><div class="dcsum">${esc(summary(r))}</div>${tag?`<div class="dcsrc">${tag}</div>`:""}<button type="button" class="btn" data-dcshow="${esc(r.id)}">Show rule in list</button></div>`;};
-  let h=`<div class="dcdet" aria-label="Detected">${det}</div>`;
-  if(res.stated){
-    const s=res.stated,r=F.rules[s.i];
-    h+=ruleLine(s.i,s.c,s.byName?"Named in the screenshot text.":"Named by the game in the tooltip (rule "+(s.i+1)+(s.name?": "+esc(s.name):"")+").");
-    if(res.win&&res.win.i!==s.i)h+=`<p class="dcwarn">Our top-to-bottom check picks rule #${res.win.i+1} (${esc(actWord(F.rules[res.win.i].action))}) instead. Either the screenshot does not show everything, or the Drop Test treats something differently from the game.</p>`;
-    else if(res.win)h+=`<p class="dcok">Our top-to-bottom check agrees.</p>`;
-    else if(s.c.s==="no")h+=`<p class="dcwarn">By what the screenshot shows, rule #${s.i+1} should not match. Check that the filter in the Editor is the one you used in the game.</p>`;
-    else if(s.c.s==="maybe")h+=`<p class="dcnote">Cannot confirm: ${esc(s.c.why.join("; "))}.</p>`;
-  }else if(res.win){
-    const w=res.win;h+=ruleLine(w.i,w.c,"First rule that fits, top to bottom."+(w.guard?" It would hide this item, but the game never hides it, so it is shown.":""));
-  }else if(res.maybe.length){
-    h+=`<p class="dcnote">No rule matches for sure. These could match if the missing details fit:</p>`;
-  }else if(!(d.rune||d.dwarven||d.jewel))h+=`<div class="dcrule"><b>No rule matches</b><div class="dcsum">The item is shown as normal (“Everything else: shown”).</div></div>`;
-  const mb=res.maybe.filter(x=>!res.win||x.i<res.win.i);
-  if(mb.length)h+=`<div class="dcmay"><b>${res.win||res.stated?"Earlier rules that might also catch it":"Possible rules"}</b><ul>${mb.slice(0,8).map(x=>`<li><button type="button" class="linkbtn" data-dcshow="${esc(F.rules[x.i].id)}">Rule #${x.i+1}</button> (${esc(actWord(F.rules[x.i].action))}): ${esc(x.c.why.join("; "))}</li>`).join("")}${mb.length>8?`<li>…and ${mb.length-8} more</li>`:""}</ul></div>`;
-  const soft=[...new Set([...(res.win?res.win.c.soft:[]),...(res.stated?res.stated.c.soft:[])])];
-  const notes=[...res.notes,...soft];
-  if(res.win&&res.win.c.s==="yes"&&!res.stated&&F.rules[res.win.i]&&Object.keys(F.rules[res.win.i].m||[]).length)notes.push("MORE conditions are checked only where the screenshot shows the value (item level, tiers, affixes, base).");
-  if(notes.length)h+=`<ul class="dcnotes">${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`;
-  box.innerHTML=h;box.hidden=false;
+/* ---- check one item: two inputs (item builder, screenshot / tooltip text), one result view (js/item-result.js) ---- */
+let icWay="build",icHtml="";
+function icPut(h){const b=$("#icRes");if(b&&h!==icHtml){icHtml=h;b.innerHTML=h;}}
+function icRender(){
+  if(!tdUi)return;
+  const easy=$("#icEasy");if(easy)easy.hidden=EZ.m!=="easy";
+  const text=($("#dcTxt").value||"").trim(),carry=$("#dcToBuild");let d=null;
+  if(text){try{d=dcParse(text);}catch(e){}}
+  if(carry)carry.disabled=!specFromShot(d);
+  if(icWay==="shot"&&!text){icPut('<p class="hint">Add a screenshot or tooltip text to see the result.</p>');return;}
+  if(!F.rules.length){icPut('<p class="dcnote">Your filter has no rules yet. Add rules in the Editor first.</p>');return;}
+  try{
+    let m;
+    if(icWay==="build"){const c=tdUi.current();m=fromBuild(testDrop(F.rules,c.item),c.warnings);}
+    else m=fromShot(dcCheck(d),F.rules,DC_DET(d));
+    icPut(resultHtml(m,{rules:F.rules,esc,actWord,summary}));
+  }catch(e){icPut('<p class="dcwarn">The text could not be checked.</p>');}
 }
-function dcRun(){
-  const t=($("#dcTxt").value||"").trim();
-  if(!t){$("#dcRes").hidden=true;return;}
-  if(!F.rules.length){const b=$("#dcRes");b.hidden=false;b.innerHTML='<p class="dcnote">Your filter has no rules yet. Add rules in the Editor first.</p>';return;}
-  try{dcRender(dcCheck(dcParse(t)));}catch(e){const b=$("#dcRes");b.hidden=false;b.innerHTML='<p class="dcwarn">The text could not be checked.</p>';}
+function icShowWay(w){
+  icWay=w==="shot"?"shot":"build";
+  $$("#icWays button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.icway===icWay?"true":"false"));
+  $("#icBuild").hidden=icWay!=="build";$("#icShot").hidden=icWay!=="shot";
+  $("#icCarry").hidden=true;icRender();
 }
+const icRefresh=()=>{if(dtOpen())icRender();};
+const icOpen=()=>{if(tdUi){tdUi.render();icRender();}};
+function icCarryOver(){
+  let s=null;try{s=specFromShot(dcParse(($("#dcTxt").value||"").trim()));}catch(e){}
+  if(!s||!tdUi||!tdUi.load(s.spec))return;
+  icShowWay("build");
+  const n=$("#icCarry");n.innerHTML=s.missed.length?`<span>Taken from the screenshot. Please check these, they were left out or filled with a default:</span> ${s.missed.map(x=>`<span class="dcchip">${esc(x)}</span>`).join(" ")}`:"<span>Taken from the screenshot. Please check the values.</span>";n.hidden=false;
+  const f=$("#tdHost select");if(f)f.focus({preventScroll:true});
+}
+function dcRun(){icRender();}
 function dcShowRule(id){
   if(!F.rules.some(r=>r.id===id))return;
+  if(window.dtModal)dtModal(false);
   V.filter="all";V.q="";V.act=false;const q=$("#rq");if(q)q.value="";S.cur=id;S.open=true;revealRule(id);
   ezMode("adv");setView("edit");renderRows();renderEditor();
   requestAnimationFrame(()=>{const el=document.querySelector('.rc[data-rid="'+id+'"]');if(!el)return;
@@ -1145,7 +1150,7 @@ const dcProg=v=>{const p=$("#dcPg");if(!p)return;p.hidden=v===null;if(v!==null)p
 async function dcFile(file){
   if(!file||!/^image\//.test(file.type||"")){dcStatus("That file is not an image.",true);return;}
   if(file.size>15*1048576){dcStatus("The image is larger than 15 MB.",true);return;}
-  const job=++DC.job;DC.busy=true;DC.file=file;
+  const job=++DC.job;DC.busy=true;DC.file=file;icShowWay("shot");
   const pv=$("#dcPv");if(pv){try{if(pv.dataset.u)URL.revokeObjectURL(pv.dataset.u);pv.dataset.u=URL.createObjectURL(file);pv.src=pv.dataset.u;pv.hidden=false;}catch(e){}}
   dcStatus("Downloading the text reader from a CDN… (first time only, about 10 MB). Your image is read on your device.");dcProg(0);
   try{
@@ -1175,13 +1180,16 @@ async function dcFile(file){
     const cd=e.clipboardData;if(!cd)return;
     const f=[...(cd.files||[])].find(x=>/^image\//.test(x.type))||[...(cd.items||[])].map(i=>i.kind==="file"&&/^image\//.test(i.type)?i.getAsFile():null).find(Boolean);
     if(!f)return;
-    e.preventDefault();if(!dtOpen())openDropTest("#h-dc");dcFile(f);
+    e.preventDefault();if(!dtOpen())openDropTest("#itemCheck");dcFile(f);
   });
   $("#dcCheck").onclick=dcRun;
   let tm=0;$("#dcTxt").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(dcRun,450);});
-  $("#dcClear").onclick=()=>{DC.job++;DC.file=null;$("#dcTxt").value="";$("#dcRes").hidden=true;dcProg(null);dcStatus("");const pv=$("#dcPv");if(pv){pv.hidden=true;pv.removeAttribute("src");}};
-  $("#dcRes").addEventListener("click",e=>{const b=e.target.closest("[data-dcshow]");if(b)dcShowRule(b.dataset.dcshow);});
-  window.dcParse=dcParse;window.dcCheck=dcCheck;window.dcRun=dcRun;
+  $("#dcClear").onclick=()=>{DC.job++;DC.file=null;$("#dcTxt").value="";icRender();dcProg(null);dcStatus("");const pv=$("#dcPv");if(pv){pv.hidden=true;pv.removeAttribute("src");}};
+  $("#dcToBuild").onclick=icCarryOver;
+  $("#icWays").addEventListener("click",e=>{const b=e.target.closest("[data-icway]");if(b)icShowWay(b.dataset.icway);});
+  $("#icRes").addEventListener("click",e=>{const b=e.target.closest("[data-icshow]");if(b){const r=F.rules.find(x=>String(x.id)===b.dataset.icshow);if(r)dcShowRule(r.id);}});
+  $("#tdOpen").onclick=()=>{icShowWay("build");openDropTest("#itemCheck");const f=$("#tdHost select");if(f)f.focus({preventScroll:true});};
+  window.dcParse=dcParse;window.dcCheck=dcCheck;window.dcRun=()=>icShowWay("shot");
 })();
 
 let ezT=null,ezAsk=false,ezCode="",wizAsk=false; /* wizAsk: the wizard asked "Replace your rules?" and shows its done card after the answer */
@@ -1453,7 +1461,7 @@ async function setLang(code,quiet){
   try{const nm=JSON.parse(localStorage.getItem("oathfilter-names")||"null");if(nm&&Array.isArray(nm.n)&&nm.c===localStorage.getItem("oathfilter4"))F.rules.forEach((r,i)=>{r.name=String(nm.n[i]||"").slice(0,NAME_MAX);});}catch(e){}
   S.cur=F.rules[0]?F.rules[0].id:null;
   for(let k=0;k<14;k++){const it=genItem(realDrop());it.x=8+Math.random()*84;it.y=12+Math.random()*230;S.items.push(it);}
-  tdUi=mountTestDrop($("#tdHost"),{esc,li,onShow:dcShowRule});
+  tdUi=mountTestDrop($("#tdHost"),{esc,li,onChange:icRender});
   /* START tab: every visit opens on it (a saved filter stays loaded; the Editor is one click away) */
   hero=mountStart($("#startHost"),{li,go:k=>{
     setView("edit");
@@ -1467,7 +1475,7 @@ async function setLang(code,quiet){
   setTimeout(shOpenFromHash,0);
 })();
 
-{const f=$("#dtFold");if(f)f.addEventListener("toggle",()=>{if(f.open)renderDrops();});}
+{const f=$("#dtFold");if(f)f.addEventListener("toggle",()=>{if(f.open){renderDrops();icOpen();}});}
 /* Guide topics are tabs; About shows its cards open */
 mountGuideTabs($("#p-info"));
 /* drag and drop reordering: the whole rule row follows the pointer and the other rows make room (mouse, pen; touch needs a short press and hold). Alt+Shift+Up/Down moves the focused rule. */

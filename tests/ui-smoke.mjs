@@ -233,7 +233,7 @@ async function run(name,mode){
   ok((await page.$$("#nav [data-view=test],#nav [data-view=about]")).length===0,"the top tabs have no Drop Test or About tab");
   eq((await page.$$eval("#nav [role=tab]",b=>b.map(x=>x.textContent.trim()))).join("|"),"Start|Editor|Import|Guide","four top tabs: Start, Editor, Import, Guide");
   await page.click("#dtFold>summary");await page.waitForTimeout(300);
-  ok(await page.$eval("#dtFold",d=>d.open)&&await page.isVisible("#h-dc"),"the Drop Test is a fold in the Editor, with the screenshot check");
+  ok(await page.$eval("#dtFold",d=>d.open)&&await page.isVisible("#h-dc"),"the Drop Test is a fold in the Editor, with the single item check");
   for(let i=0;i<8;i++){await page.click("button:has-text('Drop 25')");await page.waitForTimeout(120);}
   const guarded=await page.$$eval(".vd",v=>v.some(x=>x.textContent.trim()==="SHOW*"));
   ok(!guarded||await page.isVisible("#guardNote"),"SHOW* samples are explained by a visible note");
@@ -788,19 +788,29 @@ async function runRules(mode){
    eq(await page.inputValue("#theme"),"quiet","the select shows the active theme");
    await page.selectOption("#theme","orig");await page.waitForTimeout(200);eq(await codes(),before,"Original look restores the export");}
   /* Test a drop */
-  await page.click("#tdBox>summary");await page.waitForTimeout(200);
-  ok(/Rule #\d+|No rule matches/.test(await page.textContent("#tdHost .tdres")),"Test a drop answers at once");
+  await page.click("#tdOpen");await page.waitForTimeout(300);
+  ok(await page.$eval("#dtFold",d=>d.open)&&await page.isVisible("#tdHost")&&!(await page.isVisible("#icShot")),"Test a drop opens the single item check on the builder");
+  ok(/Rule #\d+|No rule matches/.test(await page.textContent("#icRes")),"Test a drop answers at once");
   await page.selectOption("#td-cat","ring");await page.selectOption("#td-rar","R");await page.fill("#td-lvl","84");await page.click("#tdHost [data-tdadd]");await page.waitForTimeout(150);
   ok(!!(await page.$("#tdHost [data-tdtier]")),"a line with a tier can be added");
-  {const go=await page.$("#tdHost [data-tdshow]");ok(!!go,"the result links to a rule");
-   const id=await go.getAttribute("data-tdshow");await page.click("#secAll");await page.click(`#tdHost [data-tdshow="${id}"]`);await page.waitForTimeout(500);
+  {const go=await page.$("#icRes [data-icshow]");ok(!!go,"the result links to a rule");
+   const id=await go.getAttribute("data-icshow");await page.click("#secAll");await page.click(`#icRes [data-icshow="${id}"] >> nth=0`);await page.waitForTimeout(500);
    ok(await page.$eval("#edWrap",(e,id)=>!e.hidden&&e.previousElementSibling.dataset.rid===id&&!e.previousElementSibling.hidden,id),"Show rule opens that rule, also in a collapsed section");}
-  /* editing a rule updates the drawer */
+  /* editing a rule updates the result */
   {await page.click("#clearF");await page.waitForTimeout(250);
-   ok(/No rule matches/.test(await page.textContent("#tdHost .tdres")),"the result follows the rules");
+   ok(/no rules yet/.test(await page.textContent("#icRes")),"the result follows the rules");
    ok(await page.isVisible("#addRule"),"an empty filter offers Add new rule");
    await page.click("#addRule");await page.waitForTimeout(250);
-   ok(await page.isVisible("#f-name")&&/Rule #1/.test(await page.textContent("#tdHost .tdres")),"a new rule opens its editor and catches the drop");}
+   ok(await page.isVisible("#f-name")&&/Rule #1/.test(await page.textContent("#icRes")),"a new rule opens its editor and catches the drop");}
+  /* screenshot way: same result view, and the read values can be taken into the builder */
+  {await page.click('#icWays [data-icway="shot"]');
+   ok(await page.isVisible("#dcZone")&&!(await page.isVisible("#tdHost"))&&/Add a screenshot/.test(await page.textContent("#icRes"))&&await page.$eval("#dcToBuild",b=>b.disabled),"screenshot way starts empty");
+   await page.fill("#dcTxt","Rare Ring\nItem Level 77\nRequires Level 20");await page.waitForTimeout(700);
+   ok(/Rare/.test(await page.textContent("#icRes .dcdet"))&&/Rule #1|No rule matches|could match/.test(await page.textContent("#icRes")),"tooltip text is checked into the shared result");
+   await page.click("#dcToBuild");await page.waitForTimeout(250);
+   ok(await page.isVisible("#tdHost")&&await page.inputValue("#td-lvl")==="77"&&await page.inputValue("#td-cat")==="ring"&&await page.isVisible("#icCarry"),"Use in item builder takes the values over and says so");
+   await page.click('#icWays [data-icway="shot"]');await page.click("#dcClear");ok(/Add a screenshot/.test(await page.textContent("#icRes")),"Clear empties the result");
+   await page.click('#icWays [data-icway="build"]');}
   {const many="BOFILTER:1,-1"+"|1,0,4,0,0,3,0,0,0,255|1,0,1,0,0,0,0,0,0,255".repeat(100);
    await page.click("[data-view=io]");await page.fill("#codeIn",many);await page.click("#load");await page.waitForTimeout(200);
    if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(500);
