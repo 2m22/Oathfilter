@@ -704,6 +704,23 @@ async function runHero(){ passBox().name="hero";
     await page.click("#gateNo");await page.waitForTimeout(200);
     await page.click("[data-view=io]");await page.fill("#codeIn",keepIn);await page.waitForTimeout(450);
   }
+  /* over the limit and merging does not help: leave out switched-off rules, and show what would be cut */
+  { const row=on=>"|"+on+",0,4,0,0,2,0,0,0,255",long="BOFILTER:1,-1"+row(0).repeat(40)+row(1).repeat(190),keepIn=await page.inputValue("#codeIn");
+    await page.fill("#codeIn",long);await page.click("#load");await page.waitForTimeout(250);
+    if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(600);
+    await page.click("[data-view=edit]");await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(600);
+    await page.evaluate(()=>{window.__copied="";Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async t=>{window.__copied=t;}}});});
+    await page.click("#copyAdv");await page.waitForTimeout(400);
+    const body=await page.textContent("#shrBody");
+    ok(await page.isVisible("#gateOff")&&/Leave out switched-off rules and copy/.test(await page.textContent("#gateOff"))&&/Left out: 40\. Remaining: 190\./.test(body),"Copy: over the limit offers to leave out switched-off rules");
+    ok(await page.locator("#shrBody .shcut li").count()===30&&await page.getAttribute("#shrBody .shcut","start")==="201","Copy: the 30 rules past the limit are listed from 201");
+    ok(await page.evaluate(()=>{const l=document.querySelector("#shrBody .shcut");return l.scrollHeight>l.clientHeight&&l.clientHeight<=170;}),"Copy: the list of cut rules scrolls inside the dialog");
+    ok(await page.evaluate(()=>window.__copied===""),"Copy: nothing is copied before the choice");
+    await page.click("#gateOff");await page.waitForTimeout(400);
+    ok(await page.evaluate(()=>(window.__copied.match(/\|/g)||[]).length===190&&!/\|0,/.test(window.__copied)),"Copy: the copied code holds the 190 switched-on rules only");
+    ok(/230/.test(await page.textContent("#cap")),"Copy: the filter on the page keeps all 230 rules");
+    await page.click("[data-view=io]");await page.fill("#codeIn",keepIn);await page.waitForTimeout(450);
+  }
   /* a shared filter with 201 rules: the preview names the limit, Save as module is off, nothing is written */
   { const big="BOFILTER:1,-1"+"|1,0,4,0,0,2,0,0,0,255".repeat(201),hash="#s=p"+Buffer.from(JSON.stringify({v:1,c:big,n:[]})).toString("base64url");
     const mods=()=>page.evaluate(()=>localStorage.getItem("oathfilter-modules")),m0=await mods();

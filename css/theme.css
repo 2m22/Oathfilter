@@ -355,6 +355,7 @@ ul.pl b{color:var(--accent-gold)}ul.pl a,.site-footer a{color:var(--accent-gold)
 .shl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:.8125rem;width:100%}
 .shl dt{color:var(--text-muted)}.shl dd{margin:0;overflow-wrap:anywhere;color:var(--text-main)}
 .shn{margin:4px 0 0;padding-left:18px;font-size:.8125rem;color:var(--text-main)}.shn li{overflow-wrap:anywhere}
+.shcut{max-height:160px;overflow-y:auto;list-style:decimal;padding-left:34px}
 .shw{margin:0;font-size:.8125rem;color:var(--text-muted);line-height:1.4}
 .shres{margin-top:12px}.shres input{width:100%}
 .chk{display:flex;flex-direction:column;gap:6px;margin-top:10px}

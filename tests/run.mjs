@@ -703,6 +703,24 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   /* too many to merge: blocked, with the reason */
   const hard=Array.from({length:230},(_,i)=>R({colour:i%8},[["b","h"+i]]));
   const p2=MOD.exportPlan(hard);ok(!p2.ok&&!p2.canMerge&&p2.over===30,"export plan: 230 rules that cannot merge are blocked");
+  /* switched-off rules: a second way under the limit, offered only when merging is not enough */
+  { const off=Array.from({length:230},(_,i)=>Object.assign(R({colour:i%8},[["b","o"+i]]),{on:i<40?0:1,name:"n"+i}));
+    const keepOff=JSON.stringify(off),p=MOD.exportPlan(off);
+    ok(!p.ok&&!p.canMerge&&p.dropOff&&p.dropOff.off===40&&p.dropOff.rules.length===190&&p.dropOff.merged===0,"export plan: leaving out 40 switched-off rules fits");
+    ok(p.dropOff.rules.every(r=>r.on)&&p.dropOff.rules[0].name==="n40","export plan: the rules that stay keep their order and names");
+    eq(JSON.stringify(off),keepOff,"export plan: leaving out switched-off rules does not change the original");
+    eq(p.rules,off,"export plan: nothing is left out without the separate choice");
+    /* merging alone fits: the off rules stay, no second offer */
+    const tail=Array.from({length:240},(_,i)=>R({colour:2},[["b","m"+i]])).concat(Object.assign(R(null,[["b","last"]]),{on:0}));
+    const p3=MOD.exportPlan(tail);ok(p3.canMerge&&!p3.dropOff,"export plan: no switched-off offer when merging alone fits");
+    /* off rules gone and still too long: merge what is left */
+    const mixed=Array.from({length:300},(_,i)=>Object.assign(R({colour:i<195?i%8:2},[["b","k"+i]]),{on:i<20?0:1}));
+    const p4=MOD.exportPlan(mixed);ok(!p4.canMerge&&p4.dropOff&&p4.dropOff.off===20&&p4.dropOff.merged>0&&p4.dropOff.rules.length<=200,"export plan: without the off rules a safe merge is added when needed");
+    /* still too long without them, or nothing switched off: no offer */
+    const few=Array.from({length:230},(_,i)=>Object.assign(R({colour:i%8},[["b","f"+i]]),{on:i<5?0:1}));
+    ok(!MOD.exportPlan(few).dropOff,"export plan: no offer when it still would not fit");
+    ok(!MOD.exportPlan(Array.from({length:230},(_,i)=>R({colour:i%8},[["b","g"+i]]))).dropOff,"export plan: no offer when nothing is switched off");
+    ok(!MOD.exportPlan(Array.from({length:230},(_,i)=>Object.assign(R({colour:i%8},[["b","z"+i]]),{on:0}))).dropOff,"export plan: no offer that would export an empty filter"); }
   /* the order check is part of the plan */
   const ga=gaRules(),hideR=newRule({type:0,rarity:4,action:0});
   ok(MOD.exportPlan([hideR,...ga]).errors.some(e=>e.code==="ga-below-hide"),"export plan: reports a Hide above the Ashen block");

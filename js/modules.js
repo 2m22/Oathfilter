@@ -131,7 +131,18 @@ export function exportPlan(rules){
   if(n<=MAX_RULES)return {ok:true,n,rules,errors:errs(rules),merged:0};
   const m=mergeAdjacent(rules);
   if(m.rules.length<=MAX_RULES)return {ok:false,n,over:n-MAX_RULES,canMerge:true,rules:m.rules,merged:m.merged,after:m.rules.length,errors:errs(m.rules)};
-  return {ok:false,n,over:n-MAX_RULES,canMerge:false,rules:rules,merged:m.merged,after:m.rules.length,errors:errs(rules)};
+  const plan={ok:false,n,over:n-MAX_RULES,canMerge:false,rules:rules,merged:m.merged,after:m.rules.length,errors:errs(rules)};
+  const d=withoutOff(rules);
+  if(d)plan.dropOff=Object.assign(d,{errors:errs(d.rules)});
+  return plan;
+}
+/* the second way under the limit, only on a separate choice: a copy without the switched-off rules, merged as well when that alone is not enough. Switched-off rules decide nothing, so every item is decided the same way. null when it does not help. */
+function withoutOff(rules){
+  const on=rules.filter(r=>r.on),off=rules.length-on.length;
+  if(!off||!on.length)return null;
+  if(on.length<=MAX_RULES)return {rules:on,off,merged:0};
+  const m=mergeAdjacent(on);
+  return m.rules.length<=MAX_RULES?{rules:m.rules,off,merged:m.merged}:null;
 }
 /* a shared filter that is too long for a module: the text to show, or "" when it fits */
 export function moduleSaveError(rules){

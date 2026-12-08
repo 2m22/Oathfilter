@@ -963,13 +963,19 @@ mountFeedback({tx:s=>tx(s),snapshot:()=>pageSnapshot("#fbHost,#gt"),readerImage:
 /* opening a share link: preview first, nothing changes until the person says so */
 let shTok=0,shPrev=null;
 const shr=$("#shr");
+/* the rules past the limit, shown so the person knows where to start. Display only. */
+function cutList(rules){
+  const li=rules.slice(MAX_RULES).map(r=>`<li><strong>${esc(actWord(r.action))}</strong> · <span>${esc(summary(r))}</span>${r.name?` · <span data-noi18n>${esc(r.name)}</span>`:""}${r.on?"":` <span class="hint">(switched off)</span>`}</li>`).join("");
+  return `<p class="shw u-margin-top-8px">Pasted as it is, the game would cut these rules:</p><ol class="shn shcut" start="${MAX_RULES+1}" tabindex="0" aria-label="Rules the game would cut">${li}</ol>`;
+}
 /* Copy / Share gate: nothing leaves the page with more than 200 rules or a broken order without a clear yes. Resolves to the rules to export, or null. The filter on the page is never changed. */
 function exportGate(rules,what){
   const plan=exportPlan(rules);
   if(plan.ok&&!plan.errors.length)return Promise.resolve(rules);
   return new Promise(res=>{
     let done=false;const fin=v=>{if(done)return;done=true;res(v);};
-    const errs=plan.errors.slice(0,6).map(e=>"<li>"+esc(e.text)+"</li>").join("")+(plan.errors.length>6?"<li>+ "+(plan.errors.length-6)+" more</li>":"");
+    const list=plan.dropOff?plan.dropOff.errors:plan.errors; /* problems of what a button here would export */
+    const errs=list.slice(0,6).map(e=>"<li>"+esc(e.text)+"</li>").join("")+(list.length>6?"<li>+ "+(list.length-6)+" more</li>":"");
     const buttons=[];let body="",title="";
     if(!plan.ok){
       title="Too many rules to "+what;
@@ -977,7 +983,16 @@ function exportGate(rules,what){
       if(plan.canMerge){
         body+=`<p class="shw u-margin-top-8px">Safe merge: neighbouring rules that differ only in one any-of list (named affixes, bases or reds) become one rule. ${plan.n} rules become ${plan.after}, and every item is decided the same way. Your filter on this page is not changed; only the ${what==="share"?"shared":"copied"} filter is merged.</p>`;
         buttons.push({id:"gateGo",text:"Merge and "+what,cls:"gold",fn:()=>{fin(plan.rules);shrClose();}});
-      }else body+=`<p class="shw u-margin-top-8px">Merging neighbouring rules only gets it to ${plan.after} rules, still ${plan.after-MAX_RULES} too many. Remove or combine rules, then try again. Nothing was ${what==="share"?"shared":"copied"}.</p>`;
+      }else{
+        const d=plan.dropOff,done=what==="share"?"shared":"copied";
+        body+=`<p class="shw u-margin-top-8px">Merging neighbouring rules only gets it to ${plan.after} rules, still ${plan.after-MAX_RULES} too many.</p>`;
+        if(d){
+          body+=`<p class="shw u-margin-top-8px">It fits without the switched-off rules. Left out: ${d.off}. Remaining: ${d.rules.length}. They are not in the ${done} filter, so they cannot be switched on there. Your filter on this page is not changed.</p>`;
+          if(d.merged)body+=`<p class="shw u-margin-top-8px">Neighbouring rules that differ only in one any-of list are merged as well. Every item is decided the same way.</p>`;
+          buttons.push({id:"gateOff",text:"Leave out switched-off rules and "+what,cls:"gold",fn:()=>{fin(d.rules);shrClose();}});
+        }else body+=`<p class="shw u-margin-top-8px">Remove or combine rules, then try again. Nothing was ${done}.</p>`;
+        body+=cutList(rules);
+      }
     }else{
       title="Check before you "+what;
       body=`<p class="shw">These problems are in the filter you are about to ${what}.</p>`;
@@ -1004,7 +1019,7 @@ function shrClose(){
   if(shrCb){const f=shrCb;shrCb=null;f();}}
 shr.addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();shrClose();return;}
-  if(e.key==="Tab"){const b=[...shr.querySelectorAll("button:not([disabled])")];if(!b.length)return;const i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();}});
+  if(e.key==="Tab"){const b=[...shr.querySelectorAll(".shcut,button:not([disabled])")];if(!b.length)return;const i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();}});
 shr.addEventListener("pointerdown",e=>{if(e.target===shr)shrClose();});
 function shBuild(pl){
   const bad=()=>({kind:"bad"});
