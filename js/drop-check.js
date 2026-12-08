@@ -652,7 +652,7 @@ function dcCheck(d){
     if(!r.on){if(c.s==="yes")res.offAbove.push(i);return;}
     if(c.s==="yes"){res.win={i,c};}else if(c.s==="maybe")res.maybe.push({i,c});else near.push({i,misses:c.miss.length?c.miss:["other conditions"]});});
   if(!res.win&&!res.maybe.length)res.near=near.sort((a,b)=>a.misses.length-b.misses.length||a.i-b.i).slice(0,5);
-  const guard=i=>(F.rules[i].action===0||F.rules[i].action===4||F.rules[i].action===5)&&(d.rar==="U"||d.dwarven);
+  const guard=i=>(F.rules[i].action===0||F.rules[i].action===4||F.rules[i].action===5)&&d.rar==="U";
   if(res.win){res.win.guard=guard(res.win.i);}
   if(d.ruleNo!==null){
     const i=d.ruleNo-1;
@@ -665,7 +665,6 @@ function dcCheck(d){
   if(d.mods.some(x=>x.fixed))res.notes.push("A tier was corrected from its value range in brackets.");
   if(d.alt)res.notes.push("The tooltip is not expanded (Alt: compare, rules). Hold Alt in the game and scan again to see the rule details.");
   if(d.rar&&d.rar==="U")res.notes.push("Uniques and Reds are never hidden.");
-  if(d.dwarven)res.notes.push("Dwarven Runes are never hidden.");
   return res;
 }
 const DC_DET=d=>{

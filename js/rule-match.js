@@ -98,7 +98,7 @@ function matches(r,it){
   }
   return moreMatch(r,it);
 }
-/* game texts (exe, Patch 87): "Gems show unless a Gems rule hides them", and a gem under a Sell rule is sold on landing (SellGems113). Uniques, runes, Dwarven Runes, currency, gold and flasks are never hidden or sold. */
+/* game texts (exe, Patch 87): "Gems show unless a Gems rule hides them", and a gem under a Sell rule is sold on landing (SellGems113). Uniques, runes, currency, gold and flasks are never hidden or sold. Dwarven Runes are not in that list: Hide works on them (in game, 08.12.2026), Sell does not (in game, 25.11.2026). */
 const NEVER_HIDDEN=it=>it.rar==="U"||(it.kind==="misc"&&!it.gem);
 
 export {LINEMAP,LEVEL,RAR,typeMatch,LF_CACHE,lineFit,baseOk,baseInType,RED_BASE,redInType,TL_CACHE,tagLines,baseLines,defOf,rollOk,moreMatch,matches,NEVER_HIDDEN};

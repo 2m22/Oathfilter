@@ -1267,6 +1267,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const sellTexts=[html,app,mui,eng.split("\n").filter(l=>/^\s*sell:/.test(l)).join("\n")].join("\n");
   ok(!/\(unconfirmed\)|Sell behaviour is not confirmed|exact behaviour is not confirmed|known only for gems|How the Sell action behaves/i.test(sellTexts),"no outdated Sell 'unconfirmed' text");
   ok(/Dwarven Runes give no gold/.test(eng)&&/Dwarven Runes give no gold/.test(app)&&/Dwarven Runes give no gold/.test(mui)&&/Dwarven Runes give no gold/.test(html),"Sell texts say that Dwarven Runes give no gold");
+  { const R=await import("../js/rule-match.js"),rune={kind:"rune",rar:"N",lvl:40,mods:[],sub:""}; /* Hide works on Dwarven Runes (in game, 08.12.2026, Mathies) */
+    ok(!R.NEVER_HIDDEN(rune),"the engine lets a Hide rule hide a Dwarven Rune");
+    ok(!/Dwarven Runes, the Cube/.test(eng)&&!/Dwarven Runes, the Cube/.test(app)&&!/Dwarven Runes are never hidden/.test(rd("js/drop-check.js"))&&!/Dwarven Runes[^.]*never hidden/.test(rd("js/rule-match.js")),"no text lists Dwarven Runes as never hidden"); }
   ok(!html.includes("patch "+"92"),"no patch 92 left on the page");
   eq((html.match(new RegExp("patch "+DATA_BUILD.build,"g"))||[]).length,3,"the three patch mentions match DATA_BUILD");
   const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
