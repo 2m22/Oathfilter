@@ -1477,7 +1477,7 @@ async function setLang(code,quiet){
 
 {const f=$("#dtFold");if(f)f.addEventListener("toggle",()=>{if(f.open){renderDrops();icOpen();}});}
 /* Guide topics are tabs; About shows its cards open */
-mountGuideTabs($("#p-info"));
+mountGuideTabs($("#p-info"),{go:k=>{if(k==="drop")openDropTest();else if(k==="io")setView("io");else{setView("edit");ezMode(k);$(k==="easy"?"#ezBox":"#edCols").scrollIntoView({block:"start"});}}});
 /* drag and drop reordering: the whole rule row follows the pointer and the other rows make room (mouse, pen; touch needs a short press and hold). Alt+Shift+Up/Down moves the focused rule. */
 (function(){
   const rows=document.getElementById("rows");let dr=null,suppress=false;

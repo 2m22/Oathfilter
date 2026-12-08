@@ -336,11 +336,12 @@ async function run(name,mode){
     ok(await page.$eval("#langSel",e=>e.value)==="en","the selector shows English again");
   }
 
-  /* Guide: key cards, five topic tabs, accordions. About: privacy card and status badges. */
+  /* Guide: side list, stepper, search, accordions. About: privacy card and status badges. */
   { await page.click("[data-view=info]");await page.waitForTimeout(300);
-    ok((await page.$$("#p-info .gkey .gcard")).length===4,"Guide shows four key cards");
+    ok((await page.$$("#p-info .gkey")).length===0,"no key cards above the Guide");
+    ok(await page.evaluate(()=>{const s=document.querySelector("#p-info .gside").getBoundingClientRect(),m=document.querySelector("#p-info .gmain").getBoundingClientRect();return innerWidth<=760?m.top>=s.bottom-1:m.left>=s.right-1;}),"topic list beside the content");
     const tabs=await page.$$eval("#p-info [role=tab][data-gtab]",t=>t.map(x=>x.textContent.trim()));
-    eq(tabs.join("|"),"Quick start & Easy Mode|Rule order & 200-rule limit|Conditions & MORE|Drop Test & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
+    eq(tabs.join("|"),"Quick start & Easy Mode|Rule order & 200-rule limit|Conditions & MORE|Import, export & saving|Drop Test & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
     const shown=()=>page.$$eval("#p-info [data-gpanel]",p=>p.filter(x=>!x.hidden).map(x=>x.dataset.gpanel));
     eq((await shown()).join(),"start","one Guide topic is visible");
     await page.click('#p-info [data-gtab="more"]');eq((await shown()).join(),"more","a click switches the topic");
@@ -349,15 +350,28 @@ async function run(name,mode){
     const left=await page.evaluate(()=>{const t=document.body.textContent.match(/\{max\w+\}/g)||[];document.querySelectorAll("[title],[aria-label],[placeholder]").forEach(e=>["title","aria-label","placeholder"].forEach(a=>{const v=e.getAttribute(a);if(v&&/\{max\w+\}/.test(v))t.push(v);}));return t;});
     eq(left.join(" "),"","no {max…} placeholder is left on the page");
     const cfg=await page.evaluate(async()=>{const c=await import("./js/config.js");return{r:c.MAX_RULES,l:c.MAXL};});
-    ok((await page.textContent("#p-info .gkey")).includes(cfg.r+" rules at most"),"the Guide key card names the rule limit from config.js");
+    ok((await page.textContent("#g-order")).includes("Up to "+cfg.r+" rules"),"the Guide card names the rule limit from config.js");
     const moreTxt=await page.$$eval("#p-info [data-gpanel=more] table.gtable",t=>t.map(x=>x.textContent).join(" "));
     ok(moreTxt.includes("Name up to "+cfg.l.a+" affixes, "+cfg.l.b+" bases and "+cfg.l.rn+" reds in one rule")&&moreTxt.includes("takes up to "+cfg.l.na+" more"),"the MORE table names the list limits from config.js");
     ok((await page.textContent("#g-real")).includes("Limit of "+cfg.r+" rules."),"Guide (Real vs. guessed) names the rule limit from config.js");
-    await page.focus('#p-info [data-gtab="more"]');await page.keyboard.press("ArrowRight");eq((await shown()).join(),"drop","arrow keys move between topics");
+    await page.focus('#p-info [data-gtab="more"]');await page.keyboard.press("ArrowRight");eq((await shown()).join(),"io","arrow keys move between topics");
     await page.click('#p-info [data-gtab="keys"]');ok((await page.$$("#p-info [data-gpanel=keys] table.gtable tr")).length>=7,"shortcuts are a table");
     await page.click('#p-info [data-gtab="start"]');const acc="#p-info [data-gpanel=start] details.gacc";
     await page.focus(acc+">summary");await page.keyboard.press("Enter");await page.waitForTimeout(150);ok(await page.$eval(acc,d=>d.open),"accordions open by keyboard");
-    ok(/SHOW\*/.test(await page.textContent("#p-info .gkey"))&&/200/.test(await page.textContent("#p-info .gkey"))&&/Copy filter code/.test(await page.textContent("#p-info .gkey")),"key cards cover SHOW*, the limit and the Easy preview");
+    ok(/SHOW\*/.test(await page.textContent("#g-order"))&&/Copy filter code/.test(await page.textContent("#g-start")),"SHOW* and the Easy preview are explained");
+    eq((await page.$$eval("#g-start [data-gsp]",s=>s.filter(x=>!x.hidden).length)),1,"one quick start step at a time");
+    await page.click("#g-start [data-gnext]");ok(await page.isVisible('#g-start [data-gsp="1"]'),"Next goes to step two");
+    await page.click('#g-start [data-gstep="3"]');ok(await page.isDisabled("#g-start [data-gnext]"),"a step number jumps, Next stops at the end");
+    await page.click("#g-start [data-gprev]");ok(await page.isVisible('#g-start [data-gsp="2"]'),"Back goes one step");
+    await page.click('#g-start [data-gsp="2"] [data-ggo="drop"]');await page.waitForTimeout(300);ok(await page.$eval("#dtFold",d=>d.open),"a step button opens the Drop Test");
+    await page.click("#dtFold>summary");await page.click("[data-view=info]");await page.waitForTimeout(200);
+    await page.keyboard.press("Control+k");eq(await page.evaluate(()=>document.activeElement.id),"gq","Ctrl+K goes to the Guide search");
+    await page.fill("#gq","rupture");await page.waitForTimeout(150);
+    ok((await shown()).join()==="drop"&&/Matches: \d+/.test(await page.textContent("#gqCount")),"search jumps to the topic with hits and counts them");
+    ok(await page.evaluate(()=>!window.CSS.highlights||CSS.highlights.get("gsearch").size>0),"hits are highlighted");
+    await page.fill("#gq","zzqq");ok(/No matches/.test(await page.textContent("#gqCount")),"no hits are said so");
+    await page.press("#gq","Escape");ok(await page.$eval("#gq",e=>e.value==="")&&!(await page.isVisible("#gqCount")),"Esc clears the search");
+    await page.click('#p-info [data-gtab="start"]');
     ok((await page.$$eval("#p-info [data-copy]",e=>e.every(x=>x.textContent.length>20))),"shared texts are filled in");
     await icons(page,"info");
     await page.click("[data-view=about]");await page.waitForTimeout(300);

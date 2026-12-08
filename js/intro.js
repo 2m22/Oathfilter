@@ -43,12 +43,53 @@ export function mountStart(host,{li,go}){
 /* kept for old imports: the landing hero is now the START tab */
 export const mountHero=mountStart;
 
-/* Guide topics: a tab list; Left / Right (Home / End) move between the topics */
-export function mountGuideTabs(root){
-  const tabs=[...root.querySelectorAll("[data-gtab]")];
-  const show=(k,focus)=>{tabs.forEach(t=>{const on=t.dataset.gtab===k;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;if(on&&focus)t.focus();});
-    root.querySelectorAll("[data-gpanel]").forEach(p=>{p.hidden=p.dataset.gpanel!==k;});};
+/* Guide: topic list on the left (arrow keys, Home / End), the quick start stepper and a search over all topics.
+   go(key) opens a place in the app (easy / adv / drop / io). Search hits are painted with the CSS Highlight API, so the
+   page text is not touched and the page translation keeps working. */
+export const guideHits=(text,q)=>{const out=[],t=String(text).toLowerCase(),n=String(q).trim().toLowerCase();if(n.length<2)return out;
+  for(let i=t.indexOf(n);i>=0;i=t.indexOf(n,i+n.length))out.push([i,i+n.length]);return out;};
+export const GUIDE_KEYS=["Search the Guide (Ctrl+K)","Search the Guide","Matches: {n}","No matches."];
+export function mountGuideTabs(root,{go}={}){
+  const doc=root.ownerDocument,win=doc.defaultView;
+  const tabs=[...root.querySelectorAll("[data-gtab]")],panels=[...root.querySelectorAll("[data-gpanel]")];
+  const box=root.querySelector(".guide"),inp=root.querySelector("#gq"),count=root.querySelector("#gqCount");
+  let cur=tabs[0].dataset.gtab,hits=[],at=-1,opened=[];
+  const show=(k,focus)=>{cur=k;at=-1;tabs.forEach(t=>{const on=t.dataset.gtab===k;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;if(on&&focus)t.focus();});
+    panels.forEach(p=>{p.hidden=p.dataset.gpanel!==k;});};
   tabs.forEach((t,i)=>{t.addEventListener("click",()=>show(t.dataset.gtab));
-    t.addEventListener("keydown",e=>{const n=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:e.key==="Home"?0:e.key==="End"?tabs.length-1:null;if(n===null)return;e.preventDefault();show(tabs[(n+tabs.length)%tabs.length].dataset.gtab,true);});});
-  show(tabs[0].dataset.gtab);
+    t.addEventListener("keydown",e=>{const n=e.key==="ArrowDown"||e.key==="ArrowRight"?i+1:e.key==="ArrowUp"||e.key==="ArrowLeft"?i-1:e.key==="Home"?0:e.key==="End"?tabs.length-1:null;if(n===null||e.altKey)return;e.preventDefault();show(tabs[(n+tabs.length)%tabs.length].dataset.gtab,true);});});
+  /* quick start stepper */
+  const steps=[...root.querySelectorAll("[data-gsp]")],dots=[...root.querySelectorAll("[data-gstep]")],prev=root.querySelector("[data-gprev]"),next=root.querySelector("[data-gnext]"),bar=root.querySelector(".gsprog i");
+  let step=0;
+  const toStep=n=>{step=Math.max(0,Math.min(steps.length-1,n));steps.forEach((s,i)=>{s.hidden=i!==step;});
+    dots.forEach((d,i)=>{if(i===step)d.setAttribute("aria-current","step");else d.removeAttribute("aria-current");d.classList.toggle("done",i<step);});
+    prev.disabled=step===0;next.disabled=step===steps.length-1;bar.style.width=(step+1)/steps.length*100+"%";};
+  dots.forEach(d=>d.addEventListener("click",()=>toStep(+d.dataset.gstep)));
+  prev.addEventListener("click",()=>toStep(step-1));next.addEventListener("click",()=>toStep(step+1));
+  root.addEventListener("click",e=>{const b=e.target.closest("[data-ggo]");if(b&&go)go(b.dataset.ggo);});
+  /* search */
+  const paint=ranges=>{const H=win.Highlight,reg=win.CSS&&win.CSS.highlights;if(!H||!reg)return;if(ranges.length)reg.set("gsearch",new H(...ranges));else reg.delete("gsearch");};
+  const rangesIn=(el,q)=>{const out=[],w=doc.createTreeWalker(el,4);
+    for(let n=w.nextNode();n;n=w.nextNode())guideHits(n.nodeValue,q).forEach(([a,b])=>{const r=doc.createRange();r.setStart(n,a);r.setEnd(n,b);out.push(r);});return out;};
+  const search=()=>{
+    const q=inp.value.trim(),on=q.length>=2;
+    opened.forEach(d=>{d.open=false;});opened=[];hits=[];at=-1;box.classList.toggle("searching",on);
+    const per=panels.map(p=>on?rangesIn(p,q):[]);
+    tabs.forEach((t,i)=>{const n=per[i].length;if(n)t.dataset.n=n;else delete t.dataset.n;t.classList.toggle("nohit",on&&!n);});
+    hits=per.flat();paint(hits);
+    hits.forEach(r=>{const d=r.startContainer.parentElement.closest("details");if(d&&!d.open){d.open=true;opened.push(d);}});
+    count.hidden=!on;count.textContent=!on?"":hits.length?"Matches: "+hits.length:"No matches.";
+    if(on&&hits.length){const i=panels.findIndex(p=>p.dataset.gpanel===cur);if(!per[i].length)show(panels[per.findIndex(x=>x.length)].dataset.gpanel);}
+  };
+  const jump=()=>{if(!hits.length)return;at=(at+1)%hits.length;const el=hits[at].startContainer.parentElement,p=el.closest("[data-gpanel]");
+    if(p.dataset.gpanel!==cur){const i=at;show(p.dataset.gpanel);at=i;}el.scrollIntoView({block:"center"});};
+  inp.addEventListener("input",search);
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();jump();}else if(e.key==="Escape"&&inp.value){e.preventDefault();e.stopPropagation();inp.value="";search();}});
+  /* Ctrl+K inside the Guide goes to this field. Listening on window, so it runs before the Quick Search shortcut on document. */
+  win.addEventListener("keydown",e=>{
+    if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||e.key.toLowerCase()!=="k")return;
+    if(!root.getClientRects().length||doc.body.classList.contains("qs-open")||[...doc.querySelectorAll('[aria-modal="true"]')].some(m=>m.getClientRects().length))return;
+    e.preventDefault();e.stopImmediatePropagation();inp.focus();inp.select();
+  },true);
+  show(cur);toStep(0);
 }

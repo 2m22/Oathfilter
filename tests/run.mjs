@@ -1296,8 +1296,15 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(I.EZ_MORE.join(),"slam,trap,totem,holy,bleed,ign,chaos,aoe,chain,channel,orbit","extra focus chips");
   eq(keys.length-I.EZ_MORE.length,19,"all other chips are core chips");
   const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
-  eq((html.match(/data-gtab="/g)||[]).length,6,"the Guide has six topic tabs (Real vs. guessed included)");
-  eq((html.match(/data-gpanel="/g)||[]).length,6,"one panel per Guide tab");
+  eq((html.match(/data-gtab="/g)||[]).length,7,"the Guide has seven topics (Real vs. guessed included)");
+  eq((html.match(/data-gpanel="/g)||[]).length,7,"one panel per Guide topic");
+  { const panels=html.slice(html.indexOf('class="gmain"'),html.indexOf('id="p-about"')).split('data-gpanel="').slice(1);
+    ok(panels.length===7&&panels.every(p=>["t-a","t-b","t-c"].every(t=>p.includes('class="gc '+t))),"every Guide topic uses all three accent cards");
+    ok(!/class="gkey"/.test(html),"no key cards above the Guide");
+    eq(JSON.stringify(I.guideHits("Hide and HIDE","hide")),"[[0,4],[9,13]]","Guide search finds every hit, any case");
+    eq(I.guideHits("abc","a").length,0,"one letter does not search");
+    const de2=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3;
+    I.GUIDE_KEYS.forEach(k=>ok(!!de2[k],"German translates: "+k)); }
   ["Verified","From data","Assumed","Unchecked"].forEach(b=>ok(html.includes(">"+b+"</span>"),"About has the status badge "+b));
   const de=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3;
   I.HERO_KEYS.forEach(k=>ok(!!de[k],"German translates: "+k));
