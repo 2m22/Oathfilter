@@ -853,6 +853,12 @@ async function runRules(mode){
    ok(/Rare/.test(await page.textContent("#icRes .dcdet"))&&/Rule #1|No rule matches|could match/.test(await page.textContent("#icRes")),"tooltip text is checked into the shared result");
    await page.click("#dcToBuild");await page.waitForTimeout(250);
    ok(await page.isVisible("#tdHost")&&await page.inputValue("#td-lvl")==="77"&&await page.inputValue("#td-cat")==="ring"&&await page.isVisible("#icCarry"),"Use in item builder takes the values over and says so");
+   {const keep=await page.inputValue("#langSel"),chips=async t=>{await page.click('#icWays [data-icway="shot"]');await page.fill("#dcTxt",t);await page.waitForTimeout(800);return page.$$eval("#icRes .dcchip",l=>l.map(x=>x.textContent));};
+    await page.selectOption("#langSel","es-ES");await page.waitForTimeout(700);
+    const rc=await chips("Fehu Rune\nTier 3"),gc=await chips("Fireball\nSkill Gem");
+    ok(rc.includes("Runa T3"),"the rune chip is translated: "+rc.join(", "));
+    ok(gc.includes("Gema"),"the gem chip is translated: "+gc.join(", "));
+    await page.selectOption("#langSel",keep);await page.waitForTimeout(500);}
    await page.click('#icWays [data-icway="shot"]');await page.click("#dcClear");ok(/Add a screenshot/.test(await page.textContent("#icRes")),"Clear empties the result");
    await page.click('#icWays [data-icway="build"]');}
   {const many="BOFILTER:1,-1"+"|1,0,4,0,0,3,0,0,0,255|1,0,1,0,0,0,0,0,0,255".repeat(100);
