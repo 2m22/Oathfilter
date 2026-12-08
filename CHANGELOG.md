@@ -2,6 +2,23 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-08
+
+### Added
+- Import tab: download your filters as a backup file and restore them later. Restoring tells you what will be replaced before it does anything.
+- Copying or sharing more than 200 rules: you can leave out switched-off rules, and the rules past the limit are listed.
+
+### Changed
+- "Test a drop" and "Screenshot check" are now one single item checker: build an item or read a screenshot or text, and see the first matching rule, the closest rules and switched-off rules that would match first.
+- The Guide has a new layout with side navigation, search, steps and rewritten texts.
+- Drop Test: Drop 1, 25 and Auto use the game's real drop mix.
+- Drop Test follows more of what the game logs show: Rares roll 4, 5 or 6 lines, fewer low drops, Riven T0 lines by Rupture Level and more T1 lines from item level 84. Parts of this are estimates.
+
+### Fixed
+- Item checker: a "T0 lines" rule now counts only Riven T0 lines.
+- Help texts no longer say Dwarven Runes are never hidden. Hide rules work on them in game.
+- Item checker: more notes and labels are translated, and the roll quality words are corrected.
+
 ## 2026-12-06
 
 ### Changed
