@@ -1495,6 +1495,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const mem=()=>{const o={};return{o,getItem:k=>k in o?o[k]:null,setItem(k,v){o[k]=String(v);},removeItem(k){delete o[k];}};};
   eq(Object.keys(F.CATEGORIES).join(","),"bug,rule,ocr,idea","feedback: categories as the worker expects");
   ok(F.untouched("")&&F.untouched(F.CATEGORIES.bug.template)&&!F.untouched("my own text"),"feedback: template counts as untouched");
+  { const de={"What happened?":"Was ist passiert?","What did you expect?":"Was hast du erwartet?","Steps to reproduce:":"Schritte:"},tx=x=>de[x]||x;
+    eq(F.templateText("bug",tx),"Was ist passiert?\n\nWas hast du erwartet?\n\nSchritte:\n","feedback: template is translated line by line, line breaks stay");
+    ok(F.untouched(F.templateText("bug",tx),tx)&&F.untouched(F.templateText("bug"),tx)&&!F.untouched("Mein eigener Text",tx),"feedback: a translated template counts as untouched too"); }
   const ctx={build:104,mode:"adv",lang:"de",rules:201,modules:["gems"],viewport:"1920x1080"},img={type:"image/webp",data:"AAAA"};
   const a=F.payload({category:"bug",message:" hi ",context:ctx,snapshot:img,useSnapshot:false,ocr:img,useOcr:false,website:""});
   ok(a.message==="hi"&&!("snapshot" in a)&&!("ocr" in a)&&a.context.build==="104"&&a.context.mode==="advanced"&&a.context.rules===201,"feedback: images are left out without opt-in");

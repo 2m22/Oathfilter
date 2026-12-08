@@ -1,7 +1,7 @@
 /* Page-text translation. The English text of the page is the key: lang/<code>.json carries "ui3": {"English text": "translation"}.
-   Text nodes and the title / aria-label / placeholder attributes are swapped in place, also for text the app writes later (a MutationObserver re-applies it).
+   Text nodes and the title / aria-label / placeholder / alt attributes are swapped in place, also for text the app writes later (a MutationObserver re-applies it).
    Keys may hold {n}-style placeholders ("{n} picked"). Anything without a translation stays English. */
-const ATTRS=["title","aria-label","placeholder"];
+const ATTRS=["title","aria-label","placeholder","alt"];
 const SKIP=/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/;
 export function createI18n(getDict){
   let tmpl=null,tmplFor=null;

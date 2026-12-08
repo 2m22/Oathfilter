@@ -938,7 +938,7 @@ $("#bkLoad").onclick=()=>$("#bkFile").click();
 $("#bkFile").onchange=e=>{const f=e.target.files[0];e.target.value="";bkRestore(f);};
 
 /* ---- feedback form (footer): only the context named in the form goes along ---- */
-mountFeedback({context:()=>{
+mountFeedback({tx:s=>tx(s),context:()=>{
   const em=!!EZ&&EZ.m==="easy",sr=em?simRules():null,rules=sr&&sr.easy?sr.rules:F.rules;
   return{build:DATA_BUILD.build,mode:em?"easy":"adv",lang:LANG,rules:sr&&sr.n?sr.n:F.rules.length,modules:rules.some(r=>r.type===17)?["gems"]:[],viewport:innerWidth+"x"+innerHeight};
 }},$("#fbHost"),$("#fbOpen"));

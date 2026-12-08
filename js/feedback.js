@@ -11,7 +11,9 @@ export const CATEGORIES=Object.freeze({
 });
 const QUEUE_KEY="oathfilter-feedback-queue";
 
-export const untouched=text=>!text.trim()||Object.values(CATEGORIES).some(c=>c.template.trim()===text.trim());
+/* the template in the page language: translated line by line (a text box is never touched by the page translation) */
+export const templateText=(key,tx=s=>s)=>CATEGORIES[key].template.split("\n").map(l=>l?tx(l):l).join("\n");
+export const untouched=(text,tx)=>!text.trim()||Object.keys(CATEGORIES).some(k=>templateText(k).trim()===text.trim()||templateText(k,tx).trim()===text.trim());
 
 export function payload(o){
   const c=o.context;
@@ -104,7 +106,10 @@ export function mountFeedback(ctx,host,opener){
   const url=SHARE.url+FEEDBACK.path,store=window.localStorage,fetchFn=(u,o)=>window.fetch(u,o);
   host.className="mdm-back";host.hidden=true;host.innerHTML=TPL;
   const q=s=>host.querySelector(s),cat=q("#fbCat"),msg=q("#fbMsg"),btn=q("#fbSend");
-  const pics={snapshot:null,ocr:null};let from=null,busy=false;
+  const pics={snapshot:null,ocr:null};let from=null,busy=false,filled="";
+  /* "filled" also recognises a template written before the language was changed */
+  const empty=()=>msg.value.trim()===filled.trim()||untouched(msg.value,ctx.tx);
+  const fill=()=>{msg.value=filled=templateText(cat.value,ctx.tx);};
   const status=t=>{q("#fbSt").textContent=t;};
   const showWait=()=>{const n=queued(store).length;q("#fbWait").hidden=!n;q("#fbWaitT").textContent=n?"Messages waiting in this browser: "+n:"";};
   const clearPic=key=>{pics[key]=null;const b=q(`[data-pic="${key}"]`);b.querySelector(".fb-prev").hidden=true;b.querySelector("input[type=checkbox]").checked=false;b.querySelector("img").removeAttribute("src");b.querySelector(".fb-file").value="";};
@@ -117,16 +122,16 @@ export function mountFeedback(ctx,host,opener){
   host.querySelectorAll(".fb-pic").forEach(b=>{const key=b.dataset.pic;
     b.querySelector(".fb-file").onchange=e=>setPic(key,e.target.files[0]);
     b.querySelector(".fb-drop").onclick=()=>{clearPic(key);b.querySelector(".fb-file").focus();};});
-  cat.onchange=()=>{if(untouched(msg.value))msg.value=CATEGORIES[cat.value].template;};
+  cat.onchange=()=>{if(empty())fill();};
   const close=()=>{host.hidden=true;if(from&&from.isConnected)from.focus({preventScroll:true});};
-  const open=()=>{from=document.activeElement;host.hidden=false;status("");if(untouched(msg.value))msg.value=CATEGORIES[cat.value].template;showWait();cat.focus();};
+  const open=()=>{from=document.activeElement;host.hidden=false;status("");if(empty())fill();showWait();cat.focus();};
   const sendWaiting=async()=>{
     if(busy||!queued(store).length)return 0;
     busy=true;try{return await flush(store,url,fetchFn);}finally{busy=false;showWait();}
   };
   btn.onclick=async()=>{
     if(busy)return;
-    if(untouched(msg.value)){status("Please describe it first.");msg.focus();return;}
+    if(empty()){status("Please describe it first.");msg.focus();return;}
     const checked=key=>q(`[data-pic="${key}"] input[type=checkbox]`).checked;
     const body=payload({category:cat.value,message:msg.value,website:q("#fbWeb").value,context:ctx.context(),
       snapshot:pics.snapshot,useSnapshot:checked("snapshot"),ocr:pics.ocr,useOcr:checked("ocr")});
@@ -137,7 +142,7 @@ export function mountFeedback(ctx,host,opener){
     if(r==="reject"){status("The message was not accepted. Shorten the text or remove the pictures and try again.");return;}
     if(r==="queue"&&!keep(store,body)){status("Not sent, and this browser has no room to keep it. Please copy your text.");return;}
     status(r==="sent"?"Thank you, your message was sent.":"Not sent: the service is not available. Your message is kept in this browser and sent later.");
-    msg.value=CATEGORIES[cat.value].template;clearPic("snapshot");clearPic("ocr");showWait();
+    fill();clearPic("snapshot");clearPic("ocr");showWait();
   };
   q("#fbX").onclick=close;
   q("#fbRetry").onclick=async()=>{status("Sending…");const n=await sendWaiting();if(!host.hidden&&!host.contains(document.activeElement))btn.focus();status(n?"Waiting messages sent.":"Still not available. Please try again later.");};
