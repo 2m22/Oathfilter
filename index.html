@@ -107,7 +107,7 @@
   <div id="icBuild"><div class="hint icnote" id="icCarry" role="status" hidden></div><div id="tdHost"></div></div>
   <div id="icShot" hidden>
     <div class="dcz" id="dcZone" tabindex="0" role="button" aria-label="Drop a screenshot here, paste it with Ctrl+V, or press Enter to choose a file"><b>Paste (Ctrl+V), drop or choose a screenshot</b><span>Drop or tooltip screenshot, like an idol or a rare item</span><button type="button" class="btn" id="dcPick" tabindex="-1">Choose file</button><input type="file" id="dcFile" accept="image/*" hidden></div>
-    <p class="hint hrow u-margin-8px-0-0" id="dcHint"><span>Read on your device. Not uploaded unless you tick it in the feedback form. Works best with the game in English. Other languages use the selected language (beta).</span><button type="button" class="hlp" data-help="dcOcr" aria-label="Help: Screenshot reader" aria-expanded="false">?</button></p>
+    <p class="hint hrow u-margin-8px-0-0" id="dcHint"><span>Read on your device, never uploaded. Works best with the game in English. Other languages use the selected language (beta).</span><button type="button" class="hlp" data-help="dcOcr" aria-label="Help: Screenshot reader" aria-expanded="false">?</button></p>
     <progress id="dcPg" max="1" value="0" hidden class="u-width-100-margin-top-8px"></progress>
     <p class="hint u-margin-6px-0-0" id="dcSt" role="status" aria-live="polite"></p>
     <img id="dcPv" alt="Your screenshot" hidden class="u-max-width-100-max-height-b29d6e">
@@ -380,8 +380,8 @@
     <p class="callout">A free, unofficial fan tool for Broken Oath. It has no connection to Crater Studios. A fan project, not official data.</p>
     <dl class="afacts">
      <div><dt>In your browser</dt><dd>Building rules, the Drop Test and reading screenshots run on your device. Your filter and modules are saved in this browser.</dd></div>
-     <div><dt>Screenshots</dt><dd>Drop screenshots are read on your device. A picture is only sent if you tick its box in the feedback form.</dd></div>
-     <div><dt>What is sent</dt><dd>Data is only sent when you use “Share” or “Send feedback”. Share: the filter or module you share, with its rule names, goes to the Oathfilter share server to make the link. Feedback: your category and message, the data build, Easy or Advanced Mode, language, rule count, whether the filter has Gem rules, your window size and the pictures you tick are sent to the same server and mailed to the developer. The screenshot reader downloads some files from a public CDN (jsDelivr) on first use.</dd></div>
+     <div><dt>Screenshots</dt><dd>Drop screenshots never leave your device.</dd></div>
+     <div><dt>What is sent</dt><dd>Your data is only sent when you use “Share”: the filter or module you share, with its rule names, goes to the Oathfilter share server to make the link. The screenshot reader downloads some files from a public CDN (jsDelivr) on first use.</dd></div>
      <div><dt>Data version</dt><dd>Broken Oath data, patch 104.</dd></div>
      <div><dt>Source</dt><dd>GPL-3.0 on <a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">GitHub</a>.</dd></div>
      <div><dt>Credits</dt><dd><a href="https://builder.lilshrimper.dev/lootfilter/" target="_blank" rel="noopener noreferrer">Lilshrimper</a> and Crater Studios.</dd></div>
@@ -406,7 +406,7 @@
 </main>
 <footer class="site-footer">
   <p class="u-margin-0">Oathfilter is an unofficial fan project and is not affiliated with Crater Studios. Thanks to <b>Lilshrimper</b> and his <a href="https://builder.lilshrimper.dev/lootfilter/" target="_blank" rel="noopener noreferrer">Broken Oath Builder</a>.</p>
-  <p class="u-margin-4px-0-0"><button type="button" class="linkbtn" data-view="about">About and credits</button> · <button type="button" class="linkbtn" id="fbOpen">Send feedback</button><br><a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
+  <p class="u-margin-4px-0-0"><button type="button" class="linkbtn" data-view="about">About and credits</button><span id="fbWrap" hidden> · <button type="button" class="linkbtn" id="fbOpen">Send feedback</button></span><br><a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
 </footer>
 <div class="gt" id="gt" role="status" hidden></div>
 <div class="upd" id="upd" hidden><div class="updbox" role="alertdialog" aria-modal="true" aria-labelledby="updT" aria-describedby="updD"><div><b id="updT">A new version is available</b><span id="updD">Your filter is saved in this browser and stays as it is.</span></div><div class="bt"><button type="button" class="btn gold" id="updNow">Reload now</button><button type="button" class="btn" id="updLater">Remind me in 5 minutes</button><button type="button" class="btn gold" id="updOk" hidden>Got it</button></div><div id="updLog" hidden><span class="updh">What's new</span><ul class="updlog" id="updList"></ul><a href="https://github.com/2m22/Oathfilter/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" id="updAll">Full changelog</a></div></div></div>

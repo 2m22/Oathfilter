@@ -3,7 +3,7 @@ import {createI18n} from "./i18n.js";
 import {makeBackup,readBackup,applyBackup,backupName,unknownIdRules,BACKUP_MAX_BYTES} from "./backup.js";
 import {mountFeedback} from "./feedback.js";
 import {pageSnapshot} from "./snapshot.js";
-import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN} from "./config.js";
+import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN,FEEDBACK} from "./config.js";
 import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
 import {THEMES,SECTION_NAMES,ruleBudgetBreakdown,budgetText,ruleIssues,moveRule,sectionsOf,activeTheme,applyTheme,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
@@ -955,10 +955,10 @@ $("#bkLoad").onclick=()=>$("#bkFile").click();
 $("#bkFile").onchange=e=>{const f=e.target.files[0];e.target.value="";bkRestore(f);};
 
 /* ---- feedback form (footer): only the context named in the form goes along ---- */
-mountFeedback({tx:s=>tx(s),snapshot:()=>pageSnapshot("#fbHost,#gt"),readerImage:()=>DC.file||null,context:()=>{
+if(FEEDBACK.on){$("#fbWrap").hidden=false;mountFeedback({tx:s=>tx(s),snapshot:()=>pageSnapshot("#fbHost,#gt"),readerImage:()=>DC.file||null,context:()=>{
   const em=!!EZ&&EZ.m==="easy",sr=em?simRules():null,rules=sr&&sr.easy?sr.rules:F.rules;
   return{build:DATA_BUILD.build,mode:em?"easy":"adv",lang:LANG,rules:sr&&sr.n?sr.n:F.rules.length,max:MAX_RULES,modules:rules.some(r=>r.type===17)?["gems"]:[],viewport:innerWidth+"x"+innerHeight};
-}},$("#fbHost"),$("#fbOpen"));
+}},$("#fbHost"),$("#fbOpen"));}
 
 /* opening a share link: preview first, nothing changes until the person says so */
 let shTok=0,shPrev=null;
