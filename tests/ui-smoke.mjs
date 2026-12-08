@@ -721,6 +721,19 @@ async function runHero(){ passBox().name="hero";
     ok(/230/.test(await page.textContent("#cap")),"Copy: the filter on the page keeps all 230 rules");
     await page.click("[data-view=io]");await page.fill("#codeIn",keepIn);await page.waitForTimeout(450);
   }
+  /* the same dialog in German: title, texts, button and list heading are translated, numbers stay */
+  { const row=on=>"|"+on+",0,4,0,0,2,0,0,0,255",long="BOFILTER:1,-1"+row(0).repeat(40)+row(1).repeat(190),keepIn=await page.inputValue("#codeIn"),keepLang=await page.inputValue("#langSel");
+    await page.click("[data-view=io]");await page.fill("#codeIn",long);await page.click("#load");await page.waitForTimeout(250);
+    if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(600);
+    await page.selectOption("#langSel","de");await page.waitForTimeout(700);
+    await page.click("[data-view=edit]");await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(600);
+    await page.click("#copyAdv");await page.waitForTimeout(500);
+    const t=await page.textContent("#shr");
+    ok(["Zu viele Regeln zum Kopieren","Dein Filter hat 230 Regeln","Weggelassen: 40. Übrig: 190.","Ausgeschaltete Regeln weglassen und kopieren","Regeln abschneiden"].every(x=>t.includes(x)),"export dialog is translated into German with the right numbers");
+    ok(!/Too many rules|switched-off|Nothing is copied|would cut/.test(t),"export dialog has no English leftovers in German");
+    await page.click("#gateNo");await page.selectOption("#langSel",keepLang);await page.waitForTimeout(500);
+    await page.click("[data-view=io]");await page.fill("#codeIn",keepIn);await page.waitForTimeout(450);
+  }
   /* a shared filter with 201 rules: the preview names the limit, Save as module is off, nothing is written */
   { const big="BOFILTER:1,-1"+"|1,0,4,0,0,2,0,0,0,255".repeat(201),hash="#s=p"+Buffer.from(JSON.stringify({v:1,c:big,n:[]})).toString("base64url");
     const mods=()=>page.evaluate(()=>localStorage.getItem("oathfilter-modules")),m0=await mods();
