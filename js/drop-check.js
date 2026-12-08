@@ -661,7 +661,7 @@ function dcCheck(d){
   }else if(d.nameHit.length){const i=d.nameHit[0];res.stated={i,c:dcRule(F.rules[i],d),byName:true};}
   if(!res.win&&!res.maybe.length&&!res.stated)res.none=true;
   const uns=d.mods.map((x,i)=>x.unsure?i+1:0).filter(Boolean);
-  if(uns.length)res.notes.push("The tier of affix"+(uns.length>1?"s ":" ")+uns.join(", ")+" does not fit the affix table (a digit may be misread), so it is treated as unknown. Fix the text and check again.");
+  uns.forEach(n=>res.notes.push("The tier of affix "+n+" does not fit the affix table (a digit may be misread), so it is treated as unknown. Fix the text and check again."));
   if(d.mods.some(x=>x.fixed))res.notes.push("A tier was corrected from its value range in brackets.");
   if(d.alt)res.notes.push("The tooltip is not expanded (Alt: compare, rules). Hold Alt in the game and scan again to see the rule details.");
   if(d.rar&&d.rar==="U")res.notes.push("Uniques and Reds are never hidden.");
@@ -669,15 +669,15 @@ function dcCheck(d){
 }
 const DC_DET=d=>{
   const p=[];
-  p.push(d.rar?{N:"Normal",M:"Magic",R:"Rare",U:"Unique / Red"}[d.rar]:"Rarity ?");
-  p.push(d.jewel?"Jewel":d.rune?"Rune"+(d.rtier?" T"+d.rtier:""):d.gem?"Gem":d.kind==="idol"?"Idol":d.kind?(d.baseName||d.kind):"Type ?");
-  p.push(d.ilvl!==null?"Item Level "+d.ilvl:"Item Level ?");
-  if(d.req!==null)p.push("Requires "+d.req);
+  p.push(d.rar?{N:"Normal",M:"Magic",R:"Rare",U:"Unique / Red"}[d.rar]:"Rarity: unknown");
+  p.push(d.jewel?"Jewel":d.rune?"Rune"+(d.rtier?" T"+d.rtier:""):d.gem?"Gem":d.kind==="idol"?"Idol":d.kind?(d.baseName||d.kind):"Type: unknown");
+  p.push("Item level: "+(d.ilvl!==null?d.ilvl:"?"));
+  if(d.req!==null)p.push("Requires level: "+d.req);
   if(d.sock!==null)p.push(d.sock+" sockets");
-  if(d.grade!==null)p.push("Grade "+d.grade);
+  if(d.grade!==null)p.push("Grade: "+d.grade);
   if(d.core)p.push("Core-touched");if(d.truesworn)p.push("Truesworn");
   const tiers=d.mods.map(x=>x.tier!==null?"T"+x.tier:"T?");
-  p.push(d.mods.length?d.mods.length+(d.mods.length>1?" affixes":" affix")+" ("+tiers.join(", ")+")":"No affixes read");
+  p.push(d.mods.length?"Affixes: "+d.mods.length+" ("+tiers.join(", ")+")":"No affixes read");
   return p;
 };
 /* OCR library URL: CDN.tesseract in config.js, loaded on first use */

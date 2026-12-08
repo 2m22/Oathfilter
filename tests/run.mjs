@@ -1553,6 +1553,12 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq([w.spec.lines.length,w.spec.lines[0].tier].join(","),[1,life.tiers].join(","),"an unknown tier becomes the lowest one");
   ok(w.missed.includes("some tiers")&&w.missed.includes("some affixes"),"and is reported, like unread affixes");
   eq(R.specFromShot(D.dcParse("nothing here")),null,"no item, nothing to take over");
+  { const {createI18n}=await import("../js/i18n.js"),{readFileSync}=await import("node:fs");
+    const de=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3,I=createI18n(()=>de);
+    const two=D.dcCheck(Object.assign({},d,{mods:[{label:"",tier:null,unsure:true},{label:"",tier:null,unsure:true}]})).notes.filter(n=>/does not fit the affix table/.test(n));
+    eq(two.length,2,"one note per unsure affix tier");
+    const shown=[...two,...D.DC_DET(Object.assign({},d,{rar:null,kind:null,ilvl:null,req:40,grade:90,mods:[]})),"Reading the text… 40%","Uniques and Reds are never hidden."];
+    eq(shown.filter(t=>I.lookup(t)===t).join(" | "),"","checker notes, chips and status texts have a German translation"); }
   FE.F.rules=keep; }
 
 /* ---- feedback (js/feedback.js) ---- */
