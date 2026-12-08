@@ -1032,3 +1032,8 @@ body.dtlock{overflow:hidden}
 .fb-opt{display:flex;align-items:center;gap:6px}
 .fb-acts{justify-content:flex-end}
 .fb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+/* feedback: what is sent along, a preview large enough to check, notes of the restore dialog */
+.fb-ctx{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0 0 8px;font-size:.85rem}
+.fb-ctx dt{opacity:.7}.fb-ctx dd{margin:0}
+.fb-dlg .fb-prev img{width:100%;max-width:100%;height:auto;max-height:240px;object-fit:contain}
+.bk-note{color:var(--hide-fg)}

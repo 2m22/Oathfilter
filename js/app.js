@@ -1,7 +1,8 @@
 import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote,sharedModuleEntry} from "./modules.js";
 import {createI18n} from "./i18n.js";
-import {makeBackup,readBackup,applyBackup,backupName,BACKUP_MAX_BYTES} from "./backup.js";
+import {makeBackup,readBackup,applyBackup,backupName,unknownIdRules,BACKUP_MAX_BYTES} from "./backup.js";
 import {mountFeedback} from "./feedback.js";
+import {pageSnapshot} from "./snapshot.js";
 import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN} from "./config.js";
 import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
@@ -920,16 +921,31 @@ $("#shUrl").addEventListener("focus",e=>e.target.select());
 function bkDownload(){
   try{
     save();const now=new Date().toISOString(),a=document.createElement("a");
-    a.href=URL.createObjectURL(new Blob([makeBackup(localStorage,now)],{type:"application/json"}));a.download=backupName(now);
+    a.href=URL.createObjectURL(new Blob([makeBackup(localStorage,now,DATA_BUILD.build)],{type:"application/json"}));a.download=backupName(now);
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Backup downloaded.");
   }catch(e){toast("The backup could not be created. Copy the filter code to keep it.",true);}
 }
+const BK_WHY={size:"This file is too large to be a backup.",json:"This file could not be read. It may be cut off or damaged.",
+  foreign:"This file is not an Oathfilter backup.",newer:"This backup was made by a newer version of Oathfilter. Reload the page and try again.",
+  damaged:"This backup is damaged and cannot be restored."};
+const bkCheck=()=>({decode,maxRules:MAX_RULES,unknown:rs=>unknownIdRules(rs,mlist,
+  {a:id=>id in LINEN,b:id=>id in BASEN||id in BASE_BY_ID,rn:id=>id in REDN})});
+/* what the person should know before the restore; nothing in the file is changed */
+function bkNotes(b){
+  return[b.build!==null&&b.build!==DATA_BUILD.build?"Saved with game data build "+b.build+", this page has build "+DATA_BUILD.build+".":"",
+    b.over?"Rules over the limit of "+MAX_RULES+": "+b.over+". They are kept, but the game will not take them all.":"",
+    b.unknown?"Rules with bases or affixes this page does not know: "+b.unknown+". They are kept as they are.":"",
+    b.wide?"A rule goes over a list limit.":"",b.bad?"A rule has unreadable fields. Default values will be used for them.":"",
+    b.badModules?"Unreadable modules that will not show up: "+b.badModules:"",
+    b.badParts?"Parts of the backup are unreadable and will start empty: "+b.badParts:""].filter(Boolean);
+}
 async function bkRestore(file){
   if(!file)return;
-  let b={ok:false};try{if(file.size<=BACKUP_MAX_BYTES)b=readBackup(await file.text(),decode);}catch(e){}
-  if(!b.ok){toast("This file is not an Oathfilter backup.",true);return;}
+  let b={ok:false,why:"size"};
+  if(file.size<=BACKUP_MAX_BYTES){try{b=readBackup(await file.text(),bkCheck());}catch(e){b={ok:false,why:"damaged"};}}
+  if(!b.ok){toast(BK_WHY[b.why],true);return;}
   shrShow({title:"Restore this backup?",desc:"It replaces the filter, modules and lists in this browser.",
-    body:`<p class="shw">Rules: ${b.rules} · Modules: ${b.modules}${b.saved?" · "+esc(b.saved.slice(0,10)):""}</p>`,focus:"bkNo",
+    body:`<p class="shw">Rules: ${b.rules} · Modules: ${b.modules}${b.saved?" · "+esc(b.saved.slice(0,10)):""}</p>`+bkNotes(b).map(n=>`<p class="shw bk-note">${esc(n)}</p>`).join(""),focus:"bkNo",
     buttons:[{id:"bkYes",text:"Restore backup",cls:"gold",fn:()=>{if(applyBackup(localStorage,b.data))location.reload();else{shrClose();toast("The backup could not be restored. Nothing was changed.",true);}}},
       {id:"bkNow",text:"Download current state first",fn:bkDownload},{id:"bkNo",text:"Cancel",fn:shrClose}]});
 }
@@ -938,9 +954,9 @@ $("#bkLoad").onclick=()=>$("#bkFile").click();
 $("#bkFile").onchange=e=>{const f=e.target.files[0];e.target.value="";bkRestore(f);};
 
 /* ---- feedback form (footer): only the context named in the form goes along ---- */
-mountFeedback({tx:s=>tx(s),context:()=>{
+mountFeedback({tx:s=>tx(s),snapshot:()=>pageSnapshot("#fbHost,#gt"),readerImage:()=>DC.file||null,context:()=>{
   const em=!!EZ&&EZ.m==="easy",sr=em?simRules():null,rules=sr&&sr.easy?sr.rules:F.rules;
-  return{build:DATA_BUILD.build,mode:em?"easy":"adv",lang:LANG,rules:sr&&sr.n?sr.n:F.rules.length,modules:rules.some(r=>r.type===17)?["gems"]:[],viewport:innerWidth+"x"+innerHeight};
+  return{build:DATA_BUILD.build,mode:em?"easy":"adv",lang:LANG,rules:sr&&sr.n?sr.n:F.rules.length,max:MAX_RULES,modules:rules.some(r=>r.type===17)?["gems"]:[],viewport:innerWidth+"x"+innerHeight};
 }},$("#fbHost"),$("#fbOpen"));
 
 /* opening a share link: preview first, nothing changes until the person says so */
@@ -1129,9 +1145,9 @@ const dcProg=v=>{const p=$("#dcPg");if(!p)return;p.hidden=v===null;if(v!==null)p
 async function dcFile(file){
   if(!file||!/^image\//.test(file.type||"")){dcStatus("That file is not an image.",true);return;}
   if(file.size>15*1048576){dcStatus("The image is larger than 15 MB.",true);return;}
-  const job=++DC.job;DC.busy=true;
+  const job=++DC.job;DC.busy=true;DC.file=file;
   const pv=$("#dcPv");if(pv){try{if(pv.dataset.u)URL.revokeObjectURL(pv.dataset.u);pv.dataset.u=URL.createObjectURL(file);pv.src=pv.dataset.u;pv.hidden=false;}catch(e){}}
-  dcStatus("Downloading the text reader from a CDN… (first time only, about 10 MB). Your image is never uploaded.");dcProg(0);
+  dcStatus("Downloading the text reader from a CDN… (first time only, about 10 MB). Your image is read on your device.");dcProg(0);
   try{
     await dcLoad();
     if(job!==DC.job)return;
@@ -1163,7 +1179,7 @@ async function dcFile(file){
   });
   $("#dcCheck").onclick=dcRun;
   let tm=0;$("#dcTxt").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(dcRun,450);});
-  $("#dcClear").onclick=()=>{DC.job++;$("#dcTxt").value="";$("#dcRes").hidden=true;dcProg(null);dcStatus("");const pv=$("#dcPv");if(pv){pv.hidden=true;pv.removeAttribute("src");}};
+  $("#dcClear").onclick=()=>{DC.job++;DC.file=null;$("#dcTxt").value="";$("#dcRes").hidden=true;dcProg(null);dcStatus("");const pv=$("#dcPv");if(pv){pv.hidden=true;pv.removeAttribute("src");}};
   $("#dcRes").addEventListener("click",e=>{const b=e.target.closest("[data-dcshow]");if(b)dcShowRule(b.dataset.dcshow);});
   window.dcParse=dcParse;window.dcCheck=dcCheck;window.dcRun=dcRun;
 })();

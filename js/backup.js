@@ -5,27 +5,47 @@
 export const BACKUP_KEYS=Object.freeze(["oathfilter4","oathfilter-names","oathfilter-easy","oathfilter-modules","oathfilter-lf-moved","oathfilter-lists","oathfilter-lang"]);
 export const BACKUP_MAX_BYTES=5*1048576;
 
-export function makeBackup(storage,now){
+/* build: the game data build the page had when the file was written */
+export function makeBackup(storage,now,build){
   const data={};
   for(const k of BACKUP_KEYS){const v=storage.getItem(k);if(v!==null&&v!==undefined)data[k]=v;}
-  return JSON.stringify({app:"oathfilter",v:1,saved:now,data});
+  return JSON.stringify({app:"oathfilter",v:1,saved:now,build,data});
 }
 
 export const backupName=iso=>"oathfilter-backup-"+iso.slice(0,10)+"-"+iso.slice(11,16).replace(":","")+".json";
 
-/* -> {ok:true,data,rules,modules,saved} or {ok:false} */
-export function readBackup(text,decode){
-  try{
-    const o=JSON.parse(text);
-    if(!o||o.app!=="oathfilter"||o.v!==1||!o.data||typeof o.data!=="object")return{ok:false};
-    const data={};
-    for(const k of BACKUP_KEYS)if(Object.prototype.hasOwnProperty.call(o.data,k)){if(typeof o.data[k]!=="string")return{ok:false};data[k]=o.data[k];}
-    if(typeof data.oathfilter4!=="string"||!data.oathfilter4.startsWith("BOFILTER"))return{ok:false};
-    const rules=decode(data.oathfilter4).filter.rules.length;
-    let modules=0;
-    if(data["oathfilter-modules"]){const m=JSON.parse(data["oathfilter-modules"]);if(!Array.isArray(m))return{ok:false};modules=m.length;}
-    return{ok:true,data,rules,modules,saved:typeof o.saved==="string"?o.saved:""};
-  }catch(e){return{ok:false};}
+/* rules that name a base, affix or red this page does not know (older or newer game data). known: {a,b,rn} -> id => boolean */
+export const unknownIdRules=(rules,list,known)=>rules.filter(r=>
+  [["a",known.a],["na",known.a],["b",known.b],["rn",known.rn]].some(([k,has])=>list(r,k).some(id=>!has(id)))).length;
+
+const parsed=text=>{try{return{v:JSON.parse(text)};}catch(e){return null;}};
+
+/* -> {ok:false,why:"json"|"foreign"|"newer"|"damaged"}
+   or {ok:true,data,rules,modules,saved,build,over,wide,bad,unknown,badModules,badParts}: the numbers are only reported, nothing in the data is changed.
+   check: {decode, unknown(rules) -> number of rules, maxRules} */
+export function readBackup(text,check){
+  const top=parsed(text);
+  if(!top)return{ok:false,why:"json"};
+  const o=top.v;
+  if(!o||o.app!=="oathfilter"||!o.data||typeof o.data!=="object")return{ok:false,why:"foreign"};
+  if(o.v!==1)return{ok:false,why:o.v>1?"newer":"damaged"};
+  const damaged={ok:false,why:"damaged"},data={};
+  for(const k of BACKUP_KEYS)if(Object.prototype.hasOwnProperty.call(o.data,k)){if(typeof o.data[k]!=="string")return damaged;data[k]=o.data[k];}
+  if(typeof data.oathfilter4!=="string"||!data.oathfilter4.startsWith("BOFILTER"))return damaged;
+  let main;try{main=check.decode(data.oathfilter4);}catch(e){return damaged;}
+  const rules=main.filter.rules;
+  let modules=0,badModules=0,unknown=check.unknown(rules);
+  if(data["oathfilter-modules"]!==undefined){
+    const m=parsed(data["oathfilter-modules"]);if(!m||!Array.isArray(m.v))return damaged;
+    for(const x of m.v){
+      if(!x||typeof x.id!=="string"||typeof x.name!=="string"||typeof x.c!=="string"){badModules++;continue;}
+      try{unknown+=check.unknown(check.decode(x.c).filter.rules);modules++;}catch(e){badModules++;}
+    }
+  }
+  const badParts=["oathfilter-names","oathfilter-easy","oathfilter-lists"].filter(k=>data[k]!==undefined&&!parsed(data[k])).length;
+  return{ok:true,data,rules:rules.length,modules,saved:typeof o.saved==="string"?o.saved:"",build:Number.isInteger(o.build)?o.build:null,
+    over:Math.max(0,rules.length-check.maxRules),wide:(main.warn||[]).some(w=>w.includes("list limit"))?1:0,
+    bad:(main.warn||[]).some(w=>w.includes("unreadable fields"))?1:0,unknown,badModules,badParts};
 }
 
 /* replaces the listed keys with the backup; if one write fails, the old values are put back */

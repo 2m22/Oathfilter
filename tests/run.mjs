@@ -1478,8 +1478,10 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const mem=(o={})=>({o,getItem:k=>k in o?o[k]:null,setItem(k,v){o[k]=String(v);},removeItem(k){delete o[k];}});
   const code=E.encode({preset:"-1",rules:[E.newRule({}),E.newRule({})]});
   const src=mem({"oathfilter4":code,"oathfilter-modules":'[{"id":"a","name":"n","c":"x"}]',"oathfilter-lang":"de","oathfilter-share-cache":"[]","other":"x"});
-  const text=B.makeBackup(src,"2026-12-08T09:00:00Z"),p=B.readBackup(text,E.decode);
-  ok(p.ok&&p.rules===2&&p.modules===1,"backup: round trip counts rules and modules");
+  const known={a:id=>id in E.LINEN,b:id=>id in E.BASEN||id in E.BASE_BY_ID,rn:id=>id in E.REDN};
+  const unknown=rs=>B.unknownIdRules(rs,E.mlist,known),check={decode:E.decode,maxRules:CFG.MAX_RULES,unknown};
+  const text=B.makeBackup(src,"2026-12-08T09:00:00Z",104),p=B.readBackup(text,check);
+  ok(p.ok&&p.rules===2&&p.modules===0&&p.badModules===1&&p.build===104,"backup: counts rules, an unreadable module and the data build");
   ok(!/share-cache|"other"/.test(text),"backup: only the listed keys");
   eq(B.backupName("2026-12-08T09:05:00Z"),"oathfilter-backup-2026-12-08-0905.json","backup: file name");
   const dst=mem({"oathfilter-names":"old","oathfilter4":"old","keep":"1"});
@@ -1488,7 +1490,27 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const full=mem({"oathfilter4":"old"}),set=full.setItem.bind(full);let n=0;full.setItem=(k,v)=>{if(++n===2)throw new Error("quota");set(k,v);};
   ok(!B.applyBackup(full,p.data)&&full.o.oathfilter4==="old"&&!("oathfilter-modules" in full.o),"backup: a failed restore changes nothing");
   for(const bad of ["","{","{}",JSON.stringify({app:"oathfilter",v:1,data:{}}),JSON.stringify({app:"oathfilter",v:1,data:{oathfilter4:5}}),JSON.stringify({app:"oathfilter",v:1,data:{oathfilter4:"nonsense"}}),JSON.stringify({app:"oathfilter",v:2,data:{oathfilter4:code}})])
-    ok(!B.readBackup(bad,E.decode).ok,"backup: rejects "+bad.slice(0,40));
+    ok(!B.readBackup(bad,check).ok,"backup: rejects "+bad.slice(0,40));
+  const why=t=>B.readBackup(t,check).why,wrap=(d,v=1)=>JSON.stringify({app:"oathfilter",v,data:d});
+  eq([why("{"),why("{}"),why(wrap({oathfilter4:code},2)),why(wrap({}))].join(),"json,foreign,newer,damaged","backup: says why a file is refused");
+  /* what the person made comes back byte for byte: rule order, umlauts, Gems, Idols, ids with capitals */
+  const full4=E.decode("BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a=life+Area|1,17,4,0,0,3,0,0,0,255|1,0,4,0,0,2,0,0,0,255,3:a=mana").filter,c4=E.encode(full4);
+  const rich={oathfilter4:c4,"oathfilter-names":JSON.stringify({c:c4,n:["Äxte & Öl “ß”","Gems 💎",""]}),"oathfilter-lists":'{"Idole":["x"]}',"oathfilter-easy":'{"m":"easy"}',"oathfilter-modules":JSON.stringify([{id:"m1",name:"Überblick",c:c4}])};
+  const rp=B.readBackup(B.makeBackup(mem({...rich}),"2026-12-08T09:00:00Z",104),check),out=mem({});B.applyBackup(out,rp.data);
+  eq(JSON.stringify(out.o),JSON.stringify(rp.data),"backup: restore writes exactly the saved strings");
+  ok(Object.keys(rich).every(k=>out.o[k]===rich[k])&&rp.rules===3&&rp.modules===1&&rp.unknown===0&&!rp.over&&!rp.badParts,"backup: lossless round trip, nothing reported");
+  const odd=B.readBackup(wrap({oathfilter4:"BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a=no_such_line|1,0,4,0,0,2,0,0,0,255,3:b=no_such_base","oathfilter-easy":"{cut"}),check);
+  ok(odd.ok&&odd.unknown===2&&odd.badParts===1,"backup: unknown ids and unreadable parts are reported, not dropped");
+  const many=E.encode({preset:"-1",rules:Array.from({length:203},()=>E.newRule({}))});
+  eq(B.readBackup(wrap({oathfilter4:many}),check).over,3,"backup: rules over the limit are reported");
+  { const w=B.readBackup(wrap({oathfilter4:"BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a="+Array.from({length:CFG.MAXL.a+1},()=>"life").join("+")}),check),x=B.readBackup(wrap({oathfilter4:"BOFILTER:1,-1|1,x,4"}),check);
+    ok(w.wide===1&&x.bad===1,"backup: list limit and unreadable fields are reported (matched against the decoder's warnings)"); }
+  /* the check must not flag anything the page itself offers */
+  ok(E.PRESETS.length>3,"backup: built-in presets found");
+  eq(E.PRESETS.reduce((n,x)=>n+unknown(x.build().rules),0),0,"backup: no unknown ids in the built-in presets");
+  { let n=0,bad=0;
+    for(const k of ["leveling","endgame","uber"])for(const lv of [0,1,2]){const g=E.easyGen(E.ezSane({...E.ezPreset(k,E.ezDef()),gems:lv}));const rs=Array.isArray(g)?g:g.rules;n+=rs.length;bad+=unknown(rs);}
+    ok(n>20&&bad===0,"backup: no unknown ids in generated Easy Mode filters ("+n+" rules, "+bad+" flagged)"); }
 }
 /* ---- feedback (js/feedback.js) ---- */
 { const F=await import("../js/feedback.js");
@@ -1503,7 +1525,14 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(a.message==="hi"&&!("snapshot" in a)&&!("ocr" in a)&&a.context.build==="104"&&a.context.mode==="advanced"&&a.context.rules===201,"feedback: images are left out without opt-in");
   const b=F.payload({category:"bug",message:"hi",context:ctx,snapshot:img,useSnapshot:true,ocr:img,useOcr:true,website:""});
   ok(b.snapshot===img&&b.ocr===img,"feedback: images go along with opt-in");
-  eq([202,400,403,413,415,404,429,500,502,503,0].map(F.outcome).join(","),"sent,reject,reject,reject,reject,queue,queue,queue,queue,queue,queue","feedback: what is kept for later");
+  eq([200,201,202,400,403,413,415,429,404,500,502,503,0].map(F.outcome).join(","),"sent,sent,sent,reject,reject,size,reject,limit,queue,queue,queue,queue,queue","feedback: each answer of the service");
+  { const info={};eq(await F.send("u",{},async()=>({status:429,headers:{get:()=>"120"}}),info),"limit","feedback: rate limit");eq(info.wait,120,"feedback: waiting time is read"); }
+  { const m=mem(),pic={type:"image/webp",data:"A".repeat(160000)};
+    for(let i=0;i<4;i++)F.keep(m,{message:"p"+i,snapshot:pic,ocr:pic});
+    ok(m.o["oathfilter-feedback-queue"].length<=CFG.FEEDBACK.queueBytes&&F.queued(m).length===4&&F.queued(m)[3].snapshot&&!F.queued(m)[0].snapshot,"feedback: the queue stays within its size, oldest pictures go first");
+    eq(F.keep(mem(),{message:"x",snapshot:{type:"image/webp",data:"A".repeat(700000)}}),"text","feedback: a message too big for the queue keeps its text");
+    const info={};await F.flush(m,"u",async()=>({status:429}),info);eq(F.queued(m).length,4,"feedback: a rate limit keeps the queue");
+    eq(await F.flush(m,"u",async()=>({status:400}),info),0,"feedback: refused messages are not counted as sent");eq(info.dropped,4,"feedback: and are reported"); }
   const res=s=>async()=>({status:s});
   eq(await F.send("u",a,res(202)),"sent","feedback: sent");
   eq(await F.send("u",a,async()=>{throw new Error("net");}),"queue","feedback: network error is kept");
