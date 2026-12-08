@@ -36,4 +36,4 @@ Diese Read-Only-Agents ohne Rückfrage starten, wenn der Anlass passt:
 
 ## Kommunikation
 - Seitentexte auf Englisch, Antworten an Mathies auf Deutsch, kurz und knapp.
-- Änderungen direkt ausführen, nicht erst fragen.
+- Vor jeder Code-Änderung Plan nennen und auf OK warten.
