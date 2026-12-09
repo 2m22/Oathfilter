@@ -30,8 +30,8 @@ export const TAG_SHOW_MAX=4;
 /* share links: the share service, name lengths, and the cap for an unpacked offline link (a 200 rule filter with names is about 30 KB) */
 export const SHARE=Object.freeze({url:"https://oathfilter-share.mathiesjng.workers.dev",nameMax:40,byMax:30,maxUnpacked:262144});
 
-/* feedback form: route on the share service and the limits it enforces */
-export const FEEDBACK=Object.freeze({on:false, /* off until the share service has the route */
+/* feedback form: its own service (mail only) and the limits it enforces. on:true shows the footer button. */
+export const FEEDBACK=Object.freeze({on:true,url:"https://oathfilterfeedback.mathiesjng.workers.dev",
   path:"/feedback",textMax:4000,imageMax:122880,imageWidth:1280,queueMax:5,queueBytes:600000});
 
 /* ---- libraries loaded only when needed ---- */

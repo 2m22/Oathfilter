@@ -1,7 +1,7 @@
-/* Feedback form: category, text and a little context go to the share service (POST /feedback), which mails them.
+/* Feedback form: category, text and a little context go to the feedback service (POST /feedback), which mails them.
    Pictures are chosen by the person and only sent when their box is ticked. If the service cannot take a message, it waits in this browser.
    No DOM at load: only mountFeedback touches the page. */
-import {SHARE,FEEDBACK} from "./config.js";
+import {FEEDBACK} from "./config.js";
 
 export const CATEGORIES=Object.freeze({
   bug:{label:"Bug",template:"What happened?\n\nWhat did you expect?\n\nSteps to reproduce:\n"},
@@ -118,7 +118,7 @@ const TPL=`<div class="mdm fb-dlg" role="dialog" aria-modal="true" aria-labelled
 </div>`;
 
 export function mountFeedback(ctx,host,opener){
-  const url=SHARE.url+FEEDBACK.path,store=window.localStorage,fetchFn=(u,o)=>window.fetch(u,o);
+  const url=FEEDBACK.url+FEEDBACK.path,store=window.localStorage,fetchFn=(u,o)=>window.fetch(u,o);
   host.className="mdm-back";host.hidden=true;host.innerHTML=TPL;
   const q=s=>host.querySelector(s),cat=q("#fbCat"),msg=q("#fbMsg"),btn=q("#fbSend");
   const pics={snapshot:null,ocr:null},turn={snapshot:0,ocr:0};let from=null,busy=false,filled="",auto=false;

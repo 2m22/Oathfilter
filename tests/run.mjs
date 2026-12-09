@@ -1261,8 +1261,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     const csp=m?m[1]:"",hosts=[...csp.matchAll(/https:\/\/[^\s;]+/g)].map(x=>x[0]).sort();
     ok(/default-src 'self'/.test(csp)&&/object-src 'none'/.test(csp)&&/base-uri 'self'/.test(csp),"CSP: default-src 'self', no plugins, fixed base");
     ok(html.indexOf("Content-Security-Policy")<html.indexOf("<script"),"the CSP meta comes before the first script");
-    eq(hosts.join(" "),"https://cdn.jsdelivr.net https://cdn.jsdelivr.net https://oathfilter-share.mathiesjng.workers.dev".split(" ").sort().join(" "),"CSP names only jsDelivr (OCR) and the share service");
-    ok(csp.includes(new URL(CFG.SHARE.url).origin),"the share service host in the CSP matches config.js"); }
+    eq(hosts.join(" "),"https://cdn.jsdelivr.net https://cdn.jsdelivr.net https://oathfilter-share.mathiesjng.workers.dev https://oathfilterfeedback.mathiesjng.workers.dev".split(" ").sort().join(" "),"CSP names only jsDelivr (OCR), the share service and the feedback service");
+    ok(csp.includes(new URL(CFG.SHARE.url).origin),"the share service host in the CSP matches config.js");
+    ok(csp.includes(new URL(CFG.FEEDBACK.url).origin),"the feedback service host in the CSP matches config.js"); }
   /* Sortable and Lucide do not block parsing; the module script still runs after them */
   ["sortable","lucide"].forEach(n=>ok(new RegExp('<script defer src="vendor/'+n+'-').test(html),n+" loads with defer"));
   ok(/<script>performance\.mark\("of:html"\)<\/script>/.test(html),"the page sets the first timing mark");
