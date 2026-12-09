@@ -62,7 +62,7 @@ const CLASSES={
   unique:{label:"Unique / Red",rar:"U"},
   idol:{label:"Idol",rar:"I"}
 };
-/* Rarity by item level: scaling.json Loot.RarityWeights (read from the local game files, patch 104, 06.12.2026), linear between the Monster Level points and flat past the ends; they replace DropRarityWeights ("RarityWeights replace DropRarityWeights by item level", _doc of that block). Used by genItem({real:true,lvl}). */
+/* Rarity by item level: scaling.json Loot.RarityWeights (read from the local game files, patch 108, 09.12.2026), linear between the Monster Level points and flat past the ends; they replace DropRarityWeights ("RarityWeights replace DropRarityWeights by item level", _doc of that block). Used by genItem({real:true,lvl}). */
 const RARITY_ML=[[1,42.15,6.3,0.7,0],[4,40.75,7.245,1.1,0],[5,40.21375,7.728,1,0.000717],[7,39.46375,8.274,1.2,0.000717],[15,25.4485,9.996,3.22,0.002869],[25,15.03025,10.71,9.775,0.005],[35,11.6352,8.2687,13.5125,0.0065],[45,8.58465,8.4262,13.8,0.0075],[55,7.1635,8.505,13.8,0.0092],[65,3.873,8.505,10.7812,0.014344],[75,3.88125,8.505,10.7812,0.01793]];
 function rarPick(ml,rl){let w;const R=RARITY_ML;if(ml<=R[0][0])w=R[0].slice(1);else if(ml>=R[R.length-1][0])w=R[R.length-1].slice(1);else for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1];if(ml>=a[0]&&ml<=b[0]){const f=(ml-a[0])/(b[0]-a[0]);w=[1,2,3,4].map(k=>a[k]+(b[k]-a[k])*f);break;}}
   if(ml>=LOOT95.from)w=[w[0]*LOOT95.keepN,w[1]*LOOT95.keepM,w[2]*(rl?LOOT95.keepR+(LOOT95.keepRdeep-LOOT95.keepR)*Math.min(1,Math.max(0,(rl-LOOT95.from)/(LOOT95.deepRL-LOOT95.from))):ml>=LOOT95.deep?LOOT95.keepRdeep:LOOT95.keepR),w[3]];

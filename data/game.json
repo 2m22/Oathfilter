@@ -1,10 +1,10 @@
 {
  "_doc": "Game catalog of Oathfilter: bases, reds (uniques), affix lines, tier weights, Idols. Written by tools/import-gamefiles.mjs from the local Broken Oath game files (Data/Items); do not edit by hand, run the importer. Read by js/catalog.js. data: display names (bases, reds) and raw line texts (lines = picker lines [text, id], lid = every line id -> text). baseGroups: droppable bases per kind/sub with shared tags, rows [id, name, level, extra tag]. armour: body armour families (names per slot, ids family_slot_N). variants: Ashen / Core Touched [id, name, base id, level]. special: Gnome-made [id, name, kind, level]. affixes: gear affixes. tierWeights: weight per tier, T1 first. idol: groups [group, P/S, sizes, tiers], lv (item levels per tier), grand [name, weight, tiers, top, lowest]. uniques: reds with a drop weight, each with its own id. chase / primal / condLines: chase red names, Primal red ids, lines behind a game switch.",
  "source": {
-  "build": 104,
-  "from": "local game files (Steam, Broken Oath Playtest, BrokenOath/Data)",
+  "build": 108,
+  "from": "local game files (Steam, Broken Oath, BrokenOath/Data)",
   "files": ["Items/item_bases.json","Items/uniques.json","Items/affixes.json","Items/affixes_riven95.json","Items/affixes_pen95.json","Items/affixes_vowfx98.json","Items/stat_text.json"],
-  "read": "2026-12-06",
+  "read": "2026-12-09",
   "note": "A fan project, not official data."
  },
  "data": {

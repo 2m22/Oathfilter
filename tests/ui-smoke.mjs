@@ -376,7 +376,7 @@ async function run(name,mode){
     await icons(page,"info");
     await page.click("[data-view=about]");await page.waitForTimeout(300);
     const card=await page.textContent("#p-about .aproj");
-    ok(/screenshots/i.test(card)&&/patch 104/.test(card)&&/GPL-3\.0/.test(card)&&/Lilshrimper/.test(card)&&/Crater Studios/.test(card)&&/Share/.test(card),"About: project and privacy card");
+    ok(/screenshots/i.test(card)&&/patch 108/.test(card)&&/GPL-3\.0/.test(card)&&/Lilshrimper/.test(card)&&/Crater Studios/.test(card)&&/Share/.test(card),"About: project and privacy card");
     eq((await page.$$eval("#g-real .abadge",b=>b.map(x=>x.textContent))).join("|"),"Verified|From data|Assumed|Assumed|Unchecked","Guide, Real vs. guessed: status badges");
     await icons(page,"about");
   }
