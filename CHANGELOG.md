@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-10
+
+### Added
+- Feedback button in the footer: send a message (and an optional screenshot) to the developer.
+
+### Changed
+- Game data updated to patch 111. The unique Facebreaker is now called Bare Oath. No affix, base or Idol changes affect your filters.
+
 ## 2026-12-09
 
 ### Changed
