@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-12
+
+### Changed
+- Game data updated to patch 113. No affix, base, unique or Idol changes affect your filters.
+
 ## 2026-12-10
 
 ### Added
