@@ -10,7 +10,7 @@
 - UI/Styling nutzt **Vue**, **Tailwind** und **Lucide**; bestehende Strukturen sowie `css/theme.css` und `css/fonts.css` respektieren und keine fremden UI-Frameworks einführen.
 - Rechtliche Bereiche (Impressum, Privacy, Legal) niemals anfassen.
 - Große Spieldaten- oder Affix-Dateien nie komplett in den Kontext lesen; Struktur und Einträge gezielt per `head` oder Node-Einzeiler prüfen.
-- `CHANGELOG.md` und `AUDIT_REPORT.md` sind groß: nicht komplett lesen, nur gezielt per Grep/Zeilenbereich.
+- `CHANGELOG.md` ist groß: nicht komplett lesen, nur gezielt per Grep/Zeilenbereich. `AUDIT_REPORT.md` liegt nicht mehr im Repo (Vault: Projekt/Archiv).
 
 ## Format, Limits & Tests
 - `BOFILTER`-Export strikt spielkompatibel halten: keine Filter-, Regel- oder Autorennamen in den Ingame-Code schreiben (Namen nur in `localStorage` und Share-Daten).
