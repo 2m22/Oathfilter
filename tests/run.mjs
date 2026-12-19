@@ -196,9 +196,9 @@ eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(def
   ["BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:s=4;g=70;r=1","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:q=0-75;u=1;rt=2","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:gx=90;i=60-75;s=2"].forEach(c=>eq(encode(decode(c).filter),c,"unverified-position keys round trip: "+c.split(",3:")[1]));
 }
 /* ---- data version ---- */
-eq(DATA_BUILD.build,116,"data build is 116");eq(DATA_BUILD.apiChecked,116,"public API was last checked at build 116");
+eq(DATA_BUILD.build,120,"data build is 120");eq(DATA_BUILD.apiChecked,120,"public API was last checked at build 120");
 { const M=await import("../js/filter-engine.js"),red=id=>(M.DATA.reds.find(x=>x[0]===id)||[])[1];
-  eq(M.DATA.reds.length,488,"488 named reds (game files, patch 115)");
+  eq(M.DATA.reds.length,497,"497 named reds (game files, patch 120)");
   eq(red("sr29_nugiyens_bladebrew"),"Nugiyen's Bladebrew","new red: Bladebrew");
   eq(red("sr29_milky_way_kote"),"Milky Bushido Kote","new red: Kote");
   eq(red("the_kindled_ward"),"The Kindled Ward","new red: Kindled Ward");
@@ -508,7 +508,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(all.rules.length<=200&&!all.notes.some(n=>/share rules/.test(n)),"Easy Mode: every pick on at once fits the 200 rules without merging");
   /* Idol tiers are real game tiers: item level per tier from the game files */
   const idl=AFF.filter(a=>/^idol/i.test(a.id));
-  ok(idl.length===204&&idl.every(a=>a.lv&&a.lv.length===a.n&&a.lv.every((v,i,l)=>i===0||v<l[i-1])),"Idol affixes: every one has its real tier item levels, highest first");
+  ok(idl.length===206&&idl.every(a=>a.lv&&a.lv.length===a.n&&a.lv.every((v,i,l)=>i===0||v<l[i-1])),"Idol affixes: every one has its real tier item levels, highest first");
   ok(idl.filter(a=>a.group==="IdolGrand").every(a=>a.n<=2&&a.lv.length===a.n),"Idol affixes: Grand idol lines have 1 or 2 tiers");
   ok(!AFF.find(a=>a.id==="IdolTotemLife_x").tags.includes("IdolGrand")&&!AFF.find(a=>a.id==="IdolManaLeech_x").tags.includes("IdolGrand"),"Idol affixes: Ballista Life and Mana Leech X-Large are not Grand idol lines");
   ok(AFF.filter(a=>/^Idol[A-Z]/.test(a.id)).every(a=>LINEN_[idolLineId(a.id)]),"Idol affixes: every size tier resolves to a line text"); }
@@ -1092,7 +1092,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(/not official/i.test(g.source.note||""),"game.json source says it is not official data");
   /* counts as in DATA_BUILD 98 (playtest files) */
   eq(C.DATA.bases.length,647,"catalog: 647 base names");eq(C.BASES.length,460,"catalog: 460 droppable bases");eq(Object.keys(C.BASE_BY_ID).length,647,"catalog: every base id is known");
-  eq(C.DATA.reds.length,488,"catalog: 488 reds");eq(C.UNIQUES.length,488,"catalog: 488 reds in the drop list");eq(C.AFF.length,322,"catalog: 322 affixes");
+  eq(C.DATA.reds.length,497,"catalog: 497 reds");eq(C.UNIQUES.length,497,"catalog: 497 reds in the drop list");eq(C.AFF.length,324,"catalog: 324 affixes");
   eq(Object.keys(C.DATA.bases.reduce((o,x)=>(o[x[0]]=1,o),{})).length,647,"catalog: base ids are unique");
   ok(C.DATA.bases.every(x=>C.BASE_BY_ID[x[0]]&&C.BASE_BY_ID[x[0]].name===x[1]),"catalog: every base name belongs to a base with the same name");
   /* reds: every red has its own id; nothing links by name */

@@ -2,6 +2,16 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-19 (2)
+
+### Added
+- 9 new unique items from patch 120, including the chase item The Vesper Carillon, can now be picked in your rules and show up in the drop simulator.
+- Two new Grand Idol prefixes: +# to maximum Zombies and +# to maximum Holy Elementals.
+
+### Changed
+- Game data updated to patch 120. About 30 uniques (for example Jarlsbane, Twinscar, Raijin's Fist and Frostmoon Katana) now have drop weight 0 in the game data, so the drop simulator no longer drops them. They stay available in the rule picker.
+- Dwarven Rune of the Falling Sky is now item level 66.
+
 ## 2026-12-19
 
 ### Added
