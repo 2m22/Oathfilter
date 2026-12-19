@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-19
+
+### Added
+- 27 new unique items from the latest patch, including 13 chase items, can now be picked in your rules and show up in the drop simulator.
+
+### Changed
+- Game data updated to patch 116. No affix, base or Idol changes affect your filters.
+
 ## 2026-12-12
 
 ### Changed
