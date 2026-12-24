@@ -188,18 +188,26 @@ async function run(name,mode){
   const sum="details.fold[data-fold=preset]>summary",det="details.fold[data-fold=preset]";
   ok(await page.$eval(det,d=>d.open),"preset fold starts open");
   /* #7: loading a game preset over your own rules asks first; an untouched preset or an empty filter loads straight away */
-  {const cnt=()=>page.evaluate(()=>document.querySelectorAll("#rows .rc,#rows [data-rid]").length),ask=()=>page.$("#presetAsk:not([hidden]) #presetYes");
-   await page.selectOption("#preset","0");await page.waitForTimeout(200);if(await ask()){await page.click("#presetYes");await page.waitForTimeout(200);}
-   await page.selectOption("#preset","1");await page.waitForTimeout(200);
+  {const cnt=()=>page.evaluate(()=>document.querySelectorAll("#rows .rc,#rows [data-rid]").length),ask=()=>page.$("#presetAsk:not([hidden]) #presetYes"),
+   pick=async i=>{await page.selectOption("#preset",String(i));await page.waitForTimeout(100);},load=async()=>{await page.click("#presetLoad");await page.waitForTimeout(250);};
+   ok(await page.$eval("#presetLoad",b=>b.disabled),"Load preset is disabled until a preset is chosen");
+   await pick(0);const before=await cnt();
+   ok(!(await page.$eval("#presetLoad",b=>b.disabled))&&!(await ask())&&await cnt()===before,"choosing a preset only selects it");
+   await load();if(await ask()){await page.click("#presetYes");await page.waitForTimeout(250);}
+   ok(/^Loaded: /.test(await page.textContent("#presetLoaded"))&&(await page.$eval("#preset",e=>e.value))==="0","after loading the card shows Loaded: name and keeps the choice");
+   await pick(1);await load();
    ok(!(await ask()),"an untouched game preset is replaced by another one without asking");
-   await page.selectOption("#preset","0");await page.waitForTimeout(200);
+   await pick(0);await load();
    await page.$eval("#addRule",b=>b.click());await page.waitForTimeout(150);const mine=await cnt(); /* DOM click: a toast can sit over the button */
-   await page.selectOption("#preset","1");await page.waitForTimeout(200);
+   ok(await page.$eval("#presetLoaded",e=>e.hidden),"changing a rule hides the Loaded note");
+   await pick(1);
+   ok(!(await ask())&&await cnt()===mine,"nothing happens before Load preset is pressed");
+   await load();
    ok(!!(await ask())&&/Replace your current \d+ rules? with/.test(await page.textContent("#presetAsk")),"your own rules: the preset asks first");
    ok(await cnt()===mine,"nothing changed while the question is open");
    await page.click("#presetNo");await page.waitForTimeout(150);
-   ok(!(await ask())&&await cnt()===mine&&(await page.$eval("#preset",e=>e.value))==="","Cancel keeps the filter and resets the dropdown");
-   await page.selectOption("#preset","1");await page.waitForTimeout(150);await page.click("#presetYes");await page.waitForTimeout(250);
+   ok(!(await ask())&&await cnt()===mine&&(await page.$eval("#preset",e=>e.value))==="1","Cancel keeps the filter and the choice");
+   await load();await page.click("#presetYes");await page.waitForTimeout(250);
    ok(!(await ask())&&await cnt()!==mine&&/Ctrl\+Z|Undo/i.test(await page.evaluate(()=>document.body.innerText)),"Replace loads the preset and the toast names Undo");
    await page.keyboard.press("Control+z");await page.waitForTimeout(200);}
   ok(await page.evaluate(ROT,det+" .fold-chev")===ROTATED,"open fold: chevron is turned down");
@@ -830,6 +838,16 @@ async function runRules(mode){
   {const before=await codes();await page.selectOption("#theme","quiet");await page.waitForTimeout(200);
    const after=await codes();ok(after!==before&&after.split("|").length===before.split("|").length,"a theme changes the look, not the number of rules");
    eq(await page.inputValue("#theme"),"quiet","the select shows the active theme");
+  /* #2: colour per section changes only the colour of that section's highlight rules (beam and sound stay), Original look brings it back */
+  {const snap=()=>page.evaluate(()=>[...document.querySelectorAll("#secCols select")].map(e=>e.dataset.seccol+":"+e.value+(e.disabled?"x":"")).join(","));
+   ok(await page.$$eval("#secCols select",l=>l.length)===6,"one colour choice per section");
+   const sec=await page.$eval("#secCols select:not([disabled])",e=>e.dataset.seccol),before=await codes();
+   await page.selectOption('#secCols select[data-seccol="'+sec+'"]',"3");await page.waitForTimeout(250);
+   const after=await codes();
+   ok(after!==before&&after.split("|").length===before.split("|").length,"a section colour changes the look, not the number of rules");
+   eq(await page.$eval('#secCols select[data-seccol="'+sec+'"]',e=>e.value),"3","the section select shows the chosen colour");
+   await page.keyboard.press("Control+z");await page.waitForTimeout(250);
+   eq(await codes(),before,"Ctrl+Z undoes the section colour");}
    await page.selectOption("#theme","orig");await page.waitForTimeout(200);eq(await codes(),before,"Original look restores the export");}
   /* Test a drop */
   await page.click("#tdOpen");await page.waitForTimeout(300);

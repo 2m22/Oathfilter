@@ -617,7 +617,7 @@ body.mdm-lock{overflow:hidden}
 .ergobar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-card);align-items:stretch}.ergobar>*{margin:0!important}.ergobar>div.sub{display:flex;align-items:center;flex-wrap:wrap}
 @media (max-width:900px){.ergobar{grid-template-columns:minmax(0,1fr)}}
 #tdHost{text-transform:none;letter-spacing:normal;font-weight:400}
-.ergotools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.ergotools .ergotheme{flex:0 1 280px;margin-left:auto}
+.ergotools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.secols{gap:8px 12px}.secols .seccol{display:flex;flex-direction:column;gap:2px;font-size:12px}.secols .seccol .selwrap{min-width:120px}.ergotools .ergotheme{flex:0 1 280px;margin-left:auto}
 .rc[hidden],.edwrap[hidden]{display:none}
 .grip{display:inline-flex;align-items:center;justify-content:center;flex:none;align-self:stretch;width:28px;margin:-8px 0 -8px -8px;color:var(--text-dim);touch-action:none}
 .grip .li{width:18px;height:18px}

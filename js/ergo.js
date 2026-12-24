@@ -80,6 +80,18 @@ export function applyTheme(rules,id){
   rules.forEach(r=>{const l=themeLook(id,r);if(l&&differs(r,l)){Object.assign(r,l);n++;}});
   return n;
 }
+/* colour per section: one colour for every highlight rule of a section (Beam and sound stay as they are). The T1 Idol exception of the themes does not apply here: a chosen colour wins. */
+export const SECTION_COLOUR_KINDS=["uniques","idols","gear","bases","runes","ashen"];
+/* the colour every highlight rule of a section has: a colour id, -1 when they differ, null when the section has none */
+export function sectionColour(rules,kind){
+  const c=new Set(rules.filter(r=>isHlAct(r.action)&&sectionKind(r)===kind).map(r=>r.colour));
+  return c.size===0?null:c.size===1?[...c][0]:-1;
+}
+export function applySectionColour(rules,kind,colour){
+  let n=0;
+  rules.forEach(r=>{if(isHlAct(r.action)&&sectionKind(r)===kind&&r.colour!==colour){r.colour=colour;n++;}});
+  return n;
+}
 /* remembers the look of highlight rules the first time they are seen, so "Original" can bring it back. Keyed by the conditions, because rule ids change on Undo. */
 const lookKey=r=>JSON.stringify([r.type,r.rarity,r.level,r.line,r.quality,r.count,r.m||[]]);
 export function lookSnapshot(rules,map){
