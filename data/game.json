@@ -1181,6 +1181,7 @@
    ["#% increased Cold Damage","cold_dmg_inc"],
    ["#% increased Cooldown Recovery Rate","cooldown_recovery"],
    ["#% increased Critical Strike Chance","crit_local"],
+   ["#% increased Damage","m124_late_damage"],
    ["#% increased Damage with Shield Skills","idol_shield_damage_m"],
    ["#% increased Damage with Sparks","idol_grand_eng_brand"],
    ["#% increased Defences","defence_inc"],
