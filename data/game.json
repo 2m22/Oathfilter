@@ -1,10 +1,10 @@
 {
  "_doc": "Game catalog of Oathfilter: bases, reds (uniques), affix lines, tier weights, Idols. Written by tools/import-gamefiles.mjs from the local Broken Oath game files (Data/Items); do not edit by hand, run the importer. Read by js/catalog.js. data: display names (bases, reds) and raw line texts (lines = picker lines [text, id], lid = every line id -> text). baseGroups: droppable bases per kind/sub with shared tags, rows [id, name, level, extra tag]. armour: body armour families (names per slot, ids family_slot_N). variants: Ashen / Core Touched [id, name, base id, level]. special: Gnome-made [id, name, kind, level]. affixes: gear affixes. tierWeights: weight per tier, T1 first. idol: groups [group, P/S, sizes, tiers], lv (item levels per tier), grand [name, weight, tiers, top, lowest]. uniques: reds with a drop weight, each with its own id. chase / primal / condLines: chase red names, Primal red ids, lines behind a game switch.",
  "source": {
-  "build": 120,
+  "build": 124,
   "from": "local game files (Steam, Broken Oath, BrokenOath/Data)",
   "files": ["Items/item_bases.json","Items/uniques.json","Items/affixes.json","Items/affixes_riven95.json","Items/affixes_pen95.json","Items/affixes_vowfx98.json","Items/stat_text.json"],
-  "read": "2026-12-19",
+  "read": "2026-12-24",
   "note": "A fan project, not official data."
  },
  "data": {
@@ -655,7 +655,8 @@
    ["ash_tome_9","Ashen Oathbound Missal"],
    ["ash_tome_10","Ashen Runewright Compendium"],
    ["ash_tome_11","Ashen Ember Codex"],
-   ["rupture_sigil","Rupture Sigil"]
+   ["rupture_sigil","Rupture Sigil"],
+   ["ironsworn_ring","Ironsworn Ring"]
   ],
   "reds": [
    ["community_aarons_golemheart","Aaron's Golemheart"],
@@ -1154,7 +1155,20 @@
    ["d16_deadmarch_gauntlets","The Deadmarch Gauntlets"],
    ["d16_wounded_hart","The Wounded Hart"],
    ["d17_mantle_of_the_host","Mantle of the Host"],
-   ["d17_eyrie_crown","Eyrie Crown"]
+   ["d17_eyrie_crown","Eyrie Crown"],
+   ["u123_lone_hand_vow","The Lone Hand's Vow"],
+   ["u123_shieldwall_oath","The Shieldwall Oath"],
+   ["u123_throwers_knot","The Thrower's Knot"],
+   ["u123_arrow_cairn","The Arrow Cairn"],
+   ["u123_far_ember","Ember of the Far Spell"],
+   ["u123_thunder_tally","The Thunder Tally"],
+   ["u123_swallows_return","The Swallow's Return"],
+   ["u123_farspoken_staff","The Farspoken Staff"],
+   ["u123_clinging_rot","The Clinging Rot"],
+   ["p124_powderwrights_oath","The Powderwright's Oath"],
+   ["p124_unbroken_litany","The Unbroken Litany"],
+   ["p124_twice_sworn_echo","The Twice-Sworn Echo"],
+   ["p124_mirage_bowyer","The Mirage Bowyer"]
   ],
   "lines": [
    ["#% increased Area of Effect","area"],
@@ -1616,7 +1630,8 @@
    "life_pct_ng": "#% increased maximum Life",
    "es_pct_ng": "#% increased maximum Energy Shield",
    "idol_grand_zombie_plus": "+# to maximum Zombies (36 Minions at most)",
-   "idol_grand_holy_elemental_plus": "+# to maximum Holy Elementals (36 Minions at most)"
+   "idol_grand_holy_elemental_plus": "+# to maximum Holy Elementals (36 Minions at most)",
+   "m124_late_damage": "#% increased Damage"
   }
  },
  "rivenLines": [
@@ -1721,7 +1736,7 @@
   {"kind":"shield","sub":"","tags":["Shield","Defences"],"rows":[["shield_1","Blackiron Shield",1,"Armour"],["shield_2","Hide Buckler",3,"Evasion"],["shield_3","Chapel Ward",5,"EnergyShield"],["shield_4","Heater Shield",12,"Armour"],["shield_5","Elven Buckler",16,"Evasion"],["shield_6","Runed Ward",20,"EnergyShield"],["shield_7","Kite Shield",28,"Armour"],["shield_8","Spiked Buckler",34,"Evasion"],["shield_9","Sanctified Ward",40,"EnergyShield"],["shield_10","Pavise",46,"Armour"],["shield_11","Wyrmscale Buckler",56,"Evasion"],["shield_12","Archon Ward",62,"EnergyShield"],["shield_13","Bastion Shield",70,"Armour"],["shield_14","Phantom Buckler",76,"Evasion"],["shield_15","Seraph Ward",80,"EnergyShield"]]},
   {"kind":"tome","sub":"","tags":["Tome","Caster","EnergyShield","Defences"],"rows":[["tome_1","Primer",1],["tome_2","Hymnal",12],["tome_3","Grimoire",26],["tome_4","Codex of Storms",44],["tome_5","Astral Codex",66],["tome_6","Vellum Folio",8],["tome_7","Psalter",19],["tome_8","Black Ledger",35],["tome_9","Oathbound Missal",52],["tome_10","Runewright Compendium",60],["tome_11","Ember Codex",74]]},
   {"kind":"quiver","sub":"","tags":["Quiver"],"rows":[["hunters_quiver","Hunter's Quiver",1],["fletchers_quiver","Fletcher's Quiver",8],["broadhead_quiver","Broadhead Quiver",18],["sylvan_quiver","Sylvan Quiver",30],["stormfeather_quiver","Stormfeather Quiver",45],["volley_quiver","Volley Quiver",60]]},
-  {"kind":"ring","sub":"","tags":["Jewellery","Ring"],"rows":[["iron_ring","Iron Ring",1],["garnet_ring","Garnet Ring",2],["ruby_ring","Ruby Ring",4],["pearl_ring","Pearl Ring",6],["copper_band","Copper Band",9],["sapphire_ring","Sapphire Ring",12],["topaz_ring","Topaz Ring",16],["moonsilver_ring","Moonsilver Ring",20],["stormglass_ring","Opaline Ring",24],["amethyst_ring","Amethyst Ring",30],["steel_signet","Steel Signet",34],["twostone_ring","Two-Stone Ring",40],["rune_ring","Rune Ring",44],["diamond_ring","Diamond Ring",50],["bloodstone_ring","Bloodstone Ring",58],["prismatic_ring","Prismatic Ring",64],["cinderstone_ring","Cinderstone Ring",72],["heartblood_ring","Heartblood Ring",80]]},
+  {"kind":"ring","sub":"","tags":["Jewellery","Ring"],"rows":[["iron_ring","Iron Ring",1],["garnet_ring","Garnet Ring",2],["ruby_ring","Ruby Ring",4],["pearl_ring","Pearl Ring",6],["copper_band","Copper Band",9],["sapphire_ring","Sapphire Ring",12],["topaz_ring","Topaz Ring",16],["moonsilver_ring","Moonsilver Ring",20],["stormglass_ring","Opaline Ring",24],["amethyst_ring","Amethyst Ring",30],["steel_signet","Steel Signet",34],["twostone_ring","Two-Stone Ring",40],["rune_ring","Rune Ring",44],["diamond_ring","Diamond Ring",50],["bloodstone_ring","Bloodstone Ring",58],["prismatic_ring","Prismatic Ring",64],["cinderstone_ring","Cinderstone Ring",72],["ironsworn_ring","Ironsworn Ring",72],["heartblood_ring","Heartblood Ring",80]]},
   {"kind":"amulet","sub":"","tags":["Jewellery","Amulet"],"rows":[["coral_amulet","Coral Amulet",1],["amber_amulet","Amber Amulet",3],["jade_amulet","Jade Amulet",3],["lapis_amulet","Lapis Amulet",3],["bone_talisman","Bone Talisman",6],["moonstone_amulet","Moonstone Amulet",16],["onyx_amulet","Onyx Amulet",24],["seer_pendant","Mystic Pendant",28],["agate_amulet","Agate Amulet",34],["citrine_amulet","Citrine Amulet",44],["turquoise_amulet","Turquoise Amulet",44],["sunstone_amulet","Sunstone Amulet",52],["duskstone_amulet","Duskstone Amulet",60],["veilglass_amulet","Veilglass Amulet",68],["emberglow_amulet","Emberglow Amulet",76]]},
   {"kind":"belt","sub":"","tags":["Belt"],"rows":[["leather_belt","Leather Belt",1],["rope_cord","Rope Cord",3],["heavy_belt","Heavy Belt",10],["studded_belt","Studded Belt",14],["chain_belt","Chain Belt",20],["rustic_sash","Rustic Sash",30],["crystal_belt","Crystal Belt",40],["bloodbound_girdle","Bloodbound Girdle",48],["vanguard_belt","Vanguard Belt",56],["veilsilk_cord","Veilsilk Cord",62],["ironwarden_girdle","Ironwarden Girdle",66],["wardweave_sash","Wardweave Sash",72],["oathbound_girdle","Oathbound Girdle",78]]},
   {"kind":"idol","sub":"","tags":["Idol"],"rows":[["idol_pebble","Pebble Idol",20,"Idol1"],["idol_chisel","Chisel Idol",20,"Idol2"],["idol_ingot","Ingot Idol",20,"Idol2"],["idol_pick","Pick Idol",20,"Idol3"],["idol_seam","Seam Idol",20,"Idol3"],["idol_pillar","Pillar Idol",20,"Idol4"],["idol_tunnel","Tunnel Idol",20,"Idol4"],["idol_ancestor","Ancestor Idol",20,"IdolGrand"]]}
@@ -1968,7 +1983,7 @@
   {"id":"lightsworn_reliquary","name":"Lightsworn Reliquary","base":"tome_3","lvl":30,"w":0,"flag":"C","stats":"MinionCap.Flat, MinionLife.Inc, MinionDamage.Inc"},
   {"id":"thunderwake_maul","name":"Thunderwake Maul","base":"mace1h_2","lvl":10,"w":40,"flag":"","stats":"OrbitCount.Flat, OrbitMovingDamage.Flat, DamageAsExtra.Flat"},
   {"id":"overload_coil","name":"Overload Coil","base":"amethyst_ring","lvl":32,"w":35,"flag":"","stats":"Keystone.Flag, CritChance.Inc"},
-  {"id":"starcallers_staff","name":"Starcaller's Staff","base":"staff_3","lvl":34,"w":35,"flag":"","stats":"Damage.Inc, SkyfallRepeat.Flat, SkyfallDelay.Inc"},
+  {"id":"starcallers_staff","name":"Starcaller's Staff","base":"staff_3","lvl":34,"w":4,"flag":"","stats":"Damage.Inc, SkyfallRepeat.Flat, SkyfallDelay.Inc"},
   {"id":"the_oath_unbroken","name":"The Oath Unbroken","base":"sunstone_amulet","lvl":72,"w":0,"flag":"P","stats":"Reservation.More, Keystone.Flag, Attributes.Flat"},
   {"id":"shroud_of_the_restless_gale","name":"Shroud of the Restless Gale","base":"silk_chest_6","lvl":68,"w":10,"flag":"S","stats":"EnergyShield.Inc, Life.Flat, MinionLife.Inc"},
   {"id":"emberstride_treads","name":"Emberstride Treads","base":"leather_boots_6","lvl":68,"w":0,"flag":"","stats":"MoveSpeed.Inc, Evasion.Flat, Resist.Flat"},
@@ -2399,7 +2414,7 @@
   {"id":"w15_petal_wheel_obi","name":"The Petalwheel Obi","base":"vanguard_belt","lvl":62,"w":20,"flag":"","stats":"Damage.Inc, Trigger.Trigger, BleedChance.Flat"},
   {"id":"w15_knell_of_many_woes","name":"The Knell of Many Woes","base":"duskstone_amulet","lvl":64,"w":20,"flag":"","stats":"CurseLimit.Flat, WoeLinger.Flat, SkillLevel.Flat"},
   {"id":"w15_flayers_tithe","name":"The Flayer's Tithe","base":"greataxe_7","lvl":74,"w":20,"flag":"","stats":"Damage.Inc, AddedDamage.Flat, BleedChance.Flat"},
-  {"id":"w15_long_vigil","name":"The Long Vigil","base":"bow_9","lvl":82,"w":20,"flag":"","stats":"Damage.Inc, AddedDamage.Flat, Repeats.Flat"},
+  {"id":"w15_long_vigil","name":"The Long Vigil","base":"bow_9","lvl":82,"w":4,"flag":"","stats":"Damage.Inc, AddedDamage.Flat, Repeats.Flat"},
   {"id":"d15_cinderchant","name":"Cinderchant","base":"wand_7","lvl":84,"w":0,"flag":"C","stats":"AddedDamage.Flat, Damage.Inc, Damage.More"},
   {"id":"d15_unbending_grip","name":"The Unbending Grip","base":"plate_gloves_7","lvl":84,"w":0,"flag":"C","stats":"Penetration.Flat, Damage.Inc, AttackSpeed.Inc"},
   {"id":"d15_pyrewrights_band","name":"Pyrewright's Band","base":"cinderstone_ring","lvl":84,"w":0,"flag":"C","stats":"IgniteStacks.Flat, Damage.Inc, IgniteChance.Flat"},
@@ -2421,7 +2436,20 @@
   {"id":"d16_deadmarch_gauntlets","name":"The Deadmarch Gauntlets","base":"plate_gloves_6","lvl":68,"w":20,"flag":"","stats":"SlamMuster.Flat, MinionDamage.Inc, Armour.Inc"},
   {"id":"d16_wounded_hart","name":"The Wounded Hart","base":"vanguard_belt","lvl":66,"w":20,"flag":"","stats":"BleedHandoff118.Flat, BleedChance.Flat, BleedMovingMore.Flat"},
   {"id":"d17_mantle_of_the_host","name":"Mantle of the Host","base":"silk_chest_5","lvl":60,"w":20,"flag":"","stats":"MinionEngineShare.Flat, EnergyShield.Inc, MinionLife.Inc"},
-  {"id":"d17_eyrie_crown","name":"Eyrie Crown","base":"leather_helm_7","lvl":82,"w":0,"flag":"","stats":"TotemCount.Flat, TotemSpeed.Inc, Damage.Inc"}
+  {"id":"d17_eyrie_crown","name":"Eyrie Crown","base":"leather_helm_7","lvl":82,"w":0,"flag":"","stats":"TotemCount.Flat, TotemSpeed.Inc, Damage.Inc"},
+  {"id":"u123_lone_hand_vow","name":"The Lone Hand's Vow","base":"idol_ancestor","lvl":70,"w":0,"flag":"","stats":"Damage.More, AttackSpeed.Inc, Life.Flat"},
+  {"id":"u123_shieldwall_oath","name":"The Shieldwall Oath","base":"idol_seam","lvl":70,"w":0,"flag":"","stats":"Damage.More, Block.Flat, Life.Flat"},
+  {"id":"u123_throwers_knot","name":"The Thrower's Knot","base":"idol_chisel","lvl":70,"w":0,"flag":"","stats":"Damage.More, Projectiles.Flat, Dex.Flat"},
+  {"id":"u123_arrow_cairn","name":"The Arrow Cairn","base":"idol_tunnel","lvl":70,"w":0,"flag":"","stats":"Damage.More, TotemSpeed.Inc, TotemLife.Inc"},
+  {"id":"u123_far_ember","name":"Ember of the Far Spell","base":"idol_ingot","lvl":70,"w":0,"flag":"","stats":"Damage.More, CastSpeed.Inc, Life.Flat"},
+  {"id":"u123_thunder_tally","name":"The Thunder Tally","base":"idol_ingot","lvl":70,"w":0,"flag":"","stats":"Damage.More, Chains.Flat, Resist.Flat"},
+  {"id":"u123_swallows_return","name":"The Swallow's Return","base":"sword1h_9","lvl":80,"w":20,"flag":"","stats":"Damage.Inc, AddedDamage.Flat, Projectiles.Flat"},
+  {"id":"u123_farspoken_staff","name":"The Farspoken Staff","base":"staff_7","lvl":82,"w":20,"flag":"","stats":"Damage.Inc, Projectiles.Flat, Damage.More"},
+  {"id":"u123_clinging_rot","name":"The Clinging Rot","base":"idol_ancestor","lvl":75,"w":0,"flag":"","stats":"Damage.More, SkillLevel.Flat, BombCling.Flat"},
+  {"id":"p124_powderwrights_oath","name":"The Powderwright's Oath","base":"idol_ingot","lvl":75,"w":0,"flag":"","stats":"Damage.More, Resist.Flat, Life.Flat"},
+  {"id":"p124_unbroken_litany","name":"The Unbroken Litany","base":"idol_pillar","lvl":75,"w":0,"flag":"","stats":"ChannelMoveFull124.Flat, Damage.More, Life.Flat"},
+  {"id":"p124_twice_sworn_echo","name":"The Twice-Sworn Echo","base":"idol_seam","lvl":75,"w":0,"flag":"","stats":"Afterimages.Flat, Str.Flat"},
+  {"id":"p124_mirage_bowyer","name":"The Mirage Bowyer","base":"idol_pick","lvl":75,"w":0,"flag":"","stats":"Repeats.Flat, RepeatShare124.Flat, Dex.Flat"}
  ],
  "chase": [
   "Oathbreaker",
@@ -2650,7 +2678,8 @@
   {"id":"entropy_multi_jwl","type":"S","group":"EntropyMulti","tags":["Amulet","Ring"],"ex":[],"w":30,"n":3,"hi":84,"lo":44,"lv":[84,60,44]},
   {"id":"life_large_evasion_ng","type":"P","group":"Life","tags":["Evasion"],"ex":["Armour","Gloves","Boots","Helm","Shield","OffHand"],"w":60,"n":8,"hi":84,"lo":1,"lv":[84,70,56,44,32,20,10,1]},
   {"id":"life_pct_ng","type":"S","group":"PoolPctNG","tags":["Chest","Belt","Shield","Helm"],"ex":[],"w":40,"n":2,"hi":70,"lo":56,"lv":[70,56]},
-  {"id":"es_pct_ng","type":"S","group":"PoolPctNG","tags":["EnergyShield"],"ex":["Gloves","Boots","Tome"],"w":40,"n":2,"hi":70,"lo":56,"lv":[70,56]}
+  {"id":"es_pct_ng","type":"S","group":"PoolPctNG","tags":["EnergyShield"],"ex":["Gloves","Boots","Tome"],"w":40,"n":2,"hi":70,"lo":56,"lv":[70,56]},
+  {"id":"m124_late_damage","type":"P","group":"OathforgedDamage","tags":["Belt","Boots","Chest","Gloves","Helm"],"ex":[],"w":100,"n":1,"hi":75,"lo":75,"lv":[75]}
  ],
  "tierWeights": {
   "life_large": [250,450,700,1000,1000,1000,1000,1000],
@@ -2797,7 +2826,8 @@
   "idol_grand_holy_elemental_plus": [250],
   "life_large_evasion_ng": [250,450,700,1000,1000,1000,1000,1000],
   "life_pct_ng": [450,700],
-  "es_pct_ng": [450,700]
+  "es_pct_ng": [450,700],
+  "m124_late_damage": [250]
  },
  "idol": {
   "groups": [
@@ -3036,7 +3066,7 @@
    "IdolBlock_l": [56],
    "IdolBlock_x": [56]
   },
-  "grand": [["chain_plus",1,1,84,84],["ballista_plus",1,1,84,84],["orbit_plus",1,1,84,84],["skeleton_plus",4,1,84,84],["slam_spike",1,1,84,84],["bow_projectile",1,1,84,84],["channel_ramp",60,2,70,56],["phys_as_fire",60,2,70,56],["phys_as_cold",60,2,70,56],["phys_as_lightning",60,2,70,56],["elemental_pen",60,2,70,56],["life_inc",70,2,70,56],["max_res",40,1,56,56],["max_poison_res",40,1,56,56],["melee_afterimage",1,1,84,84],["skeleton_wizard_plus",1,1,84,84],["eng_totem",30,2,84,70],["eng_afterimage",30,2,84,70],["eng_orbit",30,2,84,70],["eng_trap",30,2,84,70],["eng_minion",30,2,84,70],["eng_brand",30,2,84,70],["eng_slam",30,2,84,70],["trap_plus",1,1,84,84],["spark_plus",1,1,84,84],["zombie_plus",1,1,84,84],["holy_elemental_plus",1,1,84,84]]
+  "grand": [["chain_plus",0,1,84,84],["ballista_plus",0,1,84,84],["orbit_plus",0,1,84,84],["skeleton_plus",4,1,84,84],["slam_spike",0,1,84,84],["bow_projectile",0,1,84,84],["channel_ramp",60,2,70,56],["phys_as_fire",60,2,70,56],["phys_as_cold",60,2,70,56],["phys_as_lightning",60,2,70,56],["elemental_pen",60,2,70,56],["life_inc",70,2,70,56],["max_res",40,1,56,56],["max_poison_res",40,1,56,56],["melee_afterimage",0,1,84,84],["skeleton_wizard_plus",1,1,84,84],["eng_totem",30,2,84,70],["eng_afterimage",30,2,84,70],["eng_orbit",30,2,84,70],["eng_trap",30,2,84,70],["eng_minion",30,2,84,70],["eng_brand",30,2,84,70],["eng_slam",30,2,84,70],["trap_plus",0,1,84,84],["spark_plus",0,1,84,84],["zombie_plus",1,1,84,84],["holy_elemental_plus",1,1,84,84]]
  },
  "condLines": [
   "fire_pen95_2h",

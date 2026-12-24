@@ -196,9 +196,9 @@ eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(def
   ["BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:s=4;g=70;r=1","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:q=0-75;u=1;rt=2","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:gx=90;i=60-75;s=2"].forEach(c=>eq(encode(decode(c).filter),c,"unverified-position keys round trip: "+c.split(",3:")[1]));
 }
 /* ---- data version ---- */
-eq(DATA_BUILD.build,120,"data build is 120");eq(DATA_BUILD.apiChecked,120,"public API was last checked at build 120");
+eq(DATA_BUILD.build,124,"data build is 124");eq(DATA_BUILD.apiChecked,124,"public API was last checked at build 124");
 { const M=await import("../js/filter-engine.js"),red=id=>(M.DATA.reds.find(x=>x[0]===id)||[])[1];
-  eq(M.DATA.reds.length,497,"497 named reds (game files, patch 120)");
+  eq(M.DATA.reds.length,510,"510 named reds (game files, patch 124)");
   eq(red("sr29_nugiyens_bladebrew"),"Nugiyen's Bladebrew","new red: Bladebrew");
   eq(red("sr29_milky_way_kote"),"Milky Bushido Kote","new red: Kote");
   eq(red("the_kindled_ward"),"The Kindled Ward","new red: Kindled Ward");
@@ -903,7 +903,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(rulesIssues(e.rules).length===0,"no rule issues, pick set "+i+": "+JSON.stringify(rulesIssues(e.rules)).slice(0,120));});
   console.log("Leveling rule counts: none "+gen({}).rules.length+", 1 pick "+gen({attack:1}).rules.length+", 5 picks "+gen(picks).rules.length+", all picks "+gen(all).rules.length);
   /* the built-in gear affixes: 115 (25 raw drune_* affixes are Dwarven Runes and not in the page data, 8 page-only affixes: vow_effect98, 6 pen95, elemental_pen95_amulet) */
-  eq(AFF.filter(a=>!/^idol/i.test(a.id)).length,118,"the page data holds 118 non-Idol gear affixes");
+  eq(AFF.filter(a=>!/^idol/i.test(a.id)).length,119,"the page data holds 119 non-Idol gear affixes");
   ok(AFF.some(a=>a.id==="es_recharge"&&a.lv[0]===84&&a.n===4)&&AFF.find(a=>a.id==="curse_limit").w===1&&AFF.find(a=>a.id==="attack_speed").lv[0]===84,"Build 90 refresh: es_recharge added, curse_limit weight 1 (patch 102, was 4), top tiers at item level 84");
 }
 
@@ -1091,9 +1091,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(g.source&&g.source.build===CFG.DATA_BUILD.build&&g.source.read===CFG.DATA_BUILD.read,"game.json source matches DATA_BUILD (build "+CFG.DATA_BUILD.build+", read "+CFG.DATA_BUILD.read+")");
   ok(/not official/i.test(g.source.note||""),"game.json source says it is not official data");
   /* counts as in DATA_BUILD 98 (playtest files) */
-  eq(C.DATA.bases.length,647,"catalog: 647 base names");eq(C.BASES.length,460,"catalog: 460 droppable bases");eq(Object.keys(C.BASE_BY_ID).length,647,"catalog: every base id is known");
-  eq(C.DATA.reds.length,497,"catalog: 497 reds");eq(C.UNIQUES.length,497,"catalog: 497 reds in the drop list");eq(C.AFF.length,324,"catalog: 324 affixes");
-  eq(Object.keys(C.DATA.bases.reduce((o,x)=>(o[x[0]]=1,o),{})).length,647,"catalog: base ids are unique");
+  eq(C.DATA.bases.length,648,"catalog: 648 base names");eq(C.BASES.length,461,"catalog: 461 droppable bases");eq(Object.keys(C.BASE_BY_ID).length,648,"catalog: every base id is known");
+  eq(C.DATA.reds.length,510,"catalog: 510 reds");eq(C.UNIQUES.length,510,"catalog: 510 reds in the drop list");eq(C.AFF.length,325,"catalog: 325 affixes");
+  eq(Object.keys(C.DATA.bases.reduce((o,x)=>(o[x[0]]=1,o),{})).length,648,"catalog: base ids are unique");
   ok(C.DATA.bases.every(x=>C.BASE_BY_ID[x[0]]&&C.BASE_BY_ID[x[0]].name===x[1]),"catalog: every base name belongs to a base with the same name");
   /* reds: every red has its own id; nothing links by name */
   const ids=g.uniques.map(u=>u.id);
