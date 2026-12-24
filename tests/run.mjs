@@ -1416,7 +1416,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(MOD.covers(t0,t0b),"a T0-lines rule still covers an equal T0 rule");
 }
 { /* Idol lines (ia): null = the rarest Grand lines, an array = the user's choice */
-  eq(EZ_IDOLG[0].w,1,"Grand Idol lines are sorted by weight, the rarest first");
+  eq(EZ_IDOLG[0].w,0,"Grand Idol lines are sorted by weight, the rarest first (patch 124: eight lines at weight 0)");
   ok(EZ_IDOLRARE.length>0&&EZ_IDOLRARE.every(id=>EZ_IDOLG.find(x=>x.id===id).w<=4),"auto Idol lines are the Grand lines with the lowest weight, patch 102: all ten have weight 1");
   { const lw=Math.min(...EZ_IDOLG.map(x=>x.w));eq(EZ_IDOLRARE.length,EZ_IDOLG.filter(x=>x.w===lw).length,"auto Idol lines = the Grand lines with the lowest weight (read from the data)"); }
   ok(EZ_IDOLN.length>0&&!EZ_IDOLN.some(x=>EZ_IDOLG.find(g=>g.id===x.id)),"normal and Grand Idol lines do not overlap");
