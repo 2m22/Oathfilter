@@ -24,7 +24,7 @@ All notable changes for players. Newest first.
 - Two new Grand Idol prefixes: +# to maximum Zombies and +# to maximum Holy Elementals.
 
 ### Changed
-- Game data updated to patch 120. About 30 uniques (for example Jarlsbane, Twinscar, Raijin's Fist and Frostmoon Katana) now have drop weight 0 in the game data, so the drop simulator did not drop them at that time. They stay available in the rule picker.
+- Game data updated to patch 120. About 30 uniques (for example Jarlsbane, Twinscar, Raijin's Fist and Frostmoon Katana) now have drop weight 0 in the game data. They stay available in the rule picker.
 - Dwarven Rune of the Falling Sky is now item level 66.
 
 ## 2026-12-19
