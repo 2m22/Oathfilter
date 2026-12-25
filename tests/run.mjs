@@ -207,6 +207,15 @@ eq(DATA_BUILD.build,124,"data build is 124");eq(DATA_BUILD.apiChecked,124,"publi
 }
 /* ---- Easy Mode gems setting ---- */
 {
+  /* Easy Mode colour per group: replaces the generator's colour on highlight rules only; Beam, Sound, rule count and order stay */
+  {const base=easyGen(ezSane({st:2,arch:{fire:1}})),col=easyGen(ezSane({st:2,arch:{fire:1},sc:{idols:3,core:1,tsw:2}}));
+   eq(col.rules.length,base.rules.length,"a colour choice adds or removes no rules");
+   ok(col.rules.every((r,i)=>r.action===base.rules[i].action&&r.sound===base.rules[i].sound&&r.name===base.rules[i].name),"a colour choice keeps action, sound, name and order");
+   const hi=col.rules.filter(r=>r.type===14&&(r.action===2||r.action===3));
+   ok(hi.length>0&&hi.every(r=>r.colour===3),"every highlighted Idol rule (T1 too) takes the chosen colour");
+   ok(col.rules.filter(r=>/^Core-touched/.test(r.name)).every(r=>r.colour===1),"Core-touched has its own colour");
+   ok(col.rules.filter(r=>r.type===0&&r.action>0&&!/^Core-touched/.test(r.name)).every((r,i)=>r.colour===base.rules.find(b=>b.name===r.name).colour),"groups without a choice keep their colour");
+   eq(Object.keys(ezSane({sc:{idols:99,bogus:1,gear:"x",runes:2}}).sc).join(),"runes","ezSane keeps only valid colours of known groups");}
   {const top=g=>easyGen(ezSane(g)).rules.filter(r=>r.name==="Top-roll Idols");
    ok(top({st:2,arch:{fire:1}}).length===1&&top({st:2,arch:{fire:1}})[0].quality===2&&top({st:2,arch:{fire:1}})[0].type===14,"Uber Strict adds one Top-roll Idols rule (type 14, Top roll)");
    {const ir=easyGen(ezSane({st:2,arch:{fire:1}})).rules.filter(r=>r.type===14),pk=ir.filter(r=>/^(Rare )?Idol lines/.test(r.name)&&r.action===3&&mval(r,"a"));
@@ -464,7 +473,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(g.more.every(k=>chips.includes(k)),"Easy Mode More: every More chip is in the layout");
   eq(JSON.stringify(I.EZ_MORE),JSON.stringify(g.more),"EZ_MORE (intro.js) is derived from the data file");
   /* presets */
-  const pk=Object.keys(g.presets),own=Object.keys(ezSane({})).filter(k=>!["pre","arch","keep","bld","t0","isz","ia"].includes(k)).sort().join();
+  const pk=Object.keys(g.presets),own=Object.keys(ezSane({})).filter(k=>!["pre","arch","keep","bld","t0","isz","ia","sc"].includes(k)).sort().join();
   eq(EZ_PRE_IDS.join(),pk.join(),"EZ_PRE_IDS follows the data file order");
   eq(new Set(pk.map(k=>k.toLowerCase())).size,pk.length,"Easy Mode presets: ids are unique");
   ok(pk.every(k=>g.presets[k].name&&g.presets[k].short),"Easy Mode presets: every preset has a name and a short text");

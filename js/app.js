@@ -13,7 +13,7 @@ import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
-import {EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
+import {EZ_COLKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
 try{performance.mark("of:app");performance.measure("of:modules","of:html","of:app");}catch(e){}
@@ -543,6 +543,7 @@ function presetPick(i){
 document.addEventListener("click",e=>{
   if(e.target.id==="presetYes"){presetLoad(+$("#presetAsk").dataset.pick);return;}
   if(e.target.id==="presetNo"){presetClose();const b=$("#presetLoad");if(b)b.focus();return;}
+  {const rb=e.target.closest("[data-ezscreset]");if(rb){const s=EZ.s;s.sc=Object.assign({},s.sc);rb.dataset.ezscreset.split(",").forEach(k=>{delete s.sc[k];});EZ.s=ezSane(s);ezTouched();return;}}
   if(e.target.id==="presetLoad"){presetPick(+$("#preset").value);return;}
   if(S.pal&&!e.target.closest(".qpal,[data-qcol]")){S.pal=null;renderRows();if(!e.target.isConnected)return;}
   const rc=e.target.closest(".rc");if(rc&&!e.target.closest("button,input,label,.grip,.qpal")){openRule(rc.dataset.rid,!(S.open&&S.cur===rc.dataset.rid));return;}
@@ -599,6 +600,7 @@ document.addEventListener("change",e=>{
   if(t.id==="f-on"){const r=curRule();if(r){r.on=t.checked?1:0;touch();}return;}
   if(t.id==="theme"){const v=t.value;if(!v)return;if(v!=="orig")lookSnapshot(F.rules,S.looks);const n=v==="orig"?restoreLooks(F.rules,S.looks):applyTheme(F.rules,v);if(n){touch();renderEditor();toast("Changed the look of "+n+" rule"+(n===1?"":"s")+". "+COPY.undo);}else renderRows();return;}
   if(t.dataset.seccol){const v=t.value;if(v==="")return;lookSnapshot(F.rules,S.looks);const n=applySectionColour(F.rules,t.dataset.seccol,+v);if(n){touch();renderEditor();toast("Changed the colour of "+n+" rule"+(n===1?"":"s")+". "+COPY.undo);}else renderEditor();return;}
+  if(t.dataset.ezsc){const s=EZ.s;s.sc=Object.assign({},s.sc);if(t.value==="")delete s.sc[t.dataset.ezsc];else s.sc[t.dataset.ezsc]=+t.value;EZ.s=ezSane(s);ezTouched();return;}
   if(t.id==="preset"){presetClose();$("#presetLoad").disabled=t.value==="";return;}
   if(t.dataset.m&&t.tagName==="SELECT"){const r=curRule();if(r){mset(r,t.dataset.m,t.value);chgMark(t);touch();if(t.dataset.m==="rt")renderEditor();if(t.dataset.m==="d")refreshFit();}return;}
   if(t.dataset.mr&&t.tagName==="SELECT"){const r=curRule(),k=t.dataset.mr.split(",")[0];if(r){msetRng(r,k,+$("#m-"+k+"0").value||0,+$("#m-"+k+"1").value||0);chgMark(t);touch();}return;}
@@ -1252,6 +1254,9 @@ function ezFocusGroup([t,ic,blocks],gi){
 /* Easy Mode in three steps: 1 strictness (preset), 2 build highlights (picks and an imported build), 3 economy & always keep; then the live drop preview.
    Same settings as before (EZ.s): nothing new is written into the filter code. The "Custom" badge is gone: a formula pill and a Reset link show deviations. */
 const EZ_ROWS=()=>[["Playstyle","play",EZ_GRP[0]],["Damage","dmg",EZ_GRP[1]],["Defense & Util","def",[EZ_GRP[2],EZ_GRP[3]]]];
+/* Easy Mode colour choice: one select per group the step creates; empty = the generator's own colour (Beam and Sound never change) */
+const EZ_COLNAMES={core:"Core-touched",tsw:"Truesworn bases",bases:SECTION_NAMES.bases,gear:SECTION_NAMES.gear,uniques:SECTION_NAMES.uniques,idols:SECTION_NAMES.idols,runes:SECTION_NAMES.runes,ashen:SECTION_NAMES.ashen};
+const ezCols=keys=>`<div class="ergotools secols ezcols" role="group" aria-label="Highlight colours"><span class="lab">Highlight colours</span>${keys.map(k=>`<label class="seccol"><span>${esc(EZ_COLNAMES[k])}</span><span class="selwrap"><select data-ezsc="${k}"><option value="">Default</option>${COLOURS.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join("")}</select></span></label>`).join("")}<button type="button" class="linkbtn" data-ezscreset="${keys.join(",")}" hidden>Default colours</button></div>`;
 function ezRow([label,ic,grp],ri){
   const groups=Array.isArray(grp[0])?grp:[grp],blocks=groups.flatMap(g=>g[2]);
   return ezFocusGroup([label,ic,blocks],ri);
@@ -1261,7 +1266,7 @@ function ezBuild(){
   const kc=[["core","Core-touched"],["runes","Rune bases"],["tsw","Truesworn"]];
   $("#ezCtl").innerHTML=`
   <section class="ezs ezstep" aria-labelledby="ez-h1"><div class="ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Strictness</h3>${hb("ezPre")}<span id="ezFormula" class="ezpill" aria-live="polite"></span><button type="button" class="linkbtn ezreset" id="ezReset" data-ezact="reset" hidden></button></div>
-    <div class="seg tray ezstrict" role="group" aria-label="Strictness">${EZ_PRE_IDS.map(pre).join("")}</div><p class="hint ezpdesc" id="ezPreDesc"></p><p class="hint ezsum" id="ezPreNote" hidden></p></section>
+    <div class="seg tray ezstrict" role="group" aria-label="Strictness">${EZ_PRE_IDS.map(pre).join("")}</div><p class="hint ezpdesc" id="ezPreDesc"></p><p class="hint ezsum" id="ezPreNote" hidden></p>${ezCols(["core","tsw","bases"])}</section>
   <section class="ezs ezstep" aria-labelledby="ez-h2"><div class="ezh"><h3 id="ez-h2" class="ezt"><span class="ezn">2</span>Build highlights</h3>${hb("ezWant")}<span class="ezpk" id="ezPicked" aria-live="polite"></span><span class="ezpk" id="ezBld" hidden></span>
     <div class="ezbzline tray"><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div></div>
     <div class="eztags" id="ezTags" aria-live="polite"></div>
@@ -1269,7 +1274,7 @@ function ezBuild(){
     <details class="ezpickmore tray" id="ezPickMore"><summary>Details: T0 lines</summary>
       <div class="ez3 ezpm">
         <div class="ezc3" id="ezT0"><h4 class="ezc3t">T0 lines</h4><div class="chips">${ezBtn("t0,all","All T0 lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum ezhit" id="ezT0Hit" hidden><span class="hitdot"></span><span>Build highlights</span></p><p class="hint ezsum">Pick the T0 lines you want to see. None picked: every T0 line, in Uber Strict without the resistance lines.</p></div>
-      </div></details></section>
+      </div></details>${ezCols(["gear","uniques"])}</section>
   <section class="ezs ezstep" aria-labelledby="ez-hi"><div class="ezh"><h3 id="ez-hi" class="ezt"><span class="ezn">3</span>${li("gem")}Idols</h3></div>
     <div class="ezidols l2-panel" id="ezIdols">
       <div class="seg tray ezidolm" role="group" aria-label="Idols"><button type="button" data-ez="idol,match" aria-pressed="false">Only my picks</button><button type="button" data-ez="idol,all" aria-pressed="false">Show All</button><button type="button" data-ez="idol,none" aria-pressed="false">Hide</button></div><p class="hint ezsum">Choose how Idols are handled: keep only the ones that match your picks, keep every Idol, or hide them all.</p>
@@ -1278,7 +1283,7 @@ function ezBuild(){
         <div class="chips">${ezBtn("ia,auto","Automatic")}${ezBtn("ia,none","None")}</div>
         <h6 class="ezsub2">2x2 Grand</h6><div class="chips">${EZ_IDOLG.map(iaBtn).join("")}</div>
         <details class="ezidmore"><summary>More (${EZ_IDOLN.length})<span class="ezmbn" id="ezIMn" hidden> · <span>Matches your picks</span> <b id="ezIMc"></b></span></summary><div class="chips">${EZ_IDOLN.map(iaBtn).join("")}</div></details>
-        <p class="hint ezsum ezmbhint" id="ezIMh" hidden><span class="mbdot"></span><span>Blue lines are ones that your picks from step 2 look for. Only the gold chips get the beam.</span></p><p class="hint ezsum">Idols with a picked line get a gold beam and the Chime. Auto picks the Grand lines with the lowest spawn weight (1 and 4); all other Idol lines have the same weight. Named lines on Idol rules are not confirmed in the game yet.</p></div></div></section>
+        <p class="hint ezsum ezmbhint" id="ezIMh" hidden><span class="mbdot"></span><span>Blue lines are ones that your picks from step 2 look for. Only the gold chips get the beam.</span></p><p class="hint ezsum">Idols with a picked line get a gold beam and the Chime. Auto picks the Grand lines with the lowest spawn weight (1 and 4); all other Idol lines have the same weight. Named lines on Idol rules are not confirmed in the game yet.</p></div>${ezCols(["idols"])}</div></section>
   <section class="ezs ezstep" aria-labelledby="ez-h3"><div class="ezh"><h3 id="ez-h3" class="ezt"><span class="ezn">4</span>Economy &amp; always keep</h3><span class="ezprio">Always Keep overrides Sell &amp; Hide</span></div>
     <div class="ez3">
       <div class="ezc3" id="ezNM"><h4 class="ezc3t">Normal &amp; Magic</h4><div class="chips">${ezBtn("hn","Normal")}${ezBtn("hm","Magic")}</div>
@@ -1290,7 +1295,7 @@ function ezBuild(){
       <div class="ezc3 ezkeep" id="ezKeep"><h4 class="ezc3t">${li("shield")}Always keep</h4><button type="button" class="btn ezprot" data-ezact="protect" aria-pressed="false" id="ezProt"></button>
         <div class="chips">${kc.map(k=>ezBtn("keep,"+k[0],k[1])).join("")}${ezBtn("ga","Ashen & Gnome")}</div><p class="hint ezsum" id="ezSumK"></p></div>
     </div>
-</section>
+${ezCols(["runes","ashen"])}</section>
   <section class="ezs ezlive tray" aria-labelledby="ez-h4"><div class="ezh"><h3 id="ez-h4" class="ezt">Live drop preview</h3><span id="ezLiveF" class="ezpill" aria-live="polite"></span></div><div class="ezdrops" id="ezDrops"></div></section>`;
 }
 /* the preset the current settings come from: the picked one, otherwise the one they match best */
@@ -1345,6 +1350,8 @@ function ezSync(){
     let all=0,more=0;
     $$("#ezIA button[data-ez^='ia,']").forEach(b=>{const id=b.dataset.ez.split(",")[1],m=!!LINEN[id]&&tx.has(LINEN[id]);b.classList.toggle("mb",m);if(m){all++;if(b.closest(".ezidmore"))more++;}});
     const sm=$("#ezIMn"),sc=$("#ezIMc"),hh=$("#ezIMh");if(sm)sm.hidden=!more;if(sc)sc.textContent=more;if(hh)hh.hidden=!all;}
+  $$("#ezCtl select[data-ezsc]").forEach(x=>{x.value=s.sc&&s.sc[x.dataset.ezsc]!==undefined?String(s.sc[x.dataset.ezsc]):"";});
+  $$("#ezCtl [data-ezscreset]").forEach(b=>{b.hidden=!b.dataset.ezscreset.split(",").some(k=>s.sc&&s.sc[k]!==undefined);});
   $$("#ezCtl button[data-ez]").forEach(b=>{
     const[k,v]=b.dataset.ez.split(",");
     if(k==="clear")return;

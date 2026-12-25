@@ -4,7 +4,8 @@ import {LVSTEPS,MAXL,NAME_MAX} from "./config.js";
 import {AFF,DATA,LINEN,RIVEN_IDS,idolLineId} from "./catalog.js";
 import {EZ_ARCH,EZ_DATA,LV_STEPS,bzEzRules,bzSane,ezThr} from "./easy-core.js";
 import {gaRules} from "./presets.js";
-import {EASY_PACK_LIMIT,mset,msetList,msetRng,newRule} from "./rule-format.js";
+import {sectionKind} from "./section-kind.js";
+import {COLOURS,EASY_PACK_LIMIT,mset,msetList,msetRng,newRule} from "./rule-format.js";
 /* ---- Easy Mode v1 ----
    Builds a whole filter from a few controls. Only uses things confirmed in the game data or the game's own exports:
    named lines with a= (max 6 per rule), i= item level steps, type 14 for Idols (type 0 does not cover Idols).
@@ -39,6 +40,14 @@ const {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_IDOLIA}=(()=>{
 })();
 const EZ_IDOLSZ=[["1","1x1",["idol_pebble"]],["2","1x2 / 2x1",["idol_chisel","idol_ingot"]],["3","1x3 / 3x1",["idol_pick","idol_seam"]],["4","1x4 / 4x1",["idol_pillar","idol_tunnel"]],["g","2x2 Grand",["idol_ancestor"]]];
 const ezDef=()=>({t0:[],isz:[],lv:0,rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:0,pre:"",arch:{},keep:{core:1,runes:1,tsw:1},bld:null}); /* st: strictness extras for a filter without picks, 0 none, 1 hide Rare gear under item level 75, 2 keep only top-roll Rares from item level 82. gems: 0 no Gems rule (default, so old saves and codes do not change), 1 hide gems, 2 sell gems (game: a gem under a Gems Sell rule is sold on landing) */
+/* groups whose highlight colour the user can choose: the five rule-list sections plus the two fixed Strictness rules */
+const EZ_COLKEYS=["core","tsw","bases","gear","uniques","idols","runes","ashen"];
+/* the chosen colours replace the generator's colours on highlight rules (Beam and Sound stay); T1 Idols count as Idols */
+function ezRecolour(rules,sc){
+  if(!sc||!Object.keys(sc).length)return rules;
+  rules.forEach(r=>{if(r.action!==2&&r.action!==3)return;const k=/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r);if(sc[k]!==undefined)r.colour=sc[k];});
+  return rules;
+}
 function ezSane(o){
   o=o&&typeof o==="object"?o:{};const d=ezDef();
   const n=(v,lo,hi,df)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):df;};
@@ -54,6 +63,7 @@ function ezSane(o){
   {const w=new Set(Array.isArray(o.t0)?o.t0:[]);s.t0=EZ_T0.filter(id=>w.has(id));} /* T0 lines the user wants to see; none = every T0 line (Uber Strict: without the resistance lines) */
   {const w=new Set(Array.isArray(o.isz)?o.isz:[]);s.isz=EZ_IDOLSZ.map(x=>x[0]).filter(k=>w.has(k));} /* Idol shapes the user wants to see; none = every shape */
   s.ia=Array.isArray(o.ia)?[...new Set(o.ia)].filter(id=>EZ_IDOLIA.has(id)):null; /* Idol lines to beam; null = the rarest Grand lines (worked out from the weights, never stored) */
+  s.sc={};if(o.sc&&typeof o.sc==="object")EZ_COLKEYS.forEach(k=>{const v=o.sc[k];if(Number.isInteger(v)&&COLOURS.some(c=>c[0]===v))s.sc[k]=v;}); /* colour per group (Easy Mode): only the groups the user chose, everything else keeps the generator's colour */
   s.bld=bzSane(o.bld); /* an imported build (see bzParse) */
   return s;
 }
@@ -208,7 +218,7 @@ function easyGen(s,pack,merge){
     const g=merge?easyGen(s,true):easyGen(s,false,true);
     if(g.rules.length<R.length){g.notes.push(merge?"Too many rules for Easy Mode ("+EASY_PACK_LIMIT+"), so the picks share rules and one colour: "+R.length+" rules became "+g.rules.length+".":"Too many separate rules for Easy Mode ("+EASY_PACK_LIMIT+"), so picks of the same colour share rules: "+R.length+" rules became "+g.rules.length+".");return g;}
   }
-  return{rules:R,mode:white?"white":"black",why,notes};
+  return{rules:ezRecolour(R,s.sc),mode:white?"white":"black",why,notes};
 }
 
-export {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_KEY,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezChunks,ezStages,easyGen};
+export {EZ_COLKEYS,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_KEY,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezChunks,ezStages,easyGen};

@@ -280,6 +280,15 @@ async function run(name,mode){
   await page.click('#ezCtl [data-ez="hn"]');await page.waitForTimeout(150);
   ok(JSON.stringify(await pressed())==='["Endgame"]'&&/\(adjusted\)/.test(await fml())&&await rst()&&/Reset to Endgame defaults/.test(await page.textContent("#ezReset")),"changing a preset setting shows (adjusted) and the Reset link");
   await page.click("#ezReset");await page.waitForTimeout(150);
+  /* colour per group in the Easy Mode steps: kept, shown, and reset per row; the preset label stays */
+  {const sc='#ezCtl select[data-ezsc="idols"]',rb='#ezCtl [data-ezscreset="idols"]';
+   ok((await page.$$eval("#ezCtl select[data-ezsc]",l=>l.length))===8,"Easy Mode: one colour choice per group (8)");
+   ok(await page.$eval(rb,b=>b.hidden),"no reset link before a colour is chosen");
+   await page.selectOption(sc,"3");await page.waitForTimeout(250);
+   eq(await page.inputValue(sc),"3","the chosen Idol colour stays after the rules are rebuilt");
+   ok(!(await page.$eval(rb,b=>b.hidden))&&JSON.stringify(await pressed())==='["Endgame"]',"a colour choice shows the reset link and keeps the preset label");
+   await page.evaluate(()=>document.querySelector('#ezCtl [data-ezscreset="idols"]').click());await page.waitForTimeout(250);
+   eq(await page.inputValue(sc),"","Default colours puts the Idol colour back");}
   ok(!await rst()&&await fml()==="Endgame + 1 Highlight"&&await ezp('#ezCtl [data-ez="hn"]')==="true","Reset brings back the Endgame settings and keeps the highlight");
   await page.click('#ezCtl [data-ez="pre,uber"]');await page.waitForTimeout(150);
   ok(JSON.stringify(await pressed())==='["Uber Strict"]'&&await ezp('#ezCtl [data-ez="dr,hide"]')==="true","Uber Strict hides Dwarven Runes");

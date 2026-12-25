@@ -2,20 +2,13 @@
    virtual sections (a view on the flat rule array, no extra rules), style themes (look of existing highlight rules)
    and "Test a drop" (which rule catches a hand-picked item, and why the others do not). */
 import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType} from "./filter-engine.js";
+import {sectionKind} from "./section-kind.js";
 import {covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
 
 /* ---- sections ---- */
 export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques & reds",gear:"Gear highlights",runes:"Dwarven Runes",ashen:"Ashen & Gnome-made",hide:"Hide & sell"};
 const isHlAct=a=>a===2||a===3;
-export function sectionKind(r){
-  if(isGaRule(r))return "ashen";
-  if(r.type===14)return r.action===0||r.action===4||r.action===5?"hide":"idols"; /* Easy Mode puts every Hide at the end (03.12.2026), so an Idol hide belongs to "Hide & sell" */
-  if(r.type===33)return "runes";
-  if(r.action===0||r.action===4||r.action===5)return "hide";
-  if(mlist(r,"rn").length||mval(r,"r"))return "uniques";
-  if(isHlAct(r.action)&&(r.line||r.quality||r.count||mlist(r,"a").length||mval(r,"t")||mval(r,"n")))return "gear";
-  return "bases";
-}
+export {sectionKind};
 /* Rule budget by kind (for the wizard and the build import): every rule counts once, so the groups always add up to the total.
    Gear = affix highlights, Idols = Idol rules without hides, Ashen = Ashen & Gnome-made block, Bases = keeps and base rules, Hide = every Hide / Sell / Salvage rule (Idol hides too),
    Other = uniques, reds and Dwarven Runes (only what falls outside the five main groups). Same reading as sectionKind, so the editor sections and this count never disagree. */
