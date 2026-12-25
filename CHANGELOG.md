@@ -2,6 +2,21 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-25
+
+### Added
+- 13 new unique items from patches 123 and 124 can now be picked in your rules and show up in the drop simulator.
+- New affix line "#% increased Damage" (Oathforged) in the rule picker.
+- New base: Ironsworn Ring.
+- The preset menu now shows "Loaded: [name]" after you load a preset.
+- Colour by section: pick a colour for each section of your filter.
+
+### Changed
+- Game data updated to patch 124.
+- The drop simulator now drops uniques by their game drop weight. Uniques with weight 0 in the game data (for example Jarlsbane, Twinscar and Raijin's Fist) still drop, but very rarely. The exact rate is an estimate.
+- Eight Grand Idol prefixes now have drop weight 0 (very rare): Chain, Ballista, Orbit, Slam Spike, Bow Projectile, Melee Afterimage, Trap and Spark.
+- Starcaller's Staff and The Long Vigil now have a much lower drop weight.
+
 ## 2026-12-19 (2)
 
 ### Added
@@ -9,7 +24,7 @@ All notable changes for players. Newest first.
 - Two new Grand Idol prefixes: +# to maximum Zombies and +# to maximum Holy Elementals.
 
 ### Changed
-- Game data updated to patch 120. About 30 uniques (for example Jarlsbane, Twinscar, Raijin's Fist and Frostmoon Katana) now have drop weight 0 in the game data, so the drop simulator no longer drops them. They stay available in the rule picker.
+- Game data updated to patch 120. About 30 uniques (for example Jarlsbane, Twinscar, Raijin's Fist and Frostmoon Katana) now have drop weight 0 in the game data, so the drop simulator did not drop them at that time. They stay available in the rule picker.
 - Dwarven Rune of the Falling Sky is now item level 66.
 
 ## 2026-12-19
