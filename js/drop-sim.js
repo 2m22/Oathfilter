@@ -8,6 +8,7 @@ import {LINEMAP,defOf} from "./rule-match.js";
    which affix group belongs to which line group (LINEMAP) and whether unique mods count for line rules. */
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 function wpick(a,wf){let t=0;a.forEach(x=>t+=wf(x));let r=Math.random()*t;for(const x of a){r-=wf(x);if(r<=0)return x;}return a[a.length-1];}
+const RED_W0=Math.min(...UNIQUES.filter(u=>u.w>0).map(u=>u.w))/10,redW=u=>u.w>0?u.w:RED_W0;
 const MISC=["Rune of Reid","Gold","Currency","Flask","Skill Gem","Support Gem"];
 /* an affix tier needs an item level (the real levels per tier come from the game files) */
 function tierLvl(a,k){if(a.lv&&a.lv[k-1]!==undefined)return a.lv[k-1];return a.n===1?a.hi:Math.round(a.hi+(a.lo-a.hi)*(k-1)/(a.n-1));} /* real item levels from the game files; the even spread is only a fallback */
@@ -73,7 +74,7 @@ function genItem(f){
   if(!cl&&!f.real&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:"never hidden"};}
   const rar=f.forceRar?f.forceRar:cl?(cl.rar==="I"?(Math.random()<.5?"M":"R"):cl.rar):f.real?(f.lvl?rarPick(f.lvl,f.rl):(x<70?"N":x<95?"M":x<99.5?"R":"U")):x<44?"N":x<72?"M":x<94?"R":"U"; /* f.real: the game drop weights 70 / 25 / 4.5 / 0.5 (scaling.json DropRarityWeights); without it the old guess 44 / 28 / 22 / 6 keeps the Drop Test busy */
   if(rar==="U"){
-    const u=pick(UNIQUES),b=u.base; /* every red is equally likely, so every named red can be tested */
+    const u=wpick(UNIQUES,redW),b=u.base; /* drop weight from the game files; weight 0 = very rare (estimate: a tenth of the smallest weight above 0, Mathies 24.12.2026) */
     const sk=Math.random()<.06?4+rnd(3):rnd(4);
     return{id:uid(),name:u.name,def:defOf(b.tags),baseId:b.id,redId:u.id,kind:b.kind,sub:b.sub,rar:"U",lvl:u.lvl,mods:[],core:false,sock:sk,sockets4Plus:sk>=4,truesworn:false,runebase:false,grade:0,req:Math.max(1,Math.round(u.lvl*.8)),unsworn:Math.random()<.12,chase:CHASE.has(u.name),label:b.name+" · "+u.stats+(u.flag==="P"?" · primal":u.flag==="S"?" · signature":u.flag==="C"?" · chase":"")};
   }
