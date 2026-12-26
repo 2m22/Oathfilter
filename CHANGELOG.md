@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-26
+
+### Added
+- Easy Mode: you can now choose the highlight colours per group in every step.
+
+### Changed
+- Game data updated to patch 125. Nothing changed for the filter: the only game change is that Bombard no longer fits Brand gems.
+
 ## 2026-12-25
 
 ### Added
