@@ -10,6 +10,9 @@ All notable changes for players. Newest first.
 ### Changed
 - Game data updated to patch 125. Nothing changed for the filter: the only game change is that Bombard no longer fits Brand gems.
 
+### Fixed
+- Three Idol lines now match the game: Movement Skills damage is "increased" (not "more"), the Slam Spike line names Fissure Slam, and the Orbit line names Circling Blades. Their translations were redone.
+
 ## 2026-12-25
 
 ### Added
