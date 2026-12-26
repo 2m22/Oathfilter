@@ -35,8 +35,9 @@ This file is the single source of truth for every AI agent working here. `CLAUDE
 - If vault and docs conflict, the newer verified entry wins; tell Mathies.
 
 ## Working with more than one AI
-- Before editing, check the Agent Hub (`hub_claims`). Claim the files you touch, release them when done.
-- Never work on the same branch state as another agent at the same time: pull `test` before starting, push small commits, post a short handoff (`hub_handoff`: what changed, tests run, open points) when you stop.
-- Only one agent merges, and only on Mathies' "merge".
-- Commit messages: state which agent wrote them (Claude: `Co-Authored-By` line; Antigravity: `Co-Authored-By: Antigravity`).
+- Claude and Antigravity may work in parallel through Mathies' local hub. Its task board, reservations and handoffs are local files (`.agents/`, `of.js`) that are not part of this repo. If they exist, run `node of.js start` first, reserve files before editing, and write a short handoff when done.
+- In hub runs Mathies has approved the whole plan in advance: no per-task OK needed there. Outside the hub, ask for OK before code changes as above.
+- `main` is never touched by an agent. Only Mathies' explicit "merge" publishes `test` to `main`.
+- Always `git pull` on `test` before starting; commit only your own files; never `git add -A`, reset, stash or force-push over another agent's work.
+- Commit messages name the author (Claude: `Co-Authored-By` line; Antigravity: `Co-Authored-By: Antigravity`).
 - If two agents' findings conflict, report both to Mathies; do not overwrite silently.
