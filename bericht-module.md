@@ -1,108 +1,142 @@
-# Prüfung der eingebauten Module (`js/modules.js`)
+# Prüfung der eingebauten Module
 
-Geprüft: alle **43 eingebauten Module** in `BUILTIN` (`js/modules.js:252-313`), `js/module-ui.js`, `js/presets.js`, `tests/run.mjs`. Ashen Bases / Gnome-made-Block ist ausgenommen (nur als Befund bei Verdeckung genannt).
+Stand: 28.12.2026, Commit 6dc210e. Geprüft: 43 Module mit zusammen 67 Regeln (`js/modules.js:252-313`). Kein Code geändert.
+Methode: Regeln erzeugt, gegen die eingebauten Spieldaten und die Match-Logik der Seite laufen lassen, `covers()` für alle Modulpaare in beiden Reihenfolgen gemessen. „Matcht“ heißt hier immer: laut Logik der Seite, nicht im Spiel geprüft.
 
-## 1. Bewertung aller 43 eingebauten Module
+Diese Fassung ersetzt die erste (Antigravity). Dort war falsch: `chase-p87`, `runes-dwarven-hl` und `quiver-rare` kommen sehr wohl in den Tests vor; `quiver-rare` auf `pos:"end"` wäre schädlich; dass alle Module tun, was sie sagen, stimmt nicht.
 
-### Armour bases (`arm-*`)
+## Das Wichtigste
+
+1. **Chase-Module verfehlen Chase-Idols.** Typ „Any gear“ matcht keine Idols. 19 der 165 Chase-Einträge (13 Namen) sitzen auf Idol-Basen und bekommen keinen Beam.
+2. **`chase-p87` matcht nie.** Beide genannten Reds sind Idols. Der Test merkt es nicht, weil er sie als Amulett nachbaut (`tests/run.mjs:369-372`).
+3. **Die empfohlene Position (`pos`) wird nirgends benutzt.** `js/module-ui.js` liest sie nicht und zeigt sie nicht an. Der Einfügepunkt steht anfangs auf „Ende“, also landen auch „top“-Module unter vorhandenen Hide-Regeln.
+4. **`trash-leveling` beschreibt das Gegenteil:** Es versteckt Normal/Magic unter Level 40, der Text sagt „early gear stays visible“.
+
+## 1. Bewertung
+
+### Armour bases
 | ID | Urteil | Begründung |
 |---|---|---|
-| `arm-t1-all` | behalten | Nützliches Komplettpaket für die höchsten Rüstungs-Bases (iLvl 82); wird sauber per `splitRule` auf 2 Regeln à 12 Bases aufgeteilt. |
-| `arm-t2-all` | behalten | Sinnvoll für den Übergang ins Endgame (iLvl 68); wird sauber auf 2 Regeln aufgeteilt. |
-| `arm-t12-all` | ändern | Doppelte Überschneidung mit `arm-t1-all` + `arm-t2-all` (4 Regeln); Hinweis in `desc` ergänzen oder durch Einzelmodule ersetzen. |
-| `arm-t1-chest` | behalten | Gezieltes Highlight für Body-Armour-T1-Bases (1 Regel, 6 Bases). |
-| `arm-t1-helm` | behalten | Gezieltes Highlight für Helm-T1-Bases (1 Regel, 6 Bases). |
-| `arm-t1-gloves` | behalten | Gezieltes Highlight für Gloves-T1-Bases (1 Regel, 6 Bases). |
-| `arm-t1-boots` | behalten | Gezieltes Highlight für Boots-T1-Bases (1 Regel, 6 Bases). |
-| `arm-t1-plate` | behalten | Sinnvoll für reine Armour-Builds (1 Regel, 4 Bases). |
-| `arm-t1-leather` | behalten | Sinnvoll für reine Evasion-Builds (1 Regel, 4 Bases). |
-| `arm-t1-silk` | behalten | Sinnvoll für reine Energy-Shield-Builds (1 Regel, 4 Bases). |
-| `arm-t1-brigandine` | behalten | Sinnvoll für Armour/Evasion-Builds (1 Regel, 4 Bases). |
-| `arm-t1-chain` | behalten | Sinnvoll für Armour/ES-Builds (1 Regel, 4 Bases). |
-| `arm-t1-ritual` | behalten | Sinnvoll für Evasion/ES-Builds (1 Regel, 4 Bases). |
+| `arm-t1-all` | behalten | Alle 24 T1-Bases in 2 Regeln, klarer Nutzen im Endgame. |
+| `arm-t2-all` | behalten | Alle 24 T2-Bases (Level 68), sinnvoll für den Übergang. |
+| `arm-t12-all` | entfernen | Gleiche Bases, Farbe und Regelzahl (4) wie `arm-t1-all` + `arm-t2-all` zusammen. |
+| `arm-t1-chest` | behalten | Gezielte Auswahl eines Slots mit 1 Regel. |
+| `arm-t1-helm` | behalten | Wie oben, für Helme. |
+| `arm-t1-gloves` | behalten | Wie oben, für Handschuhe. |
+| `arm-t1-boots` | behalten | Wie oben, für Stiefel. |
+| `arm-t1-plate` | behalten | Gezielte Auswahl einer Verteidigungsart (Armour) mit 1 Regel. |
+| `arm-t1-leather` | behalten | Wie oben, für Evasion. |
+| `arm-t1-silk` | behalten | Wie oben, für Energy Shield. |
+| `arm-t1-brigandine` | behalten | Wie oben, für Armour + Evasion. |
+| `arm-t1-chain` | behalten | Wie oben, für Armour + Energy Shield. |
+| `arm-t1-ritual` | behalten | Wie oben, für Evasion + Energy Shield. |
 
-### Defence types (`def-*`)
+### Defence types
 | ID | Urteil | Begründung |
 |---|---|---|
-| `def-plate` | behalten | Filtert alle Rare-Armour-Teile über `d=1` statt nur T1-Bases; sinnvolle Ergänzung zu `arm-t1-plate`. |
-| `def-leather` | behalten | Filtert Rare-Evasion-Teile über `d=2`; andere Zielgruppe als `arm-t1-leather`. |
-| `def-silk` | behalten | Filtert Rare-ES-Teile über `d=3`; andere Zielgruppe als `arm-t1-silk`. |
-| `def-brigandine` | behalten | Filtert Rare-Armour/Evasion-Teile über `d=4`. |
-| `def-chain` | behalten | Filtert Rare-Armour/ES-Teile über `d=5`. |
-| `def-ritual` | behalten | Filtert Rare-Evasion/ES-Teile über `d=6`. |
+| `def-plate` | behalten | Alle Rare-Rüstungen der Art, unabhängig von der Base-Stufe; andere Aufgabe als `arm-t1-plate`. |
+| `def-leather` | behalten | Wie oben, für Evasion. |
+| `def-silk` | behalten | Wie oben, für Energy Shield. |
+| `def-brigandine` | behalten | Wie oben, für Armour + Evasion. |
+| `def-chain` | behalten | Wie oben, für Armour + Energy Shield. |
+| `def-ritual` | behalten | Wie oben, für Evasion + Energy Shield. |
 
-### Chase & Reds
+### Chase
 | ID | Urteil | Begründung |
 |---|---|---|
-| `chase-beam` | zusammenlegen | Überschneidet sich komplett mit `chase-gold` (beide `rarity:5, action:3, sound:1, r:2`, nur `colour` 5 vs. 4 unterschiedlich). |
-| `chase-gold` | zusammenlegen | Identische Match-Bedingung wie `chase-beam`; eine Variante genügt oder als Auswahl. |
-| `chase-p87` | entfernen | Patch-87-Spezialmodul für 2 konkrete Reds (`u200_shard_of_the_fourth_spark`, `u200_mardoths_last_pebble`); `chase-beam`/`chase-gold` nutzen `r:2` und decken alle Chase-Reds dynamisch ab. |
-| `red-all` | behalten | Sinnvolles Fallback-Highlight für alle Nicht-Chase-Reds (`r:1`); `pos:"end"` passt nur, solange kein Hide/Sell darüber alles wegfängt (Uniques werden im Spiel aber nie versteckt). |
+| `chase-beam` | ändern | Wichtigstes Modul, verspricht aber „every Chase red“ und verfehlt Chase-Idols. |
+| `chase-gold` | zusammenlegen | Gleiche Bedingung, Aktion und Ton wie `chase-beam`, nur andere Farbe. |
+| `chase-p87` | entfernen | Matcht nie; mit korrigiertem `chase-beam` überflüssig, beide Reds tragen in `data/game.json` das Chase-Flag. |
+| `red-all` | ändern | Text sagt „not Chase“, die Regel fängt aber auch Chase und verfehlt Idol-Reds. |
 
 ### Caster & affixes
 | ID | Urteil | Begründung |
 |---|---|---|
-| `caster-hide-attack` | ändern | Nützliche Idee (Keep Spell + Hide Attack-Flat), aber die 2. Regel (`action:0` auf `rarity:4`) kann Rare-Items mit gemischten oder Ashen-/Gnome-made-Bases verstecken; Warnhinweis in `desc` ergänzen. |
-| `caster-cold` | behalten | Sinnvolles Element-Highlight für Cold-Caster. |
-| `caster-fire` | behalten | Sinnvolles Element-Highlight für Fire-Caster; `x2` ist leer, wird aber per `.filter(Boolean)` abgefangen. |
-| `caster-lightning` | behalten | Sinnvolles Element-Highlight für Lightning-Caster. |
-| `focus-t1-prefix` | behalten | Klare Endgame-Regel (`t:1, k:1, n:2`). |
-| `focus-t1-suffix` | behalten | Klare Endgame-Regel (`t:1, k:2, n:2`). |
-| `focus-high-tier` | behalten | Klare Endgame-Regel (`t:2, n:3`, Beam). |
-| `bow-lines` | behalten | Deckt Bögen und Köcher mit passenden Attack-Affixen ab. |
-| `melee-lines` | behalten | Sinnvolles Gegenstück für Nahkampfwaffen (`type:1`). |
+| `caster-hide-attack` | ändern | Regeln stimmen, aber ganz oben eingefügt versteckt die 2. Regel auch Rares, die tiefere Highlights zeigen sollten. |
+| `caster-cold` | behalten | Alle 6 Affixe können laut Daten rollen, klarer Nutzen. |
+| `caster-fire` | behalten | Wie oben, für Fire. |
+| `caster-lightning` | behalten | Wie oben, für Lightning. |
+| `focus-t1-prefix` | behalten | Klare Regel, tut was sie sagt. |
+| `focus-t1-suffix` | behalten | Gegenstück für Suffixe. |
+| `focus-high-tier` | behalten | Strenger und mit Beam; gehört über die beiden anderen Focus-Module. |
+| `bow-lines` | ändern | Nützlich, aber 3 Affix-Einträge können auf dem jeweiligen Item laut Daten nie rollen. |
+| `melee-lines` | ändern | Heißt „Melee“, matcht aber alle Waffen, auch Bögen, Stäbe und Zauberstäbe. |
 
 ### Runes & quivers
 | ID | Urteil | Begründung |
 |---|---|---|
-| `runes-dwarven-hl` | zusammenlegen | Überschneidet sich komplett mit `runes-dwarven-beam` (beide `type:33, action:2/3, colour:4`); ein Modul genügt. |
-| `runes-dwarven-beam` | zusammenlegen | Bevorzugte Variante (Beam + Soft-Sound) oder mit `runes-dwarven-hl` zusammenlegen. |
-| `quiver-rare` | ändern | Überschneidet sich mit der Quiver-Regel in `bow-lines`; nützlich nur als generelles Rare-Quiver-Fallback unterhalb von `bow-lines`. |
-| `quiver-hide-nm` | behalten | Sinnvolles Cleanup für Normal/Magic-Quiver (`pos:"end"`). |
+| `runes-dwarven-hl` | zusammenlegen | Gleiche Bedingung wie die Beam-Variante, nur ohne Beam und Ton. |
+| `runes-dwarven-beam` | zusammenlegen | Als gemeinsames Modul behalten, weil die Runen damit besser auffallen. |
+| `quiver-rare` | behalten | Zeigt alle Rare-Köcher; überdeckt zwar die Köcher-Regel aus `bow-lines`, das Ergebnis sieht aber gleich aus. |
+| `quiver-hide-nm` | behalten | Sinnvoll, wenn man kein Cleanup-Modul nutzt; sonst doppelt. |
 
 ### Gems
 | ID | Urteil | Begründung |
 |---|---|---|
-| `gems-hide` | behalten | Klare, regelkonforme Gem-Regel (`type:17, rarity:0, action:0`). |
-| `gems-sell` | behalten | Klare Gem-Sell-Regel mit aktiver Sell-Warnung (`sellCaution`). |
+| `gems-hide` | behalten | Klare Regel im einzigen erlaubten Format. |
+| `gems-sell` | behalten | Alternative zu `gems-hide`, mit Verkaufswarnung. |
 
-### Cleanup (`trash-*`)
+### Cleanup
 | ID | Urteil | Begründung |
 |---|---|---|
-| `trash-normal` | behalten | Saubere Leicht-Stufe mit `KEEP()`-Schutz (Core-touched, Rune bases, Truesworn). |
-| `trash-nm` | behalten | Standard-Stufe für Normal+Magic mit `KEEP()`-Schutz. |
-| `trash-leveling` | behalten | Sinnvoll fürs Leveln (Normal+Magic unter iLvl 40). |
-| `trash-mid` | behalten | Sinnvoll fürs Mapping (zusätzlich Rare unter iLvl 60). |
-| `trash-endgame` | behalten | Strenge Endgame-Stufe (zusätzlich Rare unter iLvl 75). |
+| `trash-normal` | ändern | Regeln gut; der Text verspricht Truesworn-Schutz, der erst ab Level 75 gilt. |
+| `trash-nm` | ändern | Regeln gut, gleicher Textfehler. |
+| `trash-leveling` | ändern | Text sagt das Gegenteil der Regel. |
+| `trash-mid` | ändern | Regeln gut; der Text verschweigt die drei Schutzregeln. |
+| `trash-endgame` | ändern | Wie `trash-mid`. |
 
-**Lücken:** Ein reines `attack-hide-spell`-Gegenstück zu `caster-hide-attack` fehlt nicht zwingend; bei Bedarf später ergänzbar. Kein zwingender Neubedarf.
+**Neue Module:** keine nötig. Die einzige klare Lücke (Chase-Idols) gehört in `chase-beam`.
 
-## 2. Doppelungen und Überschneidungen
-- **`chase-beam` vs. `chase-gold` vs. `chase-p87`:** `chase-beam` und `chase-gold` haben identische Match-Bedingungen (`rarity:5, r:2`); `covers()` erkennt `chase-beam` über `chase-gold` als volle Verdeckung. `chase-p87` nennt zwei Chase-Reds einzeln, die durch `r:2` bereits mit abgedeckt sind (falls sie im Spiel das Chase-Flag haben — siehe Abschnitt 5).
-- **`runes-dwarven-hl` vs. `runes-dwarven-beam`:** Beide matchen exakt `type:33`; die obere Regel verdeckt die untere vollständig.
-- **`arm-*` vs. `def-*`:** Keine direkte Doppelung: `arm-*` filtert über konkrete `b`-Listen (T1/T2-Bases, alle Rarity-Stufen), `def-*` filtert über `d=` nur **Rare** Armour (`type:2, rarity:4`). `covers()` meldet hier nichts wegen `NEWKEYS=["d",...]`.
-- **`trash-nm` vs. `trash-mid` vs. `trash-endgame`:** Gewollte Stufenfolge (`KEEP()` + Normal/Magic, + Rare <60, + Rare <75). Gemeinsam eingefügt verdecken sich die identischen `KEEP()`- und Normal/Magic-Regeln gegenseitig.
-- **`quiver-rare` vs. `bow-lines`:** `quiver-rare` (`type:34, rarity:4`, ohne Affix-Filter) ist breiter als die Quiver-Regel in `bow-lines` (`type:34, rarity:4` mit `a=`). Wird `quiver-rare` oben (`pos:"top"`) vor `bow-lines` eingefügt, verdeckt es die Quiver-Regel in `bow-lines`.
+## 2. Überschneidungen
 
-## 3. Regelprüfung, Position (`pos`) und Ashen-/Gnome-made-Befund
-- **Name/Beschreibung vs. Regeln:** Alle Module tun grundsätzlich, was Name und Beschreibung sagen. Auffälligkeit: `red-all` hat `pos:"end"`; `quiver-rare` hat `pos:"top"` und verdeckt dadurch `bow-lines`-Quiver.
-- **`covers()`:** Bei `arm-*` + `def-*` keine Meldung, weil `d` in `NEWKEYS` liegt (`js/modules.js:41`). Bei `chase-beam` + `chase-gold` und `runes-dwarven-hl` + `runes-dwarven-beam` greift `covers()` korrekt.
-- **Ashen-/Gnome-made-Befund (nur Hinweis):** Die `trash-*`-Module verstecken `type:0` (Normal/Magic, bei `trash-mid`/`trash-endgame` auch Rare <60/<75) **ohne** `b`-Ausschluss. Liegen sie **über** dem Ashen-/Gnome-made-Block, werden entsprechende Ashen- und Gnome-made-Drops versteckt (`rulesIssues` in `js/presets.js` meldet das als `ga-below-hide`). Auch `caster-hide-attack` (Regel 2: `action:0, rarity:4`) kann Rare Ashen-/Gnome-made-Drops mit Attack-Flat-Affix verstecken.
+- **Chase:** `chase-beam` und `chase-gold` verdecken sich gegenseitig vollständig. `red-all` oberhalb verdeckt beide. `covers()` meldet das.
+- **Dwarven Runes:** Beide verdecken sich gegenseitig vollständig, die obere gewinnt.
+- **`arm-*` untereinander:** `arm-t1-all` verdeckt alle sechs Art-Module (gemeldet) und auch alle vier Slot-Module. Letzteres wird nicht gemeldet, weil sich die Bases auf 2 Regeln verteilen. Harmlos: gleiche Farbe, nur verschwendete Regeln.
+- **`arm-*` und `def-*`:** Schnittmenge sind Rare-T1/T2-Rüstungen. Die obere Regel bestimmt die Farbe. Sinnvoll ist `arm-*` über `def-*`. Eine Meldung gibt es nicht.
+- **`trash-nm`, `trash-mid`, `trash-endgame`:** Echte Stufen, jede enthält die vorige. Nur eine wählen. Zusammen eingefügt sind 4 von 4 bzw. 4 von 5 Regeln der späteren überflüssig (gemeldet).
+- **`quiver-rare` und `bow-lines`:** `quiver-rare` oberhalb verdeckt die Köcher-Regel (gemeldet). Aktion und Farbe sind identisch, der Spieler sieht keinen Unterschied.
+- **`melee-lines` und `bow-lines`:** `melee-lines` oberhalb verdeckt die Bogen-Regel (gemeldet), Bögen bekommen dann die Melee-Farbe.
+- **`gems-hide` und `gems-sell`:** Schließen sich aus, die obere gewinnt (gemeldet).
 
-## 4. Vorschläge (nummeriert) und betroffene Stellen
-1. **`chase-beam` und `chase-gold` zusammenlegen** (eine behalten, z. B. `chase-beam`, oder Farbe wählbar machen).
-   - Betroffen: `js/modules.js`. Gespeicherte Nutzerfilter/Custom-Module nutzen keine Builtin-IDs → nicht betroffen.
-2. **`chase-p87` entfernen** (sofern die beiden Reds im Spiel das Chase-Flag `r:2` tragen).
-   - Betroffen: `js/modules.js`. Keine Referenzen in `js/app.js`, `index.html`, `tests/ui-smoke.mjs` gefunden.
-3. **`runes-dwarven-hl` und `runes-dwarven-beam` zusammenlegen** (z. B. `runes-dwarven-beam` behalten).
-   - Betroffen: `js/modules.js`. Keine Referenzen außerhalb von `js/modules.js` gefunden.
-4. **`quiver-rare` auf `pos:"end"` (oder Hinweis in `desc`) setzen**, damit es die Quiver-Regel in `bow-lines` nicht verdeckt.
-   - Betroffen: `js/modules.js`.
-5. **In `arm-t12-all` und `caster-hide-attack` den Beschreibungstext (`desc`) schärfen** (Hinweis auf Überschneidung bzw. mögliche Verdeckung von Rare-Bases).
-   - Betroffen: `js/modules.js` (keine `lang/*.json`-Keys für Builtin-`desc` nötig, solange diese nur englisch in `modules.js` stehen).
+## 3. Position und Ashen/Gnome-made
 
-Keine der obigen Änderungen berührt gespeicherte Nutzerdaten, `js/app.js`, `index.html`, `lang/*.json` oder `tests/ui-smoke.mjs`. `tests/run.mjs` prüft `BUILTIN.length >= 30` (aktuell 43 → nach 3 Entfernungen 40, weiter erfüllt).
+- Die `pos`-Werte sind sinnvoll, bis auf `caster-hide-attack`: Das Paar gehört unter andere Highlights. Wirkung haben die Werte derzeit nicht (siehe Punkt 3 oben).
+- **Nur Befund, kein Vorschlag:** Alle fünf `trash-*`-Module verstecken Ashen und Gnome-made, wenn sie über dem Ashen-Block stehen: `trash-normal` Normal, `trash-nm` Normal/Magic, `trash-leveling` Normal/Magic unter 40, `trash-mid` zusätzlich Rare unter 60, `trash-endgame` zusätzlich Rare unter 75. Ohne Ashen-Block im Filter gilt das immer.
+- **Nur Befund:** `caster-hide-attack` versteckt über dem Block Rares mit Attack-Flat-Affix. Der Regel-Check meldet das Paar in jeder Lage als Fehler: darüber `ga-below-hide`, darunter `ga-above-tier`.
+- **Nur Befund:** `quiver-hide-nm` über dem Block löst `ga-below-hide` aus, obwohl es keine Ashen- oder Gnome-made-Köcher gibt (Fehlalarm).
+
+## 4. Vorschläge
+
+Für alle gilt: Eingebaute Modul-IDs werden nicht gespeichert, eigene Module und Filter speichern nur den Regelcode. Nutzerdaten sind also nie betroffen, bereits eingefügte Regeln bleiben unverändert. Modulnamen und -texte stehen nur englisch in `js/modules.js`, nicht in `lang/*.json`. `js/app.js` und `index.html` sind nirgends betroffen. Der Test verlangt mindestens 30 Module; nach 1, 2, 4 und 5 wären es 39.
+
+1. **`chase-beam`: zweite Regel für Idols ergänzen** (Typ 14, sonst gleich). Kostet 1 Regel mehr.
+   Stellen: `js/modules.js`, neuer Testfall mit Idol-Red in `tests/run.mjs`.
+2. **`chase-p87` entfernen** (nur zusammen mit 1). ID entfällt.
+   Stellen: `js/modules.js` (auch `CHASE_NEW`), `tests/run.mjs:369`, `:372` und `:393`.
+3. **`red-all`: Idol-Regel ergänzen, Text berichtigen** (fängt auch Chase, daher unter das Chase-Modul).
+   Stellen: `js/modules.js`, neuer Testfall.
+4. **`chase-gold` in `chase-beam` aufgehen lassen.** Farbe lässt sich im Editor ändern. ID entfällt.
+   Stellen: `js/modules.js`.
+5. **`runes-dwarven-hl` in `runes-dwarven-beam` aufgehen lassen**, ein Modul „Dwarven Runes“, und **`arm-t12-all` entfernen**. Zwei IDs entfallen.
+   Stellen: `js/modules.js` (auch `t12` in `TIER_IDX`/`TIER_TXT`), `tests/run.mjs:384-385`.
+6. **`pos` nutzen:** Empfehlung auf der Karte zeigen, z. B. „Recommended: top“. Alternativ den Einfügepunkt automatisch setzen; das ändert das gewohnte Verhalten.
+   Stellen: `js/module-ui.js`, evtl. `css/theme.css`, neuer UI-Text mit `ui3`-Eintrag in allen `lang/*.json`, `tests/ui-smoke.mjs`.
+7. **Cleanup-Texte berichtigen:** `trash-leveling` (versteckt unter 40), Truesworn-Schutz erst ab Level 75 bei allen, Schutzregeln bei `trash-mid` und `trash-endgame` nennen.
+   Stellen: `js/modules.js`.
+8. **`caster-hide-attack`: Text ergänzen**, dass das Paar unter andere Highlights gehört, weil es sonst deren Rares versteckt.
+   Stellen: `js/modules.js`.
+9. **`melee-lines` umbenennen** in „Weapons: attack affixes“ (einfach). Echte Nahkampf-Beschränkung bräuchte eine Regel pro Waffentyp.
+   Stellen: `js/modules.js`.
+10. **Wirkungslose Affixe entfernen:** `attack_added_phys` bei Bögen und in `melee-lines`, `crit_multi` und `phys_added_local` bei Köchern. Dazu in den Caster-Modulen der ungenutzte Parameter `x2` (`js/modules.js:285`). Ändert kein Ergebnis, nur Aufräumen.
+    Stellen: `js/modules.js`.
+
+Empfohlen zuerst: 1, 2, 3 und 7 (echte Fehler), danach 6.
 
 ## 5. Unklar / nicht getestet
-- Ob `u200_shard_of_the_fourth_spark` und `u200_mardoths_last_pebble` im Spiel tatsächlich das Chase-Flag (`r:2`) haben (unverifiziert, nicht aus Spieldaten geprüft).
-- `node tests/run.mjs` und `node tests/ui-smoke.mjs` wurden nicht ausgeführt, da kein Code geändert wurde.
+
+- **Nichts wurde im Spiel geprüft.** Dass „Any gear“ keine Idols fängt, stammt aus einem Spieltest mit Idols (Kommentar in `js/rule-match.js`). Ob das auch für **rote** Idols gilt, ist unbestätigt. Davon hängen 1, 2 und 3 ab. Vorher im Spiel testen oder als unbestätigt kennzeichnen.
+- Ob `r=2` im Spiel bei Idols genauso wirkt, ist unbestätigt.
+- Welche Affixe auf Bögen, Köchern und Waffen rollen (Vorschlag 10), stammt aus den eingebauten Daten, nicht aus Drops.
+- Welche Module Spieler tatsächlich nutzen, ist unbekannt; dazu gibt es keine Daten.
+- `tests/ui-smoke.mjs` lief nicht: Playwright ist hier nicht installiert. Aussagen zur Oberfläche stammen aus dem Code.
+- `tests/run.mjs`: im Arbeitsordner 3853 bestanden, 2 Fehler (Layout von `game.json`, `i18n-glossary.json`). Auf einer Kopie desselben Commits mit LF-Zeilenenden 3855 bestanden, 0 Fehler. Ursache sind also die Windows-Zeilenenden (`core.autocrlf=true`), nicht die Module.
