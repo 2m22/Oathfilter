@@ -2,7 +2,7 @@
    Pure functions: the storage and the code decoder are passed in. */
 
 /* caches and view state (share link cache, open folds, "seen" release) are left out on purpose */
-export const BACKUP_KEYS=Object.freeze(["oathfilter4","oathfilter-names","oathfilter-easy","oathfilter-modules","oathfilter-lf-moved","oathfilter-lists","oathfilter-lang"]);
+export const BACKUP_KEYS=Object.freeze(["oathfilter4","oathfilter-names","oathfilter-easy","oathfilter-modules","oathfilter-lf-moved","oathfilter-lists","oathfilter-lang","oathfilter-theme"]);
 export const BACKUP_MAX_BYTES=5*1048576;
 
 /* build: the game data build the page had when the file was written */

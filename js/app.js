@@ -26,6 +26,22 @@ const LI={"info":'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="
 const li=(n,c="")=>window.lucide?`<i data-lucide="${n}" class="li ${c}" aria-hidden="true"></i>`:`<svg class="li ${c}" viewBox="0 0 24 24" aria-hidden="true">${LI[n]}</svg>`;
 /* collapsible areas of the Advanced Mode (<details class="fold" data-fold="key">): the state is remembered in this browser, also across editor redraws */
 const FOLD=(()=>{try{const o=JSON.parse(localStorage.getItem("oathfilter-fold")||"{}");return o&&typeof o==="object"?o:{};}catch(e){return {};}})();
+/* optional Neon Accent theme (Classic Gold is default; stored in localStorage under "oathfilter-theme") */
+(function(){
+  const btn=document.getElementById("themeToggle");
+  const apply=on=>{
+    document.body.classList.toggle("theme-neon",on);
+    if(btn)btn.setAttribute("aria-pressed",on?"true":"false");
+  };
+  let saved="classic";
+  try{saved=localStorage.getItem("oathfilter-theme")||"classic";}catch(e){}
+  apply(saved==="neon");
+  if(btn)btn.addEventListener("click",()=>{
+    const on=!document.body.classList.contains("theme-neon");
+    apply(on);
+    try{localStorage.setItem("oathfilter-theme",on?"neon":"classic");}catch(e){}
+  });
+})();
 const foldOpen=(k,title,icon)=>`<details class="fold" data-fold="${k}"${FOLD[k]?"":" open"}><summary>${icon?li(icon):""}<span>${title}</span>${li("chevron-right","fold-chev")}</summary><div class="foldb">`;
 const foldClose="</div></details>";
 /* folds start open; one marked data-fold-shut (the Drop Test) starts closed and remembers "open" instead */
@@ -117,7 +133,7 @@ watchEffect(()=>{const v=V.view;$$(".panel").forEach(p=>p.hidden=p.id!=="p-"+v);
 watchEffect(()=>{const f=V.filter;$$("#rfilter button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rf===f));});
 watchEffect(()=>{const a=$("#rfAct");if(a)a.setAttribute("aria-pressed",V.act);});
 watchEffect(()=>{const m=ui.mode;$$("#ezMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ezm===m?"true":"false"));});
-watchEffect(()=>{const n=ui.count,mx=ui.max,pct=Math.min(100,mx>0?(n/mx)*100:0),warn=n>=170&&n<=mx,over=n>mx,cap=$("#cap");cap.classList.toggle("warn",warn);cap.classList.toggle("over",over);cap.innerHTML=`<span class="hint">Rules</span><span class="cap-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><b class="gold-t" style="font-size:17px;${over?"color:var(--hide-fg)":warn?"color:var(--warn-fg)":""}">${n} / ${mx}</b>`;const mc=$("#mdCount");if(mc){mc.textContent=n+" / "+mx;mc.classList.toggle("bad",over);}});
+watchEffect(()=>{const n=ui.count,mx=ui.max;$("#cap").innerHTML=`<span class="hint">Rules</span><b class="gold-t" style="font-size:17px;${n>mx?"color:var(--hide-fg)":""}">${n} / ${mx}</b>`;const mc=$("#mdCount");if(mc){mc.textContent=n+" / "+mx;mc.classList.toggle("bad",n>mx);}});
 /* Drop Test: a fold in the Editor (no tab of its own). Drops render while it is open. */
 const dtOpen=()=>V.view==="edit"&&!!$("#dtFold")&&$("#dtFold").open;
 function openDropTest(target){if(V.view!=="edit")setView("edit");const f=$("#dtFold");if(f&&!f.open)f.open=true;renderDrops();icOpen();const t=$(target||"#dtFold");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});}
