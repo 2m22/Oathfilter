@@ -614,7 +614,9 @@ body.mdm-lock{overflow:hidden}
 
 /* ---- full-width rule list: one row per rule, the editor opens under its row ---- */
 #edCols>.plate.l{flex:1 1 100%;max-width:none;min-width:0}
-.ergobar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-card);align-items:stretch}.ergobar>*{margin:0!important}.ergobar>div.sub{display:flex;align-items:center;flex-wrap:wrap}
+.ergobar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-card);align-items:stretch}.ergobar>*{margin:0!important}.ergobar>div.sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0}
+.td-chip{background:var(--accent-gold-soft);border-color:var(--accent-gold);color:var(--accent-gold)}
+.td-chip:hover{background:rgba(229,169,60,.26)}
 @media (max-width:900px){.ergobar{grid-template-columns:minmax(0,1fr)}}
 #tdHost{text-transform:none;letter-spacing:normal;font-weight:400}
 .ergotools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.secols{gap:8px 12px}.secols .seccol{display:flex;flex-direction:column;gap:2px;font-size:12px}.secols .seccol .selwrap{min-width:120px}.ergotools .ergotheme{flex:0 1 280px;margin-left:auto}
