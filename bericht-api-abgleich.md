@@ -1,33 +1,37 @@
 # Bericht: API-Abgleich Broken Oath (Stand 2026-12-29, Branch `test`)
 
-Keine Daten geändert (`data/game.json` unverändert, kein `--write`). Geändert: `js/config.js` (`apiChecked` 130), `index.html` (eine Zeile `--color-ink-dim`), Skript, Test, `.gitignore`. Kein Push.
+Keine Spieldaten von diesem Schritt geändert (kein `--write`). Geändert: `js/config.js` (`apiChecked`), `index.html` (eine Zeile `--color-ink-dim`), Skript, Test, `.gitignore`. Kein Push.
+
+**Korrektur nach dem Merge mit `origin/test` (97d7310):** Die erste Fassung nannte die Spieldateien „Build 126“ und „alt“. Das war falsch. Sie gehören zu Patch 130 (Beleg in Abschnitt 5).
 
 ## Kurz
-- Lokale Spieldateien (`Items/`) = Repo-Daten, **Build 126**. Die API liefert **Build 130**. Zwischen API und Spieldateien gibt es echte Abweichungen (Abschnitt 3).
+- Spieldateien, Repo und API stehen alle auf **Build 130**. Repo und Spieldateien sind inhaltlich gleich.
+- Die API weicht trotz gleichem Build von beiden ab (Abschnitt 3).
 - Konflikt API ↔ Spieldateien: nichts übernommen, nur dokumentiert (Auftrag Punkt 4).
 - Neues Skript `tools/api-check.mjs` läuft; Test in `tests/run.mjs` ergänzt (ohne Netz).
-- Offen: Ob die lokalen Spieldateien zum aktuellen Spielstand passen (Abschnitt 5).
+- Offen: Der Beschluss „168 Reds entfernen“ in `bericht-api-import.md` passt nicht zu den Spieldateien (Abschnitt 5).
 
 ## 1. Stände
 
 | Quelle | Build | Patch | Weitere Angaben |
 |---|---:|---:|---|
-| Spieldateien `Items/` (lokal) | 126 (Inhalt) | – | Inhalt = Repo (Importer: 0 Änderungen). Dateidatum höchstens 2026-12-22 |
+| Spieldateien `Items/` (lokal) | 130 | 130 | Inhalt = Repo (Importer: 0 Änderungen). Neueste Datei: `uniques.json`, 2026-12-28 |
 | Spieldatei `Gameplay/changed_patch.json` | – | 130 | geschrieben 2026-12-28 12:24, Feld `uniques` leer |
-| Steam-Manifest Broken Oath (5452900) | buildid 27727692 | – | `LastUpdated` = 2026-12-28 ca. 11:17 UTC |
-| Repo `js/config.js` `DATA_BUILD` | 126 | – | read 2026-12-26, `apiChecked` 126 |
+| Steam-Manifest Broken Oath (5452900) | buildid 27727692 | – | `LastUpdated` = 2026-12-28 11:25 UTC |
+| Repo `js/config.js` `DATA_BUILD` | 130 | 130 | read 2026-12-28, `apiChecked` 130 (Stand von `origin/test`) |
 | API `version.json` | 130 | 130 | `generated_at` 2026-12-28T22:58Z (beim 2. Lauf neuer Stand 23:03Z), `builds_pending` 0 |
 | API `game-data/index.json` | 130 | 130 | hotfix 0, `build_pending` false, `data_hash` `6f5bff6f0c6fdc6b`, `data_set` `b89490f91c5667b0`, `changes_vs_build` 129 |
 
 - `version.json` hat kein Hash-Feld. Der Hash steht in `index.json`; das Skript holt ihn von dort.
 - `version.json` und `index.json` stimmen beim Lauf überein (beide 130).
 
-## 2. Ablauf des Skripts (einmal ausgeführt)
+## 2. Ablauf des Skripts
 - `version.json`, dann `index.json` (ETag gesendet). Dateien `item_bases`, `uniques`, `affixes`, `stat_text` nur wegen neuem Hash (erster Lauf ohne Cache).
 - Zweiter Lauf: Dateien nicht geladen, weil Hash, Build und Patch gleich blieben. `version.json` kam dabei neu (200, neuer `generated_at`, Server-Stand zwischen den Läufen); `index.json` blieb gleich.
+- Lauf nach dem Merge: API 130 = Repo 130, „new: no“, keine Dateien geladen.
 - Kein Ladder-, Build- oder Meta-Abruf.
 
-## 3. Abgleich API (130) mit Repo und Spieldateien (126)
+## 3. Abgleich API mit Repo und Spieldateien (alle Build 130)
 Nur Gear-Affixe; Idol- und Riven-Zeilen ausgenommen. Bei gleichen IDs stimmen die Namen überein (Namensabweichung 0).
 
 | Bereich | API | Repo = lokal | Nur API | Nur Repo/lokal |
@@ -36,20 +40,21 @@ Nur Gear-Affixe; Idol- und Riven-Zeilen ausgenommen. Bei gleichen IDs stimmen di
 | Reds (Namen/Drop-Liste) | 402 | 510 | 60 (`p09_*`) | 168 (z. B. `brokkr_fang`, `u200_cinderstep_slippers`, `signet_of_the_lost_order_*`) |
 | Gear-Affixe | 166 | 119 (Repo) / 136 (lokal inkl. Pen/Vow) | 88 (Repo) / 70 (lokal) (z. B. `phys_dmg_inc`, `phys_pen85_1h`) | 41 (Repo) / 40 (lokal) (z. B. `armour_local`, `evasion_local`) |
 
-- Ob die 168 Reds und 40 Affixe in Build 130 entfernt oder umbenannt sind, ist **unbestätigt**. Die API nennt das nicht.
+- Die 168 Reds fehlen nur in der API. In den Spieldateien von Patch 130 stehen sie alle. 149 davon haben kein Drop-Gewicht oder 0 (0 heißt laut Projektregel „ultra rare“, nicht „nie“). 118 sind `u200_*`.
+- Warum die API sie weglässt, ist **unbestätigt**.
 - Repo-Daten und lokale Spieldateien stimmen überein. Der Konflikt ist also API ↔ Spieldateien/Repo.
 
 **Nicht vergleichbar** (API hat die Daten, Repo nicht im selben Format bzw. keine Textquelle): `stat_text` (Repo hat keine Textliste), Zeilentexte und Picker, Idol-Gruppen, Riven-Zeilen, Drop-Gewichte, Tiers, Primal-Flags, Chase.
 
 ## 4. Entscheidungen in diesem Lauf
 - `data/game.json`: **nicht geändert** (Importer ohne `--write`: alle Abschnitte gleich; Konflikt zur API, also nichts übernehmen).
-- `js/config.js` `apiChecked`: **auf 130 gesetzt** (Entscheidung Mathies). Die API wurde gegen Build 130 geprüft. `DATA_BUILD.build` bleibt 126, weil die Daten nicht geändert wurden. `tests/run.mjs` erwartet jetzt 130.
-- Importer-Check (Punkt 1): `Items/` = Repo-Inhalt, Gameplay-Patch 130 laut `changed_patch.json`. Das passt nicht zusammen, siehe 5.
-- Abweichung Daten ↔ API: Mathies hat die Entscheidung zu Datenstand und Quelle an den Prüfschritt (Claude) weitergegeben. Bis dahin bleibt Build 126 im Repo.
+- `js/config.js`: `apiChecked` 130 (Entscheidung Mathies). `build` 130 kam mit dem Merge von `origin/test`. `tests/run.mjs` erwartet beide Werte.
+- Importer-Check (Punkt 1): `Items/` = Repo-Inhalt, `changed_patch.json` = 130 = `DATA_BUILD`.
+- Konflikt API ↔ Spieldateien: Spieldateien gelten, nichts übernommen.
 
-## 5. Ungeklärt: Spieldateien vs. Spielstand
-- Steam-Manifest: Hauptspiel am 2026-12-28 aktualisiert. Die Datei `Items/*.json` hat aber Dateidatum ≤ 2026-12-22, und ihr Inhalt entspricht Build 126. Der Ordner `Items/` selbst wurde am 2026-12-28 12:25 geändert.
-- Ob `Items/` nach dem Update noch alt ist oder das Update die Items nicht betroffen hat, ist **unbestätigt**. Klärung nur über das Spiel (Steam „Dateien überprüfen“ oder Mathies' Prüfung), nicht aus den Dateien allein.
+## 5. Stand der Spieldateien (geklärt) und Folge
+- Beleg: Die SHA-1-Werte aller 7 genutzten `Items/`-Dateien und von `changed_patch.json` (Patch 130) stimmen mit `_seal98.txt` derselben Installation überein. „Dateien überprüfen“ in Steam ist nicht nötig.
+- Folge für `bericht-api-import.md`, Abschnitt 5: Punkt 1 (auf lokale Dateien mit Build 130 warten) ist erfüllt, der Importer zeigt 0 Änderungen. Punkt 3 (168 Reds entfernen, „die in Build 130 nicht mehr existieren“) beruht auf einer falschen Annahme. Nicht umsetzen, bevor Mathies neu entschieden hat.
 
 ## 6. Automatisierung (Entscheidung)
 - Lokales Skript, **manuell gestartet**. Kein Worker, kein Zeitplan, keine Seitenanbindung.
@@ -67,19 +72,19 @@ node tests/run.mjs
 ## 7. Status der offenen Punkte aus `bericht-datenpruefung.md` (Stand 2026-12-26)
 Diese Datei wurde nicht geändert.
 
-1. `DATA_BUILD` auf 126 anheben: **erledigt** (`js/config.js` steht auf 126; `apiChecked` jetzt 130).
+1. `DATA_BUILD` auf 126 anheben: **erledigt** (steht inzwischen auf 130).
 2. `freeze_duration`-Zeile „Crack“: **offen**. Die Spieldatei `FreezeDuration.Inc` nennt nur „Chill and Freeze“ (erneut geprüft). Repo unverändert.
-3. CRLF-Problem bei 2 Tests: **offen**. Im Lauf fehlgeschlagen: `game.json`-Layout (Zeile ~1099) und `i18n-glossary.json` (~1160). Ursache wie im Bericht (Arbeitskopie CRLF). Nicht behoben.
+3. CRLF-Problem bei 2 Tests: **offen**, Ursache bestätigt: In einer LF-Kopie von `HEAD` bestehen alle 3879 Tests.
 4. 20 Zeilen ohne Übersetzung: **nicht geprüft** in diesem Lauf (`tools/i18n.mjs check`: 0 Fehler, 730 Glossar-Hinweise).
 5. Bases/Reds ohne Übersetzung: **nicht geprüft** in diesem Lauf.
 6. Primal-Namen „(Primal)“: **nicht geprüft**.
 7. Greatspear-Tags: **offen**. Der Importer meldet dieselben 6 Zeilen „check by hand“ (`greatspear_1`–`_6`).
-8. Build-Label: **erledigt** für `js/config.js` (126). Der Gameplay-Patch ist inzwischen 130 (siehe 5).
+8. Build-Label: **erledigt** (130 in Spieldateien, Repo und API).
 9. Vault-Notiz „Spieldaten und Patches“: nicht mein Schritt (Prüfschritt).
 10. Hash-Quelle für `index.json`: **erledigt**. `index.json` liefert `data_hash`; `version.json` hat keins.
 
 ## 8. Testlauf
-- `node tests/run.mjs`: **3877 bestanden, 2 fehlgeschlagen**. Beide bekannt (CRLF, Punkt 3):
+- `node tests/run.mjs` nach dem Merge: **3877 bestanden, 2 fehlgeschlagen**. Beide bekannt (CRLF, Punkt 3):
   - `game.json keeps the importer layout` (Zeile ~1099)
   - `i18n-glossary.json matches the game words` (Zeile ~1160)
 - Behoben in diesem Lauf: `Tailwind ink-dim equals --text-dim`. Commit f259d1a (Antigravity) hatte `--text-dim` auf `#96a4b5` gesetzt, Tailwind `--color-ink-dim` in `index.html` stand noch auf `#8491a1`. Auf Mathies' OK auf `#96a4b5` angepasst (eine Zeile).
