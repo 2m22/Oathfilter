@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-28
+
+### Added
+- Two new modules in the Ashen bases category: "Ashen bases: highlight" and "Ashen bases: beam". They cover every Ashen base at any rarity. Gnome-made bases are not included.
+
+### Changed
+- Game data updated to patch 130. Nothing changed for the filter: bases, uniques and affixes match patch 125.
+
 ## 2026-12-26
 
 ### Added
