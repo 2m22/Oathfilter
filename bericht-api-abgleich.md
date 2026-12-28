@@ -56,6 +56,8 @@ Nur Gear-Affixe; Idol- und Riven-Zeilen ausgenommen. Bei gleichen IDs stimmen di
 - Begründung: Die Regeln verbieten Abrufe pro Besucher; die Seite nutzt die API nie zur Laufzeit. Ein Zeitplan bräuchte Dauerbetrieb oder den Worker (nicht angefasst). Ein Lauf pro Patch reicht. ETag hält Last klein.
 - Das Skript schreibt nie in `data/`. Es schreibt nur `tools/.api-cache/state.json` (gitignored), und nur nach einem vollständigen Lauf. Bei Fehlern (Netz, HTTP, Format) bleibt der Cache unverändert.
 
+Offen: In `bericht-api-import.md` (Commit 92fcbc5) steht als Entscheidung von Mathies „`version.json` einmal täglich“. Das braucht einen Zeitplan und widerspricht dem Auftrag „kein Zeitplan“. Umsetzung erst nach Klärung; das Skript läuft bis dahin manuell.
+
 Aufruf:
 ```
 node tools/api-check.mjs --data "C:\Program Files (x86)\Steam\steamapps\common\Broken Oath\BrokenOath\Data"
