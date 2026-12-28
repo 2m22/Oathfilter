@@ -14,7 +14,7 @@ export const EZ_TMAX=5;
 export const LVSTEPS=Object.freeze([10,20,30,40,50,60,68,70,75,80,84,90]);
 
 /* ---- data version of the item lists in filter-engine.js ---- */
-export const DATA_BUILD=Object.freeze({build:126,source:"local game files (patch 126)",read:"2026-12-26",apiChecked:126});
+export const DATA_BUILD=Object.freeze({build:126,source:"local game files (patch 126)",read:"2026-12-26",apiChecked:130});
 
 /* ---- app limits (this page, not the game) ---- */
 /* rules a build import may write before it falls back to chunking (the Easy Mode limit stays MAX_RULES) */
