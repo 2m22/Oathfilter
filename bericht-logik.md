@@ -88,7 +88,8 @@ Befunde aus `bericht-module.md` und `bericht-datenpruefung.md` sind nicht wieder
 
 `node tests/run.mjs`: **3866 bestanden, 3 fehlgeschlagen**. Der Arbeitsordner enthält keine Codeänderung.
 - `game.json keeps the importer layout` und `i18n-glossary.json matches …`: bekannt, Windows-Zeilenenden (siehe `bericht-datenpruefung.md`).
-- `Tailwind ink-dim equals --text-dim`: neu gegenüber den früheren Berichten (`#8491a1` statt `#96a4b5`). Ursache nicht untersucht (Styling, nicht Teil dieses Auftrags).
+- `Tailwind ink-dim equals --text-dim` (`#8491a1` statt `#96a4b5`): vermutlich aus dem parallelen Commit f259d1a (`--text-dim` in `css/theme.css` angehoben), während dieser Prüfung entstanden. Nicht Teil dieses Auftrags, nicht geändert.
+- `origin/test` ist inzwischen bei ce0c536 (Data build 130). Von den geprüften Dateien ist dort nur `js/config.js` geändert.
 
 `tests/ui-smoke.mjs` lief nicht (nicht Teil des Auftrags).
 
