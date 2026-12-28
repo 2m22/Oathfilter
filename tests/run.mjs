@@ -2,6 +2,7 @@
    Covers the 200 rule limit: encode / decode round trip, the limit warning, matching with a full rule list. */
 import * as MOD from "../js/modules.js";
 import {readFileSync,readdirSync,existsSync} from "node:fs";
+import {getCached,planFiles,compareSets,checkVersion,checkIndex} from "../tools/api-check.mjs";
 import {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,REDD,REDN,DATA,AFF,UNIQUES,msetList,LINEN as LINEN_,MAX_RULES,encode,tierPick,t0Chance,moreMatch,decode,matches,genItem,newRule,GAME_PRESETS,COPY,defOf,T,LINEN,mlist as mlistT,setF,bumpRev,evaluate,easyGen,ezSane,MORE_ORDER,mset,fixAn,DATA_BUILD,LINEMAP,mval,ruleClash,anOnBasesOrReds,GA_COLOUR,GA_GM,GA_ASH,GA_IDS,gaRules,isGaRule,rulesIssues,BASES,EZ,ezLinked,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist,lineFit,baseLines,baseInType,redInType,redIdOf} from "../js/filter-engine.js";
 
 let failed=0,passed=0;
@@ -1624,6 +1625,30 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(F.keep(small,b)&&!F.queued(small)[0].snapshot,"feedback: without room the images are dropped, the text is kept");
   await F.flush(st,"u",res(503));eq(F.queued(st).length,5,"feedback: outage keeps everything");
   eq(await F.flush(st,"u",res(202)),5,"feedback: all sent later");eq(F.queued(st).length,0,"feedback: queue empty");
+}
+
+/* API check (tools/api-check.mjs): no network, fake fetch. 304 keeps the cached copy, bad answers throw, the plan fetches only on a change */
+{
+  const send=(status,body,etag)=>async()=>({status,ok:status>=200&&status<300,headers:{get:k=>(k==="etag"?etag:null)},json:async()=>{if(body===undefined)throw new SyntaxError("not json");return body;}});
+  const cached={etag:'W/"a"',data:{game_build:130}};
+  let seen=null;
+  const r304=await getCached("u",cached,async(u,o)=>{seen=o.headers["If-None-Match"];return {status:304,ok:false,headers:{get:()=>null}};});
+  eq(seen,'W/"a"',"api-check: If-None-Match is sent");eq(r304.changed+"|"+r304.data.game_build,"false|130","api-check: 304 keeps the cached copy");
+  const r200=await getCached("u",cached,send(200,{game_build:131},'W/"b"'));
+  eq(r200.data.game_build+"|"+r200.etag+"|"+r200.changed,"131|W/\"b\"|true","api-check: 200 replaces the copy and its ETag");
+  let t500=false,tbad=false;
+  try{await getCached("u",null,send(500,{}));}catch{t500=true;}
+  try{await getCached("u",null,send(200,undefined));}catch{tbad=true;}
+  ok(t500&&tbad,"api-check: HTTP error and bad JSON throw (cache is then not written)");
+  let tv=false;try{checkVersion({patch:"130"});}catch{tv=true;}
+  ok(tv&&checkIndex({game_build:130,data_hash:"h",files:[]}).data_hash==="h","api-check: format check on version and index");
+  const prev={index:{etag:"x",data:{data_hash:"h1",game_build:130}},version:{data:{game_data:{patch:"130"}}},files:{a:{}}};
+  const idx={data_hash:"h1",game_build:130},vs={game_data:{patch:"130"}};
+  eq(planFiles(prev,vs,idx).fetch,false,"api-check: unchanged hash, build and patch fetch no game files");
+  eq(planFiles(prev,vs,{data_hash:"h2",game_build:130}).fetch,true,"api-check: new data_hash fetches game files");
+  eq(planFiles(prev,{game_data:{patch:"131"}},idx).fetch,true,"api-check: new game_data.patch fetches game files");
+  eq(planFiles(null,vs,idx).fetch,true,"api-check: first run fetches game files");
+  eq(compareSets([["a","A"],["b","B"]],[["a","A2"],["c","C"]]).onlyApi.join()+"|"+compareSets([["a","A"],["b","B"]],[["a","A2"],["c","C"]]).onlyRepo.join()+"|"+compareSets([["a","A"]],[["a","A2"]]).nameDiff.join(),"b|c|a","api-check: only-in-API, only-in-repo and name differences");
 }
 
 console.log(passed+" passed, "+failed+" failed");

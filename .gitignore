@@ -20,3 +20,6 @@ data/easy-mode-matrix.md
 # Archived in the vault (Projekt/Archiv)
 AUDIT_REPORT.md
 docs/
+
+# Broken Oath API check cache (tools/api-check.mjs): local only
+tools/.api-cache/
