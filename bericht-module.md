@@ -1,6 +1,6 @@
 # Prüfung der eingebauten Module
 
-Stand: 28.12.2026, Commit 6dc210e. Geprüft: 43 Module mit zusammen 67 Regeln (`js/modules.js:252-313`). Kein Code geändert.
+Stand: 28.12.2026, `test` einschließlich 00b7161. Eingebaut sind 45 Module (`js/modules.js:252-315`). Bewertet: 43 Module mit zusammen 67 Regeln. Die zwei neuen Ashen-Module sind auftragsgemäß ausgenommen. Kein Code geändert.
 Methode: Regeln erzeugt, gegen die eingebauten Spieldaten und die Match-Logik der Seite laufen lassen, `covers()` für alle Modulpaare in beiden Reihenfolgen gemessen. „Matcht“ heißt hier immer: laut Logik der Seite, nicht im Spiel geprüft.
 
 Diese Fassung ersetzt die erste (Antigravity). Dort war falsch: `chase-p87`, `runes-dwarven-hl` und `quiver-rare` kommen sehr wohl in den Tests vor; `quiver-rare` auf `pos:"end"` wäre schädlich; dass alle Module tun, was sie sagen, stimmt nicht.
@@ -30,6 +30,12 @@ Diese Fassung ersetzt die erste (Antigravity). Dort war falsch: `chase-p87`, `ru
 | `arm-t1-brigandine` | behalten | Wie oben, für Armour + Evasion. |
 | `arm-t1-chain` | behalten | Wie oben, für Armour + Energy Shield. |
 | `arm-t1-ritual` | behalten | Wie oben, für Evasion + Energy Shield. |
+
+### Ashen bases
+| ID | Urteil | Begründung |
+|---|---|---|
+| `ashen-hl` | ausgenommen | Laut Auftrag nicht bewertet. |
+| `ashen-beam` | ausgenommen | Laut Auftrag nicht bewertet. |
 
 ### Defence types
 | ID | Urteil | Begründung |
@@ -107,12 +113,12 @@ Diese Fassung ersetzt die erste (Antigravity). Dort war falsch: `chase-p87`, `ru
 
 ## 4. Vorschläge
 
-Für alle gilt: Eingebaute Modul-IDs werden nicht gespeichert, eigene Module und Filter speichern nur den Regelcode. Nutzerdaten sind also nie betroffen, bereits eingefügte Regeln bleiben unverändert. Modulnamen und -texte stehen nur englisch in `js/modules.js`, nicht in `lang/*.json`. `js/app.js` und `index.html` sind nirgends betroffen. Der Test verlangt mindestens 30 Module; nach 1, 2, 4 und 5 wären es 39.
+Für alle gilt: Eingebaute Modul-IDs werden nicht gespeichert, eigene Module und Filter speichern nur den Regelcode. Nutzerdaten sind also nie betroffen, bereits eingefügte Regeln bleiben unverändert. Modulnamen und -texte stehen nur englisch in `js/modules.js`, nicht in `lang/*.json`. `js/app.js` und `index.html` sind nirgends betroffen. Der Test verlangt mindestens 30 Module; nach 1, 2, 4 und 5 wären es 41.
 
 1. **`chase-beam`: zweite Regel für Idols ergänzen** (Typ 14, sonst gleich). Kostet 1 Regel mehr.
    Stellen: `js/modules.js`, neuer Testfall mit Idol-Red in `tests/run.mjs`.
 2. **`chase-p87` entfernen** (nur zusammen mit 1). ID entfällt.
-   Stellen: `js/modules.js` (auch `CHASE_NEW`), `tests/run.mjs:369`, `:372` und `:393`.
+   Stellen: `js/modules.js` (auch `CHASE_NEW`), `tests/run.mjs:369`, `:372` und `:397`.
 3. **`red-all`: Idol-Regel ergänzen, Text berichtigen** (fängt auch Chase, daher unter das Chase-Modul).
    Stellen: `js/modules.js`, neuer Testfall.
 4. **`chase-gold` in `chase-beam` aufgehen lassen.** Farbe lässt sich im Editor ändern. ID entfällt.
@@ -139,4 +145,4 @@ Empfohlen zuerst: 1, 2, 3 und 7 (echte Fehler), danach 6.
 - Welche Affixe auf Bögen, Köchern und Waffen rollen (Vorschlag 10), stammt aus den eingebauten Daten, nicht aus Drops.
 - Welche Module Spieler tatsächlich nutzen, ist unbekannt; dazu gibt es keine Daten.
 - `tests/ui-smoke.mjs` lief nicht: Playwright ist hier nicht installiert. Aussagen zur Oberfläche stammen aus dem Code.
-- `tests/run.mjs`: im Arbeitsordner 3853 bestanden, 2 Fehler (Layout von `game.json`, `i18n-glossary.json`). Auf einer Kopie desselben Commits mit LF-Zeilenenden 3855 bestanden, 0 Fehler. Ursache sind also die Windows-Zeilenenden (`core.autocrlf=true`), nicht die Module.
+- `tests/run.mjs`: im Arbeitsordner 3867 bestanden, 2 Fehler (Layout von `game.json`, `i18n-glossary.json`). Auf einer Kopie desselben Commits mit LF-Zeilenenden 3869 bestanden, 0 Fehler. Ursache sind also die Windows-Zeilenenden (`core.autocrlf=true`), nicht die Module.
