@@ -61,6 +61,12 @@ button{cursor:pointer}
 select option,select optgroup{background:var(--bg-card);color:var(--text-main)}
 .header-right{grid-column:3;justify-self:end;display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px}
 .count{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle);font-variant-numeric:tabular-nums}
+.cap-bar{width:64px;height:6px;border-radius:999px;background:var(--bg-card);overflow:hidden;flex:none}
+.cap-bar>i{display:block;height:100%;border-radius:999px;background:var(--accent-gold);transition:width .15s,background-color .15s}
+.count.warn .cap-bar>i{background:var(--warn-fg)}
+.count.warn b{color:var(--warn-fg)}
+.count.over .cap-bar>i{background:var(--hide-fg)}
+.count.over b{color:var(--hide-fg)}
 
 /* tabs */
 nav.nav{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;max-width:calc(var(--w-page) + 40px);margin:0 auto;padding:0 20px}
