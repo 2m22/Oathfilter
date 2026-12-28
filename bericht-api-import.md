@@ -83,10 +83,12 @@ Format-Blocker:
 
 **Empfehlung: B.** Stufe 1 ist nur der Vergleich `version.json` gegen `DATA_BUILD` mit Bericht. Stufe 2 (Import in die Arbeitskopie) läuft erst nach dem Plan aus Abschnitt 3. Commit nur nach OK von Mathies. A nur, wenn Mathies einen Push-Workflow ausdrücklich will.
 
-## 5. Offen (Entscheidungen für Mathies)
-1. Ziel ist Build 130 (Patch-Sprung 126 → 130), oder soll erst auf die lokalen Dateien 130 gewartet werden?
-2. Stat-Schlüssel: Repo-Form `Stat.Mode` mit Mapping-Tabelle beibehalten, oder auf die API-Namen umstellen? Letzteres ändert `js/catalog.js` und braucht ein OK.
-3. 168 Reds fehlen in der API. Entfernen (Löschung, braucht OK) oder behalten und markieren?
-4. Automatisierung A oder B (Empfehlung B).
-5. Prüfintervall: höchstens stündlich oder einmal täglich für `version.json`?
-6. Cache-Ort für die API-Rohdaten: `%TEMP%` oder ein Ordner in `tools/`, der per `.gitignore` ausgeschlossen wird.
+## 5. Entscheidungen (Mathies, 2026-12-29)
+1. **Warten auf lokale Dateien.** Der Import von Build 130 startet erst, wenn die lokalen Spieldateien (Build 130 oder neuer) vorliegen. Vorher wird nichts importiert. Prüfen zuerst, ob die lokalen Dateien noch das `Mod`/`Mode`-Format haben: Dann braucht es keinen API-Adapter, nur den Importer selbst.
+2. **Repo-Form `Stat.Mode` mit Mapping-Tabelle.** Die API-Namen werden nicht übernommen, `js/catalog.js` bleibt unverändert.
+3. **168 Reds entfernen**, die in Build 130 nicht mehr existieren. Das passiert erst beim Import (Punkt 1), nicht vorher.
+4. **Automatisierung: Windows-Aufgabe (Empfehlung B), Übergabe an Claude.** Keine GitHub Action.
+5. **Prüfintervall:** `version.json` einmal täglich. Ladder und Builds werden nicht abgefragt.
+6. **Cache-Ort:** Rohdaten in `%TEMP%`, nicht im Repo.
+
+Nächster Schritt: Code (`tools/import-api-data.mjs` bzw. Adapter, Stat-Tabelle, Testzahlen) nur nach OK laut CLAUDE.md, und erst, wenn die lokalen Dateien da sind.
