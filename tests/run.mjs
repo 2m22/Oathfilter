@@ -383,6 +383,10 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     const dt=builtinRules(BUILTIN.find(m=>m.id==="def-brigandine")).rules;eq(first(dt,it({def:4,kind:"chest"})),2,"Armour + Evasion type module matches def 4");eq(first(dt,it({def:1})),null,"and not Armour only");
     const dw=builtinRules(BUILTIN.find(m=>m.id==="runes-dwarven-hl")).rules;eq(first(dw,{rar:"N",kind:"misc",dwarven:true,mods:[]}),null,"Dwarven Rune handling stays with the type rule (see type 33 tests)");
     ok(dw[0].type===33&&builtinRules(BUILTIN.find(m=>m.id==="quiver-rare")).rules[0].type===34,"Dwarven Runes use type 33, Quivers type 34");
+    for(const id of ["ashen-hl","ashen-beam"]){const ar=builtinRules(BUILTIN.find(m=>m.id===id)).rules,ids=ar.flatMap(x=>mlist(x,"b"));
+      ok(ar.length===Math.ceil(GA_ASH.length/12)&&ar.every(x=>mlist(x,"b").length<=12&&x.rarity===0&&x.type===0),id+": rules within the 12-base limit, any rarity");
+      ok(ids.length===GA_ASH.length&&new Set(ids).size===GA_ASH.length&&ids.every(x=>GA_ASH.includes(x)),id+": exactly the ash_ bases, none of gm_");
+      ok(rulesIssues(ar).filter(x=>x.level==="error").length===0,id+": no rule errors");}
     const trash=builtinRules(BUILTIN.find(m=>m.id==="trash-nm")).rules;
     eq(first(trash,it({rar:"M",kind:"helm"})),0,"cleanup hides Magic gear");eq(first(trash,it({rar:"U",kind:"helm"})),null,"cleanup never reaches uniques");eq(first(trash,it({rar:"R"})),null,"cleanup leaves Rare gear");
     ok(first(trash,{rar:"N",kind:"misc",gem:false,mods:[]})===null,"cleanup does not touch currency, runes, gold or flasks");

@@ -2,7 +2,7 @@
    Names (module, rule, author) live only in app storage and share files, never in the BOFILTER code. */
 import {MODULE_MAX as CUSTOM_MAX} from "./config.js";
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
-import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,BASEN,REDN,LINEN,RAR,LEVEL,T,newRule,mset,mval,mlist,msetList,mrng,hasRaw,encode,decode,uid} from "./filter-engine.js";
+import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,newRule,mset,mval,mlist,msetList,mrng,hasRaw,encode,decode,uid} from "./filter-engine.js";
 
 /* does an earlier active rule catch at least everything this rule catches? (same reading as the drop test) */
 export const TYPE_KIDS={1:[18,19,20,21,22,23,24,25,26,27,28,29,30,31,32],2:[5,6,7,8],3:[10,11,12]};
@@ -301,13 +301,17 @@ add({id:"quiver-rare",name:"Quivers: highlight Rare",cat:"Runes & quivers",tags:
 add({id:"quiver-hide-nm",name:"Quivers: hide Normal and Magic",cat:"Runes & quivers",tags:["quiver","hide"],pos:"end",desc:"Hides Normal and Magic quivers. Put it below the quiver highlights.",build:()=>[R({type:34,rarity:3,action:0},{},"Hide weak quivers")]});
 add({id:"gems-hide",name:"Gems: hide all",cat:"Gems",tags:["gem","hide"],pos:"end",desc:"Hides every gem (Type Gems, Rarity Any). The game only allows Gems rules with Rarity Any and no other condition.",build:()=>[R({type:17,action:0},{},"Hide gems")]});
 add({id:"gems-sell",name:"Gems: sell all",cat:"Gems",tags:["gem","sell"],pos:"end",desc:"Sells every gem when it lands. Caution: a sold gem is gone.",build:()=>[R({type:17,action:4},{},"Sell gems")]});
+/* Ashen bases (ash_*): any rarity, same colour as the Easy Mode block. Gnome-made (Rare only) is not part of these modules. The list is cut to MAXL.b bases per rule by fitRules. */
+const ashRules=(action,sound)=>{const n=Math.ceil(GA_ASH.length/MAXL.b),o=[];for(let i=0;i<GA_ASH.length;i+=MAXL.b)o.push(R(Object.assign({type:0,rarity:0,action,colour:GA_COLOUR},sound?{sound}:{}),{b:GA_ASH.slice(i,i+MAXL.b)},"Ashen bases "+(i/MAXL.b+1)+"/"+n));return o;};
+add({id:"ashen-hl",name:"Ashen bases: highlight",cat:"Ashen bases",tags:["ashen","ash","base","highlight"],pos:"top",desc:"Highlights every Ashen base at any rarity (Normal, Magic, Rare). Gnome-made bases are not included. Put it below your tier and affix highlights and above every Hide.",build:()=>ashRules(2)});
+add({id:"ashen-beam",name:"Ashen bases: beam",cat:"Ashen bases",tags:["ashen","ash","base","beam"],pos:"top",desc:"Every Ashen base at any rarity with the beam and the Soft sound. Gnome-made bases are not included.",build:()=>ashRules(3,2)});
 const KEEP=()=>[R({type:13,action:3,colour:0},{},"Core-touched"),R({type:4,rarity:1,action:1},{},"Rune bases"),R({type:16,rarity:3,level:6,action:2,colour:0},{},"Truesworn bases")];
 add({id:"trash-normal",name:"Cleanup: hide Normal gear",cat:"Cleanup",tags:["trash","hide","normal","strictness"],pos:"end",desc:"Light cleanup. Keeps Core-touched, Rune bases and Truesworn bases visible, then hides Normal gear. Currency, runes, gold, flasks and uniques are never hidden by the game.",build:()=>[...KEEP(),R({type:0,rarity:1,action:0},{},"Hide Normal gear")]});
 add({id:"trash-nm",name:"Cleanup: hide Normal and Magic gear",cat:"Cleanup",tags:["trash","hide","magic","normal","strictness"],pos:"end",desc:"Keeps Core-touched, Rune bases and Truesworn bases, then hides Normal and Magic gear.",build:()=>[...KEEP(),R({type:0,rarity:3,action:0},{},"Hide Normal and Magic gear")]});
 add({id:"trash-leveling",name:"Cleanup: leveling (below level 40)",cat:"Cleanup",tags:["trash","leveling","hide"],pos:"end",desc:"Hides Normal and Magic gear that dropped below item level 40, so early gear stays visible while you level.",build:()=>[...KEEP(),R({type:0,rarity:3,level:2,action:0},{},"Hide weak low-level gear")]});
 add({id:"trash-mid",name:"Cleanup: mapping (hide Rare below 60)",cat:"Cleanup",tags:["trash","midgame","hide","rare"],pos:"end",desc:"Hides Normal and Magic gear and Rare gear below item level 60.",build:()=>[...KEEP(),R({type:0,rarity:3,action:0},{},"Hide Normal and Magic gear"),R({type:0,rarity:4,level:3,action:0},{},"Hide Rare below 60")]});
 add({id:"trash-endgame",name:"Cleanup: endgame (hide Rare below 75)",cat:"Cleanup",tags:["trash","endgame","strict","hide","rare"],pos:"end",desc:"Hides Normal and Magic gear and Rare gear below item level 75. Strict: check the Drop Test first.",build:()=>[...KEEP(),R({type:0,rarity:3,action:0},{},"Hide Normal and Magic gear"),R({type:0,rarity:4,level:4,action:0},{},"Hide Rare below 75")]});
-export const BUILTIN_CATS=["Armour bases","Defence types","Chase","Caster & affixes","Runes & quivers","Gems","Cleanup"];
+export const BUILTIN_CATS=["Armour bases","Ashen bases","Defence types","Chase","Caster & affixes","Runes & quivers","Gems","Cleanup"];
 export const BUILTIN=mods.map(m=>Object.assign({builtin:true},m));
 export const builtinRules=m=>{const r=fitRules(m.build());r.rules.forEach(x=>{x.id=uid();});return r;};
 export const moduleCode=rules=>encode({preset:"-1",rules});
