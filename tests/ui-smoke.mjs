@@ -708,16 +708,16 @@ async function runHero(){ passBox().name="hero";
     await page.fill("#codeIn",code(201));await page.waitForTimeout(450);
   }
   /* Copy and Share warn about an over-long imported list, but do not block */
-  { const seven="BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a="+[...Array(7)].map((_,i)=>"l"+i).join("+"),keepIn=await page.inputValue("#codeIn");
-    await page.fill("#codeIn",seven);await page.click("#load");await page.waitForTimeout(250);
+  { const thirteen="BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a="+[...Array(13)].map((_,i)=>"l"+i).join("+"),keepIn=await page.inputValue("#codeIn");
+    await page.fill("#codeIn",thirteen);await page.click("#load");await page.waitForTimeout(250);
     if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(300);
     await page.click("[data-view=edit]");await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(300);
     await page.click("#copyAdv");await page.waitForTimeout(300);
-    ok(await page.isVisible("#gateGo")&&/Rule 1: 7 named affixes, the game allows 6 per rule\./.test(await page.textContent("#shrBody")),"Copy: an over-long named-line list is reported before copying");
+    ok(await page.isVisible("#gateGo")&&/Rule 1: 13 named affixes, the game allows 12 per rule\./.test(await page.textContent("#shrBody")),"Copy: an over-long named-line list is reported before copying");
     ok(/Copy anyway/.test(await page.textContent("#gateGo")),"Copy: the warning offers Copy anyway (no hard block)");
     await page.click("#gateGo");await page.waitForTimeout(300);ok(!(await page.isVisible("#gateGo")),"Copy anyway closes the warning");
     await page.click("#shMake");await page.waitForTimeout(300);
-    ok(await page.isVisible("#gateGo")&&/Share anyway/.test(await page.textContent("#gateGo"))&&/7 named affixes/.test(await page.textContent("#shrBody")),"Share: the same warning before anything is sent");
+    ok(await page.isVisible("#gateGo")&&/Share anyway/.test(await page.textContent("#gateGo"))&&/13 named affixes/.test(await page.textContent("#shrBody")),"Share: the same warning before anything is sent");
     await page.click("#gateNo");await page.waitForTimeout(200);
     await page.click("[data-view=io]");await page.fill("#codeIn",keepIn);await page.waitForTimeout(450);
   }

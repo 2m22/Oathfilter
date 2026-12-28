@@ -115,7 +115,7 @@ const P87=["1,0,4,0,0,3,0,0,0,255,3:d=4","1,0,4,0,0,3,0,0,0,255,3:t=1;k=1;n=2","
  "1,0,4,0,0,0,0,0,0,255,3:b=bow_1+bow_2;nb=1","1,0,1,0,0,0,0,0,0,255,3:nr=1;rn=windwhisper","1,0,4,0,0,3,0,0,0,255,3:a=vow_effect98","1,34,0,0,0,1,0,0,0,255","1,33,0,0,0,1,0,0,0,255","1,17,0,0,0,4,0,0,0,255"];
 P87.forEach(r=>{const c="BOFILTER:1,-1|"+r;eq(encode(decode(c).filter),c,"Patch 87 round trip: "+r.split(",3:")[1]);});
 ok(decode("BOFILTER:1,-1|"+P87[4]).notes.length===0,"6 named lines are fine");
-ok(decode("BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:a=life+fire_res+req_reduce+evasion_local+cast_speed+Area+mana").notes.some(x=>x.includes("list limit")),"7 named lines warn");
+ok(decode("BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:a="+Array.from({length:CFG.MAXL.a+1},(_,i)=>"l"+i).join("+")).notes.some(x=>x.includes("list limit")),"13 named lines warn");
 ok(decode("BOFILTER:1,-1|1,0,4,0,0,0,0,0,0,255,3:b=bow_1;nb=1;an=2").notes.some(x=>x.includes("does not allow")),"nb with an warns");
 eq(T.type.find(o=>o[0]===34)[1],"Quivers","type 34 is Quivers");eq(T.type.find(o=>o[0]===33)[1],"Dwarven Runes","type 33 is Dwarven Runes");
 eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(defOf(["Ring"]),0,"no defence type");
@@ -226,7 +226,7 @@ eq(DATA_BUILD.build,130,"data build is 130");eq(DATA_BUILD.apiChecked,130,"publi
   {const t0=g=>easyGen(ezSane(g)).rules.filter(r=>/^Keep T0 \(Riven\) Rares/.test(r.name));
    ok(t0({st:2,arch:{fire:1}}).length>=1&&t0({st:2,arch:{fire:1}}).every(r=>mval(r,"t")==="6"&&r.rarity===4),"Uber Strict keeps T0 Rares (t=6 is the game's T0 lines entry)");
    { const all=t0({st:2}).flatMap(r=>mlistT(r,"a")),res=EZ_T0RES.map(id=>LINEN[id]);
-     ok(t0({st:2}).every(r=>mlistT(r,"a").length>0&&mlistT(r,"a").length<=6)&&all.length===EZ_T0.length-EZ_T0RES.length&&all.every(id=>!res.includes(LINEN[id])),"Uber Strict: T0 lines are listed (max 6 per rule) and the resistance lines stay out");
+     ok(t0({st:2}).every(r=>mlistT(r,"a").length>0&&mlistT(r,"a").length<=CFG.MAXL.a)&&all.length===EZ_T0.length-EZ_T0RES.length&&all.every(id=>!res.includes(LINEN[id])),"Uber Strict: T0 lines are listed (max "+CFG.MAXL.a+" per rule) and the resistance lines stay out");
      eq(t0({st:2,t0:["life_large","armour_local"]}).flatMap(r=>mlistT(r,"a")).join(),"life_large,armour_local","a user pick replaces the default T0 list");
      eq(t0({st:2,t0:["fire_res"]}).flatMap(r=>mlistT(r,"a")).join(),"fire_res","a picked resistance line is kept (user choice wins)");
      eq(t0({st:0}).length,0,"no Keep T0 list in Leveling");
@@ -310,8 +310,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     eq(b.rules.length,3,"30 bases -> 3 rules");ok(b.rules.every(r=>mlistT(r,"b").length<=12)&&b.rules.flatMap(r=>mlistT(r,"b")).join()===ids("bow_",30).join(),"bases keep their order and none is lost");
     ok(b.rules.every(r=>r.action===2),"split rules keep the action");
     const rn=splitRule(R({rarity:5,action:3},{rn:ids("red_",25)}));eq(rn.rules.length,3,"25 reds -> 3 rules");
-    const a=splitRule(R({},{a:["life","mana","area","cast_speed","fire_res","cold_res","lightning_res"]}));eq(a.rules.length,2,"7 named lines -> 2 rules");ok(a.rules.every(r=>mlistT(r,"a").length<=6),"named lines at most 6");
-    const x=splitRule(R({},{b:ids("b",25),a:["life","mana","area","cast_speed","fire_res","cold_res","lightning_res"]}));eq(x.rules.length,6,"3 base chunks x 2 line chunks = 6 rules");
+    const a=splitRule(R({},{a:ids("l",CFG.MAXL.a+1)}));eq(a.rules.length,2,(CFG.MAXL.a+1)+" named lines -> 2 rules");ok(a.rules.every(r=>mlistT(r,"a").length<=CFG.MAXL.a),"named lines at most "+CFG.MAXL.a);
+    const x=splitRule(R({},{b:ids("b",25),a:ids("l",CFG.MAXL.a+1)}));eq(x.rules.length,6,"3 base chunks x 2 line chunks = 6 rules");
     const one=R({},{b:ids("b",5)});eq(splitRule(one).rules[0],one,"a rule within the limits is returned as it is");
     ok(!/ 1\/3/.test(encode({preset:"-1",rules:b.rules})),"rule names never reach the code"); }
   /* split rules match exactly what the unsplit rule matched */
@@ -320,7 +320,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(parts.length>=2,"test list is long enough to split");
     ok(it0.every(i=>(matches({...whole,m:whole.m},i)||false)===parts.some(r=>matches(r,i))),"split rules match the same items as the long list"); }
   /* an=N, all=1, nb/nr, na are not split: the meaning would change */
-  { const an=splitRule(R({},{a:["life","mana","area","cast_speed","fire_res","cold_res","lightning_res"],an:2}));eq(an.rules.length,1,"an=N is not split");ok(an.notes.length===1,"an=N over the limit is reported");
+  { const an=splitRule(R({},{a:ids("l",CFG.MAXL.a+1),an:2}));eq(an.rules.length,1,"an=N is not split");ok(an.notes.length===1,"an=N over the limit is reported");
     const all=splitRule(R({},{a:["life","mana","area","cast_speed","fire_res","cold_res","lightning_res"],all:1}));eq(all.rules.length,1,"all=1 is not split");
     const nb=splitRule(R({},{b:ids("b",20),nb:1}));eq(nb.rules.length,1,"nb is not split");
     const na=splitRule(R({},{na:["life","mana","area","cast_speed","fire_res","cold_res","lightning_res"]}));eq(na.rules.length,1,"na over 6 is not split");ok(na.notes.length===1,"na over the limit is reported");
@@ -632,18 +632,21 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(rulesIssues([newRule({type:0,rarity:0,action:0})]).filter(x=>x.code==="rarity0").length,1,"Hide with Any rarity on gear is reported");
   eq(rulesIssues([newRule({type:14,rarity:0,action:0})]).length,0,"an Idol Hide with Any rarity is fine (it only hides Idols)");
   eq(bad.length,10,"the check does not change the rules");
-  /* per-rule list limits (Patch 87): 6 named lines, 12 bases, 12 reds, 6 not-these lines */
+  /* per-rule list limits (Patch 87; a=12 per Mathies): 12 named lines, 12 bases, 12 reds, 6 not-these lines */
   { const L2=(k,n)=>{const r=newRule({type:0,rarity:4,action:2});msetList(r,k,Array.from({length:n},(_,i)=>k+"_x"+i));return r;};
-    eq(JSON.stringify(CFG.MAXL),'{"a":6,"b":12,"rn":12,"na":6}',"list limits in config.js: 6 lines, 12 bases, 12 reds, 6 not-these lines");
+    eq(JSON.stringify(CFG.MAXL),'{"a":12,"b":12,"rn":12,"na":6}',"list limits in config.js: 12 lines, 12 bases, 12 reds, 6 not-these lines");
     Object.entries(CFG.MAXL).forEach(([k,max])=>{
       eq(rulesIssues([L2(k,max)]).filter(x=>x.code==="limit-"+k).length,0,"list limit "+k+": "+max+" entries are fine");
       const over=rulesIssues([L2(k,max+1)]).filter(x=>x.code==="limit-"+k);
       ok(over.length===1&&over[0].level==="error"&&over[0].i===0&&over[0].text.includes(String(max+1))&&over[0].text.includes(String(max)),"list limit "+k+": "+(max+1)+" entries are an error with both numbers");
     });
+    eq(rulesIssues([L2("a",7)]).filter(x=>x.code==="limit-a").length,0,"list limit a: 7 named affixes give no error");
+    eq(rulesIssues([L2("a",12)]).filter(x=>x.code==="limit-a").length,0,"list limit a: 12 named affixes give no error");
+    eq(rulesIssues([L2("a",13)]).filter(x=>x.code==="limit-a").length,1,"list limit a: 13 named affixes give a limit-a error");
     const code="BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a="+Array.from({length:CFG.MAXL.a+1},(_,i)=>"l"+i).join("+");
     const imp=decode(code).filter.rules;
     eq(encode({preset:"-1",rules:imp}),code,"an over-long imported list is kept as it is");
-    const pl=MOD.exportPlan(imp);ok(pl.ok&&pl.errors.some(x=>x.code==="limit-a"),"export plan: an imported rule with 7 named lines is reported before Copy / Share");
+    const pl=MOD.exportPlan(imp);ok(pl.ok&&pl.errors.some(x=>x.code==="limit-a"),"export plan: an imported rule with 13 named lines is reported before Copy / Share");
     const LIM=CFG.MAX_RULES,big=Array.from({length:LIM+1},()=>newRule({type:0,rarity:4,action:2}));ok(!MOD.exportPlan(big).ok,"the rule limit still blocks");
     /* a shared filter over 200 rules cannot be saved as a module; the Import tab names a code over 200 rules */
     eq(MOD.moduleSaveError(big.slice(0,LIM)),"","a shared filter at the rule limit can be saved as a module");
@@ -708,7 +711,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const off=[R(null,[["b","y1"]]),Object.assign(R(null,[["b","y2"]]),{on:0})];eq(MOD.mergeAdjacent(off).rules.length,2,"merge: a rule that is off is never merged");
   const t1=[R(null,[["a","crit_local"],["t","1"]]),R(null,[["a","life"],["t","2"]])];eq(MOD.mergeAdjacent(t1).rules.length,2,"merge: different tier limits are never merged");
   const t2=[R(null,[["a","crit_local"],["t","2"]]),R(null,[["a","life"],["t","2"]])];eq(MOD.mergeAdjacent(t2).rules.length,1,"merge: the same tier limit merges named lines (t belongs to the lines)");
-  const cap=[R(null,[["a",["a1","a2","a3","a4"].join("+")]]),R(null,[["a",["a5","a6","a7"].join("+")]])];eq(MOD.mergeAdjacent(cap).rules.length,2,"merge: a list never passes 6 lines");
+  const cap=[R(null,[["a",Array.from({length:8},(_,i)=>"a"+i).join("+")]]),R(null,[["a",Array.from({length:5},(_,i)=>"b"+i).join("+")]])];eq(MOD.mergeAdjacent(cap).rules.length,2,"merge: a list never passes "+CFG.MAXL.a+" lines");
   /* merged rules decide items like the separate rules did */
   const items=[];for(let i=0;i<400;i++)items.push(genItem());
   const sep=Array.from({length:30},(_,i)=>R({colour:2},[["b",BASES[i*3%BASES.length].id]]));
@@ -913,7 +916,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const all=Object.fromEntries(EZ_ARCH.map(a=>[a.k,1]));
   [{},{attack:1},picks,all].forEach((p,i)=>{const e=gen(p),n=e.rules.length;
     ok(n<=MAX_RULES,"Leveling stays within 200 rules for pick set "+i+" ("+n+")");
-    ok(e.rules.every(r=>mlist(r,"a").length<=6),"at most 6 named lines per rule, pick set "+i);
+    ok(e.rules.every(r=>mlist(r,"a").length<=CFG.MAXL.a),"at most "+CFG.MAXL.a+" named lines per rule, pick set "+i);
     ok(rulesIssues(e.rules).length===0,"no rule issues, pick set "+i+": "+JSON.stringify(rulesIssues(e.rules)).slice(0,120));});
   console.log("Leveling rule counts: none "+gen({}).rules.length+", 1 pick "+gen({attack:1}).rules.length+", 5 picks "+gen(picks).rules.length+", all picks "+gen(all).rules.length);
   /* the built-in gear affixes: 115 (25 raw drune_* affixes are Dwarven Runes and not in the page data, 8 page-only affixes: vow_effect98, 6 pen95, elemental_pen95_amulet) */
@@ -1032,9 +1035,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     for(let n=2;n<=20;n++)for(let sd=1;sd<=4;sd++){const it=cs(n,n*7+sd),sets=coverSets(it);
       const has=(a,b)=>sets.some(s=>s.p.includes(a)&&s.p.includes(b));
       for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(!has(it[i].id,it[j].id))allOK=false;
-      sets.forEach(s=>{if(s.p.length>6||s.p.length<2)sizeOK=false;const cc=s.p.map(id=>it.find(z=>z.id===id).c);if(s.t!==Math.max(...cc))tOK=false;});}
+      sets.forEach(s=>{if(s.p.length>CFG.MAXL.a||s.p.length<2)sizeOK=false;const cc=s.p.map(id=>it.find(z=>z.id===id).c);if(s.t!==Math.max(...cc))tOK=false;});}
     ok(allOK,"pair cover: every pair of lines shares a rule (up to 20 lines)");
-    ok(sizeOK,"pair cover: each rule holds 2 to 6 lines");
+    ok(sizeOK,"pair cover: each rule holds 2 to "+CFG.MAXL.a+" lines");
     ok(tOK,"pair cover: a rule's tier is the highest cap of its lines");
     const nine=Array.from({length:9},(_,i)=>({id:"x"+i,c:2}));
     ok(coverSets(nine).length<=3,"pair cover: 9 lines of one cap need 3 rules: "+coverSets(nine).length); }
@@ -1042,7 +1045,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   for(const md of ["endgame","uber","leveling"]){ const fx=JSON.parse(readFileSync(new URL("./fixtures/builds/5-many-core-lines.json",import.meta.url)));
     const rs=bzRules(fx,{mode:md,hide:true}).rules.filter(x=>/^Build Rings/.test(x.name)), labs=[...new Set(rs.flatMap(x=>mlist(x,"a")))];
     let miss=0;for(let i=0;i<labs.length;i++)for(let j=i+1;j<labs.length;j++)if(!rs.some(x=>{const a=mlist(x,"a");return a.includes(labs[i])&&a.includes(labs[j]);}))miss++;
-    ok(labs.length>=9&&miss===0&&rs.every(x=>mlist(x,"a").length<=6),"5-many "+md+": every pair of Ring lines shares a rule ("+labs.length+" lines, "+miss+" uncovered)"); }
+    ok(labs.length>=9&&miss===0&&rs.every(x=>mlist(x,"a").length<=CFG.MAXL.a),"5-many "+md+": every pair of Ring lines shares a rule ("+labs.length+" lines, "+miss+" uncovered)"); }
   /* dense builds: many core lines on several item types must stay within the rule limit in every strictness */
   { const lab=[];const seen=new Set();for(const a of Object.values(AFF)){if(!a||!a.tags)continue;const l=LINEN[a.id];if(!l||seen.has(l)||/Idol|resist|strength|dexterity|intelligence|attribut|regenerat/i.test(l))continue;seen.add(l);lab.push(a.id);if(lab.length>=18)break;}
     const tr=[1,2,1,3,1,2,1,2,3,1,2,1,2,1,3,2,1,3];
@@ -1236,10 +1239,10 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 { const E=await import("../js/ergo.js");
   const bd=rs=>E.ruleBudgetBreakdown(rs),g=b=>Object.fromEntries(b.groups.map(x=>[x.k,x.n])),sum=b=>b.groups.reduce((t,x)=>t+x.n,0);
   const pk=a=>{const arch={};a.forEach(k=>arch[k]=1);return easyGen(ezPreset("leveling",ezSane({arch}))).rules;};
-  let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'20:{"gear":0,"idols":3,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling without picks: 20 = Idols 3, Ashen 9, Bases 5 (with Show T0 lines), Hide 3");
-  eq(E.budgetText(b),"Idols 3 · Ashen 9 · Bases 5 · Hide 3","empty groups are left out of the text");
-  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'51:{"gear":19,"idols":15,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling with 5 picks: 51 = Gear 19, Idols 15, Ashen 9, Bases 5, Hide 3");
-  eq(b.free,149,"free rules to the limit of 200");
+  let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'19:{"gear":0,"idols":2,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling without picks: 19 = Idols 2, Ashen 9, Bases 5 (with Show T0 lines), Hide 3");
+  eq(E.budgetText(b),"Idols 2 · Ashen 9 · Bases 5 · Hide 3","empty groups are left out of the text");
+  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'50:{"gear":19,"idols":14,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling with 5 picks: 50 = Gear 19, Idols 14, Ashen 9, Bases 5, Hide 3");
+  eq(b.free,150,"free rules to the limit of 200");
   for(const id of EZ_PRE_IDS){const x=bd(easyGen(ezPreset(id,ezSane({}))).rules);eq(sum(x),x.total,"the groups add up to the total: "+id);}
   b=bd(easyGen(ezPreset("uber",ezSane({}))).rules);ok(g(b).other>0&&sum(b)===b.total,"Uber: uniques and Dwarven Runes land in Other, the sum still holds");
   b=bd([]);eq(b.total+":"+sum(b)+":"+b.free+":"+E.budgetText(b),"0:0:200:","0 rules: all zero, 200 free, empty text");
@@ -1454,7 +1457,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(g.length<=MAX_RULES&&rulesIssues(g).length===0,"all Idol lines ticked: within the limit, no rule issues"); }
   const nm=(st,re)=>easyGen(ezSane(st)).rules.filter(r=>re.test(r.name));
   const auto=nm({idol:"match"},/^Rare Idol lines/);
-  ok(auto.length===Math.ceil(EZ_IDOLRARE.length/6)&&auto.every(r=>r.type===14&&r.action===3&&mlist(r,"a").length<=6),"auto: Type 14 beam rules with at most 6 lines");
+  ok(auto.length===Math.ceil(EZ_IDOLRARE.length/CFG.MAXL.a)&&auto.every(r=>r.type===14&&r.action===3&&mlist(r,"a").length<=CFG.MAXL.a),"auto: Type 14 beam rules with at most "+CFG.MAXL.a+" lines");
   eq(nm({idol:"match",ia:[]},/Idol lines/).length,0,"ia none: no Idol line rules");
   eq(nm({idol:"none"},/Idol lines/).length,0,"Idol mode Hide: no Idol line rules");
   eq(nm({idol:"match",isz:["1"]},/^Rare Idol lines/).length,0,"Grand shape switched off: no Grand line rules");

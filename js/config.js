@@ -6,8 +6,8 @@
 /* ---- game: confirmed in game or in the game's own files ---- */
 /* rules per filter: the game cuts a pasted filter silently after this rule (in game, 25.11.2026) */
 export const MAX_RULES=200;
-/* list limits per rule (Patch 87): named lines (a), bases (b), reds (rn), not-these lines (na) */
-export const MAXL=Object.freeze({a:6,b:12,rn:12,na:6});
+/* list limits per rule (Patch 87; a=12 per Mathies, Patch 87 was 6): named lines (a), bases (b), reds (rn), not-these lines (na) */
+export const MAXL=Object.freeze({a:12,b:12,rn:12,na:6});
 /* highest T{n} or better the game's Tier list offers (Any, T1 lines, T2-T5 or better, T0 lines; checked 01.12.2026). t=6 is the T0 lines entry, not a tier number */
 export const EZ_TMAX=5;
 /* item level / Rupture Level steps offered in the level pickers */
