@@ -133,7 +133,7 @@ watchEffect(()=>{const v=V.view;$$(".panel").forEach(p=>p.hidden=p.id!=="p-"+v);
 watchEffect(()=>{const f=V.filter;$$("#rfilter button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rf===f));});
 watchEffect(()=>{const a=$("#rfAct");if(a)a.setAttribute("aria-pressed",V.act);});
 watchEffect(()=>{const m=ui.mode;$$("#ezMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ezm===m?"true":"false"));});
-watchEffect(()=>{const n=ui.count,mx=ui.max;$("#cap").innerHTML=`<span class="hint">Rules</span><b class="gold-t" style="font-size:17px;${n>mx?"color:var(--hide-fg)":""}">${n} / ${mx}</b>`;const mc=$("#mdCount");if(mc){mc.textContent=n+" / "+mx;mc.classList.toggle("bad",n>mx);}});
+watchEffect(()=>{const n=ui.count,mx=ui.max,cap=$("#cap"),pct=mx>0?Math.min(100,Math.round(n/mx*100)):0;cap.classList.toggle("warn",n>=170&&n<=mx);cap.classList.toggle("over",n>mx);cap.innerHTML=`<span class="hint">Rules</span><span class="cap-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><b class="gold-t" style="font-size:17px">${n} / ${mx}</b>`;const mc=$("#mdCount");if(mc){mc.textContent=n+" / "+mx;mc.classList.toggle("bad",n>mx);}});
 /* Drop Test: a fold in the Editor (no tab of its own). Drops render while it is open. */
 const dtOpen=()=>V.view==="edit"&&!!$("#dtFold")&&$("#dtFold").open;
 function openDropTest(target){if(V.view!=="edit")setView("edit");const f=$("#dtFold");if(f&&!f.open)f.open=true;renderDrops();icOpen();const t=$(target||"#dtFold");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});}
