@@ -21,7 +21,7 @@ This file is the single source of truth for every AI agent working here. `CLAUDE
 - Rejected ideas, do not propose again: hardcore mode, clipboard import, rule changes without confirmation, vault writes from GitHub Actions, GitHub Issues for feedback.
 
 ## Technical rules
-- Rule limit is **200**; per-rule limits: 12 named affixes, 12 bases, 12 reds, 6 not-these affixes. `BOFILTER` export must stay game-compatible: no filter/rule/author names in the in-game code.
+- Rule limit is **200**; per-rule limits are `MAXL` in `js/config.js` (the code is the source of truth): 12 named affixes (a=12 per Mathies, patch 87 had 6; not confirmed in game files), 12 bases, 12 reds, 6 not-these affixes. `BOFILTER` export must stay game-compatible: no filter/rule/author names in the in-game code.
 - New UI texts: English, `ui3` entries in all `lang/*.json` (`tools/i18n.mjs todo`, then `apply`). Game terms from the glossary, not free machine translation.
 - UI uses Vue, Tailwind, Lucide; keep `css/theme.css`, `css/fonts.css`. No new UI frameworks, no new static `style` attributes; a new host must go into the CSP.
 - Lists on the site are alphabetical, except the user's own movable rules.

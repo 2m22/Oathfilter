@@ -5,7 +5,7 @@ Format: `BOFILTER:1,<preset>|on,type,rarity,level,line,action,colour,quality,cou
 - rarity: 0 Any, 1 N, 2 M, 3 N+M, 4 R, 5 R+U
 - action: 0 Hide, 1 Show, 2 Highlight, 3 +Beam, 4 Sell, 5 Salvage (unverified)
 - t: 1-5 tier, 6 = T0 lines (Riven)
-- limits: a 12, b 12, rn 12, na 6 (named affixes, bases, reds, not-these affixes); 200 rules, rule 201 is silently cut by the game
+- limits: a 12, b 12, rn 12, na 6 (named affixes, bases, reds, not-these affixes; `MAXL` in `js/config.js`; a=12 per Mathies, patch 87 had 6, unconfirmed in game files); 200 rules, rule 201 is silently cut by the game
 Pitfalls:
 - Topmost matching rule wins.
 - Never Hide/Sell with rarity 0 on gear.
