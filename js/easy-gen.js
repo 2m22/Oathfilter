@@ -8,7 +8,7 @@ import {sectionKind} from "./section-kind.js";
 import {COLOURS,EASY_PACK_LIMIT,mset,msetList,msetRng,newRule} from "./rule-format.js";
 /* ---- Easy Mode v1 ----
    Builds a whole filter from a few controls. Only uses things confirmed in the game data or the game's own exports:
-   named lines with a= (max 6 per rule), i= item level steps, type 14 for Idols (type 0 does not cover Idols).
+   named lines with a= (max 12 per rule), i= item level steps, type 14 for Idols (type 0 does not cover Idols).
    Named lines match by their text, so a gear line such as spell_inc also catches the Idol line with the same text.
    Gems only through the optional Hide/Sell gems setting, no roll quality, no line 1..26 guesses. The state lives in its own storage key; the filter code carries nothing of it. */
 const EZ_KEY="oathfilter-easy";
@@ -121,7 +121,7 @@ function easyGen(s,pack,merge){
   if(MAXON&&(act.length||hasB))MAXRES.forEach(i=>og(i));
   /* Rupture Level -> tier: per line, the best tier that can drop at that level (tier item levels from the game data) plus how many tiers to keep. Lines are sorted by limit and grouped 6 per rule. */
   const gearA=act.map(a=>{const ids=ezGearIds(a,s).filter(og).map(id=>({id,t:ezThr(id,rl,s.tk)||99,top:ezTop(id),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk)||99):null})).sort((x,y)=>x.t-y.t);
-    const parts=pack?[]:ezStages(ids,s.lv); /* sorted by limit, up to 6 per rule, the loosest line of a rule sets its limit */
+    const parts=pack?[]:ezStages(ids,s.lv); /* sorted by limit, up to 12 per rule, the loosest line of a rule sets its limit */
     return{a,parts,ids};}).filter(x=>x.ids.length);
   /* Idol picks: in Leveling the tier limit follows the item level like the gear picks (Mathies, 04.12.2026); the Idol tier item levels come from the Idol affixes. Other presets keep Idol lines without a tier limit (23.11.2026). Item level = drop level is confirmed (Mathies, 04.12.2026); the level condition on Idol rules themselves is not measured in game. */
   const idolIds=a=>ezIdolIds(a,s).filter(oi).map(id=>({id,t:99,top:ezTop(id,1),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk,1)||99):null}));
@@ -131,14 +131,14 @@ function easyGen(s,pack,merge){
     if(open.length)out.push({lv:0,n:"",parts:ezChunks(open.map(x=>x.id)).map(p=>({p,t:0}))});return out;};
   let idolA=act.map(a=>{const ids=idolIds(a);return{a,ids,stages:idolSt(ids)};}).filter(x=>x.ids.length);
   let gearP=gearA;
-  /* too many rules: one shared list for all picks (up to 6 lines per rule across picks, one colour). The caller falls back to this only when the normal build is over the limit. */
+  /* too many rules: one shared list for all picks (up to 12 lines per rule across picks, one colour). The caller falls back to this only when the normal build is over the limit. */
   if(pack){
     const gi=gearA.flatMap(x=>x.ids),ii=idolA.flatMap(x=>x.ids);
     const col=act[0]?act[0].col:6;
     gearP=gi.length?[{a:{n:"Gear picks",col},parts:ezStages(gi,s.lv)}]:[];
     idolA=ii.length?[{a:{n:"Idol picks",col},ids:ii,stages:idolSt(ii)}]:[];
   }
-  /* picks with the same colour share rules (any-of lines with the same action, colour and tier limit behave exactly like one rule), so 6 lines fill a rule even across picks */
+  /* picks with the same colour share rules (any-of lines with the same action, colour and tier limit behave exactly like one rule), so 12 lines fill a rule even across picks */
   /* each pick keeps its own rules by default; picks of the same colour share rules only when the separate build would pass the rule limit (merge), and everything shares one list as the last step (pack) */
   if(!pack&&merge){
     const byCol=(list,get)=>{const m=new Map();list.forEach(x=>{const c=x.a.col;if(!m.has(c))m.set(c,{n:[],col:c,ids:[]});const g=m.get(c);g.n.push(x.a.n);g.ids.push(...get(x));});return[...m.values()];};

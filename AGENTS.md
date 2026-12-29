@@ -19,7 +19,7 @@ This file is the single source of truth for every AI agent working here. `CLAUDE
 - Ask first before any Cloudflare Worker change that touches the database or existing routes.
 
 ## Technical rules
-- Rule limit is **200**; per-rule limits from patch 87 (6/12). `BOFILTER` export must stay game-compatible: no filter/rule/author names in the in-game code.
+- Rule limit is **200**; per-rule limits: 12 named affixes, 12 bases, 12 reds, 6 not-these affixes. `BOFILTER` export must stay game-compatible: no filter/rule/author names in the in-game code.
 - New UI texts need `ui3` entries in all `lang/*.json`.
 - UI uses Vue, Tailwind, Lucide; keep `css/theme.css`, `css/fonts.css`. No new UI frameworks.
 - Never touch legal pages. No secrets in frontend or repo. No mobile testing/adjustments.

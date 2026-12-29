@@ -42,7 +42,7 @@ Filters start with `BOFILTER:1,<preset>` followed by pipe-separated rules (`|`).
 | `u` | Unsworn | `1` = not unsworn, `2` = unsworn only |
 | `rt` | Runes up to tier | |
 | `b` | Base item(s) | Joined with `+` *(max 12)* |
-| `a` | Named line(s) | Joined with `+` *(max 6)* |
+| `a` | Named line(s) | Joined with `+` *(max 12)* |
 | `rn` | Named red(s) | Joined with `+` *(max 12)* |
 | `k` | Prefix / Suffix line count *(Patch 87)* | `1` = prefix only, `2` = suffix only (for `t`/`n`) |
 | `d` | Defence type *(Patch 87)* | `1` Armour, `2` Evasion, `3` Energy Shield, `4` Ar+Ev, `5` Ar+ES, `6` Ev+ES |

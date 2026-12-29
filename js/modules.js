@@ -97,7 +97,7 @@ export function newkeysAbove(a,b){
 /* ---------- export plan: the 200 rule limit, checked only when a filter leaves the page ---------- */
 /* The game cuts a pasted filter silently at rule 200 (in game, 25.11.2026: rule 201 was gone), which drops the Hide and Sell rules at the end. So editing is never blocked; Copy filter code and Share link ask first.
    The only change proposed is a "safe merge": two NEIGHBOURING rules that are the same in every field except one any-of list (a=, b= or rn=) become one rule with both lists. First match wins, so the result decides every item the same way.
-   Not merged: All of them, Any N, n with named lines (the lines are counted together), none-of-these lists (nb, nr, na), rules that are off, and lists that would pass the limit (6 lines, 12 bases, 12 reds). The merged copy is exported; the filter on the page is never changed. */
+   Not merged: All of them, Any N, n with named lines (the lines are counted together), none-of-these lists (nb, nr, na), rules that are off, and lists that would pass the limit (12 lines, 12 bases, 12 reds). The merged copy is exported; the filter on the page is never changed. */
 const MERGE_LISTS=["a","b","rn"];
 const sameBut=(x,y,key)=>{
   if(!x.on||!y.on||x.extra.length||y.extra.length)return false;

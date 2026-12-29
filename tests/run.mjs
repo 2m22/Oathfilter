@@ -321,7 +321,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(it0.every(i=>(matches({...whole,m:whole.m},i)||false)===parts.some(r=>matches(r,i))),"split rules match the same items as the long list"); }
   /* an=N, all=1, nb/nr, na are not split: the meaning would change */
   { const an=splitRule(R({},{a:ids("l",CFG.MAXL.a+1),an:2}));eq(an.rules.length,1,"an=N is not split");ok(an.notes.length===1,"an=N over the limit is reported");
-    const all=splitRule(R({},{a:["life","mana","area","cast_speed","fire_res","cold_res","lightning_res"],all:1}));eq(all.rules.length,1,"all=1 is not split");
+    const all=splitRule(R({},{a:ids("l",CFG.MAXL.a+1),all:1}));eq(all.rules.length,1,"all=1 is not split");
     const nb=splitRule(R({},{b:ids("b",20),nb:1}));eq(nb.rules.length,1,"nb is not split");
     const na=splitRule(R({},{na:["life","mana","area","cast_speed","fire_res","cold_res","lightning_res"]}));eq(na.rules.length,1,"na over 6 is not split");ok(na.notes.length===1,"na over the limit is reported");
     ok(ruleIssues(na.rules[0]).some(x=>x.code==="limit-na"),"na over the limit stays an issue"); }
