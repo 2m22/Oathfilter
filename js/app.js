@@ -720,7 +720,7 @@ const LF={key:"oathfilter-saved",max:LEGACY_SAVED_MAX,
   put(a){try{localStorage.setItem(this.key,JSON.stringify(a));return true;}catch(e){return false;}}};
 (function(){try{if(localStorage.getItem("oathfilter-lf-moved"))return;const old=LF.all();if(old.length){const a=MD.all();old.slice().reverse().forEach(x=>{if(a.length>=MD.max)return;let n=x.name,k=2;while(a.some(y=>y.name.toLowerCase()===n.toLowerCase()))n=x.name.slice(0,34)+" ("+k++ +")";a.unshift({id:"m"+x.id,name:n,c:x.c,n:x.n,t:x.t||Date.now()});});if(!MD.put(a))return;}localStorage.setItem("oathfilter-lf-moved","1");renderMD();}catch(e){}})();
 let pendingImport=null;
-const doLoad=g=>{const m=$("#loadMsg");setFilter(g.filter);m.className="toast";m.textContent="Loaded "+g.filter.rules.length+" rules. "+g.notes.join(" ")+" Undo is in the Editor.";$("#loadConf").hidden=true;pendingImport=null;};
+const doLoad=g=>{const m=$("#loadMsg");setFilter(g.filter);ezMode("adv");/* an imported code is an Advanced filter: Copy and Share must use it, not the Easy preview (Easy choices stay saved) */m.className="toast";m.textContent="Loaded "+g.filter.rules.length+" rules. "+g.notes.join(" ")+" Undo is in the Editor.";$("#loadConf").hidden=true;pendingImport=null;};
 $("#load").onclick=()=>{const m=$("#loadMsg");try{const g=decode($("#codeIn").value);
   if(F.rules.length){pendingImport=g;$("#loadConfT").textContent="This replaces your current filter ("+F.rules.length+" rule"+(F.rules.length>1?"s":"")+") with "+g.filter.rules.length+" imported rule"+(g.filter.rules.length===1?"":"s")+". Copy its filter code first if you want to keep it.";$("#loadConf").hidden=false;m.textContent="";m.className="toast";}
   else doLoad(g);}catch(err){$("#loadConf").hidden=true;m.className="toast bad";m.textContent=err.message;}};
@@ -1079,7 +1079,7 @@ function shPreview(b,views){
     +`<p class="shw u-margin-top-8px" id="shrNote" role="status">${cur?"Loading it replaces your current filter ("+cur+" rule"+(cur===1?"":"s")+"). "+COPY.undo+" (Editor)":"Your current filter is empty."}</p>`
     +(moduleSaveError(b.f.rules)?`<p class="shw" id="shrLim" style="margin-top:6px;color:var(--hide-fg)" role="status">${esc(moduleSaveError(b.f.rules))}</p>`:"");
   shrShow({title:b.bz?"Import this build?":"Open this shared filter?",desc:b.bz?"The rules highlight the affixes on the gear of this build. With the hide switch on, other Normal, Magic and Rare gear is hidden too. Nothing changes until you choose.":"Nothing changes until you choose.",body,focus:"shrNo",buttons:[
-    {id:"shrLoad",text:"Replace my filter",cls:"gold",fn:()=>{setFilter(b.f);setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
+    {id:"shrLoad",text:"Replace my filter",cls:"gold",fn:()=>{setFilter(b.f);ezMode("adv");setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
     {id:"shrIns",text:"Insert into my filter",fn:()=>{const n=$("#shrNote");
       if(EZ.m==="easy"){n.textContent="Switch to Advanced Mode first, then open the link again.";n.style.color="var(--hide-fg)";return;}
       const rs=JSON.parse(JSON.stringify(b.f.rules));

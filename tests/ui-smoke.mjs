@@ -336,6 +336,18 @@ async function run(name,mode){
     await page.click('#ezBox [data-ezact="apply"]');await page.waitForTimeout(300); /* fill the active filter again for the checks below */
   }
 
+  /* Import while Easy Mode is on: the imported filter becomes the active one in Advanced Mode, so Copy and Share use it, not the Easy preview */
+  { const own=await page.evaluate(async()=>{const m=await import("/js/filter-engine.js");const g=m.decode(localStorage.getItem("oathfilter4"));g.filter.rules=g.filter.rules.slice(0,2);return m.encode(g.filter);});
+    await page.click('#ezMode [data-ezm="easy"]');await page.waitForTimeout(200);
+    await page.click("#t-io");await page.fill("#codeIn",own);await page.click("#load");await page.waitForTimeout(300);
+    if(await page.isVisible("#loadYes")){await page.click("#loadYes");await page.waitForTimeout(300);}
+    await page.click("#t-edit");await page.waitForTimeout(300);
+    eq(await page.getAttribute('#ezMode [data-ezm="adv"]',"aria-pressed"),"true","import while in Easy Mode switches to Advanced Mode");
+    ok(await page.isHidden("#ezBox"),"the Easy Mode box is hidden after an import");
+    eq(await page.$$eval("#rules .rc,.rc",l=>l.length),2,"the imported rules are the active filter");
+    await page.click('#ezMode [data-ezm="easy"]');await page.waitForTimeout(300);
+  }
+
   /* Language selector translates the page, also text the app renders later, and restores English */
   { const txt=()=>page.evaluate(()=>document.body.textContent);
     await page.selectOption("#langSel","de");await page.waitForTimeout(700);
