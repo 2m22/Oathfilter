@@ -1,5 +1,6 @@
 # Guide: Broken Oath API lookups
 Base: https://api.playbrokenoath.com/v1/ (cache 300 s). Binding rules are in `AGENTS.md`.
+Update rules (binding): `version.json` first; ladder max every 15 min, builds/meta max hourly, `game-data` only on a new `game_data.patch`; use ETag / `If-None-Match`.
 Order: 1) `version.json` (build/patch, timestamps; do not hard-code refresh times). 2) Read project docs first (`claude/broken-oath-api-regeln.md`, `broken-oath-api.md`, `broken-oath-patches.md`). 3) Fetch only missing or disputed values.
 Fetch individual files via `static/b<build>/<file>.json` (`game-data/<file>.json` may serve an old copy) or `?v=<data_hash>` from `game-data/index.json`. Check `game_build` and `generated_at` per file.
 Big files (passive_tree ~816k chars, monsters, item_bases, uniques, affixes, skills, supports) need windowed reads; query by id, a few per call; positions shift every build; re-query cut-off values in the neighbouring window.

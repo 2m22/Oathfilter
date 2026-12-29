@@ -31,7 +31,7 @@ Du triagierst und pflegst die GitHub-Issues von Oathfilter (Repo `2m22/Oathfilte
    - Zero-Build: ES-Module und Import-Map, kein Bundler, kein Build-Schritt im Repo.
    - Abhängigkeiten lokal unter `vendor/`, keine neuen CDN-Skripte; CSP in `index.html` beachten.
    - Privacy und OCR: Screenshot-Check läuft lokal im Browser, es wird nichts hochgeladen; kein Tracking.
-   - Das Filter-Limit von 200 Regeln (`MAX_RULES = 200`) und die pro-Regel-Limits aus Patch 87; `BOFILTER`-Export bleibt spielkompatibel (keine Namen im Ingame-Code).
+   - Das Filter-Limit von 200 Regeln (`MAX_RULES = 200`) und die pro-Regel-Limits (`MAXL` in `js/config.js`); `BOFILTER`-Export bleibt spielkompatibel (keine Namen im Ingame-Code).
    - UI nur mit Vue, Tailwind, Lucide; `css/theme.css` und `css/fonts.css` respektieren; rechtliche Bereiche (Impressum, Privacy, Legal) nie anfassen.
    - Die Seite ruft die Broken-Oath-API nicht zur Laufzeit ab; kein Scrapen von Spielserver, Login oder Ladder.
    - Neue UI-Texte brauchen `lang/*.json` (`ui3`, alle Sprachen außer `th`) und `node tools/i18n.mjs check`; große Spieldaten-Dateien nie komplett lesen (gezielt mit `head` oder Node-Einzeiler).

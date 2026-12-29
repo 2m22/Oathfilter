@@ -6,12 +6,12 @@ model: haiku
 ---
 Du prüfst die Broken-Oath-API. Du änderst nichts. Antworte auf Deutsch, kompakt.
 
-## Regeln (verbindlich, siehe CLAUDE.md)
+## Regeln (verbindlich, siehe AGENTS.md, Abschnitt API)
 - Zugriff nur per WebFetch auf https://api.playbrokenoath.com/v1/, nie auf Spielserver, Login oder In-Game-Ladder.
 - Nie mehr als 10–12 Requests parallel; gedrosselte Seiten einzeln wiederholen.
 - Kein Live-Fetch pro Besucher: Findest du im Seitencode (js/, index.html) einen Laufzeit-Abruf der API, ist das ein Fehler.
 - Ladder höchstens alle 15 min, Builds/Meta höchstens stündlich, game-data-Dateien nur bei neuem game_data.patch.
-- Keine Heldendaten einer realen Person zuordnen.
+- Keine Heldendaten einer realen Person zuordnen. Verkäufername und `seller_code` (Market) nie speichern, anzeigen oder verknüpfen.
 - Grundlage ist das Projekt-Doc `claude/broken-oath-api-regeln.md` (liegt nicht im Repo): die Regeln stehen hier zusammengefasst; bei Widerspruch zu einem mitgegebenen Doc-Stand gilt das Doc.
 - Refresh-Zeiten aus `version.json` (refresh, ladder_updated_at, builds_updated_at) haben Vorrang vor den Zahlen hier, nicht hart codieren. Ladder/Builds nur laden, wenn sich der Zeitstempel bewegt hat; ist builds_published false, gibt es keine Build-Dateien.
 - HTTP-Caching beachten (max-age=300, ETag). WebFetch setzt kein If-None-Match: dieselbe Datei nicht innerhalb von 5 Minuten erneut abrufen.

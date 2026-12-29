@@ -1,6 +1,6 @@
 # Guide: change workflow (features, bugfixes, UI, texts)
 Rules: `AGENTS.md`. This is the step list.
-1. Read the vault (`Start.md`, open points, matching notes). Check that `test` is current: other agents push in parallel.
+1. Read the vault (`Start.md`, open points, matching notes). Pull `test` first: only 1 agent writes at a time, but the other may have pushed before.
 2. Read only the affected places. Never whole big data/affix files, `CHANGELOG.md`.
 3. Get Mathies' OK for the plan (hub runs: plan already approved).
 4. For bugs and new logic write a failing test first.
