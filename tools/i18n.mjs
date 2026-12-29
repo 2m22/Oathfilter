@@ -106,8 +106,16 @@ async function harvest(code){
   let chromium;try{const m=await import(process.env.OF_PLAYWRIGHT?pathToFileURL(process.env.OF_PLAYWRIGHT).href:"playwright");chromium=m.chromium||m.default.chromium;}
   catch(e){console.error("harvest needs Playwright (see tests/ui-smoke.mjs)");process.exit(2);}
   const http=await import("node:http");const MIME={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".png":"image/png"};
-  const server=http.createServer((q,r)=>{const p=path.join(ROOT,decodeURIComponent(q.url.split("?")[0]).replace(/\/$/,"/index.html"));
-    if(!p.startsWith(ROOT)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);r.end();return;}r.writeHead(200,{"Content-Type":MIME[path.extname(p)]||"application/octet-stream"});fs.createReadStream(p).pipe(r);});
+  const rootPrefix=path.resolve(ROOT)+path.sep;
+  const server=http.createServer((q,r)=>{
+    let reqPath;
+    try{reqPath=decodeURIComponent((q.url||"/").split("?")[0]);}
+    catch(e){r.writeHead(400);r.end();return;}
+    const rel=reqPath.replace(/\/$/,"/index.html").replace(/^\/+/,"");
+    const p=path.resolve(ROOT,rel);
+    if(!p.startsWith(rootPrefix)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);r.end();return;}
+    r.writeHead(200,{"Content-Type":MIME[path.extname(p)]||"application/octet-stream"});fs.createReadStream(p).pipe(r);
+  });
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
   const browser=await chromium.launch(),page=await browser.newPage();
   const local=n=>process.env[n]&&fs.existsSync(process.env[n])?fs.readFileSync(process.env[n],"utf8"):null;

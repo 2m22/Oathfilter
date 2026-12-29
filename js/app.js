@@ -16,7 +16,7 @@ import {mountQuickSearch,searchBar} from "./quick-search.js";
 import {EZ_COLKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
-try{performance.mark("of:app");performance.measure("of:modules","of:html","of:app");}catch(e){}
+try{performance.mark("of:app");performance.measure("of:modules",{start:0,end:"of:app"});}catch(e){}
 /* limit numbers in the static page come from config.js: {maxRules} etc. are filled in before anything else reads or translates the page */
 fillPage(document.body);
 /* SortableJS instance for the rule list (null while the library is not loaded: the built-in pointer drag below then stays active) */
@@ -330,7 +330,7 @@ S.moreOpen=true;
 /* what the sample drops can produce: other bases and reds still go into the code, but the drop test never shows them */
 const SAMPLE={b:new Set(BASES.map(b=>b.id).concat(VAR_IDS,SPECIAL.map(b=>b.id),["dwarven_rune"])),rn:new Set(UNIQUES.map(u=>u.id))};
 /* saved pick lists: only in this browser, not part of the filter code; applying one copies its ids into the rule (max 12 lines, 12 bases, 12 reds) */
-const PL={load(){try{return JSON.parse(localStorage.getItem("oathfilter-lists")||"{}");}catch(e){return {};}},save(o){try{localStorage.setItem("oathfilter-lists",JSON.stringify(o));}catch(e){}}};
+const PL={load(){try{const raw=JSON.parse(localStorage.getItem("oathfilter-lists")||"{}");if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};const out={};for(const [k,v] of Object.entries(raw)){if(!Array.isArray(v))continue;out[k]=v.filter(x=>x&&typeof x==="object"&&typeof x.n==="string"&&Array.isArray(x.ids)&&x.ids.every(id=>typeof id==="string"));}return out;}catch(e){return {};}},save(o){try{localStorage.setItem("oathfilter-lists",JSON.stringify(o));}catch(e){}}};
 /* Patch 87: "Any of them / All of them / Any N of them" for named lines; "In this list / None of these" for bases and reds (nb, nr). nb/nr cannot be combined with All or Any N (game rule). */
 function anyAllHTML(r){
   const all=mval(r,"all")==="1",an=+mval(r,"an")||0,n=mlist(r,"a").length,mode=all?"all":an?"an":"any";
@@ -780,10 +780,11 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
 $("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#clear").onclick=()=>{S.items=[];renderDrops();};
 $("#auto").onclick=()=>{const b=$("#auto");if(timer){clearInterval(timer);timer=null;b.textContent="Auto-drop: off";b.setAttribute("aria-pressed","false");}else{timer=setInterval(()=>{if(!document.hidden&&dtOpen())addDrops(1);},1100);b.textContent="Auto-drop: on";b.setAttribute("aria-pressed","true");}};
 $("#preset").innerHTML=`<option value="" disabled selected>Game presets…</option>`+PRESETS.map((p,i)=>[i,p.label]).sort(ALPHA).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
-/* update check: the build step writes the commit id into BUILD and into version.json next to this page */
-const BUILD=window.__OF.build;
-/* what is new: the build step writes the newest CHANGELOG.md heading into REL. Each merge adds a new heading on top, so everything above REL is new to this page. */
-const REL=window.__OF.rel;
+/* update check: the build step writes the commit id into <meta name="of-build"> and into version.json next to this page */
+const metaOf=n=>(document.querySelector('meta[name="'+n+'"]')||{}).content||"";
+const BUILD=metaOf("of-build");
+/* what is new: the build step writes the newest CHANGELOG.md heading into <meta name="of-rel">. Each merge adds a new heading on top, so everything above REL is new to this page. */
+const REL=metaOf("of-rel");
 const relOk=/^\d{4}-\d{2}-\d{2}/.test(REL);
 const topRelOf=md=>((md.match(/^## (.+)$/m)||[])[1]||"").trim();
 function newSince(md,rel){
@@ -1513,7 +1514,7 @@ async function setLang(code,quiet){
     else bzAsk();
   }});
   fullRender();setView("start");
-  try{performance.mark("of:ready");performance.measure("of:init","of:app","of:ready");performance.measure("of:boot","of:html","of:ready");}catch(e){}
+  try{performance.mark("of:ready");performance.measure("of:init","of:app","of:ready");performance.measure("of:boot",{start:0,end:"of:ready"});}catch(e){}
   if(initWarn)toast(initWarn,true);
   setTimeout(shOpenFromHash,0);
 })();

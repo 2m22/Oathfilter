@@ -67,23 +67,28 @@ const hasRaw=r=>(r.m||[]).some(p=>p[1]===null||!MORE_ORDER.includes(p[0]));
 const ruleClash=r=>(mval(r,"nb")==="1"||mval(r,"nr")==="1")&&(mval(r,"all")==="1"||!!mval(r,"an"));
 const anOnBasesOrReds=r=>!!mval(r,"an")&&!mlist(r,"a").length&&(mlist(r,"b").length>0||mlist(r,"rn").length>0);
 
+const DECODE_MAX_CHARS=524288;
 function encode(f){return "BOFILTER:1,"+f.preset+f.rules.map(r=>"|"+FIELDS.map(k=>r[k]).join(",")+moreStr(r)+(r.extra&&r.extra.length?","+r.extra.join(","):"")).join("");}
 function decode(text){
-  const s=String(text||"").trim().replace(/\s+/g,"");
+  const raw=String(text||"");
+  if(raw.length>DECODE_MAX_CHARS)throw new Error("This filter code is too long to read (limit: 512 KB).");
+  const s=raw.trim().replace(/\s+/g,"");
   const m=s.match(/BOFILTER:(\d+),([^|]*)((?:\|[^|]*)*)$/i);
   if(!m)throw new Error("This is not a loot filter code. It should start with BOFILTER:1,");
   const notes=[];
   if(m[1]!=="1")notes.push("This code is format "+m[1]+"; Oathfilter knows format 1. Check the result in the game.");
   const f={preset:m[2]||"-1",rules:[]};
-  m[3].split("|").slice(1).forEach(p=>{
+  const parts=m[3]?m[3].split("|").slice(1):[];
+  let bad=0;
+  for(const p of parts){
     const v=p.split(","),r=newRule();
+    if(FIELDS.some((k,j)=>v[j]===undefined||v[j]===""||!Number.isFinite(Number(v[j]))))bad++;
     FIELDS.forEach((k,i)=>{if(v[i]!==undefined&&v[i]!==""){const n=Number(v[i]);r[k]=Number.isFinite(n)?n:r[k];}});
     r.extra=v.slice(FIELDS.length);r.m=[];
     if(r.extra[0]&&/^3:/.test(r.extra[0])){r.m=parseMore(r.extra[0].slice(2));r.extra=r.extra.slice(1);}
     f.rules.push(r);
-  });
+  }
   const known=(k,v)=>k==="colour"?COLOURS.some(c=>c[0]===v):T[k].some(o=>o[0]===v);
-  const bad=f.rules.filter((_,i)=>{const v=m[3].split("|").slice(1)[i].split(",");return FIELDS.some((k,j)=>v[j]===undefined||v[j]===""||!Number.isFinite(Number(v[j])));}).length;
   if(bad)notes.push(bad+" rule"+(bad>1?"s have":" has")+" missing or unreadable fields. Default values were filled in, so the exported code can differ from the one you pasted.");
   const odd=f.rules.filter(r=>["type","rarity","level","line","action","colour","quality","count","sound"].some(k=>!known(k,r[k]))).length;
   if(odd)notes.push(odd+" rule"+(odd>1?"s use":" uses")+" values this page does not know. They are kept as they are, but the drop test may read them wrongly.");
@@ -100,4 +105,4 @@ function decode(text){
   return{filter:f,notes,warn};
 }
 
-export {EASY_PACK_LIMIT,COPY,T,COLOURS,FIELDS,NEW_RULE,ALPHA,alphaKeep,nameOf,colOf,uid,newRule,MORE_ORDER,parseMore,moreStr,mval,mset,mrng,msetRng,mlist,msetList,fixAn,hasRaw,ruleClash,anOnBasesOrReds,encode,decode};
+export {EASY_PACK_LIMIT,DECODE_MAX_CHARS,COPY,T,COLOURS,FIELDS,NEW_RULE,ALPHA,alphaKeep,nameOf,colOf,uid,newRule,MORE_ORDER,parseMore,moreStr,mval,mset,mrng,msetRng,mlist,msetList,fixAn,hasRaw,ruleClash,anOnBasesOrReds,encode,decode};

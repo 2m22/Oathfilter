@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Content-Security-Policy (audit SEC-01, step 3). Scripts: this site, its three inline bootstrap scripts, and jsDelivr only for the OCR worker and core that tesseract.js loads on first use. Network: this site, the share service, jsDelivr (OCR language data). 'unsafe-inline' stays for scripts (build-stamped inline bootstrap) and styles (Tailwind browser build, inline styles). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://oathfilter-share.mathiesjng.workers.dev https://oathfilterfeedback.mathiesjng.workers.dev https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<!-- first timing mark: app.js measures module load and start-up from here (performance entries "of:*") -->
-<script>performance.mark("of:html")</script>
+<!-- Content-Security-Policy (audit SEC-01, step 3; hardened in #8). Scripts: this site and jsDelivr only for the Tesseract OCR worker/core paths. 'unsafe-inline' in script-src stays only for the importmap script until the deploy workflow stamps its SHA-256 hash; style-src keeps 'unsafe-inline' for the Tailwind browser build. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://oathfilter-share.mathiesjng.workers.dev https://oathfilterfeedback.mathiesjng.workers.dev https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- the deploy workflow stamps the build id and the newest changelog heading into these two meta tags -->
+<meta name="of-build" content="__BUILD__">
+<meta name="of-rel" content="__REL__">
 <title>Oathfilter: loot filter builder for Broken Oath</title>
 <meta name="description" content="Free loot filter builder and drop tester for Broken Oath. Build rules, test them on sample drops and copy the filter code into the game.">
 <link rel="canonical" href="https://2m22.github.io/Oathfilter/">
@@ -412,8 +413,6 @@
 <div class="gt" id="gt" role="status" hidden></div>
 <div class="upd" id="upd" hidden><div class="updbox" role="alertdialog" aria-modal="true" aria-labelledby="updT" aria-describedby="updD"><div><b id="updT">A new version is available</b><span id="updD">Your filter is saved in this browser and stays as it is.</span></div><div class="bt"><button type="button" class="btn gold" id="updNow">Reload now</button><button type="button" class="btn" id="updLater">Remind me in 5 minutes</button><button type="button" class="btn gold" id="updOk" hidden>Got it</button></div><div id="updLog" hidden><span class="updh">What's new</span><ul class="updlog" id="updList"></ul><a href="https://github.com/2m22/Oathfilter/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" id="updAll">Full changelog</a></div></div></div>
 <div class="upd" id="shr" hidden><div class="updbox shbox" role="alertdialog" aria-modal="true" aria-labelledby="shrT" aria-describedby="shrD"><div><b id="shrT"></b><span id="shrD"></span></div><div id="shrBody" class="u-width-100"></div><div class="bt" id="shrBt"></div></div></div>
-<!-- the deploy workflow stamps the build id and the newest changelog heading into the two placeholders below -->
-<script>window.__OF={build:"__BUILD__",rel:"__REL__"};</script>
 <script type="module" src="js/app.js?v=__BUILD__"></script>
 <div id="mdHost"></div>
 <div id="chkHost"></div>

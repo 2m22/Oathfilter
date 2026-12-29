@@ -1278,12 +1278,36 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     const csp=m?m[1]:"",hosts=[...csp.matchAll(/https:\/\/[^\s;]+/g)].map(x=>x[0]).sort();
     ok(/default-src 'self'/.test(csp)&&/object-src 'none'/.test(csp)&&/base-uri 'self'/.test(csp),"CSP: default-src 'self', no plugins, fixed base");
     ok(html.indexOf("Content-Security-Policy")<html.indexOf("<script"),"the CSP meta comes before the first script");
-    eq(hosts.join(" "),"https://cdn.jsdelivr.net https://cdn.jsdelivr.net https://oathfilter-share.mathiesjng.workers.dev https://oathfilterfeedback.mathiesjng.workers.dev".split(" ").sort().join(" "),"CSP names only jsDelivr (OCR), the share service and the feedback service");
+    ok(!hosts.includes("https://cdn.jsdelivr.net"),"CSP restricts jsDelivr to concrete Tesseract paths, not the whole CDN");
+    const wantHosts=[
+      "https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/",
+      "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/",
+      "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/",
+      "https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/",
+      "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/",
+      "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/",
+      "https://cdn.jsdelivr.net/npm/@tesseract.js-data/",
+      "https://oathfilter-share.mathiesjng.workers.dev",
+      "https://oathfilterfeedback.mathiesjng.workers.dev"
+    ].sort();
+    eq(hosts.join(" "),wantHosts.join(" "),"CSP names only the Tesseract jsDelivr paths, the share service and the feedback service");
     ok(csp.includes(new URL(CFG.SHARE.url).origin),"the share service host in the CSP matches config.js");
     ok(csp.includes(new URL(CFG.FEEDBACK.url).origin),"the feedback service host in the CSP matches config.js"); }
   /* Sortable and Lucide do not block parsing; the module script still runs after them */
   ["sortable","lucide"].forEach(n=>ok(new RegExp('<script defer src="vendor/'+n+'-').test(html),n+" loads with defer"));
-  ok(/<script>performance\.mark\("of:html"\)<\/script>/.test(html),"the page sets the first timing mark");
+  /* no executable inline <script> tags in index.html; build/rel come via <meta> tags */
+  { const scripts=[...html.matchAll(/<script\b([^>]*)>/gi)].map(m=>m[1]);
+    const execInline=scripts.filter(a=>!/\bsrc=/.test(a)&&!/type=["']importmap["']/.test(a));
+    eq(execInline.length,0,"index.html has no executable inline <script> tags");
+    ok(/<meta name="of-build" content="__BUILD__">/.test(html),"index.html passes __BUILD__ via meta tag");
+    ok(/<meta name="of-rel" content="__REL__">/.test(html),"index.html passes __REL__ via meta tag");
+    const app=rdf("js/app.js");
+    ok(app.includes('metaOf("of-build")')&&app.includes('metaOf("of-rel")'),"app.js reads build and rel from meta tags");
+    ok(app.includes('performance.measure("of:modules"')&&app.includes('performance.measure("of:boot"'),"app.js measures startup timing without inline script"); }
+  /* local i18n harvest server guards against path-prefix traversal and malformed URIs */
+  { const i18nTool=rdf("tools/i18n.mjs");
+    ok(i18nTool.includes("path.resolve(ROOT)+path.sep")&&i18nTool.includes("p.startsWith(rootPrefix)"),"i18n harvest server checks path.resolve against ROOT + path.sep");
+    ok(/try\{[^}]*decodeURIComponent/.test(i18nTool),"i18n harvest server wraps decodeURIComponent in try/catch"); }
 }
 
 /* a saved imported build must not break the page start (ezLoad ran before BZ_TYPES existed) */
@@ -1541,10 +1565,24 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq([why("{"),why("{}"),why(wrap({oathfilter4:code},2)),why(wrap({}))].join(),"json,foreign,newer,damaged","backup: says why a file is refused");
   /* what the person made comes back byte for byte: rule order, umlauts, Gems, Idols, ids with capitals */
   const full4=E.decode("BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a=life+Area|1,17,4,0,0,3,0,0,0,255|1,0,4,0,0,2,0,0,0,255,3:a=mana").filter,c4=E.encode(full4);
-  const rich={oathfilter4:c4,"oathfilter-names":JSON.stringify({c:c4,n:["Äxte & Öl “ß”","Gems 💎",""]}),"oathfilter-lists":'{"Idole":["x"]}',"oathfilter-easy":'{"m":"easy"}',"oathfilter-modules":JSON.stringify([{id:"m1",name:"Überblick",c:c4}])};
+  const rich={oathfilter4:c4,"oathfilter-names":JSON.stringify({c:c4,n:["Äxte & Öl “ß”","Gems 💎",""]}),"oathfilter-lists":'{"a":[{"n":"Idole","ids":["x"]}]}',"oathfilter-easy":'{"m":"easy"}',"oathfilter-modules":JSON.stringify([{id:"m1",name:"Überblick",c:c4}])};
   const rp=B.readBackup(B.makeBackup(mem({...rich}),"2026-12-08T09:00:00Z",104),check),out=mem({});B.applyBackup(out,rp.data);
   eq(JSON.stringify(out.o),JSON.stringify(rp.data),"backup: restore writes exactly the saved strings");
   ok(Object.keys(rich).every(k=>out.o[k]===rich[k])&&rp.rules===3&&rp.modules===1&&rp.unknown===0&&!rp.over&&!rp.badParts,"backup: lossless round trip, nothing reported");
+  /* structural validation of oathfilter-lists in readBackup() */
+  for(const badList of ['[]','{"a":"not-array"}','{"a":["x"]}','{"a":[{"n":"no-ids"}]}','{"a":[{"n":"bad-ids","ids":"life"}]}','{"a":[{"n":123,"ids":["life"]}]}','{"a":[{"n":"non-str-id","ids":[1]}]}']){
+    const rBad=B.readBackup(wrap({oathfilter4:c4,"oathfilter-lists":badList}),check);
+    ok(rBad.ok&&rBad.badParts===1,"backup: flags malformed oathfilter-lists: "+badList);
+  }
+  /* decode() length limit and linear-time parsing */
+  { const RF=await import("../js/rule-format.js");
+    let limErr="";
+    try{RF.decode("BOFILTER:1,-1"+"|1,0,0,0,0,1,0,0,0,255".repeat(Math.ceil(RF.DECODE_MAX_CHARS/20)+5));}catch(e){limErr=e.message;}
+    ok(/too long/i.test(limErr),"decode: rejects oversized filter code with a clean error message");
+    const bigCode="BOFILTER:1,-1"+"|1,0,0,0,0,1,0,0,0,255".repeat(1000)+"|1,bad,0";
+    const bigDec=RF.decode(bigCode);
+    eq(bigDec.filter.rules.length,1001,"decode: parses 1001 rules cleanly");
+    ok(bigDec.warn.some(w=>w.includes("unreadable fields")),"decode: still reports unreadable fields on large filters"); }
   const odd=B.readBackup(wrap({oathfilter4:"BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a=no_such_line|1,0,4,0,0,2,0,0,0,255,3:b=no_such_base","oathfilter-easy":"{cut"}),check);
   ok(odd.ok&&odd.unknown===2&&odd.badParts===1,"backup: unknown ids and unreadable parts are reported, not dropped");
   const many=E.encode({preset:"-1",rules:Array.from({length:203},()=>E.newRule({}))});

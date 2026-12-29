@@ -19,6 +19,7 @@ export const unknownIdRules=(rules,list,known)=>rules.filter(r=>
   [["a",known.a],["na",known.a],["b",known.b],["rn",known.rn]].some(([k,has])=>list(r,k).some(id=>!has(id)))).length;
 
 const parsed=text=>{try{return{v:JSON.parse(text)};}catch(e){return null;}};
+export const validLists=v=>!!v&&typeof v==="object"&&!Array.isArray(v)&&Object.values(v).every(a=>Array.isArray(a)&&a.every(x=>!!x&&typeof x==="object"&&typeof x.n==="string"&&Array.isArray(x.ids)&&x.ids.every(id=>typeof id==="string")));
 
 /* -> {ok:false,why:"json"|"foreign"|"newer"|"damaged"}
    or {ok:true,data,rules,modules,saved,build,over,wide,bad,unknown,badModules,badParts}: the numbers are only reported, nothing in the data is changed.
@@ -42,7 +43,8 @@ export function readBackup(text,check){
       try{unknown+=check.unknown(check.decode(x.c).filter.rules);modules++;}catch(e){badModules++;}
     }
   }
-  const badParts=["oathfilter-names","oathfilter-easy","oathfilter-lists"].filter(k=>data[k]!==undefined&&!parsed(data[k])).length;
+  const badParts=["oathfilter-names","oathfilter-easy"].filter(k=>data[k]!==undefined&&!parsed(data[k])).length
+    +(data["oathfilter-lists"]!==undefined&&(()=>{const lp=parsed(data["oathfilter-lists"]);return !lp||!validLists(lp.v);})()?1:0);
   return{ok:true,data,rules:rules.length,modules,saved:typeof o.saved==="string"?o.saved:"",build:Number.isInteger(o.build)?o.build:null,
     over:Math.max(0,rules.length-check.maxRules),wide:(main.warn||[]).some(w=>w.includes("list limit"))?1:0,
     bad:(main.warn||[]).some(w=>w.includes("unreadable fields"))?1:0,unknown,badModules,badParts};
