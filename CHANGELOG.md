@@ -2,6 +2,23 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-30
+
+### Added
+- Optional "Neon Accent" theme: a theme button in the top bar switches it on and off.
+- Rule budget bar: shows how many of the 200 rules you use and turns to a warning from 170 rules.
+
+### Changed
+- Named affix lines per rule: up to 12 can now be picked (was 6).
+- "Test a drop" now sits inside the editor toolbar and is highlighted.
+- "Copy filter code" is the main gold button, "Share" is a secondary button.
+- Quick-spawn buttons and sliders in the drop simulator are bigger.
+- Game data updated to patch 131. Nothing changed for the filter data.
+
+### Fixed
+- Importing a filter or opening a shared link now switches to Advanced Mode, so Copy and Share use the filter you just loaded.
+- Safer handling of very large or malformed imported filter codes.
+
 ## 2026-12-28
 
 ### Added
