@@ -13,7 +13,7 @@ This file is the single source of truth for every AI agent working here. `CLAUDE
 2. Ask about anything unclear. Present a plan.
 3. **Wait for Mathies' OK before ANY code change**, including small fixes and text changes.
 4. Implement on branch `test` only.
-5. Run the tests, the i18n check and the UI smoke tests (commands: `agent-guides/change-workflow.md`).
+5. Run the tests, the i18n check and the UI smoke tests (commands: `agent-guides/change-workflow.md`). Agents do not run node tests/run.mjs or tests/ui-smoke.mjs themselves; the Oathfilter Hub runs them and passes the result on. Agents do not commit or push; the Hub commits after the check and pushes at the end of a chain.
 6. Push to `test`. Update the vault (status, decisions, open points, change log).
 - Done means: pushed to `test`, all checks passed, vault and project docs updated. A check that could not run is reported and the task is not called done.
 - **Stop rule:** after 2 failed fix attempts, stop, document the state and the error output, hand off and tell Mathies.
