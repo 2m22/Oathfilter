@@ -471,7 +471,7 @@ function usedFlags(){
 let DROPR=[];
 function dropHTML(it,e,anim){
   const hc=colOf(e.col)[2];
-  const mods=it.label?it.label:it.mods.length?it.mods.map(m=>`${m.group} T${m.t0?0:m.tier}`).join(" · "):it.rar==="U"?"fixed mods":"no mods";
+  const mods=it.label?it.label:it.mods.length?it.mods.map(m=>`${m.group} ${m.t0?"Riven":"T"+m.tier}`).join(" · "):it.rar==="U"?"fixed mods":"no mods";
   const uf=usedFlags(),fa=[];
   if(it.core&&uf.has("core"))fa.push("core-touched");if(it.sock&&uf.has("sock"))fa.push(it.sock+" sockets");if(it.kind!=="misc"&&it.grade&&uf.has("grade"))fa.push("grade "+it.grade);
   if(it.unsworn&&uf.has("unsworn"))fa.push("unsworn");if(it.chase&&uf.has("chase"))fa.push("chase red");if(it.truesworn&&uf.has("truesworn"))fa.push("truesworn");if(it.runebase&&uf.has("runebase"))fa.push("rune base");
