@@ -296,7 +296,7 @@ ul.pl b{color:var(--accent-gold)}ul.pl a,.site-footer a{color:var(--accent-gold)
  .rc{padding:6px 8px;gap:6px}.plate{padding:12px}.sub{padding:8px 10px}}
 /* compact ground view, hidden drops set apart but readable */
 @media (max-height:820px){.scene{min-height:150px;max-height:260px}.stat{padding:6px 10px}}
-.dropwrap .stats{margin:0 0 10px!important}.dropwrap .drops{margin:0}
+.dropwrap .stats{margin:0 0 10px!important}.dropwrap .drops{margin:0;max-height:70vh;overflow-y:auto}
 .drop[data-v="0"],.drop[data-v="4"]{opacity:.88;border-style:dashed;background:var(--bg-subtle)}
 .drop[data-v="0"] .nm,.drop[data-v="4"] .nm{text-decoration:none;color:#9aa3b2}
 .drop[data-v="0"] .meta,.drop[data-v="0"] .rn,.drop[data-v="4"] .meta,.drop[data-v="4"] .rn{color:#9aa3b2}.drop[data-v="0"] .rn,.drop[data-v="4"] .rn{border-color:#3a4150}

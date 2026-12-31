@@ -1,6 +1,6 @@
 /* Drop simulation: tier levels and weights, mod rolls, sample drops (genItem).
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
-import {AFF,BASES,CATKEYS,CHASE,LINEN,SPECIAL,UNIQUES,VARIANTS,idolLineId,RIVEN_IDS} from "./catalog.js";
+import {AFF,BASES,BASE_BY_ID,CATKEYS,CHASE,LINEN,SPECIAL,UNIQUES,VARIANTS,idolLineId,RIVEN_IDS} from "./catalog.js";
 import {uid} from "./rule-format.js";
 import {LINEMAP,defOf} from "./rule-match.js";
 /* sample drops: real names, levels, tags and affix groups come from the game catalog (js/catalog.js, data/game.json from the local game files).
@@ -61,7 +61,9 @@ const CLASSES={
   rarebad:{label:"Rare bad",rar:"R",rest:"bad"},
   raremid:{label:"Rare mid",rar:"R"},
   unique:{label:"Unique / Red",rar:"U"},
-  idol:{label:"Idol",rar:"I"}
+  idol:{label:"Idol",rar:"I"},
+  gem:{label:"Gem",rar:"X"},
+  drune:{label:"Dwarven Rune",rar:""}
 };
 /* Rarity by item level: scaling.json Loot.RarityWeights (read from the local game files, patch 108, 09.12.2026), linear between the Monster Level points and flat past the ends; they replace DropRarityWeights ("RarityWeights replace DropRarityWeights by item level", _doc of that block). Used by genItem({real:true,lvl}). */
 const RARITY_ML=[[1,42.15,6.3,0.7,0],[4,40.75,7.245,1.1,0],[5,40.21375,7.728,1,0.000717],[7,39.46375,8.274,1.2,0.000717],[15,25.4485,9.996,3.22,0.002869],[25,15.03025,10.71,9.775,0.005],[35,11.6352,8.2687,13.5125,0.0065],[45,8.58465,8.4262,13.8,0.0075],[55,7.1635,8.505,13.8,0.0092],[65,3.873,8.505,10.7812,0.014344],[75,3.88125,8.505,10.7812,0.01793]];
@@ -70,6 +72,10 @@ function rarPick(ml,rl){let w;const R=RARITY_ML;if(ml<=R[0][0])w=R[0].slice(1);e
   let x=Math.random()*(w[0]+w[1]+w[2]+w[3]);return x<w[0]?"N":(x-=w[0])<w[1]?"M":(x-=w[1])<w[2]?"R":"U";}
 function genItem(f){
   f=f||{};const cl=f.cls?CLASSES[f.cls]:null;
+  if(f.cls==="gem"||f.cls==="drune"){
+    const gem=f.cls==="gem",rar=gem?"X":pick(["N","M","R"]),b=gem?null:BASE_BY_ID.dwarven_rune;
+    return{id:uid(),name:gem?pick(["Skill Gem","Support Gem"]):{N:"Normal",M:"Magic",R:"Rare"}[rar]+" "+b.name,gem,rune:false,baseId:gem?undefined:b.id,kind:gem?"misc":"rune",sub:"",rar,lvl:gem?1:f.lvl||84,mods:[],core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,def:0,unsworn:false,cls:cl.label};
+  }
   const x=Math.random()*100;
   if(!cl&&!f.real&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:/ Gem$/.test(mn)?"gem":"never hidden"};}
   const rar=f.forceRar?f.forceRar:cl?(cl.rar==="I"?(Math.random()<.5?"M":"R"):cl.rar):f.real?(f.lvl?rarPick(f.lvl,f.rl):(x<70?"N":x<95?"M":x<99.5?"R":"U")):(y=>y<44?"N":y<72?"M":y<94?"R":"U")(Math.random()*100); /* own roll: x already decided Misc above (x<10). f.real: the game drop weights 70 / 25 / 4.5 / 0.5 (scaling.json DropRarityWeights); without it the old guess 44 / 28 / 22 / 6 keeps the Drop Test busy */

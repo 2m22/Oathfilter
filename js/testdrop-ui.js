@@ -1,5 +1,5 @@
 /* Item builder, first input of the single item check: pick type, base, rarity, item level and lines. The result is drawn by item-result.js. */
-import {BASED,BASES,REDD} from "./filter-engine.js";
+import {BASED,BASES,BASE_BY_ID,REDD,SPECIAL,VARIANTS} from "./filter-engine.js";
 import {linesForBase,redsForBase,testItem} from "./ergo.js";
 
 const SUB={bow:"Bows",claw:"Claws",dagger:"Daggers",dual:"Dual blades",fist:"Fists",sword2h:"2H swords",axe2h:"2H axes",mace2h:"2H maces",macesh:"Mace & shield",axe1h:"1H axes",mace1h:"1H maces",sword1h:"1H swords",scythe:"Scythes",staff:"Staves",wand:"Wands"};
@@ -10,7 +10,7 @@ const RARS=[["N","Normal"],["M","Magic"],["R","Rare"],["U","Unique / Red"]];
 
 export function mountTestDrop(host,{esc,li,onChange}){
   const cats=new Map();
-  BASES.forEach(b=>{const k=keyOf(b);if(!cats.has(k))cats.set(k,[]);cats.get(k).push(b);});
+  [...BASES,...Object.values(VARIANTS).flat(),...SPECIAL].forEach(b=>{const k=keyOf(b);if(!cats.has(k))cats.set(k,[]);cats.get(k).push(b);});
   cats.forEach(l=>l.sort((a,b)=>(a.variant?1:0)-(b.variant?1:0)||a.lvl-b.lvl||a.name.localeCompare(b.name)));
   const order=[...cats.keys()].sort((a,b)=>labelOf(a).localeCompare(labelOf(b)));
   const first=cats.has("ring")?"ring":order[0];
@@ -74,7 +74,7 @@ export function mountTestDrop(host,{esc,li,onChange}){
   return{render,
     current(){const it=testItem(st);return{item:it,warnings:warnings(it)};},
     /* take over what the screenshot reader found (specFromShot) */
-    load(spec){const b=BASES.find(x=>x.id===spec.base);if(!b)return false;
+    load(spec){const b=BASE_BY_ID[spec.base];if(!b||b.kind==="rune")return false;
       Object.assign(st,{cat:keyOf(b),base:b.id,rar:spec.rar,lvl:spec.lvl,lines:spec.lines.map(l=>({...l})),red:spec.red||"",sockets:spec.sockets,truesworn:spec.truesworn,core:spec.core,runebase:spec.runebase});
       redraw();return true;}};
 }

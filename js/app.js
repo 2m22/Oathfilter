@@ -14,7 +14,7 @@ import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountLoot} from "./loot-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
-import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_EXKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
+import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_EXKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,REDLAB,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
 try{performance.mark("of:app");performance.measure("of:modules",{start:0,end:"of:app"});}catch(e){}
@@ -489,9 +489,9 @@ function usedFlags(){
 let DROPR=[];
 function dropHTML(it,e,anim){
   const hc=colOf(e.col)[2];
-  const mods=it.label?it.label:it.mods.length?it.mods.map(m=>`${m.group} ${m.t0?"Riven":"T"+m.tier}`).join(" · "):it.rar==="U"?"fixed mods":"no mods";
+  const mods=it.label?it.label:it.mods.length?it.mods.map(m=>`${m.lineLabel||m.group} ${m.t0?"Riven":"T"+m.tier}`).join(" · "):it.rar==="U"?"fixed mods":it.kind==="rune"?"affixes not simulated":"no mods";
   const uf=usedFlags(),fa=[];
-  if(it.core&&uf.has("core"))fa.push("core-touched");if(it.sock&&uf.has("sock"))fa.push(it.sock+" sockets");if(it.kind!=="misc"&&it.grade&&uf.has("grade"))fa.push("grade "+it.grade);
+  if(it.core&&uf.has("core"))fa.push("core-touched");if(it.sock&&uf.has("sock"))fa.push(it.sock+" sockets");if(it.kind!=="misc"&&it.grade&&uf.has("grade"))fa.push("base grade "+it.grade);
   if(it.unsworn&&uf.has("unsworn"))fa.push("unsworn");if(it.chase&&uf.has("chase"))fa.push("chase red");if(it.truesworn&&uf.has("truesworn"))fa.push("truesworn");if(it.runebase&&uf.has("runebase"))fa.push("rune base");
   const fl=fa.length?` · <span class="tf" title="Random test flags. Real drops may differ."><span>test flags:</span> ${fa.map(x=>`<span>${x}</span>`).join(", ")}</span>`:"";
   const WD=["hid it","showed it","highlighted it","highlighted it with a beam","sold it","salvaged it"];
@@ -517,6 +517,7 @@ function renderDrops(animId){
   const dps=S.items.slice(0,15).map((it,k)=>({it,e:ev[k]})).filter(o=>o.e.v!==0&&o.e.v!==4&&o.e.v!==5&&(!S.hlOnly||isHl(o.e.v))).reverse().map(({it,e})=>{const c=colOf(e.col)[2],col=isHl(e.v);
     return `<div class="dp">${e.v===3?`<span class="beam" style="--c:${c}"></span>`:""}<span class="lbl" style="--c:${col?c:"#d9d2c0"}">${esc(dItemName(it))}</span></div>`;}).join("");
   $("#scene").innerHTML=dps||`<p class="empty">${S.items.length?"No highlights or beams in the latest drops.":"Press “Drop 1”, “Drop 25” or a Quick spawn button."}</p>`;
+  $("#sceneNote").hidden=S.items.length<=15;
   $$("#sceneMode button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.sm==="hl")===S.hlOnly));
   const n=t.all||1;
   $("#nAll").textContent=t.all;$("#nHl").textContent=t.hl;$("#nShow").textContent=t.show;$("#nHide").textContent=t.hide;$("#nSell").textContent=t.sell;$("#stSell").classList.toggle("zero",!t.sell);{const g=$("#guardNote");if(g)g.hidden=!ev.some(e=>e.guard);}{const sr=sellRel(t.sell);$("#stSell").hidden=!sr;$("#stats").classList.toggle("has-sell",sr);}
@@ -747,8 +748,9 @@ const LF={key:"oathfilter-saved",max:LEGACY_SAVED_MAX,
   put(a){try{localStorage.setItem(this.key,JSON.stringify(a));return true;}catch(e){return false;}}};
 (function(){try{if(localStorage.getItem("oathfilter-lf-moved"))return;const old=LF.all();if(old.length){const a=MD.all();old.slice().reverse().forEach(x=>{if(a.length>=MD.max)return;let n=x.name,k=2;while(a.some(y=>y.name.toLowerCase()===n.toLowerCase()))n=x.name.slice(0,34)+" ("+k++ +")";a.unshift({id:"m"+x.id,name:n,c:x.c,n:x.n,t:x.t||Date.now()});});if(!MD.put(a))return;}localStorage.setItem("oathfilter-lf-moved","1");renderMD();}catch(e){}})();
 let pendingImport=null;
-const doLoad=g=>{const m=$("#loadMsg");setFilter(g.filter);ezMode("adv");/* an imported code is an Advanced filter: Copy and Share must use it, not the Easy preview (Easy choices stay saved) */m.className="toast";m.textContent="Loaded "+g.filter.rules.length+" rules. "+g.notes.join(" ")+" Undo is in the Editor.";$("#loadConf").hidden=true;pendingImport=null;};
+const doLoad=g=>{const m=$("#loadMsg");setFilter(g.filter);ezMode("adv");/* an imported code is an Advanced filter: Copy and Share must use it, not the Easy preview (Easy choices stay saved) */m.className="toast";m.textContent="Loaded "+g.filter.rules.length+" rules. "+g.notes.join(" ")+" Undo is in the Editor.";$("#loadConf").hidden=true;pendingImport=null;setView("edit");toast("Loaded "+g.filter.rules.length+" rules.");$("#edCols").scrollIntoView({block:"start"});};
 $("#load").onclick=()=>{const m=$("#loadMsg");try{const g=decode($("#codeIn").value);
+  if(!g.filter.rules.length){$("#loadConf").hidden=true;pendingImport=null;m.className="toast bad";m.textContent="This code holds no rules, so nothing was loaded.";return;}
   if(F.rules.length){pendingImport=g;$("#loadConfT").textContent="This replaces your current filter ("+F.rules.length+" rule"+(F.rules.length>1?"s":"")+") with "+g.filter.rules.length+" imported rule"+(g.filter.rules.length===1?"":"s")+". Copy its filter code first if you want to keep it.";$("#loadConf").hidden=false;m.textContent="";m.className="toast";}
   else doLoad(g);}catch(err){$("#loadConf").hidden=true;m.className="toast bad";m.textContent=err.message;}};
 $("#loadYes").onclick=()=>{if(pendingImport)doLoad(pendingImport);};
@@ -791,8 +793,9 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
   const PAGES=[["start","Start"],["edit","Editor"],["io","Paste Filter"],["info","Guide"]];
   const qsItems=()=>[
     ...PAGES.map(([v,t])=>({g:"Pages",t,k:"view:"+v})),
-    {g:"Actions",t:"Quick Setup",k:"easy"},{g:"Actions",t:"Rule Editor",k:"adv"},{g:"Actions",t:"Import Build",k:"build"},
+    {g:"Actions",t:"Quick Setup",k:"easy",x:"preset strictness leveling endgame uber strict"},{g:"Actions",t:"Rule Editor",k:"adv"},{g:"Actions",t:"Import Build",k:"build"},
     {g:"Actions",t:"Check rules",k:"check"},{g:"Actions",t:"Drop Tester & screenshot check",k:"drop"},
+    {g:"Actions",t:"Copy filter code",k:"click:copyAdv"},{g:"Actions",t:"Share",k:"click:shMake",x:"share link"},{g:"Actions",t:"Download backup",k:"click:bkSave"},{g:"Actions",t:"Restore Backup",k:"click:bkLoad"},
     ...$$("#p-info [data-gtab]").map(b=>({g:"Guide topics",t:b.textContent.trim(),k:"guide:"+b.dataset.gtab})),
     ...F.rules.map((r,i)=>({g:"Rules",t:"#"+(i+1)+" "+((r.name||"").trim()||summary(r).replace(/<[^>]+>/g,"")),k:"rule:"+r.id,x:summary(r).replace(/<[^>]+>/g,"")+" "+actWord(r.action)}))];
   const qsGo=k=>{
@@ -801,8 +804,15 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
     else if(k.startsWith("rule:"))jumpToRule(k.slice(5));
     else if(k==="check"){setView("edit");ezMode("adv");$("#chkOrder").click();}
     else if(k==="drop")openDropTest();
+    else if(k.startsWith("click:")){const id=k.slice(6);if(id.startsWith("bk"))setView("io");else{setView("edit");if(id==="shMake")ezMode("adv");}$("#"+id).click();}
+    else if(k.startsWith("preset:")){setView("edit");ezMode("adv");presetLoad(+k.slice(7));}
+    else if(k.startsWith("affix:")){setView("edit");ezMode("adv");const n=LINEN[k.slice(6)]||"";V.filter="all";V.act=false;V.q=n;$("#rq").value=n;renderRows();$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
+    else if(k.startsWith("base:"))qsItem({base:k.slice(5),rar:"R"});
+    else if(k.startsWith("red:")){const u=UNIQUES.find(x=>x.id===k.slice(4));if(u)qsItem({base:u.base.id,rar:"U",red:u.id,lvl:u.lvl});}
     else startGo(k);};
-  mountQuickSearch($("#qsHost"),{items:qsItems,go:qsGo,esc});
+  /* a base or red opens in the single item check: it answers what the filter does with that item */
+  const qsItem=s=>{openDropTest("#itemCheck");icShowWay("build");if(!tdUi.load(Object.assign({lvl:84,lines:[],red:"",sockets:0,truesworn:false,core:false,runebase:false},s)))toast("The item builder cannot show this item.",true);else icRender();};
+  mountQuickSearch($("#qsHost"),{items:qsItems,go:qsGo,esc,catalog:()=>({data:{lines:DATA.lines,bases:DATA.bases,reds:DATA.reds.filter(r=>UNIQUES.some(u=>u.id===r[0]))},lineHay:LINE_HAY,redLab:REDLAB,presets:PRESETS}),placeholder:"Search pages, rules, Guide topics, affixes, bases, reds and presets"});
 }
 $("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#clear").onclick=()=>{S.items=[];renderDrops();};
 $("#auto").onclick=()=>{const b=$("#auto");if(timer){clearInterval(timer);timer=null;b.textContent="Auto-drop: off";b.setAttribute("aria-pressed","false");}else{timer=setInterval(()=>{if(!document.hidden&&dtOpen())addDrops(1);},1100);b.textContent="Auto-drop: on";b.setAttribute("aria-pressed","true");}};
@@ -1568,7 +1578,7 @@ async function setLang(code,quiet){
   setLangId(code);LX.ui=d.ui||{};LX.ui2=d.ui2||{};LX.ui3=d.ui3||{};LX.raw=d.lines||{};setDcRev(null);const ll=$("#langLbl");if(ll)ll.textContent=LX.ui.lang||"Language";LX.lines={};Object.keys(d.lines||{}).forEach(k=>{LX.lines[cleanLineText(k)]=cleanLineText(d.lines[k]);});LX.bases=d.bases||{};LX.reds=d.reds||{};
   const sel=$("#langSel");if(sel)sel.value=code;
   try{localStorage.setItem("oathfilter-lang",code);}catch(e){}
-  document.documentElement.setAttribute("data-gamelang",code);
+  document.documentElement.setAttribute("data-gamelang",code);document.documentElement.lang=code;
   fullRender();
   I18N.apply();
 }
@@ -1587,7 +1597,6 @@ async function setLang(code,quiet){
   setF(start||PRESETS[4].build());F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
   try{const nm=JSON.parse(localStorage.getItem("oathfilter-names")||"null");if(nm&&Array.isArray(nm.n)&&nm.c===localStorage.getItem("oathfilter4"))F.rules.forEach((r,i)=>{r.name=String(nm.n[i]||"").slice(0,NAME_MAX);});}catch(e){}
   S.cur=F.rules[0]?F.rules[0].id:null;
-  for(let k=0;k<14;k++){const it=genItem(realDrop());it.x=8+Math.random()*84;it.y=12+Math.random()*230;S.items.push(it);}
   tdUi=mountTestDrop($("#tdHost"),{esc,li,onChange:icRender});
   /* START tab: every visit opens on it (a saved filter stays loaded; the Editor is one click away) */
   hero=mountStart($("#startHost"),{li,go:k=>{

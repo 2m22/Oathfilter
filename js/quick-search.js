@@ -121,7 +121,7 @@ export function mountQuickSearch(host,{items,go,esc,catalog,max=MAX,placeholder=
     sel=Math.min(sel,Math.max(0,rows.length-1));
     let g="",h="";
     rows.forEach((x,i)=>{if(x.g!==g){g=x.g;h+=`<li class="qs-grp" role="presentation">${esc(g)}</li>`;}
-      h+=`<li role="option" id="qso${i}" class="qs-item${i===sel?" on":""}" data-i="${i}" aria-selected="${i===sel}"><span class="qs-t">${esc(x.t)}</span>${x.s?`<small>${esc(x.s)}</small>`:""}</li>`;});
+      h+=`<li role="option" id="qso${i}" class="qs-item${i===sel?" on":""}" data-i="${i}" aria-selected="${i===sel}"><span class="qs-t">${esc(x.t)}</span>${x.s&&!/^(affix|base|red):/.test(x.k)?`<small>${esc(x.s)}</small>`:""}</li>`;});
     list.innerHTML=h||`<li class="qs-none" role="presentation">No results.</li>`;
     inp.setAttribute("aria-activedescendant",rows.length?"qso"+sel:"");
   };
@@ -134,6 +134,7 @@ export function mountQuickSearch(host,{items,go,esc,catalog,max=MAX,placeholder=
     if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close();}
     else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(rows.length){sel=(sel+(e.key==="ArrowDown"?1:rows.length-1))%rows.length;mark();}}
     else if(e.key==="Enter"){e.preventDefault();pick(sel);}
+    else if(e.key==="Tab")close(); /* focus goes back to the opener, then Tab moves on from there */
   });
   list.addEventListener("click",e=>{const li=e.target.closest(".qs-item");if(li)pick(+li.dataset.i);});
   list.addEventListener("mousemove",e=>{const li=e.target.closest(".qs-item");if(li&&+li.dataset.i!==sel){sel=+li.dataset.i;mark();}});

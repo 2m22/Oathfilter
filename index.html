@@ -124,7 +124,8 @@
     <div class="sub qs" id="qs"><h3 class="subtitle">Quick spawn</h3><div class="qsb">
       <button type="button" class="btn" data-q="white">White</button><button type="button" class="btn" data-q="magicgood">Magic good</button><button type="button" class="btn" data-q="magicbad">Magic bad</button>
       <button type="button" class="btn gold" data-q="rarevaluable" id="qVal">Rare valuable 3×T1</button><button type="button" class="btn" data-q="raredecent">Rare decent</button><button type="button" class="btn" data-q="rarebad">Rare bad</button><button type="button" class="btn" data-q="raremid">Rare mid</button>
-      <button type="button" class="btn" data-q="unique">Unique / Red</button><button type="button" class="btn" data-q="idol" id="qIdol">Idol size 1</button></div>
+      <button type="button" class="btn" data-q="unique">Unique / Red</button><button type="button" class="btn" data-q="idol" id="qIdol">Idol size 1</button>
+      <button type="button" class="btn" data-q="gem">Gem</button><button type="button" class="btn" data-q="drune">Dwarven Rune</button></div>
       <div class="qsr"><label for="sN">Affixes at T1<input id="sN" type="range" min="1" max="6" value="3"><output id="oN" aria-live="polite">3</output></label>
       <label for="sI">Idol size<input id="sI" type="range" min="1" max="4" value="1"><output id="oI" aria-live="polite">1</output></label>
       <label for="sL">Item level<input id="sL" type="range" min="0" max="90" value="0"><output id="oL" aria-live="polite">auto</output></label>
@@ -139,6 +140,7 @@
     <div class="bar" aria-hidden="true"><i id="bHl" style="width:0"></i><i id="bShow" style="width:0"></i><i id="bHide" style="width:0"></i><i id="bSell" style="width:0"></i></div></section>
   <section class="plate" aria-labelledby="h-gv"><h2 id="h-gv" class="coltitle">Ground view</h2>
     <div class="seg u-max-width-360px-margin-bottom-10px" role="group" aria-label="Ground view" id="sceneMode"><button type="button" data-sm="all" aria-pressed="true">All visible items</button><button type="button" data-sm="hl" aria-pressed="false">Highlights and beams only</button></div>
+    <p class="hint" id="sceneNote" hidden>Ground view shows the newest 15 drops.</p>
     <div class="scene" id="scene"></div></section>
   <section class="plate" aria-labelledby="h-log"><h2 id="h-log" class="coltitle">Drop log</h2>
     <ul class="drops" id="drops"></ul></section>
