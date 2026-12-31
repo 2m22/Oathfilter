@@ -42,11 +42,30 @@ const EZ_IDOLSZ=[["1","1x1",["idol_pebble"]],["2","1x2 / 2x1",["idol_chisel","id
 const ezDef=()=>({t0:[],isz:[],lv:0,rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:0,pre:"",arch:{},keep:{core:1,runes:1,tsw:1},bld:null}); /* st: strictness extras for a filter without picks, 0 none, 1 hide Rare gear under item level 75, 2 keep only top-roll Rares from item level 82. gems: 0 no Gems rule (default, so old saves and codes do not change), 1 hide gems, 2 sell gems (game: a gem under a Gems Sell rule is sold on landing) */
 /* groups whose highlight colour the user can choose: the five rule-list sections plus the two fixed Strictness rules */
 const EZ_COLKEYS=["core","tsw","bases","gear","uniques","idols","runes","ashen"];
-/* the chosen colours replace the generator's colours on highlight rules (Beam and Sound stay); T1 Idols count as Idols */
-function ezRecolour(rules,sc){
-  if(!sc||!Object.keys(sc).length)return rules;
-  rules.forEach(r=>{if(r.action!==2&&r.action!==3)return;const k=/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r);if(sc[k]!==undefined)r.colour=sc[k];});
+/* Look (Easy Mode step 5): per group a colour (sc) and a display mode (sm: show, hl = highlight, beam); per pick (pk[archKey]={c,m}) the same, and a pick beats its group.
+   A mode only changes highlight rules (Show, Highlight, Highlight + beam are the game's actions 1, 2, 3); pick rules count as highlight rules even when the global Highlight switch made them plain Show. Sound, name, order and rule count stay. T1 Idols count as Idols. */
+const EZ_MODES=["show","hl","beam"],EZ_ACT={show:1,hl:2,beam:3};
+function ezRestyle(rules,s,PK){
+  const sc=s.sc||{},sm=s.sm||{},pk=s.pk||{};
+  if(!Object.keys(sc).length&&!Object.keys(sm).length&&!Object.keys(pk).length)return rules;
+  rules.forEach(r=>{
+    const t=PK&&PK.get(r);
+    if(!t&&r.action!==2&&r.action!==3)return;
+    if(t&&r.action!==1&&r.action!==2&&r.action!==3)return;
+    const k=t?t.kind:/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r),p=t&&pk[t.k]||{};
+    const m=p.m||sm[k],c=p.c!==undefined?p.c:sc[k];
+    if(m)r.action=EZ_ACT[m];
+    if(c!==undefined&&(r.action===2||r.action===3))r.colour=c;
+  });
   return rules;
+}
+/* what the generator does without any Look choice, per group: {c,m} of its first highlight rule (picks and build left out, so a pick's own colour never stands for the group) */
+const EZ_LOOKFB={core:{c:0,m:"beam"},tsw:{c:0,m:"hl"},bases:{c:0,m:"hl"},gear:{c:4,m:"hl"},uniques:{c:5,m:"beam"},idols:{c:4,m:"beam"},runes:{c:4,m:"hl"},ashen:{c:6,m:"hl"}};
+function ezDefLook(s){
+  const out={};
+  try{easyGen(ezSane(Object.assign({},s,{sc:{},sm:{},pk:{},arch:{},bld:null}))).rules.forEach(r=>{if(r.action!==2&&r.action!==3)return;const k=/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r);if(!out[k])out[k]={c:r.colour,m:r.action===3?"beam":"hl"};});}catch(e){}
+  EZ_COLKEYS.forEach(k=>{if(!out[k])out[k]=EZ_LOOKFB[k];});
+  return out;
 }
 function ezSane(o){
   o=o&&typeof o==="object"?o:{};const d=ezDef();
@@ -64,6 +83,8 @@ function ezSane(o){
   {const w=new Set(Array.isArray(o.isz)?o.isz:[]);s.isz=EZ_IDOLSZ.map(x=>x[0]).filter(k=>w.has(k));} /* Idol shapes the user wants to see; none = every shape */
   s.ia=Array.isArray(o.ia)?[...new Set(o.ia)].filter(id=>EZ_IDOLIA.has(id)):null; /* Idol lines to beam; null = the rarest Grand lines (worked out from the weights, never stored) */
   s.sc={};if(o.sc&&typeof o.sc==="object")EZ_COLKEYS.forEach(k=>{const v=o.sc[k];if(Number.isInteger(v)&&COLOURS.some(c=>c[0]===v))s.sc[k]=v;}); /* colour per group (Easy Mode): only the groups the user chose, everything else keeps the generator's colour */
+  s.sm={};if(o.sm&&typeof o.sm==="object")EZ_COLKEYS.forEach(k=>{if(EZ_MODES.includes(o.sm[k]))s.sm[k]=o.sm[k];}); /* display mode per group: only what the user chose, the rest keeps the generator's */
+  s.pk={};if(o.pk&&typeof o.pk==="object")EZ_ARCH.forEach(a=>{const q=o.pk[a.k];if(!q||typeof q!=="object")return;const e={};if(Number.isInteger(q.c)&&COLOURS.some(c=>c[0]===q.c))e.c=q.c;if(EZ_MODES.includes(q.m))e.m=q.m;if(Object.keys(e).length)s.pk[a.k]=e;}); /* colour and mode per picked affix group (Minion, Cold ...), beats the group choice */
   s.bld=bzSane(o.bld); /* an imported build (see bzParse) */
   return s;
 }
@@ -105,7 +126,7 @@ function ezStages(ids,lvOn){
 }
 function easyGen(s,pack,merge){
   s=ezSane(s);
-  const notes=[],R=[],H=[],rl=s.rl;
+  const notes=[],R=[],H=[],rl=s.rl,PK=new WeakMap(); /* rule -> the pick it was made for (see ezRestyle) */
   const mk=(o,name,fn)=>{const r=newRule(o);r.name=name.slice(0,NAME_MAX);if(fn)fn(r);(r.action===0||r.action===4||r.action===5?H:R).push(r);return r;}; /* Hide and Sell rules are collected in H and go to the very end (03.12.2026, Mathies: Hide rules always at the end), in the order they were made */
   const act=EZ_ARCH.filter(a=>s.arch[a.k]);
   const bz=bzEzRules(s.bld,s),hasB=bz.typed>0;bz.notes.forEach(x=>notes.push(x)); /* an imported build: its own rules per item type, they work like a gear pick */
@@ -172,7 +193,7 @@ function easyGen(s,pack,merge){
     if(gOk)ezChunks(gi).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:s.st>=1?7:4,sound:1},"Rare Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>msetList(r,"a",c)));
     ezChunks(ni).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:4,sound:1},"Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>{msetList(r,"a",c);if(s.st===2)mset(r,"t","1");shp(r);})); /* Uber Strict (Mathies, 06.12.2026): a picked Idol line beams only at T1; a T3 Tripwire Idol beamed through this rule before */
   }
-  if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.stages.forEach(st=>st.parts.forEach((q,i)=>mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},"Idols: "+x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);shp(r);}))));
+  if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.stages.forEach(st=>st.parts.forEach((q,i)=>PK.set(mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},"Idols: "+x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);shp(r);}),{k:x.a.k,kind:"idols"}))));
   const idolTop=s.st===2&&s.idol!=="none";
   if(idolTop)mk({type:14,rarity:0,quality:2,action:3,colour:4,sound:1},"Top-roll Idols",shp); /* Uber Strict: an Idol with a top-roll line gets the gold beam and Chime. Top roll on Idols works in game (tested several times by Mathies, 02.12.2026; idea from two Uber Strict streamers) */
   if(!idolTop)mk({type:14,rarity:0,action:s.hl?3:2,colour:5},"Show T1 Idols",r=>{mset(r,"t","1");shp(r);}); /* T1 Idols stay shown before any Idol hide. The tier limit on Idol rules works in game (confirmed 28.11.2026). */
@@ -202,7 +223,7 @@ function easyGen(s,pack,merge){
   if(white){
     bz.rules.forEach(r=>R.push(r));stT0(); /* the build first: its rules are per item type with their own tier limits */
     if(!gearA.length)stTop(); /* Spec 4.8: the strictness rules apply without Gear picks; with picks the catch-all hides the other Rares */
-    gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);if(s.st===2&&q.t&&q.p.length>=2)mset(r,"n","2");}))));
+    gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>PK.set(mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);if(s.st===2&&q.t&&q.p.length>=2)mset(r,"n","2");}),{k:x.a.k,kind:"gear"}))));
     if(s.lv&&LINEN[SKILL])mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Skill levels",r=>msetList(r,"a",[SKILL])); /* all skill levels (+1, +2, +3), whatever the tier or the item level */
     if(MAXON&&MAXRES.length)for(let i=0;i<MAXRES.length;i+=MAXL.a)mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Max resistances"+(MAXRES.length>MAXL.a?" "+(i/MAXL.a+1):""),r=>msetList(r,"a",MAXRES.slice(i,i+MAXL.a)));
     ga();if(!gearA.length)stHide();hideR(); /* below the tier highlights of the picks, above the hides */
@@ -218,7 +239,7 @@ function easyGen(s,pack,merge){
     const g=merge?easyGen(s,true):easyGen(s,false,true);
     if(g.rules.length<R.length){g.notes.push(merge?"Too many rules for Easy Mode ("+EASY_PACK_LIMIT+"), so the picks share rules and one colour: "+R.length+" rules became "+g.rules.length+".":"Too many separate rules for Easy Mode ("+EASY_PACK_LIMIT+"), so picks of the same colour share rules: "+R.length+" rules became "+g.rules.length+".");return g;}
   }
-  return{rules:ezRecolour(R,s.sc),mode:white?"white":"black",why,notes};
+  return{rules:ezRestyle(R,s,PK),mode:white?"white":"black",why,notes};
 }
 
-export {EZ_COLKEYS,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_KEY,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezChunks,ezStages,easyGen};
+export {EZ_COLKEYS,EZ_MODES,ezDefLook,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_KEY,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezChunks,ezStages,easyGen};

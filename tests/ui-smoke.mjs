@@ -93,7 +93,7 @@ async function openPage(mode,width=1400,init){
   await page.waitForTimeout(300);
   /* a first visit opens the onboarding wizard on step 1 (Strictness only); the other checks start from the usual Advanced Mode */
   const w1=await page.evaluate(()=>({bar:!document.getElementById("wizBar").hidden,step:document.getElementById("ezBox").dataset.step,vis:[...document.querySelectorAll("#ezCtl>.ezstep")].map(e=>getComputedStyle(e).display!=="none").join(),pre:document.querySelector('#ezCtl [data-ez="pre,endgame"]').getAttribute("aria-pressed")}));
-  if(!w1.bar||w1.step!=="1"||w1.vis!=="true,false,false,false"||w1.pre!=="true")errors.push("first visit does not open the wizard on step 1 with Endgame: "+JSON.stringify(w1));
+  if(!w1.bar||w1.step!=="1"||w1.vis!=="true,false,false,false,false"||w1.pre!=="true")errors.push("first visit does not open the wizard on step 1 with Endgame: "+JSON.stringify(w1));
   const w3=await page.evaluate(()=>{const c=s=>document.querySelector('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");
     const r={done:!document.querySelector('#wizNav [data-wiz="done"]').hidden,step:document.getElementById("ezBox").dataset.step,keep:getComputedStyle(document.getElementById("ezKeep")).display!=="none"};
     c("skip");document.querySelector('#ezMode [data-ezm="adv"]').click();return r;});
@@ -268,7 +268,7 @@ async function run(name,mode){
   eq((await page.$$eval("#ezCtl .ezstrict button .cn",b=>b.map(x=>x.textContent.trim()))).join("|"),"Leveling|Endgame|Uber Strict","step 1: three strictness buttons");
   ok((await page.$$("#ez-rl,.ezsl,.eztk,.ezcard,#ezState,#ezBuildsB")).length===0,"no Rupture Level slider, no preset cards, no Custom badge");
   eq((await page.$$eval("#ezCtl .ezg .ezgt span",s=>s.map(x=>x.textContent))).join("|"),"Playstyle|Damage|Defense & Util","step 2: three highlight rows");
-  eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build highlights|Idols|Economy & always keep|Live drop preview","Easy Mode headings");
+  eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build highlights|Idols|Economy & always keep|Look|Live drop preview","Easy Mode headings");
   eq((await page.$$eval("#ezCtl .ez3:not(.ezpm) .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Highlight|Core-touched|Rune bases|Truesworn|Ashen & Gnome","step 3: the cards and their chips");
   ok(/Always Keep overrides Sell & Hide/.test(await page.textContent("#ezCtl .ezprio")),"step 3 names the priority");
   ok((await page.$$eval("#ezSumK,#ezSumH",e=>e.map(x=>x.textContent.length>10))).every(Boolean),"each card has one summary line");
@@ -280,15 +280,20 @@ async function run(name,mode){
   await page.click('#ezCtl [data-ez="hn"]');await page.waitForTimeout(150);
   ok(JSON.stringify(await pressed())==='["Endgame"]'&&/\(adjusted\)/.test(await fml())&&await rst()&&/Reset to Endgame defaults/.test(await page.textContent("#ezReset")),"changing a preset setting shows (adjusted) and the Reset link");
   await page.click("#ezReset");await page.waitForTimeout(150);
-  /* colour per group in the Easy Mode steps: kept, shown, and reset per row; the preset label stays */
-  {const sc='#ezCtl select[data-ezsc="idols"]',rb='#ezCtl [data-ezscreset="idols"]';
-   ok((await page.$$eval("#ezCtl select[data-ezsc]",l=>l.length))===8,"Easy Mode: one colour choice per group (8)");
-   ok(await page.$eval(rb,b=>b.hidden),"no reset link before a colour is chosen");
-   await page.selectOption(sc,"3");await page.waitForTimeout(250);
-   eq(await page.inputValue(sc),"3","the chosen Idol colour stays after the rules are rebuilt");
-   ok(!(await page.$eval(rb,b=>b.hidden))&&JSON.stringify(await pressed())==='["Endgame"]',"a colour choice shows the reset link and keeps the preset label");
-   await page.evaluate(()=>document.querySelector('#ezCtl [data-ezscreset="idols"]').click());await page.waitForTimeout(250);
-   eq(await page.inputValue(sc),"","Default colours puts the Idol colour back");}
+  /* Look (step 5): colour and display per group and per pick: kept, shown, reset; the preset label stays */
+  {const sw='#ezLook [data-lkc="g,idols,3"]',rb='#ezLkReset',beam='#ezLook [data-lkm="g,idols,beam"]',show='#ezLook [data-lkm="g,idols,show"]',pr=sel=>page.$eval(sel,b=>b.getAttribute("aria-pressed"));
+   ok((await page.$$eval("#ezLook .ezlkrow",l=>l.length))>=8&&(await page.$$eval("#ezLook [data-lkc$=',d']",l=>l.length))>=8,"Easy Mode Look: one row per group (8) with a colour choice");
+   ok((await page.$$eval("#ezCtl select[data-ezsc]",l=>l.length))===0,"the colour dropdowns are gone from steps 1 to 4");
+   ok(await page.$eval(rb,b=>b.hidden),"no Reset all link before a Look choice");
+   await page.click(sw);await page.waitForTimeout(250);
+   eq(await pr(sw),"true","the chosen Idol colour stays after the rules are rebuilt");
+   ok(!(await page.$eval(rb,b=>b.hidden))&&JSON.stringify(await pressed())==='["Endgame"]',"a Look choice shows Reset all and keeps the preset label");
+   await page.click(show);await page.waitForTimeout(250);
+   eq(await pr(show),"true","a display choice stays pressed");
+   await page.click(show);await page.waitForTimeout(250);
+   eq(await pr(show),"false","pressing the chosen display again goes back to the default");
+   await page.click(rb);await page.waitForTimeout(250);
+   eq(await pr(sw),"false","Reset all puts the Idol colour back");}
   ok(!await rst()&&await fml()==="Endgame + 1 Highlight"&&await ezp('#ezCtl [data-ez="hn"]')==="true","Reset brings back the Endgame settings and keeps the highlight");
   await page.click('#ezCtl [data-ez="pre,uber"]');await page.waitForTimeout(150);
   ok(JSON.stringify(await pressed())==='["Uber Strict"]'&&await ezp('#ezCtl [data-ez="dr,hide"]')==="true","Uber Strict hides Dwarven Runes");

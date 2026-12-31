@@ -904,7 +904,7 @@ body.qs-open{overflow:hidden}
 .wizstep.active{border-color:var(--oath-gold,#eab308);box-shadow:0 0 14px color-mix(in srgb,var(--oath-gold,#eab308) 22%,transparent)}
 .wizstep.active .wizn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0c10}
 #ezBox.wiz #ezCtl>.ezstep{display:none}
-#ezBox.wiz[data-step="1"] #ezCtl>.ezstep:nth-child(1),#ezBox.wiz[data-step="2"] #ezCtl>.ezstep:nth-child(2),#ezBox.wiz[data-step="3"] #ezCtl>.ezstep:nth-child(3),#ezBox.wiz[data-step="4"] #ezCtl>.ezstep:nth-child(4){display:block}
+#ezBox.wiz[data-step="1"] #ezCtl>.ezstep:nth-child(1),#ezBox.wiz[data-step="2"] #ezCtl>.ezstep:nth-child(2),#ezBox.wiz[data-step="3"] #ezCtl>.ezstep:nth-child(3),#ezBox.wiz[data-step="4"] #ezCtl>.ezstep:nth-child(4),#ezBox.wiz[data-step="4"] #ezCtl>.ezstep:nth-child(5){display:block} /* the Look step (5) is shown with Misc in the wizard */
 #ezBox.wiz #ezFoot,#ezBox.wiz #ezDet{display:none}
 #ezBox.wiz .l2-panel{background:var(--obsidian-800,#1b1f2a);border-color:var(--obsidian-700,#262b38)}
 .wiz .ezstrict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;border:0;background:none}
@@ -1128,3 +1128,30 @@ body.theme-neon .btn.gold{background:var(--accent-gold);border-color:var(--accen
   .theme-btn,body.theme-neon nav.nav button,body.theme-neon .cap-bar>i,body.theme-neon .sw,body.theme-neon .sw::before{transition:none!important;animation:none!important}
   body.theme-neon .cap-bar>i{box-shadow:none}
 }
+
+/* Easy Mode step 5 "Look": one row per group / pick = sample label, colour circles, display switch */
+.ezsp{flex:1}
+.ezlkh{margin:16px 0 8px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+.ezlkrow{display:grid;grid-template-columns:200px minmax(190px,1fr) minmax(380px,440px);gap:20px;align-items:center;padding:12px 16px;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:linear-gradient(180deg,var(--bg-card),var(--bg-subtle));transition:border-color .15s}
+.ezlkrow:hover{border-color:var(--border-strong)}
+.ezlkn{font-weight:600}.ezlkn small{display:block;min-height:1em;font-weight:400;font-size:.75rem;color:var(--text-muted)}
+.ezlkpv{display:flex;align-items:center;gap:12px;min-height:48px}
+.ezlkl{--hc:#e8901c;display:inline-block;min-width:180px;padding:7px 18px;border:1px solid var(--hc);border-radius:3px;background:#0b0d11;color:var(--hc);font-family:Georgia,serif;font-size:14px;letter-spacing:.03em;text-align:center;white-space:nowrap}
+.ezlkl.hl{box-shadow:inset 0 0 0 1px var(--hc),0 0 10px -2px var(--hc);background:color-mix(in srgb,var(--hc) 14%,#0b0d11)}
+.ezlkl.show{border-color:#4a4f57;color:#cfcfcf}
+.ezlkbeam{flex:none;width:12px;height:44px;border-radius:2px;background:linear-gradient(to top,var(--hc),transparent);box-shadow:0 0 10px var(--hc)}
+.ezlkbeam.off{visibility:hidden}
+.ezlkc{display:flex;flex-direction:column;gap:10px;padding-left:20px;border-left:1px solid var(--border)}
+.ezlksw{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.ezlksw .swc{width:30px;height:30px;padding:0;cursor:pointer}
+.ezlksw .swc:not(.def){box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 8px -2px var(--c)}
+.ezlksw .swc[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent-gold)}
+.ezlksw .swc.def{display:grid;place-items:center;background:repeating-linear-gradient(45deg,var(--border) 0 4px,var(--bg-card) 4px 8px);color:var(--text-muted)}
+.ezlksw .swc.def .li{width:14px;height:14px}
+.ezlkcn{margin-left:4px;min-width:56px;font-size:.78rem;color:var(--text-muted)}
+.ezlkseg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border-strong);border-radius:9px;overflow:hidden;background:var(--bg-card)}
+.ezlkseg button{padding:9px 10px;border:0;border-right:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);font-size:.8125rem;font-weight:600;cursor:pointer}
+.ezlkseg button:last-child{border-right:0}
+.ezlkseg button:hover{background:var(--bg-card-hover);color:var(--text-main)}
+.ezlkseg button[aria-pressed="true"]{background:var(--accent-gold-soft);color:var(--accent-gold);box-shadow:inset 0 -2px 0 var(--accent-gold)}
+@media(max-width:1100px){.ezlkrow{grid-template-columns:1fr}.ezlkc{padding-left:0;border-left:0}}
