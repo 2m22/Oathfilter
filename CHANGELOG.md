@@ -2,6 +2,20 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (2)
+
+### Added
+- Modules: a new page with loot-style cards, grouped by category, with search. Pick a card, choose its options and press Add. It lands in the right place by itself, and Undo takes it back.
+- Rule Editor: the same module cards open as an overlay, so you can add modules without leaving your rules.
+
+### Changed
+- The ready-made modules are bundled into 12 cards with options.
+- Hovering a rule shows a new preview with its label on the ground, in the rule's colour.
+- Help popups (?) have a new look.
+
+### Removed
+- Modules: the old two-column view with dragging, manual insert position, multi-select and tag filter.
+
 ## 2027-01-01
 
 ### Added
