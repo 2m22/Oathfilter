@@ -2,6 +2,19 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-31 (4)
+
+### Changed
+- Loot view: wider page, and you can set the colour per row and per group.
+- Loot view: Core-touched and Truesworn no longer show affix rows.
+- Cleaner look: new switch-style buttons, one blue across the page, clearer dividers in the Loot view and footer links shown as buttons.
+- Quick search has a new size.
+- Rule Editor hides fields that cannot apply to the rule.
+- Quick Setup: two more Grand Idol lines are always highlighted automatically.
+
+### Removed
+- The "Style theme" menu above the rule list.
+
 ## 2026-12-31 (3)
 
 ### Changed
