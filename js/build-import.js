@@ -1,6 +1,6 @@
 /* Simulator build import (#buildz=): parse, sanitise and write a build's rules.
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
-import {BASE_BY_ID,LINEN,REDN} from "./catalog.js";
+import {AFF,BASE_BY_ID,LINEN,REDN} from "./catalog.js";
 import {BZ_FILL,BZ_ORDER,EZ_ARCH,bzEzRules,bzLab} from "./easy-core.js";
 import {easyGen} from "./easy-gen.js";
 import {EZ_PRESETS,ezPreset} from "./easy-state.js";
@@ -44,11 +44,14 @@ function bzPicks(bd){
   (bd&&Array.isArray(bd.items)?bd.items:[]).slice(0,40).forEach((it,ix)=>{if(!it||typeof it!=="object"||typeof it.unique==="string"&&it.unique)return;
     (Array.isArray(it.affixes)?it.affixes:[]).slice(0,12).forEach(a=>{const l=bzLab(a&&typeof a.id==="string"?a.id:"");if(!l||BZ_FILL.test(l))return;
       const tr=Math.max(1,Math.min(8,Math.round(+a.tier)||1)),w=tr===1?1:tr===2?.8:tr===3?.5:.25,o=lines.get(l)||{w:0,on:new Set()};o.w+=w;o.on.add(ix);lines.set(l,o);});});
+  /* spawn weight per line (the lowest of its affixes, Idol lines left out): a pill counts as rare when the average weight of its matched lines is under 50 (Mathies, 31.12.2026, #33) */
+  const lw=new Map();AFF.forEach(x=>{const t=LINEN[x.id];if(!t||/^idol/i.test(x.id)||typeof x.w!=="number")return;lw.set(t,Math.min(lw.has(t)?lw.get(t):Infinity,x.w));});
   const holders=new Map();EZ_ARCH.forEach(a=>new Set(a.ids.map(i=>LINEN[i]).filter(Boolean)).forEach(l=>holders.set(l,(holders.get(l)||0)+1)));
   /* Bow / Projectile holds only lines other attack builds share too, so it is suggested only when the build wears a bow or a quiver */
   const sc=EZ_ARCH.filter(a=>a.k!=="res"&&(a.k!=="bow"||worn.has(18)||worn.has(34))).map(a=>{const ls=[...new Set(a.ids.map(i=>LINEN[i]).filter(l=>l&&lines.has(l)&&(holders.get(l)||1)<=3))],on=new Set();ls.forEach(l=>lines.get(l).on.forEach(x=>on.add(x)));
-    return{k:a.k,n:a.n,lines:ls.length,on:on.size,score:Math.round(ls.reduce((t,l)=>t+lines.get(l).w,0)*10)/10};}).filter(x=>x.lines>=2&&x.on>=2&&x.score>0).sort((a,b)=>b.score-a.score);
+    const ws=ls.filter(l=>lw.has(l)).map(l=>lw.get(l)),avg=ws.length?ws.reduce((t,v)=>t+v,0)/ws.length:Infinity;
+    return{k:a.k,n:a.n,lines:ls.length,on:on.size,score:Math.round(ls.reduce((t,l)=>t+lines.get(l).w,0)*10)/10,rare:avg<50,w:Math.round(avg)};}).filter(x=>x.lines>=2&&x.on>=2&&x.score>0).sort((a,b)=>b.score-a.score);
   const top=sc.length?sc[0].score:0;
-  return sc.filter(x=>x.score>=top/2).slice(0,4).map(({k,n,score})=>({k,n,score}));}
+  return sc.filter(x=>x.score>=top/2).slice(0,4).map(({k,n,score,rare,w})=>({k,n,score,rare,w}));}
 
 export {bzType,BZ_MODES,bzParse,bzRules,bzPicks};

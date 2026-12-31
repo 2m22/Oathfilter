@@ -1285,3 +1285,11 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .sech.grph .action-badge{margin-left:auto}
 .sech.grph[aria-expanded="true"]{border-color:var(--border-strong)}
 #rows .rc{scroll-margin-top:90px}
+/* Look: switch for all highlights, groups not in the filter */
+.ezlkall{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.ezlkall .hint{flex:1 1 240px;margin:0}
+.ezlkout{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.ezlkout li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px}
+.ezlkout small{display:block;color:var(--text-dim,inherit);opacity:.8}
+.ezlkn .linkbtn{margin-left:8px}
+.cb2 .ezio{font-style:normal;font-size:.68rem;opacity:.75;margin-left:6px;padding:1px 6px;border:1px solid currentColor;border-radius:999px;white-space:nowrap}

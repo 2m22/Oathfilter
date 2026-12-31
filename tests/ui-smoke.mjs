@@ -269,7 +269,7 @@ async function run(name,mode){
   ok((await page.$$("#ez-rl,.ezsl,.eztk,.ezcard,#ezState,#ezBuildsB")).length===0,"no Rupture Level slider, no preset cards, no Custom badge");
   eq((await page.$$eval("#ezCtl .ezg .ezgt span",s=>s.map(x=>x.textContent))).join("|"),"Playstyle|Damage|Defense & Util","step 2: three highlight rows");
   eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build highlights|Idols|Economy & always keep|Look|Live drop preview","Easy Mode headings");
-  eq((await page.$$eval("#ezCtl .ez3:not(.ezpm) .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Highlight|Core-touched|Rune bases|Truesworn|Ashen & Gnome","step 3: the cards and their chips");
+  eq((await page.$$eval("#ezCtl .ez3:not(.ezpm) .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Core-touched|Rune bases|Truesworn|Ashen & Gnome","step 3: the cards and their chips");
   ok(/Always Keep overrides Sell & Hide/.test(await page.textContent("#ezCtl .ezprio")),"step 3 names the priority");
   ok((await page.$$eval("#ezSumK,#ezSumH",e=>e.map(x=>x.textContent.length>10))).every(Boolean),"each card has one summary line");
   ok(await page.$$eval("#ezCtl .ezt,#ezCtl .ezc3t",h=>h.every(x=>getComputedStyle(x).whiteSpace==="nowrap")),"section and card headings stay on one line");
@@ -282,7 +282,10 @@ async function run(name,mode){
   await page.click("#ezReset");await page.waitForTimeout(150);
   /* Look (step 5): colour and display per group and per pick: kept, shown, reset; the preset label stays */
   {const sw='#ezLook [data-lkc="g,idols,3"]',rb='#ezLkReset',beam='#ezLook [data-lkm="g,idols,beam"]',show='#ezLook [data-lkm="g,idols,show"]',pr=sel=>page.$eval(sel,b=>b.getAttribute("aria-pressed"));
-   ok((await page.$$eval("#ezLook .ezlkrow",l=>l.length))>=8&&(await page.$$eval("#ezLook [data-lkc$=',d']",l=>l.length))>=8,"Easy Mode Look: one row per group (8) with a colour choice");
+   {const rows=await page.$eval("#ezLook .ezlkgrid",g=>g.querySelectorAll(".ezlkrow").length),out=await page.$$eval("#ezLook .ezlkout li",l=>l.length);
+    ok(rows>=3&&rows+out===8&&(await page.$$eval("#ezLook [data-lkc$=',d']",l=>l.length))>=rows,"Easy Mode Look: a row with a colour choice only for groups that have a rule ("+rows+"), the other "+out+" listed under Not in this filter");
+    ok((await page.$$eval("#ezCtl [data-ez='hls,1'],#ezCtl [data-ez='hls,0']",l=>l.length))===2&&(await page.$$eval("#ezGH [data-ez='gems,0']",l=>l.length))===1&&(await page.$$eval("#ezGH [data-ez='hl']",l=>l.length))===0,"Easy Mode: Gems have Show, Hide and Sell; the highlight switch for everything sits in Look");
+    if(await page.$("#ezLook [data-lkex='uniques']")){await page.click("#ezLook [data-lkex='uniques']");await page.waitForTimeout(250);ok(!!(await page.$("#ezLook [data-lkc='g,uniques,3']")),"Easy Mode Look: adding Uniques makes a row with a colour choice");await page.click("#ezLook [data-lkex='uniques']");await page.waitForTimeout(250);ok(!(await page.$("#ezLook [data-lkc='g,uniques,3']"))&&!!(await page.$("#ezLook [data-lkex='uniques']")),"Easy Mode Look: removing the rule puts Uniques back under Not in this filter");}}
    ok((await page.$$eval("#ezCtl select[data-ezsc]",l=>l.length))===0,"the colour dropdowns are gone from steps 1 to 4");
    ok(await page.$eval(rb,b=>b.hidden),"no Reset all link before a Look choice");
    await page.click(sw);await page.waitForTimeout(250);

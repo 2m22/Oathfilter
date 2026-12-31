@@ -491,7 +491,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(g.more.every(k=>chips.includes(k)),"Easy Mode More: every More chip is in the layout");
   eq(JSON.stringify(I.EZ_MORE),JSON.stringify(g.more),"EZ_MORE (intro.js) is derived from the data file");
   /* presets */
-  const pk=Object.keys(g.presets),own=Object.keys(ezSane({})).filter(k=>!["pre","arch","keep","bld","t0","isz","ia","sc","sm","pk"].includes(k)).sort().join();
+  const pk=Object.keys(g.presets),own=Object.keys(ezSane({})).filter(k=>!["pre","arch","keep","bld","t0","isz","ia","sc","sm","pk","ex"].includes(k)).sort().join();
   eq(EZ_PRE_IDS.join(),pk.join(),"EZ_PRE_IDS follows the data file order");
   eq(new Set(pk.map(k=>k.toLowerCase())).size,pk.length,"Easy Mode presets: ids are unique");
   ok(pk.every(k=>g.presets[k].name&&g.presets[k].short),"Easy Mode presets: every preset has a name and a short text");
@@ -543,8 +543,22 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 { const all=Object.fromEntries(EZ_ARCH.map(a=>[a.k,1]));
   const idr=easyGen(ezSane({rl:40,tk:2,idol:"match",hn:1,hm:1,arch:all})).rules.filter(r=>r.type===14&&r.action!==0);
   ok(idr.length>0&&idr.every(r=>!r.rarity),"Easy Mode: Hide magic does not limit idol rules to Rare"); }
+/* Look step (Spielertest E4), T1 Idols (#38), build pills (#33) */
+{ const gl=s=>easyGen(ezSane(s)).look.join(),code=s=>encode({preset:"-1",rules:easyGen(ezSane(s)).rules});
+  const e=ezPreset("endgame",ezSane({})),ex=ezSane(Object.assign({},e,{ex:{uniques:1,runes:1,tsw:1,bases:1}}));
+  ok(!easyGen(e).look.includes("uniques")&&!easyGen(e).look.includes("runes"),"Look: Endgame without picks has no Uniques or Dwarven Runes highlight rule, so the cards are not offered");
+  ok(["uniques","runes","tsw","bases"].every(k=>easyGen(ex).look.includes(k)),"Look: a group added as a rule is offered and has a rule");
+  eq(easyGen(ex).rules.length-easyGen(e).rules.length,4,"Look: each added group is one real rule");
+  eq(code(Object.assign({},e,{ex:{}})),code(e),"Look: no added group, same filter code as before");
+  {const u=easyGen(ezSane(Object.assign({},e,{ex:{uniques:1}}))).rules.find(r=>r.name==="Uniques & reds");ok(u&&u.rarity===0&&u.type===0&&/:r=1/.test(encode({preset:"-1",rules:[u]})),"Look: the added Uniques rule uses the red list with Any rarity, not Rarity Rare and unique");}
+  ok(easyGen(ezSane({arch:{fire:1}})).look.includes("gear")&&!easyGen(ezSane({})).look.includes("gear"),"Look: Gear highlights are offered only with a pick");
+  {const t1=easyGen(ezSane({})).rules.find(r=>r.name==="Show T1 Idols"),enc=encode({preset:"-1",rules:[t1]});ok(/na=cold_res\+fire_res\+lightning_res\+poison_res\+life_regen\+minion_life/.test(enc)&&/;t=1/.test(enc),"T1 Idols: resistances, Life regeneration and Minion life lines are not highlighted");}
+  ok(!easyGen(ezPreset("uber",ezSane({}))).rules.some(r=>r.name==="Show T1 Idols"),"T1 Idols: Uber Strict has no such rule");
+  ok(easyGen(ezSane({arch:{fire:1}})).rules.some(r=>r.name==="Keep other T1 Idols"&&r.action===1)&&!easyGen(ezSane({})).rules.some(r=>r.name==="Keep other T1 Idols"),"T1 Idols: the left-out ones stay shown where other Idols get hidden");
+  {const it=(b,af)=>({rarity:"Rare",base:b,affixes:af.map(([id,tier])=>({id,tier}))}),p=bzPicks({items:[it("iron_ring",[["fire_dmg_inc",1],["fire_res",1]]),it("agate_amulet",[["fire_dmg_inc",1],["fire_added_local",1],["str_flat",1]])]});ok(p.length>0&&p.every(x=>typeof x.rare==="boolean"),"build import (Easy): every pill says whether its affixes are rare (spawn weight under 50)");}
+}
 { const all=Object.fromEntries(EZ_ARCH.map(a=>[a.k,1]));
-  const ok_=[0,40,60,84].every(rl=>[1,2,3].every(tk=>{const idr=easyGen(ezSane({rl,tk,arch:all})).rules.filter(r=>r.type===14);return idr.length>0&&idr.every(r=>!/(^|;)t=/.test(encode({preset:"-1",rules:[r]})));}));
+  const ok_=[0,40,60,84].every(rl=>[1,2,3].every(tk=>{const idr=easyGen(ezSane({rl,tk,arch:all})).rules.filter(r=>r.type===14&&!/T1 Idols/.test(r.name));return idr.length>0&&idr.every(r=>!/(^|;)t=/.test(encode({preset:"-1",rules:[r]})));}));
   ok(ok_,"Easy Mode: Idol rules never carry a tier limit, at any Rupture Level or keep setting"); }
 
 { const app=(await import("node:fs")).readFileSync(new URL("../js/app.js",import.meta.url),"utf8");
@@ -1274,8 +1288,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const pk=a=>{const arch={};a.forEach(k=>arch[k]=1);return easyGen(ezPreset("leveling",ezSane({arch}))).rules;};
   let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'19:{"gear":0,"idols":2,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling without picks: 19 = Idols 2, Ashen 9, Bases 5 (with Show T0 lines), Hide 3");
   eq(E.budgetText(b),"Idols 2 · Ashen 9 · Bases 5 · Hide 3","empty groups are left out of the text");
-  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'47:{"gear":17,"idols":13,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling with 5 picks: 47 = Gear 17, Idols 13, Ashen 9, Bases 5, Hide 3");
-  eq(b.free,153,"free rules to the limit of 200");
+  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'48:{"gear":17,"idols":14,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling with 5 picks: 48 = Gear 17, Idols 14 (with Keep other T1 Idols), Ashen 9, Bases 5, Hide 3");
+  eq(b.free,152,"free rules to the limit of 200");
   for(const id of EZ_PRE_IDS){const x=bd(easyGen(ezPreset(id,ezSane({}))).rules);eq(sum(x),x.total,"the groups add up to the total: "+id);}
   b=bd(easyGen(ezPreset("uber",ezSane({}))).rules);ok(g(b).other>0&&sum(b)===b.total,"Uber: uniques and Dwarven Runes land in Other, the sum still holds");
   b=bd([]);eq(b.total+":"+sum(b)+":"+b.free+":"+E.budgetText(b),"0:0:200:","0 rules: all zero, 200 free, empty text");

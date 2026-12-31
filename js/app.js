@@ -14,7 +14,7 @@ import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountLoot} from "./loot-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
-import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
+import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_EXKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
 try{performance.mark("of:app");performance.measure("of:modules",{start:0,end:"of:app"});}catch(e){}
@@ -585,7 +585,7 @@ function presetPick(i){
 document.addEventListener("click",e=>{
   if(e.target.id==="presetYes"){presetLoad(+$("#presetAsk").dataset.pick);return;}
   if(e.target.id==="presetNo"){presetClose();const b=$("#presetLoad");if(b)b.focus();return;}
-  {const lb=e.target.closest("#ezLook [data-lkc],#ezLook [data-lkm],#ezLook [data-lkreset]");if(lb){ezLookClick(lb);return;}}
+  {const lb=e.target.closest("#ezLook [data-lkc],#ezLook [data-lkm],#ezLook [data-lkreset],#ezLook [data-lkex]");if(lb){ezLookClick(lb);return;}}
   if(e.target.id==="presetLoad"){presetPick(+$("#preset").value);return;}
   if(S.pal&&!e.target.closest(".qpal,[data-qcol]")){S.pal=null;renderRows();if(!e.target.isConnected)return;}
   const rc=e.target.closest(".rc");if(rc&&!e.target.closest("button,input,label,.grip,.qpal")){openRule(rc.dataset.rid,!(S.open&&S.cur===rc.dataset.rid));return;}
@@ -1122,7 +1122,7 @@ function bzEasy(j,mode){
   const body=`<dl class="shl">${nm?`<dt>Build</dt><dd>${esc(nm)}</dd>`:""}<dt>Gear pieces</dt><dd>${p.items}</dd><dt>Gear affixes</dt><dd>${nl}</dd>${nu?`<dt>Uniques</dt><dd>${nu}</dd>`:""}</dl>`
     +`<p class="u-margin-top-8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===mode?" selected":""}>${n}</option>`).join("")}</select></p>`
     +(nu?`<p class="u-margin-top-6px"><label class="pkchk"><input type="checkbox" id="bzU" checked> Highlight the build's uniques</label></p>`:"")
-    +(pk.length?`<p class="shw u-margin-8px-0-4px">Also pick these Build focus pills (optional)</p>${pk.map(x=>`<label class="pkchk" style="display:flex;margin:4px 0"><input type="checkbox" class="bzpk" value="${esc(x.k)}" checked> ${esc(x.n)}</label>`).join("")}`:"")
+    +(pk.length?`<p class="shw u-margin-8px-0-4px">Also pick these Build focus pills (optional)</p><p class="shw">Only pills with rare affixes (spawn weight under 50) are ticked, so fewer items light up.</p>${pk.map(x=>`<label class="pkchk" style="display:flex;margin:4px 0"><input type="checkbox" class="bzpk" value="${esc(x.k)}"${x.rare?" checked":""}> ${esc(x.n)}${x.rare?" <small>(rare affixes)</small>":""}</label>`).join("")}`:"")
     +(p.notes.length?`<p class="shw u-margin-top-8px">${p.notes.map(esc).join(" ")}</p>`:"")
     +`<p class="shw u-margin-top-8px">Easy Mode writes rules for the affixes on each gear piece of this build, every affix at its own tier. Your Build focus pills stay.</p>`
     +`<p class="shw bzbd" id="bzBd" role="status" aria-live="polite"></p>`;
@@ -1287,7 +1287,8 @@ const iaBtn=x=>ezBtn("ia,"+x.id,idolChip(x.t)).replace("</button>","<i class=\"m
 const ezSeg=(k,list,lab)=>`<div class="seg" role="group" aria-label="${esc(lab)}">${list.map(([v,l])=>`<button type="button" data-ez="${k},${v}" aria-pressed="false">${esc(l)}</button>`).join("")}</div>`;
 const EZ_ICO={play:'<path d="M5 19 19 5M14 5h5v5M7 17l-3 3"/>',dmg:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 3-6 .5 1.5 1.5 2 2 3 0-3-1-4 0-7z"/>',def:'<path d="M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/>',util:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>'};
 const ezIco=k=>`<svg class="ezico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EZ_ICO[k]||EZ_CI[k]||""}</svg>`;
-const ezChip=k=>{const a=EZ_ARCH.find(x=>x.k===k);return ezBtn("arch,"+a.k,a.n,a.k);};
+const ezChip=k=>{const a=EZ_ARCH.find(x=>x.k===k),io=!(a.ids||[]).length&&(a.idol||[]).length&&!/\(Idols\)/.test(a.n); /* #28: picks without gear lines change Idols only */
+  return io?ezBtn("arch,"+a.k,a.n,a.k).replace("</button>","<i class=\"ezio\">Idols only</i></button>"):ezBtn("arch,"+a.k,a.n,a.k);};
 const EZ_OPEN=new Set(); /* focus groups opened with More */
 /* core chips first; the rest (class ezx) only shows when its group is open or it is picked */
 function ezFocusGroup([t,ic,blocks],gi){
@@ -1335,12 +1336,13 @@ function ezBuild(){
       <div class="ezc3" id="ezDR"><h4 class="ezc3t">Dwarven Runes</h4>
         <div class="seg tray" role="group" aria-label="Normal and Magic Dwarven Runes"><button type="button" data-ez="dr,show" aria-pressed="false">Show All</button><button type="button" data-ez="dr,hide" aria-pressed="false">Hide</button></div><p class="hint ezsum">Sell does not work on Dwarven Runes in the game (they give no gold), so there is no Sell here.</p></div>
       <div class="ezc3" id="ezGH"><h4 class="ezc3t">Gems</h4>
-        <div class="seg tray" role="group" aria-label="Gems"><button type="button" data-ez="gems,1" aria-pressed="false">Hide</button><button type="button" data-ez="gems,2" aria-pressed="false">Sell</button></div><div class="chips">${ezBtn("hl","Highlight")}</div></div>
+        <div class="seg tray" role="group" aria-label="Gems"><button type="button" data-ez="gems,0" aria-pressed="false">Show</button><button type="button" data-ez="gems,1" aria-pressed="false">Hide</button><button type="button" data-ez="gems,2" aria-pressed="false">Sell</button></div><p class="hint ezsum">Show leaves Gems alone. Hide and Sell only work on Gems.</p></div>
       <div class="ezc3 ezkeep" id="ezKeep"><h4 class="ezc3t">${li("shield")}Always keep</h4><button type="button" class="btn ezprot" data-ezact="protect" aria-pressed="false" id="ezProt"></button>
         <div class="chips">${kc.map(k=>ezBtn("keep,"+k[0],k[1])).join("")}${ezBtn("ga","Ashen & Gnome")}</div><p class="hint ezsum" id="ezSumK"></p></div>
     </div>
 </section>
-  <section class="ezs ezstep" aria-labelledby="ez-h5" id="ezLook"><div class="ezh"><h3 id="ez-h5" class="ezt"><span class="ezn">5</span>Look</h3>${hb("ezLook")}<span class="ezsp"></span><button type="button" class="linkbtn" data-lkreset="all" id="ezLkReset" hidden>Reset all</button></div><div id="ezLookBody"></div></section>
+  <section class="ezs ezstep" aria-labelledby="ez-h5" id="ezLook"><div class="ezh"><h3 id="ez-h5" class="ezt"><span class="ezn">5</span>Look</h3>${hb("ezLook")}<span class="ezsp"></span><button type="button" class="linkbtn" data-lkreset="all" id="ezLkReset" hidden>Reset all</button></div>
+    <div class="ezlkall" role="group" aria-label="All highlights and beams"><b>All highlights and beams</b><div class="seg"><button type="button" data-ez="hls,1" aria-pressed="false">On</button><button type="button" data-ez="hls,0" aria-pressed="false">Off</button></div><span class="hint">Off turns every highlight and beam of the groups below into a plain Show.</span></div><div id="ezLookBody"></div></section>
   <section class="ezs ezlive tray" aria-labelledby="ez-h4"><div class="ezh"><h3 id="ez-h4" class="ezt">Live drop preview</h3><span id="ezLiveF" class="ezpill" aria-live="polite"></span></div><div class="ezdrops" id="ezDrops"></div></section>`;
 }
 /* the preset the current settings come from: the picked one, otherwise the one they match best */
@@ -1358,49 +1360,64 @@ function ezFormulaHTML(s,rules){
 /* four sample drops, checked against the Easy Mode rules (first match wins, Uniques and the like are never hidden) */
 const EZ_VERB={0:["Hidden","c-hide"],1:["Shown","c-show"],2:["Highlighted","c-hl"],3:["Beam","c-hl"],4:["Sold","c-hide"],5:["Salvaged","c-hide"]};
 function ezSampleDrops(s){
-  const line=(base,want)=>{const av=linesForBase(base);for(const w of want){const a=av.find(x=>x.id===w);if(a)return a.id;}return av[0]?av[0].id:null;};
   const picked=EZ_ARCH.filter(a=>s.arch[a.k]).flatMap(a=>a.ids||[]);
+  const lbl=id=>cleanLineText(LINEN[id]||id);
   const ring="ruby_ring",bow=BASE_BY_ID.bow_8?"bow_8":BASES.find(b=>b.sub==="bow").id;
-  const rareLines=[line(ring,picked.concat(["life"])),line(ring,["fire_res","cold_res","life_regen"])].filter(Boolean);
+  /* a line of the same text that this base can roll (the same text can have several ids) */
+  const roll=(base,ids)=>{const av=linesForBase(base),out=[];ids.forEach(w=>{const a=av.find(x=>x.id===w)||av.find(x=>x.label===LINEN[w]);if(a&&!out.includes(a.id))out.push(a.id);});return out;};
+  const rare=(base,ids)=>{const lines=ids.slice(0,2).map((id,i)=>({id,tier:i?2:1}));const it=testItem({base,rar:"R",lvl:82,lines});return it&&[`Rare ${it.name.replace(/^Rare /,"")}, item level 82: `+lines.map(l=>"T"+l.tier+" "+lbl(l.id)).join(", "),it];};
+  /* the base that can roll most of your picked lines (ring first, so a plain build keeps the old example) */
+  const kinds=new Map();BASES.forEach(b=>{const k=b.kind+"/"+b.sub;if(!kinds.has(k))kinds.set(k,b.id);});
+  let best=null;[ring,bow,...kinds.values()].forEach(id=>{const n=picked.length?roll(id,picked).length:0;if(n&&(!best||n>best.n))best={id,n};});
+  const mine=best?rare(best.id,roll(best.id,picked)):null;
+  const other=rare(ring,roll(ring,["life","fire_res","cold_res","life_regen"]));
+  const magic=roll(bow,picked.concat(["attack_speed"]));
   return [
     ["Normal ring, item level 70",testItem({base:ring,rar:"N",lvl:70})],
-    ["Magic bow, item level 75",testItem({base:bow,rar:"M",lvl:75,lines:[{id:line(bow,picked.concat(["attack_speed"])),tier:2}]})],
-    ["Rare ring, item level 82, T1 affixes",testItem({base:ring,rar:"R",lvl:82,lines:rareLines.map((id,i)=>({id,tier:i?2:1}))})],
+    magic.length?[`Magic bow, item level 75: T2 ${lbl(magic[0])}`,testItem({base:bow,rar:"M",lvl:75,lines:[{id:magic[0],tier:2}]})]:["Magic bow, item level 75",testItem({base:bow,rar:"M",lvl:75})],
+    mine,
+    other&&[other[0]+(picked.length?" (not your picks)":""),other[1]],
     ["Core-touched base, Normal",testItem({base:ring,rar:"N",lvl:60,core:true})]
-  ].filter(x=>x[1]);
+  ].filter(x=>x&&x[1]);
 }
 function ezLive(g){
   const box=$("#ezDrops");if(!box)return;
   g=g||easyGen(EZ.s);if(window.wizRules)window.wizRules(g.rules.length,ezBadge(EZ.s,ezLinked(),!!EZ.h),budgetLine(g.rules));const lf=$("#ezLiveF");if(lf)lf.innerHTML=ezFormulaHTML(EZ.s,g.rules.length);
   box.innerHTML=ezSampleDrops(EZ.s).map(([lab,it])=>{const t=testDrop(g.rules,it),[w,c]=EZ_VERB[t.v]||EZ_VERB[1];
-    const why=t.guard?"never hidden":t.i>=0?"Rule #"+(t.i+1):"no rule, so shown";
-    return `<div class="ezdrop"><span class="ezdn">${esc(lab)}</span><b class="${c}">${w}</b><small>${esc(why)}</small></div>`;}).join("");
+    const why=t.guard?`<span>never hidden</span>`:t.i>=0?`<span>Caught by</span> “${esc(g.rules[t.i].name)}”`:`<span>no rule, so shown</span>`;
+    return `<div class="ezdrop"><span class="ezdn">${esc(lab)}</span><b class="${c}">${w}</b><small>${why}</small></div>`;}).join("");
 }
 const ezJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 /* Easy Mode step 5 "Look": colour and display per group and per picked affix group */
 const EZ_LKMODES=[["show","Show"],["hl","Highlight"],["beam","Highlight + beam"]],EZ_LKSAMPLE={core:"Core-touched Relic",tsw:"Truesworn Visage",bases:"Iron Visage",gear:"Serpent Ring",uniques:"Oathbound Relic",idols:"Grand Idol",runes:"Dwarven Rune",ashen:"Ashen Dagger"};
 let ezLkHtml="";
-function ezLookRow(id,name,sub,sample,col,mode,sel){
+function ezLookRow(id,name,sub,sample,col,mode,sel,ex){
   const hex=colOf(col)[2],pv=`<span class="ezlkl${mode==="show"?" show":" hl"}" style="--hc:${hex}">${esc(sample)}</span><span class="ezlkbeam${mode==="beam"?"":" off"}" style="--hc:${hex}"></span>`;
   const sw=`<button type="button" class="swc def" data-lkc="${id},d" aria-pressed="${sel.c===undefined}" aria-label="${esc(name)}: default colour" title="Default">${li("rotate-ccw")}</button>`+COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-lkc="${id},${c[0]}" aria-pressed="${sel.c===c[0]}" aria-label="${esc(name)}: ${c[1]}" title="${c[1]}"></button>`).join("");
   const sg=EZ_LKMODES.map(m=>`<button type="button" data-lkm="${id},${m[0]}" aria-pressed="${mode===m[0]}" aria-label="${esc(name)}: ${m[1]}"><i class="lkmp lkmp-${m[0]}" aria-hidden="true"></i><span>${m[1]}</span></button>`).join("");
   const cn=sel.c===undefined?"Default":esc(colOf(sel.c)[1]);
-  return `<div class="ezlkrow" style="--hc:${hex}"><div class="ezlkpv">${pv}</div><div class="ezlkc"><div class="ezlkn">${esc(name)}<small>${esc(sub)}</small></div><div class="ezlksw" role="group" aria-label="${esc(name)}: colour">${sw}</div><div class="ezlkcn">${cn}</div><div class="seg ezlkseg" role="group" aria-label="${esc(name)}: display">${sg}</div></div></div>`;
+  return `<div class="ezlkrow" style="--hc:${hex}"><div class="ezlkpv">${pv}</div><div class="ezlkc"><div class="ezlkn">${esc(name)}<small>${esc(sub)}</small>${ex?`<button type="button" class="linkbtn" data-lkex="${ex}">Remove rule</button>`:""}</div><div class="ezlksw" role="group" aria-label="${esc(name)}: colour">${sw}</div><div class="ezlkcn">${cn}</div><div class="seg ezlkseg" role="group" aria-label="${esc(name)}: display">${sg}</div></div></div>`;
 }
+/* why a group has no highlight rule in this filter */
+const EZ_LKWHY={gear:"Pick a build focus in step 2 to get gear highlights.",uniques:"No highlight rule. The game shows Uniques anyway."}; /* every other group: the generic text below */
 function ezLookSync(){
   const el=$("#ezLookBody");if(!el)return;
   const s=EZ.s,d=ezDefLook(s),picked=EZ_ARCH.filter(a=>s.arch[a.k]);
-  const grp=EZ_COLKEYS.map(k=>{const m=s.sm[k]||d[k].m,c=s.sc[k]!==undefined?s.sc[k]:d[k].c;return ezLookRow("g,"+k,EZ_COLNAMES[k],"",EZ_LKSAMPLE[k],c,m,{c:s.sc[k]});});
+  let live;try{live=new Set(easyGen(s).look);}catch(e){live=new Set(EZ_COLKEYS);}
+  const inK=EZ_COLKEYS.filter(k=>live.has(k)),outK=EZ_COLKEYS.filter(k=>!live.has(k));
+  const grp=inK.map(k=>{const m=s.sm[k]||d[k].m,c=s.sc[k]!==undefined?s.sc[k]:d[k].c;return ezLookRow("g,"+k,EZ_COLNAMES[k],s.ex[k]?"added by you":"",EZ_LKSAMPLE[k],c,m,{c:s.sc[k]},s.ex[k]?k:"");});
   /* a pick follows the Gear highlights choice (or the generator's own colour) until it has a choice of its own */
-  const pk=picked.map(a=>{const p=s.pk[a.k]||{},gc=s.sc.gear!==undefined?s.sc.gear:a.col,gm=s.sm.gear||(s.hl?"hl":"show"),c=p.c!==undefined?p.c:gc,m=p.m||gm;return ezLookRow("p,"+a.k,a.n,p.c===undefined&&!p.m?"follows Gear highlights":"own look",a.n,c,m,{c:p.c});});
-  const html=`<p class="hint">Pick a colour and how each group is shown. The sample label shows the result.</p><div class="ezlkh">Groups</div><div class="ezlkgrid">${grp.join("")}</div>${picked.length?`<div class="ezlkh">Your picks</div><div class="ezlkgrid">${pk.join("")}</div>`:""}`;
-  const fa=document.activeElement,fq=fa&&fa.closest&&fa.closest("#ezLook")?(fa.dataset.lkc!==undefined?`[data-lkc="${fa.dataset.lkc}"]`:fa.dataset.lkm!==undefined?`[data-lkm="${fa.dataset.lkm}"]`:""):"";
+  const pk=picked.map(a=>{const p=s.pk[a.k]||{},gc=s.sc.gear!==undefined?s.sc.gear:a.col,gm=s.sm.gear||(s.hl?"hl":"show"),c=p.c!==undefined?p.c:gc,m=p.m||gm;return ezLookRow("p,"+a.k,a.n,p.c===undefined&&!p.m?(s.sm.gear?"follows Gear highlights":"default look"):"own look",a.n,c,m,{c:p.c});});
+  const outH=outK.length?`<div class="ezlkh">Not in this filter</div><ul class="ezlkout">${outK.map(k=>`<li><span><b>${esc(EZ_COLNAMES[k])}</b> <small>${esc(EZ_LKWHY[k]||"No highlight rule in this filter.")}</small></span>${EZ_EXKEYS.includes(k)?`<button type="button" class="btn" data-lkex="${k}">Add a highlight rule</button>`:""}</li>`).join("")}</ul>`:"";
+  const html=`<p class="hint">Pick a colour and how each group is shown. The sample label shows the result.</p><p class="hint">Only groups that have a rule in this filter are listed.</p><div class="ezlkh">Groups</div><div class="ezlkgrid">${grp.join("")}</div>${picked.length?`<div class="ezlkh">Your picks</div><div class="ezlkgrid">${pk.join("")}</div>`:""}${outH}`;
+  const fa=document.activeElement,fq=fa&&fa.closest&&fa.closest("#ezLook")?(fa.dataset.lkc!==undefined?`[data-lkc="${fa.dataset.lkc}"]`:fa.dataset.lkm!==undefined?`[data-lkm="${fa.dataset.lkm}"]`:fa.dataset.lkex!==undefined?`[data-lkex="${fa.dataset.lkex}"]`:""):"";
   if(html!==ezLkHtml){ezLkHtml=html;el.innerHTML=html;if(fq){const nb=el.querySelector(fq);if(nb)nb.focus();}}
-  const rs=$("#ezLkReset");if(rs)rs.hidden=!(Object.keys(s.sc).length||Object.keys(s.sm).length||Object.keys(s.pk).length);
+  const rs=$("#ezLkReset");if(rs)rs.hidden=!(Object.keys(s.sc).length||Object.keys(s.sm).length||Object.keys(s.pk).length||Object.keys(s.ex).length);
 }
 function ezLookClick(b){
   const s=EZ.s;s.sc=Object.assign({},s.sc);s.sm=Object.assign({},s.sm);s.pk=Object.assign({},s.pk);
-  if(b.dataset.lkreset){s.sc={};s.sm={};s.pk={};}
+  if(b.dataset.lkex){const k=b.dataset.lkex;s.ex=Object.assign({},s.ex);if(s.ex[k])delete s.ex[k];else s.ex[k]=1;}
+  else if(b.dataset.lkreset){s.sc={};s.sm={};s.pk={};s.ex={};}
   else{
     const isC=b.dataset.lkc!==undefined,[kind,key,val]=(isC?b.dataset.lkc:b.dataset.lkm).split(",");
     if(kind==="g"){
@@ -1437,7 +1454,7 @@ function ezSync(){
   $$("#ezCtl button[data-ez]").forEach(b=>{
     const[k,v]=b.dataset.ez.split(",");
     if(k==="clear")return;
-    const on=k==="pre"?ezBase(s)===v:k==="nm"?(v==="sell")===!!s.hs:k==="dr"?(v==="hide")===!!s.hr:k==="arch"?s.arch[v]:k==="keep"?s.keep[v]:k==="t0"?(v==="all"?!s.t0.length:s.t0.includes(v)):k==="isz"?(v==="all"?!s.isz.length:s.isz.includes(v)):k==="ia"?(v==="auto"?s.ia===null:v==="none"?s.ia!==null&&!s.ia.length:(s.ia===null?EZ_IDOLRARE:s.ia).includes(v)):(k==="hn"||k==="hm"||k==="hs"||k==="ga"||k==="hr"||k==="hl")?s[k]:String(s[k])===v;
+    const on=k==="pre"?ezBase(s)===v:k==="nm"?(v==="sell")===!!s.hs:k==="dr"?(v==="hide")===!!s.hr:k==="arch"?s.arch[v]:k==="keep"?s.keep[v]:k==="t0"?(v==="all"?!s.t0.length:s.t0.includes(v)):k==="isz"?(v==="all"?!s.isz.length:s.isz.includes(v)):k==="ia"?(v==="auto"?s.ia===null:v==="none"?s.ia!==null&&!s.ia.length:(s.ia===null?EZ_IDOLRARE:s.ia).includes(v)):(k==="hn"||k==="hm"||k==="hs"||k==="ga"||k==="hr"||k==="hl")?s[k]:k==="hls"?String(s.hl)===v:String(s[k])===v;
     b.setAttribute("aria-pressed",on?"true":"false");
   });
   const keep=[s.keep.core&&"Core-touched",s.keep.runes&&"Rune bases",s.keep.tsw&&"Truesworn bases",s.ga&&"Ashen & Gnome-made"].filter(Boolean);
@@ -1521,6 +1538,7 @@ function ezTouched(){
     else if(k==="hn"||k==="hm")s[k]=s[k]?0:1;
     else if(k==="hs")s.hs=s.hs?0:1;
     else if(k==="ga"||k==="hr"||k==="hl")s[k]=s[k]?0:1;
+    else if(k==="hls")s.hl=+v?1:0;
     else if(k==="gems")s.gems=s.gems===+v?0:+v;
         if(ezOwnedChanged(before,s)&&s.pre)s.pre="custom"; /* the preset owns these: Custom from here. Build buttons (arch) do not count. */
     EZ.s=ezSane(s);ezTouched();
