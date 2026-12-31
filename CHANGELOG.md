@@ -2,6 +2,22 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01
+
+### Added
+- Rule Editor: every rule in the list shows its item label as it looks in the game.
+- Rule Editor: "+ New Rule" first asks what the rule should catch.
+
+### Changed
+- Rule Editor: rebuilt to be tidier. An open rule has two boxes, "Which items?" and "What happens?", and only shows the conditions you use. Add more with "+". Your saved rules and filter codes stay the same.
+- Quick Setup: livelier Strictness cards, and Build focus and Economy now use cards too.
+- Quick Setup: "Look" is now its own step 5.
+- Paste Filter: new layout with three short steps.
+- Guide: easier to read, and it now covers the Loot mode.
+
+### Fixed
+- Rule Editor: Idol rules offer the Red options and the 50 Idol uniques again.
+
 ## 2026-12-31 (4)
 
 ### Changed
