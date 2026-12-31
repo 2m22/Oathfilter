@@ -988,6 +988,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
    ok(redInType(0,rid(bowU),"",0,[bowU.base.id])&&!redInType(0,rid(bowU),"",0,[amuU.base.id])&&redInType(0,rid(bowU),"",0,[]),"named reds follow the picked bases (empty pick = all)");
    ok(redInType(0,"no_such_red_id"),"a red without a known base always stays");}
   eq(lineFit(33),null,"Dwarven Runes have no mod filter (their affixes are not in the page data)");
+  {const f=lineFit(14),want=["IdolLife_s","IdolLife_x"].map(i=>LINEN[idolLineId(i)]);ok(f&&want.every(t=>t&&f.fits.has(t)),"Idols: normal Idol affixes such as life can roll on Idols");
+   const miss=AFF.filter(a=>/^idol/i.test(a.id)&&!/^idol_grand/.test(a.id)&&a.tags.some(t=>BASES.some(b=>b.kind==="idol"&&b.tags.includes(t)))).map(a=>LINEN[a.id]||LINEN[idolLineId(a.id)]).filter(t=>t&&!f.fits.has(t));eq(miss.length,0,"Idols: no Idol affix is missing from the mod filter");
+   const it=BASES.find(b=>b.kind==="idol");ok(baseLines([it.id]).size>0&&[...baseLines([it.id])].every(t=>f.fits.has(t))&&baseLines(BASES.filter(b=>b.kind==="idol").map(b=>b.id)).has(want[0]),"Idols: the picked-bases filter knows them too");}
   [10,18,1,5,6,7,8,11,12,31,32,34].forEach(t=>{const f=lineFit(t);ok(f&&f.fits.size>0&&[...f.only].every(x=>f.fits.has(x)),"type "+t+": only is a subset of fits");});
   ok(!bow.only.has(L("fire_added_local")),"a line shared with other types is not exclusive");
 }
@@ -1785,6 +1788,47 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   }finally{
     Math.random=origRandom;
   }
+}
+
+/* ---- Loot view: which affix is on which item type (js/affix-pool.js) and lanes as normal rules (js/loot.js) ---- */
+{ const {affixPool}=await import("../js/affix-pool.js"),L=await import("../js/loot.js"),E=await import("../js/filter-engine.js"),{MAXL}=CFG;
+  const LT=L.LOOT_CATS.flatMap(c=>c[1]),names=l=>l.map(t=>E.nameOf("type",t));
+  ok(new Set(LT).size===LT.length&&LT.every(t=>T.type.some(x=>x[0]===t)),"loot: every item type is known and listed once");
+  L.LOOT_CATS.forEach(([n,l])=>eq(names(l).join(),names(l).slice().sort(new Intl.Collator("en",{numeric:true}).compare).join(),"loot: "+n+" is alphabetical"));
+  LT.forEach(t=>{const p=affixPool(t),plain=L.plainType(t);
+    ok(plain?!p.length:p.some(x=>x.pre&1)&&p.some(x=>x.pre&2),"loot: "+E.nameOf("type",t)+(plain?" has no affixes to sort":" has prefixes and suffixes"));
+    ok(p.every(x=>x.pre>=1&&x.pre<=3&&LINEN[x.id]===x.text)&&new Set(p.map(x=>x.text)).size===p.length,"loot: "+E.nameOf("type",t)+": every affix is a prefix or suffix, has a filter id and is listed once");});
+  /* the simulator must never roll an affix the list does not know, nor on the other side */
+  const bad=new Set();for(let i=0;i<6000;i++){const it=genItem({real:true,lvl:84,rl:100,forceRar:"R"});LT.forEach(t=>{if(t===33||L.plainType(t)||!E.typeMatch(t,it)||it.rar==="U"||(it.kind==="idol"&&t!==14))return;const p=affixPool(t);it.mods.forEach(m=>{if(!m.lineLabel)return;const x=p.find(y=>y.text===m.lineLabel);if(!x||!(x.pre&m.pre))bad.add(E.nameOf("type",t)+": "+m.lineLabel);});});}
+  eq([...bad].slice(0,5).join(" | "),"","loot: simulated rares only carry affixes of the list, on the right side");
+  {const p=new Set(affixPool(14).map(x=>x.text)),miss=Object.keys(LINEN).filter(id=>/^idol_/.test(id)&&!p.has(LINEN[id]));eq(miss.join(),"","loot: every Idol affix with a filter id is in the Idols list");}
+  eq(affixPool(33).length,29,"loot: Dwarven Runes have 29 affixes");
+  const ids=affixPool(10).map(x=>x.id),code=R=>encode({preset:"-1",rules:R});
+  const hide=()=>newRule({type:0,rarity:4,action:0,name:"mine"}),R=[newRule({type:0,rarity:4,action:1,name:"show rares"}),hide()];
+  eq(L.putAffix(R,10,ids[0],"hl"),"","loot: an affix goes into a row");
+  ok(R.length===3&&R[0].type===10&&R[0].action===2&&mval(R[0],"t")==="2"&&mval(R[0],"a")===ids[0],"loot: Highlight is one normal rule above a broad Show rule");
+  L.putAffix(R,10,ids[1],"beam");L.putAffix(R,10,ids[2],"show");
+  eq(R.map(r=>r.action).join(),"3,2,1,1,0","loot: Beam, then Highlight, then Show, above the Hide rule");
+  L.putAffix(R,10,ids[0],"beam");eq(R.length,4,"loot: an emptied row leaves no rule behind");eq(mlistT(R[0],"a").length,2,"loot: the affix moved");
+  /* nothing extra is stored: the rows are found again after a round trip through the game code */
+  const back=decode(code(R)).filter.rules;eq(code(back),code(R),"loot: the code survives a round trip");ok(L.laneRule(back,10,"beam")&&L.laneRule(back,10,"show")&&!L.laneRule(back,10,"hl"),"loot: rows are recognised from the code alone");eq(L.lootCount(back,10),2,"loot: the count per item type");
+  for(let i=3;i<20;i++)L.putAffix(R,10,ids[i],"beam");eq(mlistT(L.laneRule(R,10,"beam"),"a").length,MAXL.a,"loot: a row stops at the game's affix limit");eq(L.putAffix(R,10,ids[25],"beam"),"full","loot: a full row says so");
+  /* everything else */
+  L.setRest(R,10,"rest","0");L.setRest(R,10,"low","0");const hi=k=>R.indexOf(L.restRule(R,10,k));
+  ok(hi("rest")>R.indexOf(L.laneRule(R,10,"show"))&&hi("low")>0,"loot: \"everything else\" sits below the rows");
+  L.putAffix(R,10,ids[26],"hl");ok(R.indexOf(L.laneRule(R,10,"hl"))<hi("rest"),"loot: a later row still goes above \"everything else\"");
+  const n0=R.length;L.setRest(R,10,"rest","");eq(R.length,n0-1,"loot: back to the general rules removes the rule this view made");
+  ok(R.some(r=>r.name==="show rares")&&R.some(r=>r.name==="mine"),"loot: the user's rules stay");
+  /* rules of the user are switched off, never deleted */
+  const own=newRule({type:14,rarity:0,action:1,name:"my idols"}),U=[own];eq(L.setRest(U,14,"rest","0"),"off","loot: replacing a rule of the user is reported");ok(U.includes(own)&&!own.on&&own.action===1&&U.length===2,"loot: the user's rule is switched off, not deleted");
+  const mine=newRule({type:10,rarity:4,action:2,name:"x"});msetList(mine,"a",[ids[0]]);const M=[mine];eq(L.putAffix(M,10,ids[0],""),"off","loot: taking the last affix out of a rule of the user is reported");ok(M[0]===mine&&!mine.on&&mlistT(mine,"a").length===1,"loot: that rule keeps its affix and is off");
+  /* a rule with more conditions is not taken for a row */
+  const x=newRule({type:10,rarity:4,action:2});msetList(x,"a",ids.slice(0,3));mset(x,"an","2");ok(!L.laneRule([x],10,"hl"),"loot: \"any 2 of them\" is not a row");
+  /* limit, unrelated hides, runes */
+  const full=Array.from({length:MAX_RULES},()=>newRule({type:11,rarity:1,action:0}));eq(L.putAffix(full,10,ids[0],"hl"),"limit","loot: no rule above the limit");eq(L.setRest(full,10,"rest","0"),"limit","loot: nor for everything else");eq(full.length,MAX_RULES,"loot: a refused change adds nothing");
+  const G=[newRule({type:17,rarity:0,action:0}),newRule({type:0,rarity:4,action:3}),hide()];L.putAffix(G,10,ids[0],"show");eq(G.indexOf(L.laneRule(G,10,"show")),2,"loot: a Hide rule for another item type does not pull a row to the top");
+  const D=[];L.putAffix(D,33,affixPool(33)[0].id,"beam");ok(D[0].rarity===0&&!mval(D[0],"t"),"loot: Dwarven Runes start with any tier and any rarity");
+  const Q=[];L.setRest(Q,17,"rest","0");ok(matches(Q[0],{kind:"misc",gem:true,rar:"X",mods:[]}),"loot: hiding gems makes a rule the engine applies to gems");
 }
 
 console.log(passed+" passed, "+failed+" failed");

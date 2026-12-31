@@ -12,6 +12,7 @@ import {fromBuild,fromShot,resultHtml,specFromShot} from "./item-result.js";
 import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountCheckUi} from "./check-ui.js";
+import {mountLoot} from "./loot-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
 import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,DATA_BUILD,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
@@ -539,8 +540,14 @@ function save(){snap();try{const c=encode(F);localStorage.setItem("oathfilter4",
 
 /* ---- orchestration ---- */
 function setFilter(f){if(hero)hero.collapse();setF(f);S.open=false;S.pal=null;S.shut.clear();S.looks.clear();F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}
-function fullRender(){bumpRev();renderHead();renderRows();renderEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();if(window.shSync)window.shSync();}
-function touch(){bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();if(window.shSync)window.shSync();}
+/* Loot view: a third way to edit the same rules (js/loot-ui.js). Drawn after save(), so its Undo button knows the history. */
+let lootUi=null;
+function lootDraw(){if(EZ.m!=="loot")return;
+  if(!lootUi)lootUi=mountLoot($("#lootBox"),{rules:()=>F.rules,canUndo:()=>H.length>1,undo:()=>undo(),openRule:id=>dcShowRule(id),tx:(a,b)=>tx(a,b),esc,li,toast,summary,
+    changed:()=>{F.preset="-1";if(!F.rules.some(r=>r.id===S.cur))S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}});
+  lootUi.draw();}
+function fullRender(){bumpRev();renderHead();renderRows();renderEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
+function touch(){bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
 
 /* ---- events ---- */
 /* Game preset dropdown: loading replaces the whole filter, so with rules in the editor it asks first (Ctrl+Z still undoes it). An untouched game preset is replaced without asking: nothing is lost. */
@@ -601,8 +608,8 @@ document.addEventListener("click",e=>{
   if(d.col){r.colour=+d.col;touch();return;}
 });
 document.addEventListener("keydown",e=>{
-  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="d"&&V.view==="edit"&&EZ.m!=="easy"){e.preventDefault();const b=$("#dupRule");if(b&&!b.disabled)b.click();return;}
-  if(e.altKey&&!e.shiftKey&&/^Arrow(Up|Down)$/.test(e.key)&&V.view==="edit"&&EZ.m!=="easy"&&F.rules.length){e.preventDefault();const i=Math.max(0,F.rules.findIndex(r=>r.id===S.cur)),j=Math.min(F.rules.length-1,Math.max(0,i+(e.key==="ArrowDown"?1:-1)));S.cur=F.rules[j].id;revealRule(S.cur);renderRows();renderEditor();{const el=document.querySelector('#rows .rc[data-rid="'+S.cur+'"]');if(el)el.scrollIntoView({block:"nearest"});}return;}
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="d"&&V.view==="edit"&&EZ.m==="adv"){e.preventDefault();const b=$("#dupRule");if(b&&!b.disabled)b.click();return;}
+  if(e.altKey&&!e.shiftKey&&/^Arrow(Up|Down)$/.test(e.key)&&V.view==="edit"&&EZ.m==="adv"&&F.rules.length){e.preventDefault();const i=Math.max(0,F.rules.findIndex(r=>r.id===S.cur)),j=Math.min(F.rules.length-1,Math.max(0,i+(e.key==="ArrowDown"?1:-1)));S.cur=F.rules[j].id;revealRule(S.cur);renderRows();renderEditor();{const el=document.querySelector('#rows .rc[data-rid="'+S.cur+'"]');if(el)el.scrollIntoView({block:"nearest"});}return;}
   if(e.key==="Escape"&&e.target.matches&&e.target.matches("input[data-pk]")&&e.target.value){const k=e.target.dataset.pk;S.pk[k]="";e.target.value="";renderPickList(k);e.preventDefault();return;}
   if(e.key==="Escape"&&S.pal){const id=S.pal;S.pal=null;renderRows();const b=document.querySelector('#rows [data-qcol="'+id+'"]');if(b)b.focus();return;}
   if(e.key==="Escape"&&V.q){V.q="";$("#rq").value="";renderRows();return;}
@@ -1241,12 +1248,13 @@ function ezApply(){
   EZ.h=ezHashF(F);ezSave();S.cur=F.rules[0]?F.rules[0].id:null;ezAsk=false;fullRender();return true;
 }
 function ezMode(m,quiet){
-  EZ.m=m==="easy"?"easy":"adv";
-  $("#clearF").style.display=EZ.m==="easy"?"none":"";$("#ezBox").hidden=EZ.m!=="easy";$("#edCols").hidden=EZ.m==="easy";
+  EZ.m=m==="easy"||m==="loot"?m:"adv";
+  $("#clearF").style.display=EZ.m==="easy"?"none":"";$("#ezBox").hidden=EZ.m!=="easy";$("#edCols").hidden=EZ.m!=="adv";$("#lootBox").hidden=EZ.m!=="loot";
   ui.mode=EZ.m;
   bumpRev();renderAdvExport();renderMD(); /* the module list reads the mode, so it needs a refresh when the mode flips */
   if(!quiet)ezSave();
   if(EZ.m==="easy"&&!quiet)ezRefresh();
+  lootDraw();
   if(!quiet&&window.shSync)window.shSync();
 }
 /* ---- controls ---- */

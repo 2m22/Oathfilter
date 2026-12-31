@@ -27,6 +27,8 @@ function typeMatch(t,it){
 }
 
 /* Advanced editor: which named lines can roll on the item type of a rule. A line is one text (grouped ids), so "only here" means no id of that line rolls on any other base. Read from the base tags and the affix tags (BaseTags any, ExcludeTags none), like the game data; not checked in the game. */
+/* the text of an affix: Idol affixes carry other ids in the game files than in the filter (IdolLife_s / idol_life_s) */
+const affText=a=>LINEN[a.id]||LINEN[idolLineId(a.id)];
 const LF_CACHE=new Map();
 /* type 9 is one game type for shields, foci and quivers: sc ("shield" | "tome" | "quiver") narrows the mod check to one of them, judged by that base's own tags */
 function lineFit(t,sc,d){
@@ -38,7 +40,7 @@ function lineFit(t,sc,d){
   const bySig=new Map();
   BASES.forEach(b=>{const k=b.tags.join(",");if(!bySig.has(k))bySig.set(k,{tags:b.tags,hit:false,miss:false});const e=bySig.get(k);if(typeMatch(t,b)&&(!sc||b.kind===sc)&&(!d||defOf(b.tags)===d))e.hit=true;else e.miss=true;});
   const fits=new Set(),elsewhere=new Set();
-  bySig.forEach(e=>AFF.forEach(a=>{if(!a.tags.some(x=>e.tags.includes(x))||a.ex.some(x=>e.tags.includes(x)))return;const l=LINEN[a.id]||LINEN[idolLineId(a.id)];if(!l)return;if(e.hit)fits.add(l);if(e.miss)elsewhere.add(l);}));
+  bySig.forEach(e=>AFF.forEach(a=>{if(!a.tags.some(x=>e.tags.includes(x))||a.ex.some(x=>e.tags.includes(x)))return;const l=affText(a);if(!l)return;if(e.hit)fits.add(l);if(e.miss)elsewhere.add(l);}));
   const only=new Set([...fits].filter(l=>!elsewhere.has(l)));
   const r=fits.size?{fits,only}:null;LF_CACHE.set(ck,r);return r;
 }
@@ -51,7 +53,7 @@ let RED_BASE=null;
 function redInType(t,id,sc,d,picked){if(!RED_BASE){RED_BASE=new Map();UNIQUES.forEach(u=>RED_BASE.set(u.id,u.base));}
   const b=RED_BASE.get(id);if(!b)return true;if(picked&&picked.length&&!picked.includes(b.id))return false;return baseOk(b,t,sc,d);}
 const TL_CACHE=new Map();
-function tagLines(tags){const k=tags.join(",");let r=TL_CACHE.get(k);if(!r){r=new Set();AFF.forEach(a=>{if(a.tags.some(x=>tags.includes(x))&&!a.ex.some(x=>tags.includes(x))){const l=LINEN[a.id];if(l)r.add(l);}});TL_CACHE.set(k,r);}return r;}
+function tagLines(tags){const k=tags.join(",");let r=TL_CACHE.get(k);if(!r){r=new Set();AFF.forEach(a=>{if(a.tags.some(x=>tags.includes(x))&&!a.ex.some(x=>tags.includes(x))){const l=affText(a);if(l)r.add(l);}});TL_CACHE.set(k,r);}return r;}
 function baseLines(ids){const bs=(ids||[]).map(i=>BASE_BY_ID[i]).filter(Boolean);if(!bs.length)return null;const out=new Set();bs.forEach(b=>tagLines(b.tags).forEach(l=>out.add(l)));return out;}
 const defOf=tags=>{const a=tags.includes("Armour"),e=tags.includes("Evasion"),z=tags.includes("EnergyShield");return a&&e?4:a&&z?5:e&&z?6:a?1:e?2:z?3:0;};
 function rollOk(q,m){if(!q)return true;return q===1?m.tier<=2:m.tier<=1;}
