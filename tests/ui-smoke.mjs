@@ -684,6 +684,11 @@ async function runHero(){ passBox().name="hero";
   eq((await page.$$eval("#p-start .how-card .how-n",b=>b.map(x=>x.textContent))).join("|"),"1|2|3","three numbered steps");
   eq((await page.$$eval("#p-start .how-card b",b=>b.map(x=>x.textContent))).join("|"),"Pick Strictness & Highlights|Tune Economy & Advanced Rules|Copy & Paste In-Game","step titles");
   ok(!(await page.$("#p-start .start-foot")),"no footer bar on Start (the main card has the button)");
+  ok(await page.$eval("#p-start .start-resume",e=>e.hidden),"first visit: no 'Pick up where you left off' strip");
+  {const p2=await page.context().newPage();await p2.goto(page.url());await p2.waitForTimeout(800);
+   const vis=await p2.isVisible("#p-start .start-resume"),txt=vis?await p2.textContent("#p-start .start-resume"):"";
+   ok(vis&&/Pick up where you left off/.test(txt)&&/\d+\s*rules/.test(txt),"returning visitor (saved filter): the strip shows the rule count");
+   await p2.close();}
   /* Quick Search: Ctrl+K opens, typing filters, Esc closes, Enter runs */
   await page.keyboard.press("Control+k");await page.waitForTimeout(200);
   ok(await page.isVisible(".qs-box"),"Ctrl+K opens Quick Search");
