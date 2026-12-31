@@ -1240,6 +1240,10 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   x=G.ruleIssues(R("|1,0,4,0,0,2,0,0,0,255|1,0,4,7,0,2,0,0,0,255"));eq(x.map(i=>i.kind+":"+i.sev+":"+i.fix).join(),"shadow:warn:remove","a narrower rule below with the same kind of result is a note, not a conflict");
   ok(G.ruleIssues(R("|1,0,4,7,0,3,0,0,0,255|1,0,4,0,0,0,0,0,0,255")).length===0,"narrow above broad is fine");
   ok(G.ruleIssues(R("|0,0,2,0,0,4,0,0,0,255|1,1,2,0,0,1,0,0,0,255")).length===0,"rules that are off are ignored");
+  /* the row note in the editor and the rule check split the same way (#66) */
+  {const ck=c=>G.coverKind(...R(c)),B="|1,0,4,0,0,";
+    eq([ck(B+"2,0,0,0,255|1,0,4,7,0,2,0,0,0,255"),ck(B+"2,0,0,0,255|1,0,4,7,0,2,3,0,0,255"),ck(B+"2,0,0,0,255|1,0,4,7,0,1,0,0,0,255"),ck(B+"0,0,0,0,255|1,0,4,7,0,4,0,0,0,255"),ck(B+"0,0,0,0,255|1,0,4,7,0,1,0,0,0,255")].join(),"same,similar,similar,similar,opposite","only a different colour or look is \"similar\", show against hide is \"opposite\"");
+    for(const c of [B+"2,0,0,0,255|1,0,4,7,0,2,3,0,0,255",B+"2,0,0,0,255|1,0,4,7,0,0,0,0,0,255",B+"3,1,0,0,255|1,0,4,7,0,1,0,0,0,255"]){const k=ck(c),i=G.ruleIssues(R(c))[0];ok((k==="opposite")===/opposite result/.test(i.why)&&(k==="opposite")===(i.sev==="error"),"row note and rule check agree: "+k);}}
   /* 7B+: provable partial overlaps, combined hides and Patch 87 keys above a Show are notes (warn), never errors; a full shadow stays an error */
   const kinds=c=>G.ruleIssues(R(c)).map(i=>i.kind+":"+i.sev+":"+i.a+">"+i.b).join();
   eq(kinds("|1,0,1,6,0,0,0,0,0,255|1,4,1,0,0,1,0,0,0,255"),"partial:warn:1>0","Hide Normal 75+ over Show Rune bases: partial overlap (warn)");
