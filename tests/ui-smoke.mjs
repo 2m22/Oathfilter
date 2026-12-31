@@ -103,6 +103,9 @@ async function openPage(mode,width=1400,init){
 }
 const box=(page,sel)=>page.$eval(sel,e=>{const r=e.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height};});
 
+const addCond=async(page,...ks)=>{for(const k of ks){const b=await page.$(`#editor [data-cadd="${k}"]`);if(b){await b.click();await page.waitForTimeout(100);}}};
+const newRule=async(page,sel="#newRule",tile="blank")=>{await page.click(sel);await page.click(`#newDlg [data-tile="${tile}"]`);await page.waitForTimeout(150);};
+
 async function run(name,mode){
   passBox().name=name;
   const {browser,page,errors}=await openPage(mode);
@@ -114,13 +117,13 @@ async function run(name,mode){
    ok(cl.l-sh.r>=60,"Clear filter sits well apart from Copy and Share ("+Math.round(cl.l-sh.r)+"px)");
    ok(await page.$eval("#clearF",e=>e.classList.contains("danger")),"Clear filter has the danger style");}
   await page.click('#rows .pickb');await page.waitForTimeout(200); /* open the editor under the first rule */
-  if(!(await page.$eval("details.fold[data-fold=act]",d=>d.open)))await page.click('details.fold[data-fold=act]>summary');
   await page.click('button[data-set="action,4"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#cautionHost [role=alertdialog]"),"choosing Sell opens the caution dialog");
   ok(/Dwarven Runes give no gold/.test(await page.textContent("#cautionHost [role=alertdialog]")),"the Sell caution says what Sell does in the game");
   await page.click("#cautionHost [role=alertdialog] button:has-text('Cancel')");await page.waitForTimeout(250);
   ok(!(await page.isVisible("#cautionHost [role=alertdialog]")),"Cancel closes the Sell caution");
   { /* named lines: show only the mods that fit the rule's item type */
+    await addCond(page,"a","b");
     const list=()=>page.$$eval("#pl-a button[data-padd]",b=>b.map(x=>x.textContent));
     await page.selectOption("#f-type","0");await page.waitForTimeout(150);
     ok(!(await page.$("#pkfitsel-a")),"no mod filter while the rule is on Any gear");
@@ -139,6 +142,7 @@ async function run(name,mode){
     ok((await list()).length===all&&(await baseList()).length===allB,"back on Any gear the full lists return");
     /* item type + defence type combine for the base list */
     await page.selectOption("#f-type","6");await page.waitForTimeout(200);
+    await addCond(page,"d");
     const body=(await baseList()).length;
     await page.selectOption("#m-d","1");await page.waitForTimeout(250);
     const bodyPlate=await baseList();
@@ -147,6 +151,8 @@ async function run(name,mode){
     await page.selectOption("#m-d","");await page.selectOption("#f-type","0");await page.waitForTimeout(200);
     /* Idol-Uniques: the red list is offered on Idol rules */
     await page.selectOption("#f-type","14");await page.waitForTimeout(200);
+    ok(!(await page.$('#editor [data-cadd="s"]')),"Idol rule: sockets are not offered");
+    await addCond(page,"r","rn");
     ok(await page.isVisible('[data-pkbox="rn"]')&&await page.isVisible("#m-r")&&(await page.$$("#pl-rn button[data-padd]")).length===50,"Idol rule: Red field and the 50 Idol reds are offered");
     await page.selectOption("#f-type","0");await page.waitForTimeout(200);
     /* named reds follow the item type and the picked bases */
@@ -202,7 +208,7 @@ async function run(name,mode){
    await pick(1);await load();
    ok(!(await ask()),"an untouched game preset is replaced by another one without asking");
    await pick(0);await load();
-   await page.$eval("#addRule",b=>b.click());await page.waitForTimeout(150);const mine=await cnt(); /* DOM click: a toast can sit over the button */
+   await page.$eval("#addRule",b=>b.click());await page.$eval("#newDlg [data-tile=blank]",b=>b.click());await page.waitForTimeout(150);const mine=await cnt(); /* DOM click: a toast can sit over the button */
    ok(await page.$eval("#presetLoaded",e=>e.hidden),"changing a rule hides the Loaded note");
    await pick(1);
    ok(!(await ask())&&await cnt()===mine,"nothing happens before Load preset is pressed");
@@ -227,19 +233,13 @@ async function run(name,mode){
   await page.click(sum);await page.waitForTimeout(150);
   await page.click('#rows .pickb');await page.waitForTimeout(200); /* the reload closed the editor */
 
-  /* a fold that the editor redraws (What happens) keeps its state and its icon */
-  const act="details.fold[data-fold=act]>summary";
-  await page.click(act);await page.waitForTimeout(150);await page.click(act);await page.waitForTimeout(150);
-  await icons(page,"editor, after folding What happens");
-
-  /* "More conditions": a button with aria-expanded */
-  const more=".moreb";
-  const e0=await page.getAttribute(more,"aria-expanded");
-  await page.focus(more);await page.keyboard.press("Enter");await page.waitForTimeout(250);
-  ok(await page.getAttribute(more,"aria-expanded")!==e0,"Enter on More conditions toggles aria-expanded");
-  await page.keyboard.press("Space").catch(()=>{});await page.waitForTimeout(150);
-  await icons(page,"editor, after More conditions");
-  ok((await page.$$(more+" svg.li")).length>=2,"More conditions shows its icon and chevron");
+  /* conditions: only used or added ones show; removing one brings its "+" button back */
+  {const had=await page.$$eval("#editor [data-cond]",c=>c.map(x=>x.dataset.cond));
+   const k=(await page.$("#editor [data-cadd=s]"))?"s":"u";await addCond(page,k);
+   ok(!!(await page.$(`#editor [data-cond="${k}"]`))&&!(await page.$(`#editor [data-cadd="${k}"]`)),"+ condition shows its fields");
+   await icons(page,"editor, with an added condition");
+   await page.click(`#editor [data-cdel="${k}"]`);await page.waitForTimeout(150);
+   ok(!(await page.$(`#editor [data-cond="${k}"]`))&&!!(await page.$(`#editor [data-cadd="${k}"]`))&&(await page.$$("#editor [data-cond]")).length===had.length,"removing a condition offers it again");}
 
   /* Drop Test: the SHOW* legend is shown whenever a SHOW* sample is on screen; the Sell tile says unconfirmed */
   ok((await page.$$("#nav [data-view=test],#nav [data-view=about]")).length===0,"the top tabs have no Drop Test or About tab");
@@ -726,7 +726,7 @@ async function runHero(){ passBox().name="hero";
   await page.click("#t-start");await page.waitForTimeout(200);await page.click('#p-start .quick-card[data-start="build"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#p-edit")&&await page.isVisible("#bzIn"),"Import Build Link opens the build dialog");
   await page.keyboard.press("Escape");await page.waitForTimeout(150);
-  await page.click("#newRule").catch(()=>{});await page.waitForTimeout(200);
+  await newRule(page).catch(()=>{});await page.waitForTimeout(200);
   await page.reload();await page.waitForTimeout(900);
   ok(await page.isVisible("#p-start")&&!(await page.isVisible("#p-edit")),"a returning visitor with a saved filter also lands on Start");await page.click("[data-view=edit]");await page.waitForTimeout(200);ok(await page.isVisible("#p-edit"),"the saved filter is still there: the Editor is one click away");
   /* Import tab: a code over 200 rules is named right away, a normal one is not */
@@ -874,6 +874,7 @@ async function runRules(mode){
    await page.click(`#rows [data-qcol="${id}"]`);await page.keyboard.press("Escape");await page.waitForTimeout(150);ok(!(await page.$("#rows .qpal")),"Esc closes the swatches");}
   /* #2: colour per section changes only the colour of that section's highlight rules (beam and sound stay), Original look brings it back */
   {const snap=()=>page.evaluate(()=>[...document.querySelectorAll("#secCols select")].map(e=>e.dataset.seccol+":"+e.value+(e.disabled?"x":"")).join(","));
+   await page.click("details.fold[data-fold=secs]>summary");await page.waitForTimeout(150);
    ok(await page.$$eval("#secCols select",l=>l.length)===6,"one colour choice per section");
    const sec=await page.$eval("#secCols select:not([disabled])",e=>e.dataset.seccol),before=await codes();
    await page.selectOption('#secCols select[data-seccol="'+sec+'"]',"3");await page.waitForTimeout(250);
@@ -895,7 +896,7 @@ async function runRules(mode){
   {await page.click("#clearF");await page.waitForTimeout(250);
    ok(/no rules yet/.test(await page.textContent("#icRes")),"the result follows the rules");
    ok(await page.isVisible("#addRule"),"an empty filter offers Add new rule");
-   await page.click("#addRule");await page.waitForTimeout(250);
+   await newRule(page,"#addRule");await page.waitForTimeout(250);
    ok(await page.isVisible("#f-name")&&!/Rule #1/.test(await page.textContent("#icRes")),"a new rule opens its editor and catches nothing while it has no condition");
    await page.selectOption("#f-type","10");await page.waitForTimeout(250);ok(/Rule #1/.test(await page.textContent("#icRes")),"with its first condition it catches the drop");}
   /* screenshot way: same result view, and the read values can be taken into the builder */
@@ -917,7 +918,7 @@ async function runRules(mode){
    await page.click("[data-view=io]");await page.fill("#codeIn",many);await page.click("#load");await page.waitForTimeout(200);
    if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(500);
    await page.click("[data-view=edit]");await page.waitForTimeout(400);
-   eq((await ids()).length,200,"200 rules render");await page.click("#newRule");await page.waitForTimeout(300);eq((await ids()).length,200,"the 200 rule limit holds");}
+   eq((await ids()).length,200,"200 rules render");await page.click("#newRule");await page.waitForTimeout(300);ok(!(await page.isVisible("#newDlg")),"no start choice at the limit");eq((await ids()).length,200,"the 200 rule limit holds");}
   ok(errors.length===0,"no script errors: "+errors.join(" / "));
   await browser.close();
 }
@@ -1025,7 +1026,7 @@ async function runRuleRows(){
   await page.click("#rows .grph");eq(await shown(),"#1,#2,#3,#4","the group opens");await page.click("#rows .grph");eq(await codes(),code,"opening a group changes nothing");
   ok(/any of/.test(await page.textContent("#rows .rlist"))&&/\+2 more/.test(await page.textContent("#rows .rlist")),"a row names the first affixes and counts the rest");
   await page.fill("#rq","poison resist");await page.waitForTimeout(150);eq(await shown(),"#1","the search finds an affix inside a list");ok(/poison/i.test(await page.textContent("#rows mark")),"and marks it");await page.fill("#rq","");
-  await page.evaluate(()=>window.scrollTo(0,0));await page.click("#newRule");await page.waitForTimeout(300);
+  await page.evaluate(()=>window.scrollTo(0,0));await newRule(page);await page.waitForTimeout(300);
   const at=await page.evaluate(()=>{const r=document.querySelector("#rows .rc.open"),b=r.getBoundingClientRect();return{n:r.querySelector(".nb").textContent,y:b.top,h:innerHeight,f:document.activeElement.id,on:r.querySelector(".sw").checked};});
   eq(at.n,"#4","a new rule lands above the closing Hide rule");ok(at.y>=0&&at.y<at.h/2,"it opens in view ("+Math.round(at.y)+"px)");eq(at.f,"f-type","the first condition has the focus");ok(!at.on,"without a condition it is off");
   await page.selectOption("#f-type","10");await page.waitForTimeout(150);ok(await page.isChecked("#f-on"),"the first condition switches it on");

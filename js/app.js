@@ -184,6 +184,11 @@ function labelHTML(r){
   return `${r.action===3?`<span class="beam" style="--c:${c}"></span>`:""}<span class="lbl" style="--c:${col?c:"#d9d2c0"}">${esc(sampleName(r))}</span>`;
 }
 const SPKI=on=>li(on?"volume-1":"volume");
+/* the item label of a rule as it looks on the ground, small, for its row */
+function groundHTML(r){
+  const gone=r.action===0||r.action===4||r.action===5,c=colOf(r.colour)[2],col=isHl(r.action);
+  return `<span class="rg${gone?" gone":""}" aria-hidden="true">${r.action===3?`<i class="rgbeam" style="--c:${c}"></i>`:""}<span class="rgl"${col?` style="--c:${c}"`:""}>${esc(sampleName(r))}</span></span>`;
+}
 function visibleRules(){const q=V.q.trim().toLowerCase();return F.rules.map((r,i)=>[r,i]).filter(([r])=>{
   if(V.act&&!r.on)return false;
   if(V.filter==="hide"&&r.action!==0)return false;if(V.filter==="show"&&r.action!==1)return false;if(V.filter==="mark"&&!isHl(r.action))return false;if(V.filter==="sell"&&r.action!==4)return false;
@@ -211,9 +216,8 @@ function rowHTML(r,i,free,hidden){
   return `<div class="rc ${r.id===S.cur?"sel":""} ${open?"open":""} ${r.on?"":"off"}" data-rid="${r.id}" ${hidden?"hidden":""}>
    <span class="grip" ${free?`title="Drag to reorder (Alt+Shift+Up or Down)"`:`title="Reordering is off in this view"`} aria-hidden="true">${li("grip-vertical")}</span>
    <span class="nb">#${n}</span>
-   <input class="sw sm" type="checkbox" data-on="${r.id}" ${r.on?"checked":""} aria-label="Rule ${n} active">
-   <button type="button" class="pickb" data-pick="${r.id}" aria-expanded="${open}" aria-label="Edit rule ${n}${nm?" ("+esc(nm)+")":""}: ${esc(summary(r))}"><span class="conds">${nm?`<span class="rname">${esc(nm)}</span>`:""}<span class="bd">${rowBadges(r)}</span>${rowLists(r)}${warn}</span></button>
-   <span class="qa"><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${hl?`<button type="button" class="qb qcol" data-qcol="${r.id}" aria-expanded="${S.pal===r.id}" aria-label="Rule ${n}: highlight colour ${colOf(r.colour)[1]}" title="Highlight colour: ${colOf(r.colour)[1]}"><span class="color-dot" style="background:${hex}"></span></button><button type="button" class="qb qbeam" data-qbeam="${r.id}" aria-pressed="${r.action===3}" aria-label="Rule ${n}: light beam" title="Light beam">${li("sparkles")}</button>`:`<span class="qb gap"></span><span class="qb gap"></span>`}<span class="rchev" aria-hidden="true">${li("chevron-right")}</span></span>
+   <button type="button" class="pickb" data-pick="${r.id}" aria-expanded="${open}" aria-label="Edit rule ${n}${nm?" ("+esc(nm)+")":""}: ${esc(summary(r))}">${groundHTML(r)}<span class="conds">${nm?`<span class="rname">${esc(nm)}</span>`:""}<span class="bd">${rowBadges(r)}</span>${rowLists(r)}${warn}</span></button>
+   <span class="qa"><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${hl?`<button type="button" class="qb qcol" data-qcol="${r.id}" aria-expanded="${S.pal===r.id}" aria-label="Rule ${n}: highlight colour ${colOf(r.colour)[1]}" title="Highlight colour: ${colOf(r.colour)[1]}"><span class="color-dot" style="background:${hex}"></span></button><button type="button" class="qb qbeam" data-qbeam="${r.id}" aria-pressed="${r.action===3}" aria-label="Rule ${n}: light beam" title="Light beam">${li("sparkles")}</button>`:`<span class="qb gap"></span><span class="qb gap"></span>`}<input class="sw sm" type="checkbox" data-on="${r.id}" ${r.on?"checked":""} aria-label="Rule ${n} active"><span class="rchev" aria-hidden="true">${li("chevron-right")}</span></span>
    ${hl&&S.pal===r.id?`<div class="qpal" role="group" aria-label="Highlight colour">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-qset="${r.id},${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}<span class="qpn">${colOf(r.colour)[1]}</span></div>`:""}</div>`;
 }
 const secIds=s=>F.rules.slice(s.from,s.to+1).map(r=>r.id),isShut=s=>secIds(s).every(id=>S.shut.has(id));
@@ -246,6 +250,7 @@ function renderRowsRaw(){
   const nodes=[...tpl.content.children],at=edVisible?nodes.findIndex(c=>c.dataset.rid===S.cur):nodes.length-1;
   wrap.before(...nodes.slice(0,at+1));wrap.after(...nodes.slice(at+1));
   wrap.hidden=!(edVisible||!F.rules.length);
+  {const nav=$("#secNav");if(nav)nav.innerHTML=SECS.map(s=>`<button type="button" data-go="${s.key}"><span>${SECTION_NAMES[s.kind]}</span><span class="secc">${s.count}</span></button>`).join("");}
   $("#actCount").textContent=F.rules.filter(r=>r.on).length+" of "+F.rules.length+" rules active";
   $("#rhint").textContent=free?"The numbers show the order the game checks the rules. The top matching rule decides.":"Filtered view. Clear the search and choose All to reorder rules.";
   {const b=$("#secAll");b.textContent=anyShut?"Open all sections":"Collapse all sections";b.disabled=!free||!F.rules.length;}
@@ -353,7 +358,7 @@ const lineExtra=id=>LOCAL_LINE(id)?" (local)":"";
 const lineWhere=id=>{if(LOCAL_LINE(id))return "Local: rolls on the weapon itself, e.g. on a bow (not on quivers).";if(ATTACK_LINE(id)){const a=AFF.find(x=>x.id===id);const w=a?a.tags.filter(t=>/^(Gloves|Quiver|Ring|Amulet|Boots)$/.test(t)).map(t=>t.toLowerCase()+(t==="Boots"?"":"s")).join(", "):"gloves, quivers, rings, amulets";return "Applies to "+w+" (e.g. quivers for bows), not to the weapon itself.";}return "";};
 const PK={b:{title:"Base",list:()=>DATA.bases,name:BASEN,disp:BASED,ph:"Type a base name"},a:{title:"Named affix",list:()=>DATA.lines.map(x=>[x[1],x[0]]),name:LINEN,disp:LINED,ph:"Type an affix, like life or fire"},na:{title:"Not these affixes",list:()=>DATA.lines.map(x=>[x[1],x[0]]),name:LINEN,disp:LINED,ph:"Type an affix that must NOT be on the item"},rn:{title:"Named red",list:()=>DATA.reds,name:REDN,disp:REDD,ph:"Type a red name"}};
 S.pk={b:"",a:"",na:"",rn:""};S.fit=1;S.baseFit=true;S.redBase=true;S.sc=""; /* named-line list (default 1, so choosing an item type filters at once): 0 all mods, 1 can roll on the rule's item type, 2 only on it */
-S.moreOpen=true;
+S.added=new Set(); /* conditions opened by hand, "ruleId:key" */
 /* what the sample drops can produce: other bases and reds still go into the code, but the drop test never shows them */
 const SAMPLE={b:new Set(BASES.map(b=>b.id).concat(VAR_IDS,SPECIAL.map(b=>b.id),["dwarven_rune"])),rn:new Set(UNIQUES.map(u=>u.id))};
 /* saved pick lists: only in this browser, not part of the filter code; applying one copies its ids into the rule (max 12 lines, 12 bases, 12 reds) */
@@ -402,46 +407,45 @@ function renderPickList(k){
   const tip=x=>{if(k!=="a"&&k!=="na")return shw(x)+(shw(x)!==String(x[1])?"\n"+x[1]:"");const li=LINE_IDS[x[1]]||[x[0]];const wh=lineWhere(x[0]);return (wh?wh+"\n":"")+(shw(x)!==x[1]?shw(x)+"\n":"")+x[1]+"\nGame ids ("+li.length+"): "+li.slice(0,10).join(", ")+(li.length>10?", …":"");};
   box.innerHTML=res.length?res.map(x=>{const on=(k==="a"||k==="na")?lineSel.has(x[1]):ids.includes(x[0]);return `<button type="button" data-padd="${k},${esc(x[0])}" title="${esc(tip(x))}" ${on||full?"disabled":""}><span>${esc(shw(x))}</span>${tag(x)}</button>`;}).join(""):`<div class="hint u-padding-12px">Nothing reads like that</div>`;
 }
-function moreHTML(r){
-  const [il,ih]=mrng(r,"i"),[ql,qh]=mrng(r,"q"),rt=mval(r,"rt");
-  const open=S.moreOpen,act=moreParts(r);
-  const head=`<div class="hrow"><button type="button" class="moreb" data-moretoggle="1" aria-expanded="${open}">${li("sliders-horizontal")}<span class="mtxt">More conditions (the game's MORE window)</span>${act.length?`<span class="mbadge" title="${act.length} condition${act.length>1?"s":""} set here">${act.length}</span>`:""}${li("chevron-right","fold-chev")}</button>${hb("more")}</div>`;
-  if(!open)return head+`<p class="hint u-margin-8px-0-0">${act.length?esc(act.join(" · ")):"No more conditions set."}</p>`;
-  return head+`<p class="hint u-margin-0-0-14px">All of them must fit, together with the options above.${rt?" Runes up to a tier turns this rule into a rune rule.":""}</p>
-   <div class="mgroups">
-   <div class="mgrp"><h4 class="mgh">${li("layers")}Level &amp; tier</h4><div class="mgrid mg3">
-    <div><label class="lab" for="m-t">Tier</label>${msel("m-t","data-m=\"t\"",mval(r,"t"),[["","Any tier"],[1,"T1 lines"]].concat([2,3,4,5].map(n=>[n,"T"+n+" or better"]),[[6,"Riven Lines"]]))}</div>
-    <div><label class="lab" for="m-k">Count affixes of type</label>${msel("m-k","data-m=\"k\"",mval(r,"k"),[["","Prefixes and suffixes"],[1,"Prefix affixes only"],[2,"Suffix affixes only"]])}</div>
-    <div><label class="lab" for="m-n">Affixes of that tier</label>${msel("m-n","data-m=\"n\"",mval(r,"n"),nOpts("Any affixes",n=>n+"+ affixes"))}</div>
-   </div><div class="mgrid mg4">
-    <div><label class="lab" for="m-i0">Item level from</label>${msel("m-i0","data-mr=\"i,0\"",il,lvOpts("Any item level",v=>"Item level "+v+"+"))}</div>
-    <div><label class="lab" for="m-i1">Item level to</label>${msel("m-i1","data-mr=\"i,1\"",ih,lvOpts("No max item level",v=>"Item level "+v+" or lower"))}</div>
-    <div><label class="lab" for="m-q0">Required level from</label>${msel("m-q0","data-mr=\"q,0\"",ql,lvOpts("Any required level",v=>"Requires level "+v+"+"))}</div>
-    <div><label class="lab" for="m-q1">Required level to</label>${msel("m-q1","data-mr=\"q,1\"",qh,lvOpts("No max required level",v=>"Requires level "+v+" or lower"))}</div>
-   </div></div>
-   <div class="mgrp"><h4 class="mgh">${li("package")}Item properties</h4><div class="mgrid">
-    <div><label class="lab" for="m-d">Defence type</label>${msel("m-d","data-m=\"d\"",mval(r,"d"),[["","Any defence type"],[1,"Armour"],[2,"Evasion"],[3,"Energy shield"],[4,"Armour + Evasion"],[5,"Armour + Energy shield"],[6,"Evasion + Energy shield"]])}</div>
-    <div><label class="lab" for="m-s">Sockets</label>${msel("m-s","data-m=\"s\"",mval(r,"s"),nOpts("Any sockets",n=>n+"+ sockets"))}</div>
-    <div><label class="lab" for="m-g">Grade</label>${msel("m-g","data-m=\"g\"",mval(r,"g"),[["","Any grade"],[50,"Grade 50+"],[70,"Grade 70+"],[90,"Truesworn"]])}</div>
-    <div><label class="lab" for="m-gx">Top grade</label>${msel("m-gx","data-m=\"gx\"",mval(r,"gx"),[["","Any top grade"],[50,"Under grade 50"],[70,"Under grade 70"],[90,"Under grade 90"]])}</div>
-   </div></div>
-   <div class="mgrp"><h4 class="mgh">${li("flag")}Special flags</h4><div class="mgrid">
-    <div><label class="lab" for="m-r">Red</label>${msel("m-r","data-m=\"r\"",mval(r,"r")==="0"?"":mval(r,"r"),[["","Red or not"],[1,"Reds only"],[2,"Chase reds"]])}</div>
-    <div><label class="lab" for="m-u">Unsworn</label>${msel("m-u","data-m=\"u\"",mval(r,"u")==="0"?"":mval(r,"u"),[["","Unsworn or not"],[1,"Not unsworn"],[2,"Unsworn only"]])}</div>
-    <div><label class="lab" for="m-rt">Gear or runes</label>${msel("m-rt","data-m=\"rt\"",rt,[["","Gear row"]].concat([1,2,3,4,5,6].map(n=>[n,"Runes up to T"+n])))}</div>
-   </div></div>
-   </div>
-   <div class="grid2 u-margin-top-12px">${pickHTML(r,"b")}${pickHTML(r,"a")}${pickHTML(r,"na")}${pickHTML(r,"rn")}</div>`;
-}
+/* conditions of the rule editor: only used (or just added) ones are shown, the rest is offered as "+ condition". Nothing is offered that cannot work (idol: no item level, sockets, defence, grade; no reds on Normal/Magic/Rare, Core-touched, Riven Lines), but a set value always stays visible. */
+const unset=v=>v===""||String(v)==="0";
+const noRedFor=r=>r.type===13||(r.rarity>=1&&r.rarity<=4)||mval(r,"t")==="6";
+const isIdol=r=>r.type===14,normalOnly=r=>r.rarity===1;
+const rng=(r,k)=>!unset(mrng(r,k)[0])||!unset(mrng(r,k)[1]);
+const has=(r,...ks)=>ks.some(k=>!unset(mval(r,k)));
+const fieldM=(r,k,label,opts)=>{const v=mval(r,k);return `<div><label class="lab" for="m-${k}">${label}</label>${msel("m-"+k,`data-m="${k}"`,v==="0"?"":v,opts)}</div>`;};
+const rangeF=(r,k,a,b,from,to)=>{const[lo,hi]=mrng(r,k);return `<div><label class="lab" for="m-${k}0">${a}</label>${msel("m-"+k+"0",`data-mr="${k},0"`,lo,lvOpts(from[0],from[1]))}</div><div><label class="lab" for="m-${k}1">${b}</label>${msel("m-"+k+"1",`data-mr="${k},1"`,hi,lvOpts(to[0],to[1]))}</div>`;};
+const CONDS=[
+  {k:"line",n:"Affix group",used:r=>!!r.line,clr:r=>r.line=0,html:r=>`<div><label class="lab" for="f-line">Affix group</label>${sel("line",r)}</div>`},
+  {k:"count",n:"Affixes needed",used:r=>!!r.count,ok:r=>!normalOnly(r),clr:r=>r.count=0,html:r=>segRow("count",r,"Affixes needed")},
+  {k:"quality",n:"Roll quality",used:r=>!!r.quality,ok:r=>!normalOnly(r),clr:r=>r.quality=0,html:r=>segRow("quality",r,"Roll quality","roll")},
+  {k:"a",n:"Named affixes",used:r=>!!mlist(r,"a").length,clr:r=>{msetList(r,"a",[]);mset(r,"all","");mset(r,"an","");},html:r=>pickHTML(r,"a")},
+  {k:"na",n:"Not these affixes",used:r=>!!mlist(r,"na").length,clr:r=>msetList(r,"na",[]),html:r=>pickHTML(r,"na")},
+  {k:"tier",n:"Affix tier",used:r=>has(r,"t","n","k"),clr:r=>["t","n","k"].forEach(k=>mset(r,k,"")),html:r=>`<div class="mgrid mg3">${fieldM(r,"t","Tier",[["","Any tier"],[1,"T1 lines"]].concat([2,3,4,5].map(n=>[n,"T"+n+" or better"]),[[6,"Riven Lines"]]))}${fieldM(r,"n","Affixes of that tier",nOpts("Any affixes",n=>n+"+ affixes"))}${fieldM(r,"k","Count affixes of type",[["","Prefixes and suffixes"],[1,"Prefix affixes only"],[2,"Suffix affixes only"]])}</div>`},
+  {k:"level",n:"Item level",used:r=>!!r.level||rng(r,"i"),clr:r=>{r.level=0;msetRng(r,"i",0,0);},html:r=>`<div class="mgrid mg3"><div><label class="lab" for="f-level">Item level</label>${sel("level",r)}</div>${isIdol(r)&&!rng(r,"i")?"":rangeF(r,"i","Item level from","Item level to",["Any item level",v=>"Item level "+v+"+"],["No max item level",v=>"Item level "+v+" or lower"])}</div>`},
+  {k:"q",n:"Required level",used:r=>rng(r,"q"),ok:r=>!isIdol(r),clr:r=>msetRng(r,"q",0,0),html:r=>`<div class="mgrid">${rangeF(r,"q","Required level from","Required level to",["Any required level",v=>"Requires level "+v+"+"],["No max required level",v=>"Requires level "+v+" or lower"])}</div>`},
+  {k:"b",n:"Bases",used:r=>!!mlist(r,"b").length,clr:r=>{msetList(r,"b",[]);mset(r,"nb","");},html:r=>pickHTML(r,"b")},
+  {k:"r",n:"Red",used:r=>has(r,"r"),ok:r=>!noRedFor(r),clr:r=>mset(r,"r",""),html:r=>`<div class="mgrid">${fieldM(r,"r","Red",[["","Red or not"],[1,"Reds only"],[2,"Chase reds"]])}</div>`},
+  {k:"rn",n:"Named reds",used:r=>!!mlist(r,"rn").length,ok:r=>!noRedFor(r),clr:r=>{msetList(r,"rn",[]);mset(r,"nr","");},html:r=>pickHTML(r,"rn")},
+  {k:"d",n:"Defence type",used:r=>has(r,"d"),ok:r=>!isIdol(r),clr:r=>mset(r,"d",""),html:r=>`<div class="mgrid">${fieldM(r,"d","Defence type",[["","Any defence type"],[1,"Armour"],[2,"Evasion"],[3,"Energy shield"],[4,"Armour + Evasion"],[5,"Armour + Energy shield"],[6,"Evasion + Energy shield"]])}</div>`},
+  {k:"s",n:"Sockets",used:r=>has(r,"s"),ok:r=>!isIdol(r),clr:r=>mset(r,"s",""),html:r=>`<div class="mgrid">${fieldM(r,"s","Sockets",nOpts("Any sockets",n=>n+"+ sockets"))}</div>`},
+  {k:"g",n:"Grade",used:r=>has(r,"g","gx"),ok:r=>!isIdol(r),clr:r=>{mset(r,"g","");mset(r,"gx","");},html:r=>`<div class="mgrid">${fieldM(r,"g","Grade",[["","Any grade"],[50,"Grade 50+"],[70,"Grade 70+"],[90,"Truesworn"]])}${fieldM(r,"gx","Top grade",[["","Any top grade"],[50,"Under grade 50"],[70,"Under grade 70"],[90,"Under grade 90"]])}</div>`},
+  {k:"u",n:"Unsworn",used:r=>has(r,"u"),clr:r=>mset(r,"u",""),html:r=>`<div class="mgrid">${fieldM(r,"u","Unsworn",[["","Unsworn or not"],[1,"Not unsworn"],[2,"Unsworn only"]])}</div>`},
+  {k:"rt",n:"Gear or runes",used:r=>has(r,"rt"),clr:r=>mset(r,"rt",""),html:r=>`<div class="mgrid">${fieldM(r,"rt","Gear or runes",[["","Gear row"]].concat([1,2,3,4,5,6].map(n=>[n,"Runes up to T"+n])))}</div><p class="hint u-margin-4px-0-0">Runes up to a tier turns this rule into a rune rule.</p>`}
+];
+/* shown = set in the rule, or opened by hand while this rule is open */
+const condShown=(c,r)=>c.used(r)||(S.added.has(r.id+":"+c.k)&&(!c.ok||c.ok(r)));
+const condSig=r=>CONDS.map(c=>condShown(c,r)?"2":!c.ok||c.ok(r)?"1":"0").join("")+(isIdol(r)?"i":"");
 /* keep every list, and the page, exactly where the user is across a re-render; anchor = a list whose on-screen position must not move */
 function keepScroll(fn,anchor){
-  const wx=window.scrollX,wy=window.scrollY,ae=document.activeElement,fid=ae&&ae.id&&ae.closest&&ae.closest("#editor")?ae.id:"",
+  const wx=window.scrollX,wy=window.scrollY,ae=document.activeElement,fid=ae&&ae.id&&ae.closest&&ae.closest("#editor")?ae.id:"",fset=ae&&ae.dataset&&ae.closest&&ae.closest("#editor")?ae.dataset.set:"",
     ss=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null,
     lists=$$(".pklist,#rows,#drops").map(l=>[l.id,l.scrollTop]),a=anchor?$(anchor):null,top=a?a.getBoundingClientRect().top:0;
   fn();
   lists.forEach(([id,st])=>{const l=id&&document.getElementById(id);if(l)l.scrollTop=st;});
   if(window.scrollX!==wx||window.scrollY!==wy)window.scrollTo({left:wx,top:wy,behavior:"instant"});
   if(a){const b=$(anchor);if(b){const dy=b.getBoundingClientRect().top-top;if(dy)window.scrollBy({left:0,top:dy,behavior:"instant"});}}
+  if(fset){const f=$('#editor [data-set="'+fset+'"]');if(f)f.focus({preventScroll:true});}
   if(fid){const f=document.getElementById(fid);if(f&&f!==document.activeElement){f.focus({preventScroll:true});if(ss&&f.setSelectionRange)try{f.setSelectionRange(ss[0],ss[1]);}catch(e){}}}
 }
 function renderEditor(anchor){keepScroll(renderEditorRaw,typeof anchor==="string"?anchor:null);}
@@ -449,54 +453,45 @@ function renderEditorRaw(){
   const r=curRule(),ed=$("#editor"),i=F.rules.indexOf(r);
   $("#edTitle").textContent=r?"Rule Editor · rule "+(i+1):"Rule Editor";
   if(!r){ed.innerHTML=`<p class="hint">No rule selected. The game shows everything while there are no rules.</p><div class="u-margin-top-16px"><button type="button" class="btn gold" id="addRule">Add new rule</button></div>`;return;}
+  CONDS.forEach(c=>{if(c.used(r))S.added.add(r.id+":"+c.k);}); /* a condition set to "Any" stays in place until it is removed */
+  ed.dataset.sig=condSig(r);
+  const shown=CONDS.filter(c=>condShown(c,r)),free=CONDS.filter(c=>!condShown(c,r)&&(!c.ok||c.ok(r)));
   ed.innerHTML=`
-   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-bottom:12px"><label style="display:flex;align-items:center;gap:12px"><input id="f-on" class="sw" type="checkbox" ${r.on?"checked":""}> Rule is active</label><span class="hint" id="posInfo"></span><span style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto"><button type="button" class="btn gold u-min-height-34px" id="addRule">${li("plus")}Add new rule</button><button type="button" class="btn u-min-height-34px" id="dupRule">${li("copy")}Duplicate</button><button type="button" class="btn danger u-min-height-34px" id="delRule">${li("trash")}Remove rule</button></span></div>
-   <div class="u-margin-bottom-12px"><label class="lab" for="f-name">Rule name (optional)</label><input id="f-name" class="field" type="text" maxlength="${NAME_MAX}" placeholder="e.g. Good rares" value="${esc(r.name||"")}" autocomplete="off"><div class="hint u-margin-top-4px">Only for you. Names stay in this browser and in saved local filters. They are never part of the game code.</div></div>
-   ${foldOpen("act","What happens","zap")}<div class="hrow u-margin-bottom-6px-justif-641f8f">${hb("hide")}${hb("sell")}</div><div class="seg" role="group" aria-label="Action">${T.action.map(o=>`<button type="button" data-set="action,${o[0]}" aria-pressed="${r.action===o[0]}">${o[1]}</button>`).join("")}</div>
-   <div class="hint u-margin-top-6px" id="actHint"></div>
-   <p class="rsum" id="rsum" aria-live="polite"></p>${foldClose}
-   <div class="divider"></div>
-   ${foldOpen("cond","Item conditions","gem")}<span class="lab">Rarity</span>${chipRow("rarity",r)}
-   <div class="grid3 u-margin-top-12px"><div><label class="lab" for="f-type">Item type</label>${sel("type",r)}</div><div><label class="lab" for="f-level">Item level</label>${sel("level",r)}</div><div><label class="lab" for="f-line">Affix group</label>${sel("line",r)}</div></div>
-   <div id="qcWrap" class="u-margin-top-12px"><p class="hint lknote" id="qcNote" hidden>${li("info")}Normal items have no affixes, so Roll quality and Affixes needed do not apply to them. Your settings stay saved.</p><div class="grid2" id="qcGrid">${segRow("quality",r,"Roll quality","roll")}${segRow("count",r,"Affixes needed")}</div></div>
-   ${foldClose}
-   <div class="divider"></div>
-   ${moreHTML(r)}
-   <div class="divider"></div>
-   ${foldOpen("look","Look and sound","palette")}
-   <p class="hint lknote" id="lkNote" hidden>Not used: hidden and sold items show no label and play no sound.</p>
-   <div class="grid2 u-align-items-start" id="lookWrap"><div><div id="lookBox"><span class="lab">Highlight colour</span><div class="swatches">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-col="${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}</div></div>
-   <div class="u-margin-top-10px"><label class="lab" for="f-sound">Sound</label><div style="display:flex;gap:8px;align-items:center"><div class="u-flex-1-1-auto">${sel("sound",r)}</div><button type="button" class="btn" id="sndPlay" title="Play this sound">${li("play")}Play</button></div><p class="hint u-margin-4px-0-0" id="sndMsg" role="status" aria-live="polite"></p></div></div>
-   <div><span class="lab">Ground preview</span><div class="ground" id="ground"></div></div></div>
-   ${foldClose}
-   ${(r.extra&&r.extra.length)||hasRaw(r)?`<div class="flag">This rule has fields this page does not know. They stay in the export as they are.</div>`:""}`;
+   <div class="edtop"><div class="edname"><label class="lab" for="f-name">Rule name (optional)</label><input id="f-name" class="field" type="text" maxlength="${NAME_MAX}" placeholder="e.g. Good rares" value="${esc(r.name||"")}" autocomplete="off" title="Only for you. Names stay in this browser and in saved local filters. They are never part of the game code."></div><label class="edon"><input id="f-on" class="sw" type="checkbox" ${r.on?"checked":""}> Rule is active</label><span class="hint" id="posInfo"></span></div>
+   <div class="edgrid">
+   <section class="edbox" aria-labelledby="h-which"><h4 id="h-which" class="edh">Which items?</h4>
+    <span class="lab">Rarity</span>${chipRow("rarity",r)}
+    <div class="u-margin-top-12px"><label class="lab" for="f-type">Item type</label>${sel("type",r)}</div>
+    ${shown.map(c=>`<div class="cond" data-cond="${c.k}">${c.k==="count"||c.k==="quality"?`<div class="${normalOnly(r)?"dim":""}">${c.html(r)}</div>`:c.html(r)}<button type="button" class="cx" data-cdel="${c.k}" aria-label="Remove condition" title="Remove condition">${li("x")}</button></div>`).join("")}
+    <p class="hint lknote" id="qcNote" ${normalOnly(r)&&(r.quality||r.count)?"":"hidden"}>${li("info")}Normal items have no affixes, so Roll quality and Affixes needed do not apply to them. Your settings stay saved.</p>
+    ${free.length?`<div class="addc"><div class="hrow"><span class="lab">Add a condition</span>${hb("more")}</div><div class="chips">${free.map(c=>`<button type="button" class="cb2 addb" data-cadd="${c.k}">${c.n}</button>`).join("")}</div></div>`:""}
+   </section>
+   <section class="edbox" aria-labelledby="h-what"><h4 id="h-what" class="edh">What happens?</h4>
+    <div class="hrow u-margin-bottom-6px-justif-641f8f">${hb("hide")}${hb("sell")}</div><div class="seg actseg" role="group" aria-label="Action">${T.action.map(o=>`<button type="button" data-set="action,${o[0]}" aria-pressed="${r.action===o[0]}">${o[1]}</button>`).join("")}</div>
+    <div class="hint u-margin-top-6px" id="actHint"></div>
+    <p class="hint lknote" id="lkNote" hidden>Not used: hidden and sold items show no label and play no sound.</p>
+    <div id="lookWrap"><div id="lookBox" class="u-margin-top-10px"><span class="lab">Highlight colour</span><div class="swatches">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-col="${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}</div></div>
+    <div class="u-margin-top-10px"><label class="lab" for="f-sound">Sound</label><div style="display:flex;gap:8px;align-items:center"><div class="u-flex-1-1-auto">${sel("sound",r)}</div><button type="button" class="btn" id="sndPlay" title="Play this sound">${li("play")}Play</button></div><p class="hint u-margin-4px-0-0" id="sndMsg" role="status" aria-live="polite"></p></div>
+    <div class="u-margin-top-10px"><span class="lab">Ground preview</span><div class="ground" id="ground"></div></div></div>
+    <p class="rsum" id="rsum" aria-live="polite"></p>
+   </section></div>
+   ${(r.extra&&r.extra.length)||hasRaw(r)?`<div class="flag">This rule has fields this page does not know. They stay in the export as they are.</div>`:""}
+   <div class="edfoot"><button type="button" class="btn" data-mv="-1" ${i>0?"":"disabled"}>${li("arrow-up")}Move up</button><button type="button" class="btn" data-mv="1" ${i<F.rules.length-1?"":"disabled"}>${li("arrow-down")}Move down</button><button type="button" class="btn" id="dupRule">${li("copy")}Duplicate</button><span></span><button type="button" class="btn" id="addRule">${li("plus")}Add new rule</button><button type="button" class="btn danger" id="delRule">${li("trash")}Remove rule</button></div>`;
   syncEditor();
   ["b","a","na","rn"].forEach(renderPickList);
 }
 function syncEditor(){
   const r=curRule();if(!r||!$("#f-on"))return;
+  if($("#editor").dataset.sig!==condSig(r)){renderEditor();return;}
   $("#posInfo").textContent="Rule "+(F.rules.indexOf(r)+1)+" of "+F.rules.length;
   $$("#editor [data-set]").forEach(b=>{const[k,v]=b.dataset.set.split(",");b.setAttribute("aria-pressed",r[k]===+v);});
   $$("#editor [data-col]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.col===r.colour));
-  {const nm=r.rarity===1;$("#qcGrid").classList.toggle("dim",nm);$("#qcNote").hidden=!nm;}
-  syncFit(r);
+  $("#qcNote").hidden=!(normalOnly(r)&&(r.quality||r.count));
   $("#lookBox").hidden=r.action===1;const dim=r.action===0||r.action===4||r.action===5;$("#lookWrap").classList.toggle("dim",dim);$("#lkNote").hidden=!dim;
   {const c=condParts(r),sm=$("#rsum");if(sm)sm.textContent=actWord(r.action)+": "+(c.length?c.join(" · "):"all items")+(r.on?"":" (rule is off)");}
   $("#actHint").textContent=["Matching items are hidden, except the always-visible items (see ?).","Matching items are shown as normal.","The item name is drawn in the chosen colour.","Colour plus a light beam on the ground.",COPY.sell,COPY.salvage][r.action]||"";
   for(const b of [$("#addRule"),$("#dupRule")]){b.disabled=F.rules.length>=MAX_RULES;b.title=b.disabled?COPY.limit:"";}
   $("#ground").innerHTML=`<div style="display:flex;align-items:center;gap:14px">${labelHTML(r)}</div>`;
-}
-
-/* Fields that cannot apply to this rule are hidden, but only while unset: a value that is in the rule stays visible, so nothing filters unseen. */
-function syncFit(r){
-  const idol=r.type===14,noRed=r.type===13||(r.rarity>=1&&r.rarity<=4)||mval(r,"t")==="6";
-  const unset=v=>v===""||String(v)==="0";
-  const hide=(id,h)=>{const e=$("#"+id);if(e)e.closest(".mgrid>div").hidden=h;};
-  hide("m-r",noRed&&unset(mval(r,"r")));
-  ["d","s","g","gx"].forEach(k=>hide("m-"+k,idol&&unset(mval(r,k))));
-  [["i0","i",0],["i1","i",1],["q0","q",0],["q1","q",1]].forEach(([id,k,n])=>hide("m-"+id,idol&&unset(mrng(r,k)[n])));
-  $$("#editor .mgrid,#editor .mgrp").forEach(g=>{g.hidden=![...g.querySelectorAll(".mgrid>div")].some(d=>!d.hidden);});
-  const rn=$('#editor [data-pkbox="rn"]');if(rn)rn.hidden=noRed&&!mlist(r,"rn").length;
 }
 
 /* ---- test ---- */
@@ -589,8 +584,20 @@ function lootDraw(){if(EZ.m!=="loot")return;
   lootUi.draw();}
 function fullRender(){wakeFresh();bumpRev();renderHead();renderRows();renderEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
 /* a new rule has no condition yet and would catch every item, so it starts switched off and goes on with its first condition. Sell rules wait for the user's own switch, which asks first. */
-function wakeFresh(){if(!S.fresh)return;const r=F.rules.find(x=>x.id===S.fresh);if(!r||r.on){S.fresh=null;return;}if(summary(r)==="All items")return;S.fresh=null;if(r.action===4||r.action===5)return;r.on=1;const c=$("#f-on");if(c&&S.cur===r.id)c.checked=true;}
+function wakeFresh(){if(!S.fresh)return;const r=F.rules.find(x=>x.id===S.fresh);if(!r||r.on){S.fresh=null;return;}if(summary(r)==="All items"||S.freshOff)return;S.fresh=null;if(r.action===4||r.action===5)return;r.on=1;const c=$("#f-on");if(c&&S.cur===r.id)c.checked=true;}
 function touch(){wakeFresh();bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
+
+/* "+ New rule": start choices. A blank or base rule stays off until its first condition, a hide rule stays off until the person switches it on. */
+const TILES={gear:{rarity:4,action:2},jewellery:{type:3,rarity:4,action:2},uniques:{rarity:5,action:2,m:{r:1}},idols:{type:14,action:2},bases:{action:1,add:"b"},hide:{rarity:3,action:0},blank:{}};
+function addRuleFrom(key){
+  const t=TILES[key];if(!t||F.rules.length>=MAX_RULES){toast(COPY.limit,true);return;}
+  F.preset="-1";const r=newRule({on:0});r.id=uid();["type","rarity","action"].forEach(k=>{if(t[k]!==undefined)r[k]=t[k];});Object.entries(t.m||{}).forEach(([k,v])=>mset(r,k,v));
+  F.rules.splice(newRuleIndex(F.rules),0,r);
+  const hide=key==="hide",now=summary(r)!=="All items"&&!hide;r.on=now?1:0;
+  S.fresh=now?null:r.id;S.freshOff=hide;S.cur=r.id;S.open=true;if(t.add)S.added.add(r.id+":"+t.add);revealRule(r.id);V.filter="all";V.q="";$("#rq").value="";V.act=false;V.view==="edit"||setView("edit");fullRender();
+  const row=document.querySelector('#rows .rc[data-rid="'+r.id+'"]'),f=$("#editor select[data-f]");if(row)row.scrollIntoView({block:"start"});if(f)f.focus({preventScroll:true});
+  toast(now?"New rule added.":hide?"New hide rule. It is off until you switch it on.":"New rule. It switches on as soon as you set a condition.");
+}
 
 /* ---- events ---- */
 /* Game preset dropdown: loading replaces the whole filter, so with rules in the editor it asks first (Ctrl+Z still undoes it). An untouched game preset is replaced without asking: nothing is lost. */
@@ -620,7 +627,8 @@ document.addEventListener("click",e=>{
   if(d.clearf){V.q="";V.filter="all";V.act=false;$("#rq").value="";renderRows();return;}
   if(d.sm){S.hlOnly=d.sm==="hl";renderDrops();return;}
   if(d.rf){V.filter=d.rf;renderRows();return;}
-  if(d.moretoggle){S.moreOpen=!S.moreOpen;renderEditor();return;}
+  if(d.go){const s=SECS.find(x=>x.key===d.go);if(!s)return;if(isShut(s)){secIds(s).forEach(x=>S.shut.delete(x));renderRows();}const h=document.querySelector('#rows [data-sec="'+d.go+'"]');if(h)h.scrollIntoView({block:"start",behavior:"smooth"});return;}
+  if(d.tile!==undefined){$("#newDlg").close();if(d.tile)addRuleFrom(d.tile);return;}
   if(d.pick){if(t.classList.contains("chkb"))dcShowRule(d.pick);else openRule(d.pick,!(S.open&&S.cur===d.pick));return;}
   if(d.grp){const g=ruleGroups(F.rules).find(x=>F.rules[x.from].id===d.first);if(g)S.grp.set(g.key,!grpOpen(g));renderRows();const h=document.querySelector('#rows [data-first="'+d.first+'"]');if(h)h.focus({preventScroll:true});return;}
   if(d.sec){const s=sectionsOf(F.rules).find(x=>x.key===d.sec);if(s){const was=isShut(s);secIds(s).forEach(x=>was?S.shut.delete(x):S.shut.add(x));}renderRows();const h=document.querySelector('#rows [data-sec="'+d.sec+'"]');if(h)h.focus({preventScroll:true});return;}
@@ -628,13 +636,15 @@ document.addEventListener("click",e=>{
   if(d.qcol){S.pal=S.pal===d.qcol?null:d.qcol;renderRows();const b=document.querySelector(S.pal?'#rows .qpal [aria-pressed="true"],#rows .qpal button':'#rows [data-qcol="'+d.qcol+'"]');if(b)b.focus({preventScroll:true});return;}
   if(d.qset){const[id,v]=d.qset.split(","),x=F.rules.find(y=>y.id===id);S.pal=null;if(x){x.colour=+v;touch();const b=document.querySelector('#rows [data-qcol="'+id+'"]');if(b)b.focus({preventScroll:true});}return;}
   if(d.qbeam){const x=F.rules.find(y=>y.id===d.qbeam);if(x&&isHl(x.action)){x.action=x.action===3?2:3;touch();const b=document.querySelector('#rows [data-qbeam="'+d.qbeam+'"]');if(b)b.focus({preventScroll:true});}return;}
-  if(t.id==="newRule"||t.id==="addRule"){if(F.rules.length<MAX_RULES){F.preset="-1";const r=newRule({on:0});r.id=uid();F.rules.splice(newRuleIndex(F.rules),0,r);S.fresh=r.id;S.cur=r.id;S.open=true;revealRule(r.id);V.filter="all";V.q="";$("#rq").value="";V.act=false;V.view==="edit"||setView("edit");fullRender();
-    const row=document.querySelector('#rows .rc[data-rid="'+r.id+'"]'),f=$("#editor select[data-f]");if(row)row.scrollIntoView({block:"start"});if(f)f.focus({preventScroll:true});toast("New rule. It switches on as soon as you set a condition.");}else toast(COPY.limit,true);return;}
+  if(t.id==="newRule"||t.id==="addRule"){if(F.rules.length<MAX_RULES)$("#newDlg").showModal();else toast(COPY.limit,true);return;}
   const r=curRule();
   if(t.id==="sndPlay"&&r){playRuleSound(r.sound);return;}
   if(t.id==="dupRule"&&r){if(F.rules.length<MAX_RULES){F.preset="-1";const c=JSON.parse(JSON.stringify(r));c.id=uid();F.rules.splice(F.rules.indexOf(r)+1,0,c);S.cur=c.id;S.open=true;revealRule(c.id);fullRender();toast("Rule duplicated.");}return;}
   if(t.id==="delRule"&&r){F.preset="-1";const i=F.rules.indexOf(r);F.rules.splice(i,1);const n=F.rules[Math.min(i,F.rules.length-1)];S.cur=n?n.id:null;S.open=false;fullRender();toast("Rule removed. "+COPY.undo);return;}
   if(!r)return;
+  if(d.cadd){S.added.add(r.id+":"+d.cadd);renderEditor();const f=$('#editor [data-cond="'+d.cadd+'"]')?.querySelector("select,input,button");if(f)f.focus({preventScroll:true});return;}
+  if(d.cdel){const c=CONDS.find(x=>x.k===d.cdel),used=c.used(r);S.added.delete(r.id+":"+c.k);if(used){c.clr(r);fixAn(r);touch();}renderEditor();return;}
+  if(d.mv){const i=F.rules.indexOf(r),j=i+ +d.mv;if(j>=0&&j<F.rules.length){F.preset="-1";F.rules.splice(i,1);F.rules.splice(j,0,r);revealRule(r.id);touch();renderEditor();const b=$('#editor [data-mv="'+d.mv+'"]');if(b&&!b.disabled)b.focus({preventScroll:true});}return;}
   if(d.plsave){const k=d.plsave,ids=mlist(r,k);if(!ids.length)return;const n=(prompt("Name for this list",PK[k].title+" list")||"").trim();if(!n)return;const o=PL.load();(o[k]=o[k]||[]).push({n:clip(n,40),ids:ids.slice()});PL.save(o);renderEditor();toast("List saved in this browser.");return;}
   if(d.pldel){const k=d.pldel,sel=$("#pls-"+k),o=PL.load();if(!sel||sel.value===""||!(o[k]||[])[+sel.value]){toast("Pick a saved list first.",true);return;}const n=o[k][+sel.value].n;o[k].splice(+sel.value,1);PL.save(o);renderEditor();toast("List \""+n+"\" deleted.");return;}
   if(d.allm!==undefined){
