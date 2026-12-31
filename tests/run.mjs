@@ -1831,5 +1831,20 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const Q=[];L.setRest(Q,17,"rest","0");ok(matches(Q[0],{kind:"misc",gem:true,rar:"X",mods:[]}),"loot: hiding gems makes a rule the engine applies to gems");
 }
 
+/* ---- rule list rows: split rules as groups, list names, place of a new rule (js/ergo.js) ---- */
+{ const {ruleGroups,ruleLists,cutLines,newRuleIndex}=await import("../js/ergo.js"),R=(o,n)=>Object.assign(newRule(o),{name:n||""});
+  const g=[R({},"x"),R({action:2},"Ash 1/3"),R({action:2},"Ash 2/3"),R({action:2},"Ash 3/3"),R({action:2},"Other 1/2"),R({action:3},"Other 2/2")];
+  eq(ruleGroups(g).map(x=>x.name+x.from+"-"+x.to).join(),"Ash1-3","rule list: split rules form one group, a different action does not");
+  g[2].on=0;eq(ruleGroups(g).length,0,"rule list: a switched-off part is not hidden inside a group");g[2].on=1;[g[1],g[2]]=[g[2],g[1]];eq(ruleGroups(g).length,0,"rule list: parts out of order are not grouped");
+  const end=easyGen(ezSane({pre:"endgame"})).rules,ge=ruleGroups(end);ok(ge.every(x=>x.to>x.from)&&ge.every((x,i)=>!i||x.from>ge[i-1].to),"rule list: groups of an Easy filter do not overlap");
+  const l=newRule();msetList(l,"a",["x","y","z"]);mset(l,"an","2");msetList(l,"b",["q"]);mset(l,"nb","1");eq(ruleLists(l).map(x=>x.k+":"+x.mode+":"+x.ids.length).join(),"a:any 2:3,b:none:1","rule list: lists with their mode");
+  eq(cutLines(["+X to maximum Life","X% increased maximum Life","+X% to Fire Resistance"]).join("|"),"+X to maximum Life|X% increased maximum Life|Fire Resistance","rule list: short names never read the same");
+  const H=o=>R(Object.assign({action:0,type:0,rarity:4},o));
+  eq(newRuleIndex([]),0,"new rule: empty filter");eq(newRuleIndex([R({})]),1,"new rule: no Hide rule, so at the end");
+  eq(newRuleIndex([H({type:17,rarity:0}),R({action:3}),H({type:14}),H({})]),2,"new rule: above the closing Hide block, not above an early narrow Hide");
+  eq(newRuleIndex([R({action:2}),H({}),R({}),H({type:14})]),1,"new rule: above the first Hide that catches every item type");
+  GAME_PRESETS.forEach(p=>{const r=decode(p[1]).filter.rules,i=newRuleIndex(r);ok(!r.slice(0,i).some(x=>x.on&&[0,4,5].includes(x.action)&&x.type===0&&!x.m.length&&!x.level&&!x.line&&!x.quality&&!x.count),"new rule: "+p[0]+": no broad Hide above it");});
+}
+
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

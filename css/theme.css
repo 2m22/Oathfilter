@@ -1273,3 +1273,15 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .lt-why>summary{padding:6px 0;cursor:pointer;font-weight:600}
 .lt-wr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 0}
 .lt-wr .btn{min-height:32px;text-align:left}
+
+/* Rule list: names of a rule's lists, split rules as one group */
+.rlist{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8125rem;color:var(--text-main)}
+.rlist i{font-style:normal;color:var(--text-muted)}
+.rlist mark,.rname mark{border-radius:3px;padding:0 2px;background:var(--accent-gold);color:#15110a}
+.sech.grph{min-height:48px;margin-top:0;border:1px solid var(--border);border-radius:8px;background:var(--bg-card)}
+.sech.grph[hidden]{display:none}
+.sech.grph b{font-family:inherit;letter-spacing:0;font-size:.8125rem;color:var(--text-main)}
+.sech.grph .secn{margin-left:0}
+.sech.grph .action-badge{margin-left:auto}
+.sech.grph[aria-expanded="true"]{border-color:var(--border-strong)}
+#rows .rc{scroll-margin-top:90px}

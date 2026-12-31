@@ -33,6 +33,35 @@ export function sectionsOf(rules){
   return out;
 }
 
+/* ---- rows of the rule list ---- */
+/* "Ashen bases 1/8" ... "8/8": rules that are split only because of the list limits. Neighbours with the same name before the n/m, the same action and state are shown as one group; the rules stay separate.
+   Returns [{from,to,key,name}] for every group of two or more. */
+const splitName=r=>{const m=/^(.*\S) (\d+)\/(\d+)$/.exec((r.name||"").trim());return m?{name:m[1],n:+m[2],of:+m[3]}:null;};
+export function ruleGroups(rules){
+  const out=[];
+  for(let i=0;i<rules.length;){
+    const a=splitName(rules[i]);let e=i;
+    if(a)for(let p=a;e+1<rules.length;e++){const b=splitName(rules[e+1]),x=rules[i],y=rules[e+1];if(!b||b.name!==a.name||b.of!==a.of||b.n!==p.n+1||x.action!==y.action||!!x.on!==!!y.on||sectionKind(x)!==sectionKind(y))break;p=b;}
+    if(e>i)out.push({from:i,to:e,key:a.name+"|"+a.of,name:a.name});
+    i=e+1;
+  }
+  return out;
+}
+/* the lists of a rule: [{k, mode, ids}], mode "any" | "all" | "none" | "any N" */
+export const ruleLists=r=>["a","b","rn","na"].map(k=>({k,ids:mlist(r,k),mode:k==="na"||(k==="b"&&mval(r,"nb")==="1")||(k==="rn"&&mval(r,"nr")==="1")?"none":k==="a"&&mval(r,"all")==="1"?"all":k==="a"&&mval(r,"an")?"any "+mval(r,"an"):"any"})).filter(x=>x.ids.length);
+/* "maximum Life" for "+X to maximum Life"; texts that would read the same keep their full form */
+export const cutLine=t=>t.replace(/^(\+X to|X% increased|\+?X% to)\s+/i,"").replace(/ \([^()]{30,}\)/g,"");
+export function cutLines(l){const c=l.map(cutLine);return l.map((t,i)=>c.indexOf(c[i])===c.lastIndexOf(c[i])?c[i]:t);}
+/* where a new rule goes: above the block of Hide / Sell rules that ends the filter, so it is not swallowed by them. A Hide for every item type counts first; without any Hide rule the new one goes to the end. */
+export function newRuleIndex(rules){
+  const hide=r=>!!r.on&&(r.action===0||r.action===4||r.action===5);
+  let i=rules.findIndex(r=>hide(r)&&r.type===0&&!r.level&&!r.line&&!r.quality&&!r.count&&!(r.m||[]).length);
+  if(i<0)for(i=rules.length-1;i>=0&&!hide(rules[i]);i--);
+  if(i<0)return rules.length;
+  while(i>0&&hide(rules[i-1]))i--;
+  return i;
+}
+
 /* A dropped row goes before whatever is visibly below it: a rule ({rule:id}), a section header ({sec:key}, collapsed or not) or nothing (end).
    Returns a new array. */
 export function moveRule(rules,movedId,next){

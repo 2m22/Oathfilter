@@ -894,7 +894,8 @@ async function runRules(mode){
    ok(/no rules yet/.test(await page.textContent("#icRes")),"the result follows the rules");
    ok(await page.isVisible("#addRule"),"an empty filter offers Add new rule");
    await page.click("#addRule");await page.waitForTimeout(250);
-   ok(await page.isVisible("#f-name")&&/Rule #1/.test(await page.textContent("#icRes")),"a new rule opens its editor and catches the drop");}
+   ok(await page.isVisible("#f-name")&&!/Rule #1/.test(await page.textContent("#icRes")),"a new rule opens its editor and catches nothing while it has no condition");
+   await page.selectOption("#f-type","10");await page.waitForTimeout(250);ok(/Rule #1/.test(await page.textContent("#icRes")),"with its first condition it catches the drop");}
   /* screenshot way: same result view, and the read values can be taken into the builder */
   {await page.click('#icWays [data-icway="shot"]');
    ok(await page.isVisible("#dcZone")&&!(await page.isVisible("#tdHost"))&&/Add a screenshot/.test(await page.textContent("#icRes"))&&await page.$eval("#dcToBuild",b=>b.disabled),"screenshot way starts empty");
@@ -1005,10 +1006,29 @@ async function runLoot(){
   await icons(page,"loot view");eq(errors.join(" | "),"","no script errors");
   await browser.close();
 }
+/* Rule list: search inside the lists, names in the row, split rules as a group; "+ New Rule" lands above the Hide block and in view */
+async function runRuleRows(){
+  passBox().name="rule rows";
+  const {browser,page,errors}=await openPage("on"),names=["Good affixes","Ash 1/2","Ash 2/2","Everything else"];
+  const code="BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a=life+fire_res+cold_res+lightning_res+poison_res|1,0,0,0,0,2,6,0,0,255,3:b=ring_1+ring_2|1,0,0,0,0,2,6,0,0,255,3:b=amulet_1+amulet_2|1,0,4,0,0,0,0,0,0,255";
+  await page.evaluate(([c,n])=>{localStorage.setItem("oathfilter4",c);localStorage.setItem("oathfilter-names",JSON.stringify({c,n}));},[code,names]);
+  await page.reload();await page.waitForTimeout(700);await page.click("[data-view=edit]");await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(200);
+  const codes=()=>page.evaluate(()=>localStorage.getItem("oathfilter4")),shown=()=>page.$$eval("#rows .rc:not([hidden]) .nb",x=>x.map(y=>y.textContent).join());
+  eq(await page.locator("#rows .grph").count(),1,"split rules are one group");eq(await shown(),"#1,#4","a closed group hides its rules");
+  ok(/2 rules/.test(await page.textContent("#rows .grph")),"the group says how many rules it holds");
+  await page.click("#rows .grph");eq(await shown(),"#1,#2,#3,#4","the group opens");await page.click("#rows .grph");eq(await codes(),code,"opening a group changes nothing");
+  ok(/any of/.test(await page.textContent("#rows .rlist"))&&/\+2 more/.test(await page.textContent("#rows .rlist")),"a row names the first affixes and counts the rest");
+  await page.fill("#rq","poison resist");await page.waitForTimeout(150);eq(await shown(),"#1","the search finds an affix inside a list");ok(/poison/i.test(await page.textContent("#rows mark")),"and marks it");await page.fill("#rq","");
+  await page.evaluate(()=>window.scrollTo(0,0));await page.click("#newRule");await page.waitForTimeout(300);
+  const at=await page.evaluate(()=>{const r=document.querySelector("#rows .rc.open"),b=r.getBoundingClientRect();return{n:r.querySelector(".nb").textContent,y:b.top,h:innerHeight,f:document.activeElement.id,on:r.querySelector(".sw").checked};});
+  eq(at.n,"#4","a new rule lands above the closing Hide rule");ok(at.y>=0&&at.y<at.h/2,"it opens in view ("+Math.round(at.y)+"px)");eq(at.f,"f-type","the first condition has the focus");ok(!at.on,"without a condition it is off");
+  await page.selectOption("#f-type","10");await page.waitForTimeout(150);ok(await page.isChecked("#f-on"),"the first condition switches it on");
+  await icons(page,"rule rows");eq(errors.join(" | "),"","no script errors");await browser.close();
+}
 /* Passes run side by side (each in its own browser): most of the time is spent waiting, so this cuts the run time.
    Default 4 at a time (about 45 s instead of about 2 min 20 s one after another); OF_SMOKE_JOBS=1 runs them one after another. Each pass keeps its own label for the FAIL lines. */
 const PASSES=[["lucide",()=>run("lucide","on")],["no lucide (built-in icons)",()=>run("no lucide (built-in icons)","nolucide")],["lucide throws",()=>run("lucide throws","throwing")],
-  ["build link",runBuildz],["420px",runNarrow],["wizard",runWizard],["wizard guard",runWizardGuard],["wizard tools",runWizardTools],["over limit",runOverLimit],["loot view",runLoot],["escape",runEscape],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}]];
+  ["build link",runBuildz],["420px",runNarrow],["wizard",runWizard],["wizard guard",runWizardGuard],["wizard tools",runWizardTools],["over limit",runOverLimit],["loot view",runLoot],["rule rows",runRuleRows],["escape",runEscape],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}]];
 const JOBS=Math.max(1,+process.env.OF_SMOKE_JOBS||4);
 try{
   const queue=PASSES.slice(),t0=Date.now();

@@ -4,6 +4,7 @@ import {LANES,LOOT_CATS,laneRule,lootCount,plainType,putAffix,restRule,setLaneTi
 import {COLL,LINEN} from "./catalog.js";
 import {MAXL} from "./config.js";
 import {COPY,colOf,mlist,mval,nameOf} from "./rule-format.js";
+import {cutLine} from "./ergo.js";
 import {dItemName,dl} from "./display-lang.js";
 import {NEVER_HIDDEN,genItem,matches,typeMatch} from "./filter-engine.js";
 
@@ -18,11 +19,10 @@ export function mountLoot(host,o){
   const {esc,li,tx}=o,st={t:10,lane:"hl",q:""};
   let drops=null,timer=0,drag=null;
   /* short chip texts ("maximum Life" for "+X to maximum Life"), English only; the full text stays where two affixes of the type would read the same */
-  const cut=t=>t.replace(/^(\+X to|X% increased|\+?X% to)\s+/i,"").replace(/ \([^()]{30,}\)/g,"");
   const labels=new Map();
   function label(t,id){
     const full=LINEN[id]||id,shown=dl(full);if(shown!==full)return shown;
-    let m=labels.get(t);if(!m){const n={};m=new Map();affixPool(t).forEach(x=>{const c=cut(x.text);n[c]=(n[c]||0)+1;});affixPool(t).forEach(x=>{const c=cut(x.text);m.set(x.text,n[c]>1?x.text:c);});labels.set(t,m);}
+    let m=labels.get(t);if(!m){const n={};m=new Map();affixPool(t).forEach(x=>{const c=cutLine(x.text);n[c]=(n[c]||0)+1;});affixPool(t).forEach(x=>{const c=cutLine(x.text);m.set(x.text,n[c]>1?x.text:c);});labels.set(t,m);}
     return m.get(full)||full;
   }
   const note=x=>x.sizes.length?tx("size {list}",{list:x.sizes.join(", ")}):x.only.length?tx("only on {list}",{list:x.only.map(s=>tx(s)).join(", ")}):x.not.length?tx("not on {list}",{list:x.not.map(s=>tx(s)).join(", ")}):"";

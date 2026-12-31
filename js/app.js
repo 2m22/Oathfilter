@@ -6,7 +6,7 @@ import {pageSnapshot} from "./snapshot.js";
 import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN,FEEDBACK} from "./config.js";
 import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
-import {THEMES,SECTION_NAMES,ruleBudgetBreakdown,budgetText,ruleIssues,moveRule,sectionsOf,activeTheme,applyTheme,SECTION_COLOUR_KINDS,sectionColour,applySectionColour,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
+import {THEMES,SECTION_NAMES,ruleBudgetBreakdown,budgetText,ruleIssues,moveRule,sectionsOf,activeTheme,applyTheme,SECTION_COLOUR_KINDS,sectionColour,applySectionColour,ruleGroups,ruleLists,cutLines,newRuleIndex,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {fromBuild,fromShot,resultHtml,specFromShot} from "./item-result.js";
 import {wizMount} from "./wizard.js";
@@ -78,7 +78,7 @@ const hb=k=>`<button type="button" class="hlp" data-help="${k}" aria-label="Help
   new MutationObserver(()=>{if(cur&&!cur.isConnected)hide();}).observe(document.body,{childList:true,subtree:true});
 })();
 document.querySelectorAll("[data-copy]").forEach(e=>{e.textContent=COPY[e.dataset.copy]||"";});
-const S={hlOnly:false,open:false,pal:null,shut:new Set(),looks:new Map(),cur:null,items:[],tab:"code"};
+const S={hlOnly:false,open:false,pal:null,shut:new Set(),looks:new Map(),grp:new Map(),fresh:null,cur:null,items:[],tab:"code"};
 let timer=null;
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -98,7 +98,7 @@ function moreParts(r,noLists){
   if(g)o.push(g>=90?"Truesworn":"grade "+g+"+");if(gx)o.push("grade under "+gx);
   if(rd)o.push(["","Reds only","Chase reds"][rd]||"red "+rd);
   if(u)o.push(["","Not unsworn","Unsworn only"][u]||"unsworn "+u);
-  const nm=(k,N,w)=>{const l=mlist(r,k);if(l.length&&!noLists)o.push(l.length===1?(N[l[0]]||l[0]):(k==="a"?(mval(r,"all")==="1"?"all of ":mval(r,"an")?"any "+mval(r,"an")+" of ":"any of "):k==="na"?"none of ":(k==="b"&&mval(r,"nb")==="1")||(k==="rn"&&mval(r,"nr")==="1")?"none of ":"")+l.length+" "+w);};
+  const nm=(k,N,w)=>{const l=mlist(r,k);if(l.length&&(!noLists||(noLists==="many"&&l.length===1)))o.push(l.length===1?(N[l[0]]||l[0]):(k==="a"?(mval(r,"all")==="1"?"all of ":mval(r,"an")?"any "+mval(r,"an")+" of ":"any of "):k==="na"?"none of ":(k==="b"&&mval(r,"nb")==="1")||(k==="rn"&&mval(r,"nr")==="1")?"none of ":"")+l.length+" "+w);};
   nm("b",BASED,"bases");nm("a",LINED,"named affixes");nm("na",LINED,"excluded affixes");nm("rn",REDD,"named reds");
   return o;
 }
@@ -160,8 +160,8 @@ function shadowOf(i){for(let k=0;k<i;k++)if(covers(F.rules[k],F.rules[i]))return
 function badges(r){
   const b=[];if(r.type)b.push(["cls",nameOf("type",r.type)]);if(r.rarity)b.push(["rar",nameOf("rarity",r.rarity)]);if(r.level)b.push(["lvl","Level "+nameOf("level",r.level).toLowerCase()]);
   if(r.line||r.quality||r.count){const n=r.count+1;b.push(["afx",n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+(n>1?"affixes":"affix")+(r.quality?" · "+nameOf("quality",r.quality).toLowerCase():"")]);}
-  moreParts(r).forEach(x=>b.push(["more",x]));
-  if(!b.length)b.push(["any","All items"]);
+  moreParts(r,"many").forEach(x=>b.push(["more",x])); /* longer lists are named in their own line, see rowLists */
+  if(!b.length&&!ruleLists(r).length)b.push(["any","All items"]);
   if((r.extra&&r.extra.length)||hasRaw(r))b.push(["more","Unknown fields (ignored in Drop Test)"]);
   return b.map(x=>`<span class="b ${x[0]}">${esc(x[1])}</span>`).join("");
 }
@@ -177,7 +177,19 @@ const SPKI=on=>li(on?"volume-1":"volume");
 function visibleRules(){const q=V.q.trim().toLowerCase();return F.rules.map((r,i)=>[r,i]).filter(([r])=>{
   if(V.act&&!r.on)return false;
   if(V.filter==="hide"&&r.action!==0)return false;if(V.filter==="show"&&r.action!==1)return false;if(V.filter==="mark"&&!isHl(r.action))return false;if(V.filter==="sell"&&r.action!==4)return false;
-  if(q&&!(summary(r)+" "+actWord(r.action)+" "+(r.name||"")).toLowerCase().includes(q))return false;return true;});}
+  if(q){const h=(summary(r)+" "+actWord(r.action)+" "+(r.name||"")+" "+ruleLists(r).map(l=>listNames(l).concat(l.ids.map(id=>LIST_EN[l.k][id]||id)).join(" ")).join(" ")).toLowerCase();if(!q.split(/\s+/).every(w=>h.includes(w)))return false;}return true;});}
+/* the names in a rule's lists: search text and the line under the rule name */
+const LIST_EN={a:LINEN,na:LINEN,b:BASEN,rn:REDN};
+const listNames=l=>{const N=l.k==="b"?BASED:l.k==="rn"?REDD:LINED;return l.ids.map(id=>String(N[id]||id));};
+const markHit=(t,w)=>{const i=w.length?t.toLowerCase().indexOf(w[0]):-1;return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+w[0].length))+"</mark>"+esc(t.slice(i+w[0].length));};
+/* "any of Life, Fire Resistance, Cold Resistance +9 more": the first names of every longer list, search hits first */
+function rowLists(r){
+  const w=V.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return ruleLists(r).filter(l=>l.ids.length>1).map(l=>{
+    const full=[...new Set(listNames(l))].sort((x,y)=>ALPHA([0,x],[0,y])),short=l.k==="a"||l.k==="na"?cutLines(full):full,hits=t=>w.filter(x=>t.toLowerCase().includes(x));
+    const all=full.map((t,i)=>({t:short[i],h:hits(t)})).sort((x,y)=>y.h.length-x.h.length),n=Math.max(3,Math.min(6,all.filter(x=>x.h.length).length)),more=all.length-n,top=all[0].h.length;
+    return `<span class="rlist"><i>${esc(l.mode)} of</i> <span class="rln" data-noi18n title="${esc(full.join("\n"))}">${all.slice(0,n).map(x=>markHit(x.t,x.h.length===top?x.h:[])).join(", ")}</span>${more>0?` <i>+${more} more</i>`:""}</span>`;}).join("");
+}
 let hero=null,resumable=false; /* a filter was saved in this browser before this visit */ /* landing header, mounted in init */
 let tdUi=null;
 function renderRows(){renderRowsRaw();}
@@ -190,12 +202,16 @@ function rowHTML(r,i,free,hidden){
    <span class="grip" ${free?`title="Drag to reorder (Alt+Shift+Up or Down)"`:`title="Reordering is off in this view"`} aria-hidden="true">${li("grip-vertical")}</span>
    <span class="nb">#${n}</span>
    <input class="sw sm" type="checkbox" data-on="${r.id}" ${r.on?"checked":""} aria-label="Rule ${n} active">
-   <button type="button" class="pickb" data-pick="${r.id}" aria-expanded="${open}" aria-label="Edit rule ${n}${nm?" ("+esc(nm)+")":""}: ${esc(summary(r))}"><span class="conds">${nm?`<span class="rname">${esc(nm)}</span>`:""}<span class="bd">${rowBadges(r)}</span>${warn}</span></button>
+   <button type="button" class="pickb" data-pick="${r.id}" aria-expanded="${open}" aria-label="Edit rule ${n}${nm?" ("+esc(nm)+")":""}: ${esc(summary(r))}"><span class="conds">${nm?`<span class="rname">${esc(nm)}</span>`:""}<span class="bd">${rowBadges(r)}</span>${rowLists(r)}${warn}</span></button>
    <span class="qa"><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${hl?`<button type="button" class="qb qcol" data-qcol="${r.id}" aria-expanded="${S.pal===r.id}" aria-label="Rule ${n}: highlight colour ${colOf(r.colour)[1]}" title="Highlight colour: ${colOf(r.colour)[1]}"><span class="color-dot" style="background:${hex}"></span></button><button type="button" class="qb qbeam" data-qbeam="${r.id}" aria-pressed="${r.action===3}" aria-label="Rule ${n}: light beam" title="Light beam">${li("sparkles")}</button>`:`<span class="qb gap"></span><span class="qb gap"></span>`}<span class="rchev" aria-hidden="true">${li("chevron-right")}</span></span>
    ${hl&&S.pal===r.id?`<div class="qpal" role="group" aria-label="Highlight colour">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-qset="${r.id},${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}<span class="qpn">${colOf(r.colour)[1]}</span></div>`:""}</div>`;
 }
 const secIds=s=>F.rules.slice(s.from,s.to+1).map(r=>r.id),isShut=s=>secIds(s).every(id=>S.shut.has(id));
 const secHTML=(s,shut,free,shown)=>`<button type="button" class="sech" data-sec="${s.key}" aria-expanded="${!shut}" ${free?"":"disabled"}>${li("chevron-right")}<b>${SECTION_NAMES[s.kind]}</b><span class="secn">${free?s.count+(s.count===1?" rule":" rules"):shown+" of "+s.count+" shown"} · ${s.active} active · #${s.from+1}${s.to>s.from?"–#"+(s.to+1):""}</span></button>`;
+/* split rules (n/m) as one row that opens; a group with a warning starts open */
+const grpOpen=g=>{const v=S.grp.get(g.key);return v!==undefined?v:F.rules.slice(g.from,g.to+1).some((r,i)=>shadowOf(g.from+i)>=0);};
+const grpHTML=(g,open,hidden)=>{const l=F.rules.slice(g.from,g.to+1),r=l[0],ks=ruleLists(r),k=ks.length===1?ks[0].k:"",n=k?new Set(l.flatMap(x=>mlist(x,k))).size:0,AC=["hide","show","highlight","beam","sell","salvage"][r.action]||"show";
+  return `<button type="button" class="sech grph" data-grp="${esc(g.key)}" data-first="${r.id}" aria-expanded="${open}" ${hidden?"hidden":""}>${li("chevron-right")}<span class="nb">#${g.from+1}–#${g.to+1}</span><b>${esc(g.name)}</b><span class="secn">${n?n+" "+({b:"bases",rn:"reds"}[k]||"affixes")+" in "+l.length+" rules":l.length+" rules"}</span><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${isHl(r.action)?`<span class="color-dot" style="background:${colOf(r.colour)[2]}"></span>`:""}</button>`;};
 let SECS=[];
 function renderRowsRaw(){
   if(window.hideRuleTip)window.hideRuleTip();
@@ -206,11 +222,12 @@ function renderRowsRaw(){
   box.classList.toggle("canmove",canMove);if(rowSortable)rowSortable.option("disabled",!canMove);
   const shownSet=new Set(list.map(x=>x[1]));
   let html="",edVisible=false;
+  const GRP=free?ruleGroups(F.rules):[];
   SECS.forEach(s=>{
     const inSec=list.filter(([,i])=>i>=s.from&&i<=s.to);if(!inSec.length)return;
     const shut=free&&isShut(s);
     html+=secHTML(s,shut,free,inSec.length);
-    for(let i=s.from;i<=s.to;i++)if(shownSet.has(i)){const r=F.rules[i];if(!shut&&S.open&&r.id===S.cur)edVisible=true;html+=rowHTML(r,i,canMove,shut);}
+    for(let i=s.from;i<=s.to;i++)if(shownSet.has(i)){const r=F.rules[i],g=GRP.find(x=>i>=x.from&&i<=x.to),gOpen=!g||grpOpen(g);if(g&&i===g.from)html+=grpHTML(g,gOpen,shut);if(!shut&&gOpen&&S.open&&r.id===S.cur)edVisible=true;html+=rowHTML(r,i,canMove,shut||!gOpen);}
   });
   if(!list.length)html=`<div class="hint norules u-padding-18px-text-align-center">${F.rules.length?'No rules match. <div class="u-margin-top-12px"><button type="button" class="btn" data-clearf="1">Clear search and filters</button></div>':"No rules. The game shows everything."}</div>`;
   /* the editor node never leaves the list: rows are rebuilt around it, so a field in it keeps its focus */
@@ -227,7 +244,7 @@ function renderRowsRaw(){
   icRefresh();
 }
 /* open the section a rule sits in */
-function revealRule(id){const i=F.rules.findIndex(r=>r.id===id);if(i<0)return;const s=sectionsOf(F.rules).find(x=>i>=x.from&&i<=x.to);if(s)secIds(s).forEach(x=>S.shut.delete(x));}
+function revealRule(id){const i=F.rules.findIndex(r=>r.id===id);if(i<0)return;const s=sectionsOf(F.rules).find(x=>i>=x.from&&i<=x.to);if(s)secIds(s).forEach(x=>S.shut.delete(x));const g=ruleGroups(F.rules).find(x=>i>=x.from&&i<=x.to);if(g)S.grp.set(g.key,true);}
 /* open or close the editor under a row; the clicked row keeps its place on screen */
 function openRule(id,open){
   const row=()=>document.querySelector('#rows .rc[data-rid="'+id+'"]'),before=row(),top=before?before.getBoundingClientRect().top:null;
@@ -546,8 +563,10 @@ function lootDraw(){if(EZ.m!=="loot")return;
   if(!lootUi)lootUi=mountLoot($("#lootBox"),{rules:()=>F.rules,canUndo:()=>H.length>1,undo:()=>undo(),openRule:id=>dcShowRule(id),tx:(a,b)=>tx(a,b),esc,li,toast,summary,
     changed:()=>{F.preset="-1";if(!F.rules.some(r=>r.id===S.cur))S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}});
   lootUi.draw();}
-function fullRender(){bumpRev();renderHead();renderRows();renderEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
-function touch(){bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
+function fullRender(){wakeFresh();bumpRev();renderHead();renderRows();renderEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
+/* a new rule has no condition yet and would catch every item, so it starts switched off and goes on with its first condition. Sell rules wait for the user's own switch, which asks first. */
+function wakeFresh(){if(!S.fresh)return;const r=F.rules.find(x=>x.id===S.fresh);if(!r||r.on){S.fresh=null;return;}if(summary(r)==="All items")return;S.fresh=null;if(r.action===4||r.action===5)return;r.on=1;const c=$("#f-on");if(c&&S.cur===r.id)c.checked=true;}
+function touch(){wakeFresh();bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
 
 /* ---- events ---- */
 /* Game preset dropdown: loading replaces the whole filter, so with rules in the editor it asks first (Ctrl+Z still undoes it). An untouched game preset is replaced without asking: nothing is lost. */
@@ -579,13 +598,15 @@ document.addEventListener("click",e=>{
   if(d.rf){V.filter=d.rf;renderRows();return;}
   if(d.moretoggle){S.moreOpen=!S.moreOpen;renderEditor();return;}
   if(d.pick){if(t.classList.contains("chkb"))dcShowRule(d.pick);else openRule(d.pick,!(S.open&&S.cur===d.pick));return;}
+  if(d.grp){const g=ruleGroups(F.rules).find(x=>F.rules[x.from].id===d.first);if(g)S.grp.set(g.key,!grpOpen(g));renderRows();const h=document.querySelector('#rows [data-first="'+d.first+'"]');if(h)h.focus({preventScroll:true});return;}
   if(d.sec){const s=sectionsOf(F.rules).find(x=>x.key===d.sec);if(s){const was=isShut(s);secIds(s).forEach(x=>was?S.shut.delete(x):S.shut.add(x));}renderRows();const h=document.querySelector('#rows [data-sec="'+d.sec+'"]');if(h)h.focus({preventScroll:true});return;}
   if(t.id==="secAll"){if(sectionsOf(F.rules).some(isShut))S.shut.clear();else F.rules.forEach(x=>S.shut.add(x.id));renderRows();return;}
   if(d.qcol){S.pal=S.pal===d.qcol?null:d.qcol;renderRows();const b=document.querySelector(S.pal?'#rows .qpal [aria-pressed="true"],#rows .qpal button':'#rows [data-qcol="'+d.qcol+'"]');if(b)b.focus({preventScroll:true});return;}
   if(d.qset){const[id,v]=d.qset.split(","),x=F.rules.find(y=>y.id===id);S.pal=null;if(x){x.colour=+v;touch();const b=document.querySelector('#rows [data-qcol="'+id+'"]');if(b)b.focus({preventScroll:true});}return;}
   if(d.qbeam){const x=F.rules.find(y=>y.id===d.qbeam);if(x&&isHl(x.action)){x.action=x.action===3?2:3;touch();const b=document.querySelector('#rows [data-qbeam="'+d.qbeam+'"]');if(b)b.focus({preventScroll:true});}return;}
   if(d.rm){const i=F.rules.findIndex(x=>x.id===d.rm);if(i>=0){F.preset="-1";F.rules.splice(i,1);if(S.cur===d.rm){const n=F.rules[Math.min(i,F.rules.length-1)];S.cur=n?n.id:null;S.open=false;}fullRender();toast("Rule removed. "+COPY.undo);}return;}
-  if(t.id==="newRule"||t.id==="addRule"){if(F.rules.length<MAX_RULES){F.preset="-1";const r=newRule();r.id=uid();F.rules.push(r);S.cur=r.id;S.open=true;revealRule(r.id);V.filter="all";V.q="";$("#rq").value="";V.view==="edit"||setView("edit");fullRender();}else toast(COPY.limit,true);return;}
+  if(t.id==="newRule"||t.id==="addRule"){if(F.rules.length<MAX_RULES){F.preset="-1";const r=newRule({on:0});r.id=uid();F.rules.splice(newRuleIndex(F.rules),0,r);S.fresh=r.id;S.cur=r.id;S.open=true;revealRule(r.id);V.filter="all";V.q="";$("#rq").value="";V.act=false;V.view==="edit"||setView("edit");fullRender();
+    const row=document.querySelector('#rows .rc[data-rid="'+r.id+'"]'),f=$("#editor select[data-f]");if(row)row.scrollIntoView({block:"start"});if(f)f.focus({preventScroll:true});toast("New rule. It switches on as soon as you set a condition.");}else toast(COPY.limit,true);return;}
   const r=curRule();
   if(t.id==="sndPlay"&&r){playRuleSound(r.sound);return;}
   if(t.id==="dupRule"&&r){if(F.rules.length<MAX_RULES){F.preset="-1";const c=JSON.parse(JSON.stringify(r));c.id=uid();F.rules.splice(F.rules.indexOf(r)+1,0,c);S.cur=c.id;S.open=true;revealRule(c.id);fullRender();toast("Rule duplicated.");}return;}
@@ -1578,7 +1599,7 @@ mountGuideTabs($("#p-info"),{go:k=>{if(k==="drop")openDropTest();else if(k==="io
     const els=[...rows.querySelectorAll(".rc:not([hidden]),.sech")]; /* section headers are drop targets too */
     if(els.length<2){end(false);return;}
     document.body.classList.add("dragging"); /* closes the editor before the rows are measured */
-    dr.rects=els.map(el=>{const b=el.getBoundingClientRect();return{el,id:el.dataset.rid,sec:el.dataset.sec,top:b.top+sy(),h:b.height};});
+    dr.rects=els.map(el=>{const b=el.getBoundingClientRect();return{el,id:el.dataset.rid,sec:el.dataset.sec,first:el.dataset.first,top:b.top+sy(),h:b.height};});
     dr.from=dr.rects.findIndex(r=>r.id===dr.id);if(dr.from<0){end(false);return;}
     const g=6;dr.step=dr.rects[dr.from].h+Math.max(0,g);
     dr.s0=sy();dr.on=true;dr.to=dr.from;
@@ -1603,7 +1624,7 @@ mountGuideTabs($("#p-info"),{go:k=>{if(k==="drop")openDropTest();else if(k==="io
     suppress=true;setTimeout(()=>{suppress=false;},0);
     if(!save||d.to===d.from){reset();return;}
     const below=d.rects.filter((r,i)=>i!==d.from)[d.to];
-    reset();drop(d.id,below?(below.sec?{sec:below.sec}:{rule:below.id}):null);
+    reset();drop(d.id,below?(below.sec?{sec:below.sec}:{rule:below.id||below.first}):null);
   }
   function move(e){
     if(!dr)return;dr.lastY=e.clientY;
@@ -1632,6 +1653,7 @@ mountGuideTabs($("#p-info"),{go:k=>{if(k==="drop")openDropTest();else if(k==="io
     const row=e.target.closest&&e.target.closest(".rc");if(!row)return;
     const i=F.rules.findIndex(r=>r.id===row.dataset.rid),step=e.key==="ArrowUp"?-1:1;let j=i+step;if(i<0||j<0||j>=F.rules.length)return;
     {const s=sectionsOf(F.rules).find(x=>j>=x.from&&j<=x.to);if(s&&(i<s.from||i>s.to)&&F.rules.slice(s.from,s.to+1).every(r=>S.shut.has(r.id)))j=step>0?s.to:s.from;}
+    {const g=ruleGroups(F.rules).find(x=>j>=x.from&&j<=x.to);if(g&&(i<g.from||i>g.to)&&!grpOpen(g))j=step>0?g.to:g.from;} /* a closed group is one step */
     e.preventDefault();const id=row.dataset.rid;const[r]=F.rules.splice(i,1);F.rules.splice(j,0,r);touch();
     const b=rows.querySelector('.rc[data-rid="'+id+'"] .pickb');if(b)b.focus();
   });
@@ -1649,7 +1671,7 @@ mountGuideTabs($("#p-info"),{go:k=>{if(k==="drop")openDropTest();else if(k==="io
         const el=ev.item;let n=el.nextElementSibling;while(n&&(n.id==="edWrap"||n.hidden))n=n.nextElementSibling;
         /* the order in the state is the truth: work out the new place from what is visibly below the dropped row, then redraw */
         if(ev.oldIndex===ev.newIndex){renderRows();return;}
-        drop(el.dataset.rid,n?(n.dataset.sec?{sec:n.dataset.sec}:{rule:n.dataset.rid}):null);
+        drop(el.dataset.rid,n?(n.dataset.sec?{sec:n.dataset.sec}:{rule:n.dataset.rid||n.dataset.first}):null);
       }
     });
     rows.addEventListener("click",function(e){if(swallow){e.stopPropagation();e.preventDefault();}},true);
