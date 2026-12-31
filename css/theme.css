@@ -1293,3 +1293,23 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .ezlkout small{display:block;color:var(--text-dim,inherit);opacity:.8}
 .ezlkn .linkbtn{margin-left:8px}
 .cb2 .ezio{font-style:normal;font-size:.68rem;opacity:.75;margin-left:6px;padding:1px 6px;border:1px solid currentColor;border-radius:999px;white-space:nowrap}
+
+/* Strictness cards: no clipping frame, no dark halo between the cards; complete borders, selected card marked by its own border */
+.wiz .ezstrict,.wiz .ezstrict.seg,.wiz .ezstrict.tray{overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+.wiz .ezstrict{gap:14px}
+.wiz .ezstrict button{border-right:1px solid var(--border-strong)!important;border-radius:var(--r-card)}
+.wiz .ezstrict button.choice-card{box-shadow:none;border:1px solid var(--border-strong);background:var(--bg-card)}
+.wiz .ezstrict button.choice-card:hover{border-color:var(--accent-gold);background:var(--bg-card-hover);transform:none}
+.wiz .ezstrict button.choice-card[aria-pressed="true"]{border-color:var(--accent-gold);background:linear-gradient(180deg,rgba(var(--acc-rgb),.18),rgba(var(--acc-rgb),.06));box-shadow:inset 0 0 0 1px var(--accent-gold)}
+
+/* Look: real in-game ground as the preview background, readable labels, centred text, clean gaps */
+.ezlkpv{background:#2a2d36 url("../img/loot-ground.jpg") center/cover no-repeat;border-bottom:1px solid var(--border-strong)}
+.ezlkl{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 22px;line-height:1.2;font-family:"Barlow",Georgia,serif;font-weight:700;font-size:16px;letter-spacing:.03em;border-width:2px;background:rgba(6,7,10,.92);text-shadow:0 1px 2px #000;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+.ezlkl.hl{background:color-mix(in srgb,var(--hc) 16%,rgba(6,7,10,.92));box-shadow:0 0 14px -2px var(--hc),0 2px 10px rgba(0,0,0,.55)}
+.ezlkl.show{border-color:#8a8f99;color:#e6e8ec}
+.ezlkseg{background:none;border:0;gap:8px}
+.ezlkseg button{box-shadow:none;margin:0}
+.ezlkseg button+button{border-left:1px solid var(--border-strong)}
+.ezlkseg button[aria-pressed="true"]{box-shadow:none}
+.lkmp{background:rgba(6,7,10,.92)}
+.ezlkseg,.ezlkseg.tray{box-shadow:none;background:none}
