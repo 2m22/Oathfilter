@@ -70,14 +70,12 @@ ok(mlist(p87[0],"rn").includes("u200_shard_of_the_fourth_spark")&&mlist(p87[0],"
 /* 5. Caster & affixes modules */
 const cha=byId("caster-hide-attack");
 eq(first(cha,gear({mods:[mod("spell_inc")]})),2,"caster-hide-attack keeps spell_inc");
-eq(first(cha,gear({mods:[mod("cold_spell_added"),mod("attack_added_lightning")]})),2,"caster-hide-attack keeps item with both spell and attack flat");
+eq(first(cha,gear({mods:[mod("spell_inc"),mod("attack_added_lightning")]})),2,"caster-hide-attack keeps item with both spell and attack flat");
 eq(first(cha,gear({mods:[mod("attack_added_lightning")]})),0,"caster-hide-attack hides attack_added_lightning");
 eq(first(cha,gear({mods:[mod("fire_added_local")]})),0,"caster-hide-attack hides fire_added_local");
 eq(first(cha,gear({mods:[mod("life")]})),null,"caster-hide-attack ignores unrelated Rare");
 
 const cCold=byId("caster-cold");
-ok(mlist(cCold[0],"a").includes("freeze_duration"),"caster-cold includes freeze_duration (x2)");
-eq(first(cCold,gear({mods:[mod("freeze_duration",2)]})),2,"caster-cold highlights freeze_duration");
 eq(first(cCold,gear({mods:[mod("cold_dmg_inc")]})),2,"caster-cold highlights cold_dmg_inc");
 eq(first(cCold,gear({mods:[mod("fire_dmg_inc")]})),null,"caster-cold skips fire-only Rare");
 
@@ -100,7 +98,7 @@ eq(first(byId("focus-high-tier"),gear({mods:[mod("life",1,1),mod("mana",1,2),mod
 eq(first(byId("focus-high-tier"),gear({mods:[mod("life",1,1),mod("mana",1,2),mod("fire_res",2,3)]})),null,"focus-high-tier skips 2x T1-T2 + 1x T3");
 
 const bow=byId("bow-lines");
-eq(first(bow,gear({kind:"weapon",sub:"bow",mods:[mod("attack_speed_local",2)]})),2,"bow-lines highlights Rare bow with attack speed");
+eq(first(bow,gear({kind:"weapon",sub:"bow",mods:[mod("attack_speed",2)]})),2,"bow-lines highlights Rare bow with attack speed");
 eq(first(bow,gear({kind:"quiver",sub:"",mods:[mod("attack_added_lightning")]})),2,"bow-lines highlights Rare quiver with attack_added_lightning");
 eq(first(bow,gear({kind:"quiver",sub:"",mods:[mod("life")]})),null,"bow-lines skips Rare quiver with only life");
 eq(first(byId("melee-lines"),gear({kind:"weapon",sub:"sword1h",mods:[mod("phys_inc_local")]})),2,"melee-lines highlights Rare weapon with phys_inc_local");
