@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-31 (3)
+
+### Changed
+- More of the interface is now translated in all 28 page languages: sentences that still showed in English are now machine translated.
+
 ## 2026-12-31 (2)
 
 ### Added
