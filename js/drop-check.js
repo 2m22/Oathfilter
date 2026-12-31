@@ -1,7 +1,7 @@
 /* Screenshot reader, text side (Drop Test tab): reads the OCR text of a drop tooltip (rarity, base, item level, affix lines with tiers),
    translates other game languages back to English, and checks the drop against the rules top to bottom.
    No DOM at load: the page part (file drop, progress, result list) stays in app.js; dcLoad / dcPrep only touch the DOM when called. */
-import {AFF,BASEN,BASES,DATA,DC_REV,F,LANG,LEVEL,LINEMAP,LINEN,LINE_IDS,LX,RAR,REDN,UNIQUES,mlist,mrng,mval,rollOk,setDcRev,typeMatch} from "./filter-engine.js";
+import {AFF,BASEN,BASES,BASE_BY_ID,DATA,DC_REV,F,LANG,LEVEL,LINEMAP,LINEN,LINE_IDS,LX,RAR,REDN,UNIQUES,defOf,idolLineId,mlist,mrng,mval,rollOk,setDcRev,typeMatch} from "./filter-engine.js";
 import {CDN} from "./config.js";
 /* ---- drop screenshot checker (Drop Test tab): local OCR, text parser, top-to-bottom rule check ---- */
 const DC={job:0,tess:null,text:"",busy:false};
@@ -638,7 +638,7 @@ function dcLineRes(){
   }).filter(Boolean).sort((a,b)=>b.len-a.len);
   return DC_LR;
 }
-const dcLblOf=a=>LINEN[a.id]||LINEN[a.id.replace(/^Idol(.+?)_/,(m,x)=>"idol_"+x.replace(/([a-z])([A-Z])/g,"$1_$2").toLowerCase()+"_")]||"";
+const dcLblOf=a=>LINEN[a.id]||LINEN[idolLineId(a.id)]||"";
 const dcAff=label=>AFF.find(a=>dcLblOf(a)===label);
 /* Screenshot reader in other game languages: the text is translated back to English (affix lines, base and unique names, tooltip words) and then read by the English parser below. */
 const DC_OCR={bg:"bul",cs:"ces",da:"dan",de:"deu",el:"ell","es-ES":"spa","es-419":"spa",fi:"fin",fr:"fra",hu:"hun",id:"ind",it:"ita",ja:"jpn",ko:"kor",ms:"msa",nb:"nor",nl:"nld",pl:"pol","pt-BR":"por","pt-PT":"por",ro:"ron",ru:"rus",sv:"swe",th:"tha",tr:"tur",uk:"ukr",vi:"vie","zh-Hans":"chi_sim","zh-Hant":"chi_tra"};
@@ -682,7 +682,7 @@ function dcLocalize(text){
 function dcParse(text){
   text=dcLocalize(text);
   const raw=String(text||""),lines=raw.split(/\r?\n/).map(s=>s.replace(/\s*\u2502\s*/g,"\t").replace(/[^\S\t]+/g," ").replace(/ ?\t ?/g,"\t").trim()).filter(Boolean),all=dcNorm(raw);
-  const d={rar:null,kind:null,sub:"",rune:false,rtier:null,gem:false,core:false,truesworn:false,unsworn:null,ilvl:null,req:null,sock:null,grade:null,mods:[],baseId:"",baseName:"",redId:"",redName:"",ruleNo:null,ruleName:"",alt:false,nameHit:[],seen:[]};
+  const d={rar:null,kind:null,sub:"",def:null,rune:false,rtier:null,gem:false,core:false,truesworn:false,unsworn:null,ilvl:null,req:null,sock:null,grade:null,mods:[],baseId:"",baseName:"",redId:"",redName:"",ruleNo:null,ruleName:"",alt:false,nameHit:[],seen:[]};
   let m;
   for(const ln of lines){ /* rarity + type line, e.g. "Magic Idol 2x1" */
     m=ln.match(/^(normal|magic|rare|unique|red)\b\s+(.+)$/i);
@@ -700,13 +700,13 @@ function dcParse(text){
   m=raw.match(/^\W*sockets?\s*:\s*(.+)$/im);if(m){const t=m[1].split(/[\u00b7\-:|,]+/).map(x=>x.trim()).filter(x=>/[a-z]/i.test(x));if(t.length&&t.length<=6)d.sock=t.length;}else{m=raw.match(/(\d)\s*sockets?\b/i);if(m)d.sock=+m[1];}
   m=raw.match(/grade\s*[:\-]?\s*(\d{2,3})/i);if(m)d.grade=+m[1];
   d.alt=/\balt\s*:/i.test(raw);d.jewel=!/item\s*level/i.test(raw)&&(/^\W*Jewel\s*[\u00b7\-]\s*\S/im.test(raw)||/\bCut\s+[A-Za-z]+\s+Jewel\b/i.test(raw)||/\bFaceted\b.*\bJewel\b/i.test(raw));d.runeBase=d.rar==="N"&&/oathword\s+base/i.test(raw);
-  m=raw.match(/(?:loot\s*filter\s*)?\brule\s*(?:#|no\.?|number)?\s*(\d{1,2})\b\s*(?::\s*([^\n]+))?/i);
+  m=raw.match(/(?:loot\s*filter\s*)?\brule\s*(?:#|no\.?|number)?\s*(\d{1,3})\b\s*(?::\s*([^\n]+))?/i);
   if(m){d.ruleNo=+m[1];d.ruleName=(m[2]||"").trim();}
-  /* base / unique names: longest name that appears in the text */
-  let best=null;BASES.forEach(b=>{const n=dcNorm(b.name);if(n.length>=4&&all.includes(n)&&(!best||n.length>dcNorm(best.name).length))best=b;});
-  if(best){d.baseId=best.id;d.baseName=best.name;if(!d.kind||d.kind!=="idol"){d.kind=best.kind;d.sub=best.sub||"";}}
+  /* base / unique names: longest name that appears in the text (includes Ashen, Core-Touched and Gnome-made bases) */
+  let best=null;Object.values(BASE_BY_ID).forEach(b=>{if(b.kind==="rune")return;const n=dcNorm(b.name);if(n.length>=4&&all.includes(n)&&(!best||n.length>dcNorm(best.name).length))best=b;});
+  if(best){d.baseId=best.id;d.baseName=best.name;d.def=defOf(best.tags);if(best.variant==="ct")d.core=true;if(!d.kind||d.kind!=="idol"){d.kind=best.kind;d.sub=best.sub||"";}}
   let ub=null;UNIQUES.forEach(u=>{const n=dcNorm(u.name);if(n.length>=4&&all.includes(n)&&(!ub||n.length>dcNorm(ub.name).length))ub=u;});
-  if(ub&&(!d.rar||d.rar==="U")){d.redName=ub.name;d.redId=ub.id||(DATA.reds.find(x=>x[1]===ub.name)||[])[0]||"";d.rar="U";if(!d.baseId){d.baseId=ub.base.id;d.baseName=ub.base.name;}if(!d.kind){d.kind=ub.base.kind;d.sub=ub.base.sub||"";}}
+  if(ub&&(!d.rar||d.rar==="U")){d.redName=ub.name;d.redId=ub.id||(DATA.reds.find(x=>x[1]===ub.name)||[])[0]||"";d.rar="U";if(!d.baseId){d.baseId=ub.base.id;d.baseName=ub.base.name;d.def=defOf(ub.base.tags);if(ub.base.variant==="ct")d.core=true;}if(!d.kind){d.kind=ub.base.kind;d.sub=ub.base.sub||"";}}
   if(!d.kind&&!d.rune&&!d.gem)for(const k of DC_KW)if(k[0].test(raw)){d.kind=k[1];d.sub=k[2];break;}
   /* lines and tiers. The game puts "T3 [7-8]" right of the affix text or on the next line (uniques: only "[160-190]").
      Long affixes wrap onto a second line. Lines before the first marker (and diamond lines) are implicits. */
@@ -778,11 +778,26 @@ function dcRule(r,d){
       if(n<r.count+1){if(unl||d.mods.some(x=>x.tier===null&&r.quality))why.push("Some affixes were not recognised");else fail("affixes");}
     }
   }
-  const tt=+mval(r,"t")||0,nn=+mval(r,"n")||0,as=mlist(r,"a");
+  const dd=+mval(r,"d")||0;
+  if(dd){
+    const def=d.def!==undefined&&d.def!==null?d.def:(d.baseId&&BASE_BY_ID[d.baseId]?defOf(BASE_BY_ID[d.baseId].tags):null);
+    if(def!==null)need(def===dd,"","defence type");
+    else need(d.kind&&!BASES.some(b=>b.kind===d.kind&&defOf(b.tags)===dd)?false:null,"Defence type not detected","defence type");
+  }
+  const tt=+mval(r,"t")||0,nn=+mval(r,"n")||0,kk=(tt||nn)?+mval(r,"k")||0:0,as=mlist(r,"a");
+  const tierOk=x=>!tt||(x.tier!==null&&(tt===6?x.tier===0:x.tier<=tt)),tierSure=x=>!tt||x.tier===null||tierOk(x);
+  const kOk=x=>!kk||x.pre===kk,kSure=x=>!kk||x.pre===null||x.pre===undefined||x.pre===kk;
   /* t and n belong to the named lines when the rule has some (same reading as moreMatch in rule-match.js); only without named lines they run over every line */
   if(!as.length&&(tt||nn)){
     if(!d.mods.length)why.push("No affixes/tiers read from the screenshot");
-    else{const unk=d.mods.some(x=>x.tier===null),c=d.mods.filter(x=>x.tier!==null&&(!tt||(tt===6?x.tier===0:x.tier<=tt))).length;if(c<Math.max(1,nn)){if(unk)why.push("Some tiers not readable");else fail("affixes");}}
+    else{
+      const c=d.mods.filter(x=>tierOk(x)&&kOk(x)).length;
+      if(c<Math.max(1,nn)){
+        const cMaybe=d.mods.filter(x=>tierSure(x)&&kSure(x)).length;
+        if(cMaybe>=Math.max(1,nn))why.push(tt&&d.mods.some(x=>x.tier===null)?"Some tiers not readable":"Some affixes were not recognised");
+        else fail("affixes");
+      }
+    }
   }
   const s=+mval(r,"s")||0;if(s)need(d.sock===null?null:d.sock>=s,"Sockets not visible","sockets");
   const g=+mval(r,"g")||0,gx=+mval(r,"gx")||0;
@@ -791,17 +806,23 @@ function dcRule(r,d){
   const u=+mval(r,"u")||0;if(u===1)need(d.unsworn===null?null:!d.unsworn,"Unsworn state not visible","unsworn");if(u===2)need(d.unsworn===null?null:d.unsworn,"Unsworn state not visible","unsworn");
   const[il,ih]=mrng(r,"i");if(il||ih)need(d.ilvl===null?null:!((il&&d.ilvl<il)||(ih&&d.ilvl>ih)),"Item Level not visible","item level");
   const[ql,qh]=mrng(r,"q");if(ql||qh)need(d.req===null?null:!((ql&&d.req<ql)||(qh&&d.req>qh)),"Required Level not visible","required level");
-  const bs=mlist(r,"b");if(bs.length)need(d.baseId?bs.includes(d.baseId):null,"Base not recognised","bases");
-  const rs=mlist(r,"rn");if(rs.length)need(d.rar&&d.rar!=="U"?false:(d.redId?rs.includes(d.redId):null),"Red not recognised","named reds");
+  const bs=mlist(r,"b"),nb=mval(r,"nb")==="1";if(bs.length)need(d.baseId?(nb?!bs.includes(d.baseId):bs.includes(d.baseId)):null,"Base not recognised","bases");
+  const rs=mlist(r,"rn"),nr=mval(r,"nr")==="1";if(rs.length)need(d.rar&&d.rar!=="U"?nr:(d.redId?(nr?!rs.includes(d.redId):rs.includes(d.redId)):null),"Red not recognised","named reds");
   if(as.length){
-    const an=+mval(r,"an")||0,all=mval(r,"all")==="1",kk=(tt||nn)?+mval(r,"k")||0:0,/* k only narrows the lines while t or n is set, like in rule-match.js */kOk=x=>!kk||x.pre===kk,kSure=x=>!kk||x.pre===null||x.pre===kk,tierOk=x=>!tt||(x.tier!==null&&(tt===6?x.tier===0:x.tier<=tt)),sure=x=>!tt||x.tier===null||tierOk(x);
-    const hit=id=>labelled.some(x=>x.label===LINEN[id]&&tierOk(x)&&kOk(x)),maybeHit=id=>labelled.some(x=>x.label===LINEN[id]&&sure(x)&&kSure(x));
+    const an=+mval(r,"an")||0,all=mval(r,"all")==="1";
+    const hit=id=>labelled.some(x=>x.label===LINEN[id]&&tierOk(x)&&kOk(x)),maybeHit=id=>labelled.some(x=>x.label===LINEN[id]&&tierSure(x)&&kSure(x));
     const done=n=>all?n===as.length:n>=Math.max(1,an,nn);
     if(!done(as.filter(hit).length)){
       if(unl||!labelled.length)why.push("Some affixes were not recognised");
-      else if((tt||kk)&&done(as.filter(maybeHit).length))why.push("Some tiers not readable");
+      else if((tt||kk)&&done(as.filter(maybeHit).length))why.push(tt&&labelled.some(x=>x.tier===null)?"Some tiers not readable":"Some affixes were not recognised");
       else fail("named affixes");
     }
+  }
+  const nas=mlist(r,"na");
+  if(nas.length){
+    if(nas.some(id=>labelled.some(x=>x.label===LINEN[id])))fail("excluded affixes");
+    else if(unl)why.push("Some affixes were not recognised");
+    else if(!d.mods.length&&d.rar!=="N")why.push("No affixes read from the screenshot");
   }
   return dcOut(no,why,soft,miss);
 }

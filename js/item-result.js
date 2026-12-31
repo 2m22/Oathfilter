@@ -1,7 +1,7 @@
 /* Single item check: one result view for both inputs (item builder and screenshot / tooltip text).
    fromBuild() and fromShot() turn the two check results into the same model, resultHtml() draws it.
    specFromShot() carries what the screenshot reader found over into the item builder. No DOM here. */
-import {BASES} from "./filter-engine.js";
+import {BASES,BASE_BY_ID} from "./filter-engine.js";
 import {linesForBase,redsForBase} from "./ergo.js";
 
 const BUILD_NOTE="Required level is estimated from the item level. Unsworn, base grade and runes cannot be set here. Check the result in the game.";
@@ -71,7 +71,7 @@ export function resultHtml(m,{rules,esc,actWord,summary}){
 export function specFromShot(d){
   if(!d||d.rune||d.dwarven||d.jewel||d.gem||(!d.kind&&!d.baseId))return null;
   const missed=[],add=x=>{if(!missed.includes(x))missed.push(x);};
-  let b=d.baseId?BASES.find(x=>x.id===d.baseId):null;
+  let b=d.baseId&&BASE_BY_ID[d.baseId]&&BASE_BY_ID[d.baseId].kind!=="rune"?BASE_BY_ID[d.baseId]:null;
   if(!b){
     const same=BASES.filter(x=>x.kind===d.kind&&(!d.sub||x.sub===d.sub)).sort((x,y)=>(x.variant?1:0)-(y.variant?1:0)||x.lvl-y.lvl||x.name.localeCompare(y.name));
     b=same[0];if(!b)return null;add("base");
@@ -95,5 +95,5 @@ export function specFromShot(d){
   if(d.grade!==null)add("grade");
   if(d.unsworn)add("unsworn");
   return{spec:{base:b.id,rar,lvl:Math.max(1,Math.min(100,d.ilvl===null?84:d.ilvl)),lines,red:red?red.id:"",
-    sockets:Math.max(0,Math.min(6,d.sock||0)),truesworn:!!d.truesworn,core:!!d.core,runebase:!!d.runeBase},missed};
+    sockets:Math.max(0,Math.min(6,d.sock||0)),truesworn:!!d.truesworn,core:b.variant==="ct"||!!d.core,runebase:!!d.runeBase},missed};
 }
