@@ -2,6 +2,36 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-31 (2)
+
+### Added
+- Loot view: a third editor mode that sorts the affixes of each item type into Beam, Highlight and Show rows.
+- Quick Setup has a new last step, "Look": pick the colour and Show, Highlight or Beam for each group and each pick, with a preview on real in-game ground.
+- "Pick up where you left off" on the start page for returning visitors.
+- Quick Search now finds affixes, bases, reds and presets, and can copy, share and back up.
+- Drop Tester: quick spawn buttons for gems and Dwarven Runes.
+- Ashen, Core-touched and Gnome-made bases in the item builder.
+- Idol Engine prefixes can be picked for Idols.
+
+### Changed
+- Game data updated to patch 132: new bases, affixes and reds. Some affix IDs changed and some affixes are gone, so check older rules that name specific affixes.
+- New names: Quick Setup (was Easy Mode), Rule Editor (was Advanced Mode), Drop Tester, Paste Filter, Import Build, Restore Backup, Add Module, Build focus.
+- "T0 lines" are now called "Riven Lines", as in the game.
+- Fresh design: new start page, one-row header with a theme switch, cleaner strictness cards, more consistent Neon theme.
+- Rule list: rows name the affixes, bases or reds inside, search finds them, and split rules are grouped. New rules are added above the Hide block and stay off until they have a condition.
+- Quick Setup: gems can be set to Show, Hide or Sell, T1 Idols highlights skip resistance, life regeneration and minion life lines, and the live preview follows your picks.
+- Import Build preselects only rare affixes.
+- Loading a filter jumps straight to it.
+
+### Fixed
+- Turning on a Sell rule in the editor now shows the Sell warning too (once per visit).
+- Loading a code warns about rules that can never match or cannot be read, and codes without any rules are refused.
+- Rule check no longer treats "Any gear" as covering gems or Dwarven Runes.
+- Screenshot check counts named affix lines more accurately.
+- Drop Tester: readable affix names instead of internal IDs, gems are labelled as gems.
+- An unreadable saved filter is kept as a copy instead of being overwritten.
+- Missing translations, and several smaller display and keyboard issues.
+
 ## 2026-12-31
 
 ### Fixed
