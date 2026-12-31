@@ -6,7 +6,7 @@ import {pageSnapshot} from "./snapshot.js";
 import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN,FEEDBACK} from "./config.js";
 import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
-import {THEMES,SECTION_NAMES,ruleBudgetBreakdown,budgetText,ruleIssues,moveRule,sectionsOf,activeTheme,applyTheme,SECTION_COLOUR_KINDS,sectionColour,applySectionColour,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
+import {THEMES,SECTION_NAMES,ruleBudgetBreakdown,budgetText,ruleIssues,coverKind,moveRule,sectionsOf,activeTheme,applyTheme,SECTION_COLOUR_KINDS,sectionColour,applySectionColour,lookSnapshot,restoreLooks,testItem,testDrop,linesForBase} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {fromBuild,fromShot,resultHtml,specFromShot} from "./item-result.js";
 import {wizMount} from "./wizard.js";
@@ -184,7 +184,7 @@ function rowBadges(r){const t=document.createElement("template");t.innerHTML=bad
   return all.slice(0,TAG_SHOW_MAX).map(x=>x.outerHTML).join("")+(all.length>TAG_SHOW_MAX?`<span class="b any">+${all.length-TAG_SHOW_MAX} more</span>`:"");}
 function rowHTML(r,i,free,hidden){
   const sh=shadowOf(i),AC=["hide","show","highlight","beam","sell"][r.action]||"show",hex=colOf(r.colour)[2],hl=isHl(r.action),open=S.open&&r.id===S.cur,nm=(r.name||"").trim(),n=i+1;
-  const warn=sh>=0?(()=>{const e=F.rules[sh],same=e.action===r.action&&(!isHl(r.action)||e.colour===r.colour);return `<span class="shadow ${same?"":"conf"}" title="Rule ${sh+1} is active, comes first and matches at least these items, so this rule may never apply. ${same?"Both do the same, so this rule is redundant.":"The two rules do different things, so this one is probably not working as you intend."} Check the order.">${same?"Redundant: rule "+(sh+1)+" does the same":"Overridden by rule "+(sh+1)+" (different action)"}</span>`;})():"";
+  const warn=sh>=0?(()=>{const k=coverKind(F.rules[sh],r),N=sh+1;return `<span class="shadow ${k==="opposite"?"conf":""}" title="Rule ${N} is active, comes first and matches at least these items, so this rule may never apply. ${k==="same"?"Both do the same, so this rule is redundant.":k==="similar"?"Both have a similar result, only the look or the kind of hiding differs.":"The two rules do different things, so this one is probably not working as you intend."} Check the order.">${k==="same"?"Redundant: rule "+N+" does the same":k==="similar"?"Covered by rule "+N+" (similar result)":"Overridden by rule "+N+" (different action)"}</span>`;})():"";
   return `<div class="rc ${r.id===S.cur?"sel":""} ${open?"open":""} ${r.on?"":"off"}" data-rid="${r.id}" ${hidden?"hidden":""}>
    <span class="grip" ${free?`title="Drag to reorder (Alt+Shift+Up or Down)"`:`title="Reordering is off in this view"`} aria-hidden="true">${li("grip-vertical")}</span>
    <span class="nb">#${n}</span>
@@ -743,7 +743,7 @@ function jumpToRule(id){
   row.classList.remove("highlight-flash");void row.offsetWidth;row.classList.add("highlight-flash");setTimeout(()=>row.classList.remove("highlight-flash"),1800);
 }
 let chkUi=null;
-if(Vue){chkUi=mountCheckUi(Vue,{rules:()=>F.rules,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",describe:r=>mdDescribe(r),icon:n=>li(n),jump:jumpToRule,
+if(Vue){chkUi=mountCheckUi(Vue,{rules:()=>F.rules,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",describe:r=>mdDescribe(r).title,icon:n=>li(n),jump:jumpToRule,
   apply:(rs,what)=>{F.rules.splice(0,F.rules.length,...rs);touch();toast(what+". "+COPY.undo);}},$("#chkHost"));}
 $("#chkOrder").onclick=()=>{if(chkUi)chkUi.open();else toast("The rule check needs the Vue library, which could not be loaded. Check your connection and reload the page.",true);};
 

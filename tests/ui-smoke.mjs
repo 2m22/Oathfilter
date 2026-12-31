@@ -921,6 +921,7 @@ async function runCheck(){
   ok(await page.isVisible(".chk-dlg"),"rule check: the dialog opens");
   ok(/1 conflict found/.test(await page.textContent("#chkS")),"rule check: status names one conflict ("+(await page.textContent("#chkS"))+")");
   ok(/Shadowed/i.test(await page.textContent(".chk-card"))&&/Rule #1 above catches every item/.test(await page.textContent(".chk-card")),"rule check: the shadowed rule and why");
+  {const nm=await page.$$eval(".chk-name",l=>l.map(e=>e.textContent.trim()));ok(nm.length===2&&nm.every(t=>t&&!/[{}]|action-badge/.test(t)),"rule check: names the rules in words, no raw data ("+nm.join(" | ")+")");}
   const box=await page.$eval(".chk-dlg",e=>{const r=e.getBoundingClientRect();return{c:Math.abs((r.left+r.right)/2-innerWidth/2),w:r.width};});
   ok(box.c<4,"rule check: the dialog is centred");
   await page.click(".chk-card .btn:has-text('Jump to rule #2')");await page.waitForTimeout(250);

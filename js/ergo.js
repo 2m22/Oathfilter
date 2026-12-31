@@ -156,6 +156,9 @@ export function testDrop(rules,it){
    Each issue: {kind, sev ("error" | "warn"), a (index of the rule it is about), b (other rule or -1), why, fix ("move" | "remove" | "off" | "")}. */
 const HIDE_ACT=new Set([0,4,5]);
 const actClass=a=>HIDE_ACT.has(a)?"hide":"show";
+/* what a rule above that covers a lower one means for it; the row note in the editor and the rule check below use the same split:
+   "same" (redundant), "opposite" (show against hide or sell) or "similar" (same kind of result, only the look or hide / sell differs) */
+export const coverKind=(above,r)=>actClass(above.action)!==actClass(r.action)?"opposite":above.action===r.action&&(!(r.action===2||r.action===3)||above.colour===r.colour)?"same":"similar";
 const sameRule=(x,y)=>x.type===y.type&&x.rarity===y.rarity&&x.level===y.level&&x.line===y.line&&x.quality===y.quality&&x.count===y.count&&JSON.stringify(x.m||[])===JSON.stringify(y.m||[]);
 export function ruleIssues(rules,{maxRules=200}={}){
   const out=[],on=rules.map(r=>!!r.on);
@@ -172,7 +175,7 @@ export function ruleIssues(rules,{maxRules=200}={}){
     /* 1, 2, 4: the first rule above that catches everything this one would */
     for(let j=0;j<i;j++){
       if(!on[j]||!covers(rules[j],r))continue;
-      const A=rules[j],same=sameRule(A,r),opp=actClass(A.action)!==actClass(r.action);
+      const A=rules[j],same=sameRule(A,r),opp=coverKind(A,r)==="opposite";
       if(same&&A.action===r.action&&A.colour===r.colour&&A.sound===r.sound)out.push({kind:"duplicate",sev:"warn",a:i,b:j,why:"Same conditions and the same result as rule #"+(j+1)+": it adds nothing.",fix:"remove"});
       else if(same&&opp)out.push({kind:"contradiction",sev:"error",a:i,b:j,why:"Same conditions as rule #"+(j+1)+", but the opposite result (show against hide or sell). The higher rule wins.",fix:"move"});
       else if(opp)out.push({kind:"shadow",sev:"error",a:i,b:j,why:"Rule #"+(j+1)+" above catches every item this rule would and decides it first with the opposite result, so this rule never decides. Move it above rule #"+(j+1)+" if it should win.",fix:"move"});
