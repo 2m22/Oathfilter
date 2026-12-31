@@ -5,7 +5,10 @@ import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
 import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,newRule,mset,mval,mlist,msetList,mrng,hasRaw,encode,decode,uid} from "./filter-engine.js";
 
 /* does an earlier active rule catch at least everything this rule catches? (same reading as the drop test) */
-export const TYPE_KIDS={1:[18,19,20,21,22,23,24,25,26,27,28,29,30,31,32],2:[5,6,7,8],3:[10,11,12]};
+export const TYPE_KIDS={1:[18,19,20,21,22,23,24,25,26,27,28,29,30,31,32],2:[5,6,7,8],3:[10,11,12],9:[34]};
+/* "Any gear" (type 0) never catches idols (14), gems (17) or Dwarven Runes (33) (rule-match.js typeMatch / matches): an Any rule must not shadow or overlap them */
+const ANY_NOT=[14,17,33];
+const anyHits=t=>!ANY_NOT.includes(t);
 /* true when every item that passes rule b's MORE options also passes rule a's (so a's options cannot exclude anything b would take) */
 export function moreImplies(a,b){
   if(!a.m.length)return true;
@@ -44,7 +47,7 @@ export function covers(a,b){
   if(!a.on||!b.on)return false;
   if(NEWKEYS.some(k=>mval(a,k)!==""))return false;if((mval(b,"nb")==="1"&&mlist(a,"b").length)||(mval(b,"nr")==="1"&&mlist(a,"rn").length))return false;if(!moreImplies(a,b))return false;
   const ra=RAR[a.rarity],rb=RAR[b.rarity];if(!ra||!rb||![...rb].every(c=>ra.includes(c)))return false;
-  if(!((a.type===0&&b.type!==14)||a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type)))return false;
+  if(!((a.type===0&&anyHits(b.type))||a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type)))return false;
   const la=LEVEL[a.level],lb=LEVEL[b.level];if(!la||!lb||la[0]>lb[0]||la[1]<lb[1])return false;
   return (a.line===0||a.line===b.line)&&a.quality<=b.quality&&a.count<=b.count;
 }
@@ -52,8 +55,8 @@ export function covers(a,b){
 /* ---------- conflict hints for the rule check (ergo.js): notes only, never a proof that a rule is dead ---------- */
 /* A "plain" rule only looks at type, rarity and item level: no line, quality or count, no MORE options. Only plain Hide rules are used for the overlap hints, because only for them the page can say exactly which items they catch. */
 const plain=r=>!!r.on&&!(r.m||[]).length&&!(r.extra||[]).length&&!r.line&&!r.quality&&!r.count&&r.type!==17;
-const typeHits=(a,b)=>a.type===0?b.type!==14:b.type===0?a.type!==14:a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type)||(TYPE_KIDS[b.type]||[]).includes(a.type);
-const typeHolds=(a,b)=>(a.type===0&&b.type!==14)||a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type);
+const typeHits=(a,b)=>a.type===0?anyHits(b.type):b.type===0?anyHits(a.type):a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type)||(TYPE_KIDS[b.type]||[]).includes(a.type);
+const typeHolds=(a,b)=>(a.type===0&&anyHits(b.type))||a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type);
 /* Hide rules never apply to uniques (the game keeps them), so the rarity of a Hide is read without U */
 const hideRar=r=>(RAR[r.rarity]||"").replace("U","");
 /* true when the Show rule b is a kind of item that Hide rules can reach (not gems, not red-only rules: uniques are never hidden) */
