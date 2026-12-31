@@ -6,6 +6,7 @@ import {pageSnapshot} from "./snapshot.js";
 import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN,FEEDBACK} from "./config.js";
 import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
+import {stats} from "./stats.js";
 import {SECTION_NAMES,ruleBudgetBreakdown,budgetText,ruleIssues,coverKind,moveRule,sectionsOf,SECTION_COLOUR_KINDS,sectionColour,applySectionColour,ruleGroups,ruleLists,cutLines,newRuleIndex,lookSnapshot,testItem,testDrop,linesForBase} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {fromBuild,fromShot,resultHtml,specFromShot} from "./item-result.js";
@@ -146,7 +147,7 @@ watchEffect(()=>{const m=ui.mode;$$("#ezMode button").forEach(b=>b.setAttribute(
 watchEffect(()=>{const n=ui.count,mx=ui.max,cap=$("#cap"),pct=mx>0?Math.min(100,Math.round(n/mx*100)):0;cap.classList.toggle("warn",n>=170&&n<=mx);cap.classList.toggle("over",n>mx);cap.innerHTML=`<span class="hint">Rules</span><span class="cap-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><b class="gold-t" style="font-size:17px">${n} / ${mx}</b>`;});
 /* Drop Test: a fold in the Editor (no tab of its own). Drops render while it is open. */
 const dtOpen=()=>V.view==="edit"&&!!$("#dtFold")&&$("#dtFold").open;
-function openDropTest(target){if(V.view!=="edit")setView("edit");const f=$("#dtFold");if(f&&!f.open)f.open=true;renderDrops();icOpen();const t=$(target||"#dtFold");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});}
+function openDropTest(target){stats.area("droptest");if(V.view!=="edit")setView("edit");const f=$("#dtFold");if(f&&!f.open)f.open=true;renderDrops();icOpen();const t=$(target||"#dtFold");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});}
 /* #4: the Drop Test & screenshot check as a dialog over the Setup Wizard. It is the same fold (same controls, same state), only shown as an overlay; closing restores the fold and the wizard step. */
 {let opener=null,was=false;
   const FOC="button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex='-1'])";
@@ -155,7 +156,7 @@ function openDropTest(target){if(V.view!=="edit")setView("edit");const f=$("#dtF
     if(e.key==="Tab"){const l=[...f.querySelectorAll(FOC)].filter(x=>x.offsetParent!==null);if(!l.length)return;const a=document.activeElement;
       if(e.shiftKey&&(a===l[0]||!f.contains(a))){e.preventDefault();l[l.length-1].focus();}else if(!e.shiftKey&&(a===l[l.length-1]||!f.contains(a))){e.preventDefault();l[0].focus();}}};
   window.dtModal=function dtModal(on){const f=$("#dtFold");if(!f)return;let bk=$("#dtBack");
-    if(on){if(f.classList.contains("dtmodal"))return;opener=document.activeElement;was=f.open;
+    if(on){stats.area("droptest");if(f.classList.contains("dtmodal"))return;opener=document.activeElement;was=f.open;
       if(!bk){bk=document.createElement("div");bk.id="dtBack";bk.addEventListener("mousedown",()=>dtModal(false));f.before(bk);}
       f.open=true;f.classList.add("dtmodal");f.setAttribute("role","dialog");f.setAttribute("aria-modal","true");f.setAttribute("aria-label","Drop Tester & screenshot check");bk.hidden=false;document.body.classList.add("dtlock");
       document.addEventListener("keydown",onKey,true);renderDrops();const c=$("#dtClose");if(c)c.focus();}
@@ -687,7 +688,7 @@ document.addEventListener("input",e=>{
 });
 $("#clearF").onclick=()=>{if(!F.rules.length){toast("The filter is already empty.");return;}F.preset="-1";F.rules=[];S.cur=null;S.open=false;fullRender();toast("Filter cleared. "+COPY.undo);};
 /* the 200 rule limit is checked only when the filter leaves the page (Copy / Share), never while editing. The game cuts a pasted filter silently at rule 200. */
-async function copyFilter(rules,preset,adv){const out=await exportGate(rules,"copy");if(!out)return;copyCode(encode({preset,rules:out}),adv);}
+async function copyFilter(rules,preset,adv){const out=await exportGate(rules,"copy");if(!out)return;stats.copy(EZ.s.pre&&(EZ.m==="easy"||ezLinked())?EZ.s.pre:"custom");copyCode(encode({preset,rules:out}),adv);}
 $("#copyAdv").onclick=()=>{if(EZ.m==="easy"&&V.view==="edit")ezCopy();else copyFilter(F.rules,F.preset,true);};
 /* Sound preview: plays assets/sounds/<name>.ogg (or .mp3 / .wav) for the chosen sound. The game's own audio is not part of this repository; copy the files there to hear them.
    Paths resolve against the page (document.baseURI), so they work on GitHub Pages under /Oathfilter/ and /Oathfilter/test/. A found file is remembered per sound. */
@@ -991,7 +992,7 @@ const shRun=async()=>{
   if(old){url=old;reused=true;}
   else try{url=shBase()+"#f="+await shPost(pl);shCache.put(key,url);}
   catch(e){try{url=shBase()+"#s="+await shPack(pl);offline=true;}catch(e2){shLast.busy=false;btn.disabled=false;shMsg("The link could not be created. Copy the game code instead.",true);return;}}
-  shLast={code:pl.bofilter,src,url,busy:false};btn.disabled=false;
+  shLast={code:pl.bofilter,src,url,busy:false};btn.disabled=false;stats.area("share");
   $("#shUrl").value=url;$("#shRes").hidden=false;
   setTimeout(()=>{if(window.shSync)window.shSync();},0); /* the filter may have changed while the link was created */
   shMsg(reused?"This exact filter was shared before. Here is the same link, nothing new was stored.":offline?"The share service could not be reached, so this is an offline link. It works without the service"+(url.length>1800?", but it is long and Discord may cut it.":"."):"Link created.",offline&&url.length>1800);};
@@ -1246,7 +1247,7 @@ const dcProg=v=>{const p=$("#dcPg");if(!p)return;p.hidden=v===null;if(v!==null)p
 async function dcFile(file){
   if(!file||!/^image\//.test(file.type||"")){dcStatus("That file is not an image.",true);return;}
   if(file.size>15*1048576){dcStatus("The image is larger than 15 MB.",true);return;}
-  const job=++DC.job;DC.busy=true;DC.file=file;icShowWay("shot");
+  const job=++DC.job;DC.busy=true;DC.file=file;icShowWay("shot");stats.area("shot");
   const pv=$("#dcPv");if(pv){try{if(pv.dataset.u)URL.revokeObjectURL(pv.dataset.u);pv.dataset.u=URL.createObjectURL(file);pv.src=pv.dataset.u;pv.hidden=false;}catch(e){}}
   dcStatus("Downloading the text reader from a CDN… (first time only, about 10 MB). Drop screenshots are processed locally in your browser and are only sent if you choose to attach one to the feedback form.");dcProg(0);
   try{
@@ -1303,6 +1304,7 @@ function ezMode(m,quiet){
   EZ.m=m==="easy"||m==="loot"?m:"adv";
   $("#clearF").style.display=EZ.m==="easy"?"none":"";$("#ezBox").hidden=EZ.m!=="easy";$("#edCols").hidden=EZ.m!=="adv";$("#lootBox").hidden=EZ.m!=="loot";
   ui.mode=EZ.m;
+  stats.area(EZ.m==="easy"?"quick":EZ.m==="loot"?"loot":"editor");
   bumpRev();renderAdvExport();renderMD(); /* the module list reads the mode, so it needs a refresh when the mode flips */
   if(!quiet)ezSave();
   if(EZ.m==="easy"&&!quiet)ezRefresh();

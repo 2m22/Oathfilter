@@ -1296,6 +1296,14 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   b=bd(Array.from({length:203},()=>Object.assign(newRule(),{action:0})));eq(b.over+":"+b.free+":"+g(b).hide,"3:0:203","over the limit: over counted, free stays 0");
   const gm=decode("BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:rn=kingbreaker|1,33,0,0,0,0,0,0,0,255|1,14,0,0,0,2,0,0,0,255|1,14,1,0,0,0,0,0,0,255").filter.rules;
   eq(JSON.stringify(g(bd(gm))),'{"gear":0,"idols":1,"ashen":0,"bases":0,"hide":1,"other":2}',"a custom filter: unique/rune rules are Other, Idol hides are Hide"); }
+/* ---- usage counters (js/stats.js): off without a url and on the test site, bundled, areas once ---- */
+{ const {createStats}=await import("../js/stats.js"),sent=[];
+  const make=(url,pathname)=>createStats({url,page:{hostname:"2m22.github.io",pathname},send:(u,b)=>sent.push(JSON.parse(b).c),lang:()=>"de"});
+  ok(CFG.STATS.url==="","the usage counters are switched off");
+  [make("","/Oathfilter/"),make("https://x/count","/Oathfilter/test/")].forEach(s=>{s.copy("uber");s.area("quick");s.flush();});
+  eq(sent.length,0,"nothing is sent without a url or from the test site");
+  const s=make("https://x/count","/Oathfilter/");s.area("quick");s.area("quick");s.copy("uber");s.copy("uber");s.flush();s.area("quick");s.flush();
+  eq(JSON.stringify(sent),JSON.stringify([{"area:quick":1,copy:2,"strict:uber":2,"lang:de":1}]),"one bundle, areas and language once per tab"); }
 /* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
 { const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
   const maps=[...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];
@@ -1335,9 +1343,10 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
       "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/",
       "https://cdn.jsdelivr.net/npm/@tesseract.js-data/",
       "https://oathfilter-share.mathiesjng.workers.dev",
-      "https://oathfilterfeedback.mathiesjng.workers.dev"
+      "https://oathfilterfeedback.mathiesjng.workers.dev",
+      "https://oathfilter-public.mathiesjng.workers.dev"
     ].sort();
-    eq(hosts.join(" "),wantHosts.join(" "),"CSP names only the Tesseract jsDelivr paths, the share service and the feedback service");
+    eq(hosts.join(" "),wantHosts.join(" "),"CSP names only the Tesseract jsDelivr paths, the share, feedback and counter services");
     ok(csp.includes(new URL(CFG.SHARE.url).origin),"the share service host in the CSP matches config.js");
     ok(csp.includes(new URL(CFG.FEEDBACK.url).origin),"the feedback service host in the CSP matches config.js"); }
   /* Sortable and Lucide do not block parsing; the module script still runs after them */
