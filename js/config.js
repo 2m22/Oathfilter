@@ -36,7 +36,7 @@ export const FEEDBACK=Object.freeze({on:true,url:"https://oathfilterfeedback.mat
 
 /* anonymous usage counters (js/stats.js). Empty url = off: set it to the oathfilter-public worker (".../count")
    only once the privacy page names these counters. */
-export const STATS=Object.freeze({url:""});
+export const STATS=Object.freeze({url:"https://oathfilter-public.mathiesjng.workers.dev/count"});
 
 /* ---- libraries loaded only when needed ---- */
 export const CDN=Object.freeze({tesseract:"vendor/tesseract-5.1.1.min.js"});
