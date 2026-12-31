@@ -1299,7 +1299,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 /* ---- usage counters (js/stats.js): off without a url and on the test site, bundled, areas once ---- */
 { const {createStats}=await import("../js/stats.js"),sent=[];
   const make=(url,pathname)=>createStats({url,page:{hostname:"2m22.github.io",pathname},send:(u,b)=>sent.push(JSON.parse(b).c),lang:()=>"de"});
-  ok(CFG.STATS.url==="","the usage counters are switched off");
+  eq(new URL(CFG.STATS.url).origin,"https://oathfilter-public.mathiesjng.workers.dev","the usage counters go to the counter service");
   [make("","/Oathfilter/"),make("https://x/count","/Oathfilter/test/")].forEach(s=>{s.copy("uber");s.area("quick");s.flush();});
   eq(sent.length,0,"nothing is sent without a url or from the test site");
   const s=make("https://x/count","/Oathfilter/");s.area("quick");s.area("quick");s.copy("uber");s.copy("uber");s.flush();s.area("quick");s.flush();
@@ -1344,7 +1344,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
       "https://cdn.jsdelivr.net/npm/@tesseract.js-data/",
       "https://oathfilter-share.mathiesjng.workers.dev",
       "https://oathfilterfeedback.mathiesjng.workers.dev",
-      "https://oathfilter-public.mathiesjng.workers.dev"
+      "https://oathfilter-public.mathiesjng.workers.dev",
+      "https://static.cloudflareinsights.com",
+      "https://cloudflareinsights.com"
     ].sort();
     eq(hosts.join(" "),wantHosts.join(" "),"CSP names only the Tesseract jsDelivr paths, the share, feedback and counter services");
     ok(csp.includes(new URL(CFG.SHARE.url).origin),"the share service host in the CSP matches config.js");

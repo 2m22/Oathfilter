@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Content-Security-Policy (audit SEC-01, step 3; hardened in #8). Scripts: this site and jsDelivr only for the Tesseract OCR worker/core paths. 'unsafe-inline' in script-src stays only for the importmap script until the deploy workflow stamps its SHA-256 hash; style-src keeps 'unsafe-inline' for the Tailwind browser build. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://oathfilter-share.mathiesjng.workers.dev https://oathfilterfeedback.mathiesjng.workers.dev https://oathfilter-public.mathiesjng.workers.dev https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://oathfilter-share.mathiesjng.workers.dev https://oathfilterfeedback.mathiesjng.workers.dev https://oathfilter-public.mathiesjng.workers.dev https://cloudflareinsights.com https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- the deploy workflow stamps the build id and the newest changelog heading into these two meta tags -->
 <meta name="of-build" content="__BUILD__">
 <meta name="of-rel" content="__REL__">
@@ -421,5 +421,7 @@
 <div id="qsHost"></div>
 <div id="cautionHost"></div>
 <div id="fbHost" hidden></div>
+<!-- Cloudflare Web Analytics, no cookies (see privacy.html) -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "902736ea8229440093ecc6f4a2e41637"}'></script>
 </body>
 </html>
