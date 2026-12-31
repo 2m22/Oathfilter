@@ -145,6 +145,10 @@ async function run(name,mode){
     ok(bodyPlate.length>0&&bodyPlate.length<body&&body>bodyPlate.length,"body armour + defence type Armour: fewer bases ("+bodyPlate.length+" of "+body+")");
     ok(!bodyPlate.some(t=>/Silk|Leather|Helm|Gloves|Boots/.test(t)),"only plate body armours are listed");
     await page.selectOption("#m-d","");await page.selectOption("#f-type","0");await page.waitForTimeout(200);
+    /* Idol-Uniques: the red list is offered on Idol rules */
+    await page.selectOption("#f-type","14");await page.waitForTimeout(200);
+    ok(await page.isVisible('[data-pkbox="rn"]')&&await page.isVisible("#m-r")&&(await page.$$("#pl-rn button[data-padd]")).length===50,"Idol rule: Red field and the 50 Idol reds are offered");
+    await page.selectOption("#f-type","0");await page.waitForTimeout(200);
     /* named reds follow the item type and the picked bases */
     const redList=()=>page.$$eval("#pl-rn button[data-padd]",b=>b.map(x=>x.textContent));
     const allR=(await redList()).length;

@@ -489,7 +489,7 @@ function syncEditor(){
 
 /* Fields that cannot apply to this rule are hidden, but only while unset: a value that is in the rule stays visible, so nothing filters unseen. */
 function syncFit(r){
-  const idol=r.type===14,noRed=idol||r.type===13||(r.rarity>=1&&r.rarity<=4)||mval(r,"t")==="6";
+  const idol=r.type===14,noRed=r.type===13||(r.rarity>=1&&r.rarity<=4)||mval(r,"t")==="6";
   const unset=v=>v===""||String(v)==="0";
   const hide=(id,h)=>{const e=$("#"+id);if(e)e.closest(".mgrid>div").hidden=h;};
   hide("m-r",noRed&&unset(mval(r,"r")));
