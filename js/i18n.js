@@ -38,8 +38,9 @@ export function createI18n(getDict){
   const walk=root=>{
     if(!root)return;
     if(root.nodeType===3){if(!SKIP.test(root.parentNode&&root.parentNode.tagName||""))node(root);return;}
-    if(root.nodeType!==1||SKIP.test(root.tagName)||root.hasAttribute("data-noi18n"))return;
+    if(root.nodeType!==1||root.hasAttribute("data-noi18n"))return;
     attrs(root);
+    if(SKIP.test(root.tagName))return;
     for(let c=root.firstChild;c;c=c.nextSibling)walk(c);
   };
   let obs=null;

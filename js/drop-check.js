@@ -622,8 +622,9 @@ function dcRule(r,d){
       if(n<r.count+1){if(unl||d.mods.some(x=>x.tier===null&&r.quality))why.push("Some affixes were not recognised");else fail("affixes");}
     }
   }
-  const tt=+mval(r,"t")||0,nn=+mval(r,"n")||0;
-  if(tt||nn){
+  const tt=+mval(r,"t")||0,nn=+mval(r,"n")||0,as=mlist(r,"a");
+  /* t and n belong to the named lines when the rule has some (same reading as moreMatch in rule-match.js); only without named lines they run over every line */
+  if(!as.length&&(tt||nn)){
     if(!d.mods.length)why.push("No affixes/tiers read from the screenshot");
     else{const unk=d.mods.some(x=>x.tier===null),c=d.mods.filter(x=>x.tier!==null&&(!tt||(tt===6?x.tier===0:x.tier<=tt))).length;if(c<Math.max(1,nn)){if(unk)why.push("Some tiers not readable");else fail("affixes");}}
   }
@@ -636,10 +637,15 @@ function dcRule(r,d){
   const[ql,qh]=mrng(r,"q");if(ql||qh)need(d.req===null?null:!((ql&&d.req<ql)||(qh&&d.req>qh)),"Required Level not visible","required level");
   const bs=mlist(r,"b");if(bs.length)need(d.baseId?bs.includes(d.baseId):null,"Base not recognised","bases");
   const rs=mlist(r,"rn");if(rs.length)need(d.rar&&d.rar!=="U"?false:(d.redId?rs.includes(d.redId):null),"Red not recognised","named reds");
-  const as=mlist(r,"a");
   if(as.length){
-    const has=id=>labelled.some(x=>x.label===LINEN[id]),ok=mval(r,"all")==="1"?as.every(has):as.some(has);
-    if(!ok){if(unl||!labelled.length)why.push("Some affixes were not recognised");else fail("named affixes");}
+    const an=+mval(r,"an")||0,all=mval(r,"all")==="1",tierOk=x=>!tt||(x.tier!==null&&(tt===6?x.tier===0:x.tier<=tt)),sure=x=>!tt||x.tier===null||tierOk(x);
+    const hit=id=>labelled.some(x=>x.label===LINEN[id]&&tierOk(x)),maybeHit=id=>labelled.some(x=>x.label===LINEN[id]&&sure(x));
+    const done=n=>all?n===as.length:n>=Math.max(1,an,nn);
+    if(!done(as.filter(hit).length)){
+      if(unl||!labelled.length)why.push("Some affixes were not recognised");
+      else if(tt&&done(as.filter(maybeHit).length))why.push("Some tiers not readable");
+      else fail("named affixes");
+    }
   }
   return dcOut(no,why,soft,miss);
 }

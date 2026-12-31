@@ -1175,7 +1175,14 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(r.mods[0].rng,"45-59","screenshot text: the tier range in brackets is kept");
   const u=D.dcParse("Unique\nKingbreaker\nItem Level 75");
   eq([u.rar,u.redId,u.baseId].join(),"U,kingbreaker,greatmace_7","screenshot text: a red is found by name and gets its id and base");
-  const c=D.dcCheck(r);ok(c&&c.d===r,"dcCheck returns the parsed drop with the rule check"); }
+  const c=D.dcCheck(r);ok(c&&c.d===r,"dcCheck returns the parsed drop with the rule check");
+  { /* t and n belong to the named lines (a=), like in rule-match.js: T5 Life + T1 Fire Res must not pass "Life, T1" */
+    const mk=m=>({type:0,rarity:0,level:0,action:2,on:1,line:0,quality:0,count:0,m}),dd=(t1,t2)=>Object.assign({},r,{mods:[{label:r.mods[0].label,tier:t1,tiers:8,lines:[]},{label:r.mods[1].label,tier:t2,tiers:8,lines:[]}]});
+    const life=D.dcAff(r.mods[0].label).id,fire=D.dcAff(r.mods[1].label).id;
+    eq(D.dcRule(mk([["a",life],["t","1"]]),dd(5,1)).s,"no","screenshot check: a=Life t=1 does not pass when only another line is T1");
+    eq(D.dcRule(mk([["a",life],["t","1"]]),dd(1,5)).s,"yes","screenshot check: a=Life t=1 passes when Life is T1");
+    eq(D.dcRule(mk([["a",life+"+"+fire],["t","1"],["n","2"]]),dd(1,5)).s,"no","screenshot check: n=2 counts named lines that reach t");
+    eq(D.dcRule(mk([["a",life],["t","1"]]),dd(null,1)).s,"maybe","screenshot check: unreadable tier of a named line is maybe"); } }
 /* ---- translation tool and game-term glossary (tools/i18n.mjs, data/i18n-glossary.json) ---- */
 { const T=await import("../tools/i18n.mjs"),fsx=await import("node:fs"),os=await import("node:os"),px=await import("node:path");
   eq(readFileSync(new URL("../data/i18n-glossary.json",import.meta.url),"utf8"),T.glossaryText(),"i18n-glossary.json matches the game words in lang/*.json (node tools/i18n.mjs glossary --write)");

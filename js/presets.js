@@ -33,7 +33,7 @@ function gaRules(){
   return out;
 }
 /* Rare is still read: filters saved or shared before 03.12.2026 have Rare Ashen rules; Any rarity is read only for Ashen ids */
-const isGaRule=r=>r.type===0&&(r.rarity===4||(r.rarity===0&&mlist(r,"b").every(i=>GA_ASH.includes(i))))&&r.action===2&&!r.line&&!r.quality&&!r.count&&!r.level&&r.m.length===1&&r.m[0][0]==="b"&&mlist(r,"b").length>0&&mlist(r,"b").every(i=>GA_IDS.has(i));
+const isGaRule=r=>r.type===0&&(r.rarity===4||(r.rarity===0&&mlist(r,"b").every(i=>GA_ASH.includes(i))))&&(r.action===2||r.action===3)&&!r.line&&!r.quality&&!r.count&&!r.level&&r.m.length===1&&r.m[0][0]==="b"&&mlist(r,"b").length>0&&mlist(r,"b").every(i=>GA_IDS.has(i));
 /* a Hide / Sell rule that could swallow an Ashen or Rare Gnome-made base (anyRar: an Ashen rule of any rarity is in the filter, so Normal and Magic count too): gear types only, no base list that leaves them out */
 const hidesGaRares=(r,anyRar)=>(r.action===0||r.action===4||r.action===5)&&r.on!==0&&!!RAR[r.rarity]&&(anyRar||RAR[r.rarity].includes("R"))&&![14,16,17,33].includes(r.type)&&(()=>{const b=mlist(r,"b");return !b.length||mval(r,"nb")==="1"||b.some(i=>GA_IDS.has(i));})();
 const affixHighlight=r=>r.on!==0&&(r.action===2||r.action===3)&&!!RAR[r.rarity]&&RAR[r.rarity].includes("R")&&!isGaRule(r)&&(!!mlist(r,"a").length||!!mval(r,"t")||!!r.line||!!r.quality||!!r.count);
@@ -48,7 +48,7 @@ function rulesIssues(rules){
     if(anOnBasesOrReds(r))out.push({i,level:"error",code:"an-list",text:"Rule "+(i+1)+": Any N works on named affixes only, not on bases or reds."});
     if(r.on!==0&&r.action===4&&r.type===33)out.push({i,level:"error",code:"sell-33",text:"Rule "+(i+1)+": Sell does not work on Normal or Magic Dwarven Runes (in game, 25.11.2026). Use Hide for them."});
     if(r.on!==0&&r.action===4&&r.type===17)out.push({i,level:"warn",code:"sell-17",text:"Rule "+(i+1)+": this Sell rule sells gems, also the ones you could still use."});
-    if(r.on!==0&&(r.action===0||r.action===4||r.action===5)&&r.rarity===0&&![14,17,33].includes(r.type)&&!(r.m&&r.m.length))out.push({i,level:"warn",code:"rarity0",text:"Rule "+(i+1)+": "+(r.action===4?"Sell":"Hide")+" with Any rarity also catches Rare gear."});
+    if(r.on!==0&&(r.action===0||r.action===4||r.action===5)&&r.rarity===0&&![14,17,33].includes(r.type)&&!(r.m&&r.m.length))out.push({i,level:"warn",code:"rarity0",text:"Rule "+(i+1)+": "+(r.action===4?"Sell":r.action===5?"Salvage":"Hide")+" with Any rarity also catches Rare gear."});
   });
   if(ga.length){
     const first=ga[0],last=ga[ga.length-1],ashAny=ga.some(i=>rules[i].rarity===0);

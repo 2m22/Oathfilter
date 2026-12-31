@@ -183,7 +183,7 @@ function renderRows(){renderRowsRaw();}
 function rowBadges(r){const t=document.createElement("template");t.innerHTML=badges(r);const all=[...t.content.children];
   return all.slice(0,TAG_SHOW_MAX).map(x=>x.outerHTML).join("")+(all.length>TAG_SHOW_MAX?`<span class="b any">+${all.length-TAG_SHOW_MAX} more</span>`:"");}
 function rowHTML(r,i,free,hidden){
-  const sh=shadowOf(i),AC=["hide","show","highlight","beam","sell"][r.action]||"show",hex=colOf(r.colour)[2],hl=isHl(r.action),open=S.open&&r.id===S.cur,nm=(r.name||"").trim(),n=i+1;
+  const sh=shadowOf(i),AC=["hide","show","highlight","beam","sell","salvage"][r.action]||"show",hex=colOf(r.colour)[2],hl=isHl(r.action),open=S.open&&r.id===S.cur,nm=(r.name||"").trim(),n=i+1;
   const warn=sh>=0?(()=>{const e=F.rules[sh],same=e.action===r.action&&(!isHl(r.action)||e.colour===r.colour);return `<span class="shadow ${same?"":"conf"}" title="Rule ${sh+1} is active, comes first and matches at least these items, so this rule may never apply. ${same?"Both do the same, so this rule is redundant.":"The two rules do different things, so this one is probably not working as you intend."} Check the order.">${same?"Redundant: rule "+(sh+1)+" does the same":"Overridden by rule "+(sh+1)+" (different action)"}</span>`;})():"";
   return `<div class="rc ${r.id===S.cur?"sel":""} ${open?"open":""} ${r.on?"":"off"}" data-rid="${r.id}" ${hidden?"hidden":""}>
    <span class="grip" ${free?`title="Drag to reorder (Alt+Shift+Up or Down)"`:`title="Reordering is off in this view"`} aria-hidden="true">${li("grip-vertical")}</span>
@@ -476,7 +476,7 @@ function dropHTML(it,e,anim){
   if(it.core&&uf.has("core"))fa.push("core-touched");if(it.sock&&uf.has("sock"))fa.push(it.sock+" sockets");if(it.kind!=="misc"&&it.grade&&uf.has("grade"))fa.push("grade "+it.grade);
   if(it.unsworn&&uf.has("unsworn"))fa.push("unsworn");if(it.chase&&uf.has("chase"))fa.push("chase red");if(it.truesworn&&uf.has("truesworn"))fa.push("truesworn");if(it.runebase&&uf.has("runebase"))fa.push("rune base");
   const fl=fa.length?` · <span class="tf" title="Random test flags. Real drops may differ."><span>test flags:</span> ${fa.map(x=>`<span>${x}</span>`).join(", ")}</span>`:"";
-  const WD=["hid it","showed it","highlighted it","highlighted it with a beam","sold it"];
+  const WD=["hid it","showed it","highlighted it","highlighted it with a beam","sold it","salvaged it"];
   const rule=e.i>=0?`<span class="rn"><b>Rule #${e.i+1}</b>${(DROPR[e.i].name||"").trim()?` “${esc(DROPR[e.i].name.trim())}”`:""} <span>${e.guard?"matched, but the game never hides this item, so it is shown":WD[DROPR[e.i].action]}</span> · ${summary(DROPR[e.i]).split(" · ").map(x=>`<span>${esc(x)}</span>`).join(" · ")}</span>`:`<span class="rn">No matching rule, so it is shown normally</span>`;
   return `<li class="drop ${anim?"in":""}" data-r="${it.rar}" data-v="${e.v}" style="--hc:${hc}"><span class="rar"></span>
    <div style="min-width:0"><div class="nm">${esc(dItemName(it))}</div><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":`<span>item level ${it.lvl}</span> · `}<span>${esc(mods)}</span>${fl}</div>${rule}</div>
@@ -530,7 +530,7 @@ function unpackState(str){let o=null;try{o=JSON.parse(str);}catch(e){}
   return f;}
 function snap(){const c=packState(F);if(H[H.length-1]!==c){H.push(c);if(H.length>60)H.shift();}$("#undo").disabled=H.length<2;}
 function undo(){
-  if(H.length<2)return;H.pop();const at=Math.max(0,F.rules.findIndex(r=>r.id===S.cur));
+  if(H.length<2)return;clearTimeout(ezT);H.pop();const at=Math.max(0,F.rules.findIndex(r=>r.id===S.cur));
   setF(unpackState(H[H.length-1]));ezRestore(F);F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
   S.cur=F.rules.length?F.rules[Math.min(at,F.rules.length-1)].id:null;fullRender();toast("Undone.");
 }
@@ -691,7 +691,7 @@ function mdMove(from,to){
 }
 /* one line per rule for the organizer: name or summary, plus the action word */
 function mdDescribe(r){
-  const nm=(r.name||"").trim(),sm=summary(r),AC=["hide","show","highlight","beam","sell"][r.action]||"show";
+  const nm=(r.name||"").trim(),sm=summary(r),AC=["hide","show","highlight","beam","sell","salvage"][r.action]||"show";
   return {title:nm||sm,sub:nm?sm:"",act:r.on?actWord(r.action):"Off",cls:"action-badge action-badge--"+(r.on?AC:"off")};
 }
 /* share a module: same link service and offline fallback as the filter share. Returns {url,offline} or null. */
@@ -1042,7 +1042,7 @@ function shrClose(){
   if(shrCb){const f=shrCb;shrCb=null;f();}}
 shr.addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();shrClose();return;}
-  if(e.key==="Tab"){const b=[...shr.querySelectorAll(".shcut,button:not([disabled])")];if(!b.length)return;const i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();}});
+  if(e.key==="Tab"){const b=[...shr.querySelectorAll(".shcut,a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])")];if(!b.length)return;const i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();}});
 shr.addEventListener("pointerdown",e=>{if(e.target===shr)shrClose();});
 function shBuild(pl){
   const bad=()=>({kind:"bad"});

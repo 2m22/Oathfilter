@@ -195,7 +195,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .action-badge--beam{background:var(--beam-bg);color:var(--beam-fg)}
 .action-badge--highlight{background:var(--hl-bg);color:var(--hl-fg)}
 .action-badge--hide{background:var(--hide-bg);color:var(--hide-fg)}
-.action-badge--sell{background:var(--sell-bg);color:var(--sell-fg)}
+.action-badge--sell,.action-badge--salvage{background:var(--sell-bg);color:var(--sell-fg)}
 .action-badge--show{background:var(--show-bg);color:var(--show-fg)}
 .color-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
 .spk{display:inline-flex;color:var(--text-muted)}
