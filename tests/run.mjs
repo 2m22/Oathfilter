@@ -877,6 +877,26 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(new Set(EZ_PRE_IDS.map(sig)).size===3,"the three presets produce three different filters");
 }
 
+/* Module cards: every built-in module is one choice of one card, and the automatic position keeps highlights above hides */
+{ const M=await import("../js/modules.js"),{newRule,encode}=await import("../js/filter-engine.js");
+  const code=r=>encode({preset:"-1",rules:r});
+  const combos=c=>c.opts.reduce((all,[,v])=>all.flatMap(o=>v.map((x,i)=>[...o,i])),[[]]);
+  const made=new Set();let valid=true;
+  M.CARDS.forEach(c=>combos(c).forEach(o=>{const m=M.cardModule(c,o);made.add(code(m.rules));
+    if(!m.rules.length||m.rules.some(r=>M.ruleIssues(r).length)||M.cardPreview(c,o).some(l=>!l.text||!(l.colour>=0)))valid=false;}));
+  ok(valid,"every card choice gives valid rules and a preview");
+  const missing=M.BUILTIN.filter(b=>!made.has(code(M.builtinRules(b).rules))).map(b=>b.id);
+  eq(missing.join(),"","every built-in module is reachable through a card");
+  ok(M.CARDS.every(c=>M.CARD_GROUPS.includes(c.group)),"every card has a known group");
+  const show=newRule({action:2}),hide=newRule({action:0}),f=[show,hide];
+  eq(M.autoAt(f,[newRule({action:2})],"top"),0,"a top module goes first");
+  eq(M.autoAt(f,[newRule({action:0})],"top"),2,"a hide-only module goes last");
+  eq(M.autoAt(f,[newRule({action:2})],"end"),1,"a highlight that belongs below goes above the first hide");
+  eq(M.autoAt(f,[newRule({action:2}),newRule({action:0})],"end"),2,"cleanup goes last");
+  eq(M.autoAt(f,[newRule({action:2})]),0,"an own highlight module goes first");
+  eq(M.autoAt(f,[newRule({action:2}),newRule({action:0})]),1,"an own mixed module goes above the first hide");
+}
+
 /* Page translation: ui3 tables and the lookup (templates, English fallback) */
 { const fsx=await import("node:fs"),{createI18n}=await import("../js/i18n.js");
   const rd=c=>JSON.parse(fsx.readFileSync(new URL("../lang/"+c+".json",import.meta.url),"utf8")).ui3||{};

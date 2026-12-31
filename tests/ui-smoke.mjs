@@ -7,7 +7,7 @@
    Passes run side by side in separate browsers (OF_SMOKE_JOBS, default 4; 1 = one after another). It runs four passes: with Lucide, without Lucide (the built-in SVG icons), with a Lucide that throws, and a 420px-wide pass for the top bar and the Organizer modal.
    Checked per pass: no script errors, no icon placeholders or empty icons, no leftover text arrows,
    fold toggling by mouse and keyboard (Advanced folds, "More conditions", Easy Mode "Details"), landing hero, calm Build focus, Guide topic tabs, About cards,
-   fold chevrons turning with the state, the Module Organizer (fold chevrons, re-render, Esc, focus return), the inline notes (game code vs share link, SHOW*, Sell caution), the separate Clear filter button and the 420px layout. */
+   fold chevrons turning with the state, the module cards (drawer, add, undo, own module, Esc, focus return), the inline notes (game code vs share link, SHOW*, Sell caution), the separate Clear filter button and the 420px layout. */
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -243,7 +243,7 @@ async function run(name,mode){
 
   /* Drop Test: the SHOW* legend is shown whenever a SHOW* sample is on screen; the Sell tile says unconfirmed */
   ok((await page.$$("#nav [data-view=test],#nav [data-view=about]")).length===0,"the top tabs have no Drop Test or About tab");
-  eq((await page.$$eval("#nav [role=tab]",b=>b.map(x=>x.textContent.trim()))).join("|"),"Start|Editor|Paste Filter|Guide","four top tabs: Start, Editor, Paste Filter, Guide");
+  eq((await page.$$eval("#nav [role=tab]",b=>b.map(x=>x.textContent.trim()))).join("|"),"Start|Editor|Modules|Paste Filter|Guide","five top tabs: Start, Editor, Modules, Paste Filter, Guide");
   await page.click("#dtFold>summary");await page.waitForTimeout(300);
   ok(await page.$eval("#dtFold",d=>d.open)&&await page.isVisible("#h-dc"),"the Drop Test is a fold in the Editor, with the single item check");
   for(let i=0;i<8;i++){await page.click("button:has-text('Drop 25')");await page.waitForTimeout(120);}
@@ -439,58 +439,46 @@ async function run(name,mode){
     await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(150);
   }
 
-  /* Module Organizer (needs Vue; the local/CDN copy is served above) */
+  /* Modules (needs Vue): the cards as an overlay over the Rule Editor and on their own page */
   await page.click("[data-view=edit]");await page.waitForTimeout(300);
   await page.click("#ezMode button:last-child");await page.waitForTimeout(400); /* Advanced Mode: the Modules button lives there */
-  await page.click("#mdOpen");await page.waitForTimeout(600);
-  const state=await icons(page,"organizer, opened");
-  ok(await page.isVisible(".mdm-dndhint")&&/press and hold/.test(await page.textContent(".mdm-dndhint")),"the organizer explains touch reordering");
-  ok(state.chevrons>=1||(await page.$$(".mdm-chev svg")).length>=1,"organizer shows fold chevrons");
-  /* cards are dragged onto the rules: no per-card Insert button, a grip and a hint say so, the drop line is visible */
-  {const cards=await page.$$eval(".mdm-card",c=>c.length);
-   eq(await page.$$eval(".mdm-card button",bs=>bs.filter(b=>b.textContent.trim()==="Insert").length),0,"organizer: no Insert button on module cards");
-   eq(await page.$$eval(".mdm-card .mdm-grip svg",g=>g.length),cards,"organizer: every draggable card shows a grip icon");
-   ok(await page.isVisible(".mdm-draghint")&&/Drag modules/.test(await page.textContent(".mdm-draghint")),"organizer: a hint says modules can be dragged into the rules");
-   const before=await page.$$eval("#mdRules li.mdm-rule",r=>r.length);
-   const dt=await page.evaluateHandle(()=>new DataTransfer());
-   await page.dispatchEvent(".mdm-card","dragstart",{dataTransfer:dt});
-   const rb=await box(page,"#mdRules li.mdm-rule");
-   await page.dispatchEvent("#mdRules li.mdm-rule","dragover",{dataTransfer:dt,clientY:rb.t+2});await page.waitForTimeout(200);
-   const line=await page.evaluate(()=>{const g=document.querySelector("#mdRules .mdm-gap.drop");if(!g)return null;const a=getComputedStyle(g.querySelector(".mdm-gapb"),"::after"),l=getComputedStyle(g.querySelector(".mdm-droptag")||g);
-     return {w:parseFloat(a.borderTopWidth),tag:g.querySelector(".mdm-droptag")?g.querySelector(".mdm-droptag").textContent.trim():"",first:g===document.querySelector("#mdRules .mdm-gap")};});
-   ok(line&&line.first&&line.w>=5&&line.tag==="Insert here","organizer: dragging over a rule shows a thick, labelled drop line: "+JSON.stringify(line));
-   await page.dispatchEvent(".mdm-card","dragend",{dataTransfer:dt});await page.waitForTimeout(150);
-   eq(await page.$$eval("#mdRules .mdm-gap.drop",g=>g.length),0,"organizer: the drop line goes away when the drag ends");
-   /* a real mouse drag of a card onto the first rule inserts it there */
-   const first=await page.$eval("#mdRules li.mdm-rule",e=>e.dataset.rid);
-   await page.dragAndDrop(".mdm-card .mdm-grip","#mdRules li.mdm-rule",{targetPosition:{x:40,y:3}});await page.waitForTimeout(500);
-   if(await page.isVisible("#cautionHost [role=alertdialog]"))ok(false,"organizer: unexpected caution dialog on drop");
-   const ids=await page.$$eval("#mdRules li.mdm-rule",r=>r.map(e=>e.dataset.rid));
-   ok(ids.length>before&&ids.indexOf(first)===ids.length-before,"organizer: dropping a card above rule 1 inserts its rules at the top ("+before+" -> "+ids.length+")");
+  await page.click("#mdOpen");await page.waitForTimeout(700);
+  await icons(page,"modules overlay, opened");
+  eq(await page.$$eval(".mx-back .lc[data-md^='c:']",c=>c.length),12,"modules: twelve built-in cards");
+  {const rules=()=>page.$$eval("#rows [data-id], #rows .rrow",r=>r.length);
+   const count=async()=>parseInt(await page.textContent(".mx-count"),10);
+   const before=await count();
+   await page.click('[data-md="c:caster"] .lc-scene');await page.waitForTimeout(400);
+   ok(await page.isVisible(".mx-drawer"),"modules: a card opens its drawer");
+   await page.click('.mx-drawer .seg button:has-text("Cold")');await page.waitForTimeout(150);
+   await page.click('.mx-drawer .seg button:has-text("Hide")');await page.waitForTimeout(150);
+   eq(await page.$$eval(".mx-drawer .mx-rules li",r=>r.length),2,"modules: the choices decide the rules");
+   await page.click(".mx-drawer .mx-add");await page.waitForTimeout(500);
+   eq(await count(),before+2,"modules: Add puts both rules into the filter");
+   ok(/In your filter/.test(await page.textContent('[data-md="c:caster"]')),"modules: the card says it is in the filter");
    await page.keyboard.press("Escape");await page.waitForTimeout(200);
-   await page.keyboard.press("Control+z");await page.waitForTimeout(300);
-   await page.click("#mdOpen");await page.waitForTimeout(500);
-   eq(await page.$$eval("#mdRules li.mdm-rule",r=>r.length),before,"organizer: undo removes the dropped rules");}
-  ok((await page.$$(".mdm .mdm-fold .mdm-chev svg")).length>=1,"organizer cards have a chevron icon");
-  const allBtn=".mdm button:has-text('ollapse all'),.mdm button:has-text('xpand all')";
-  const t0=(await page.textContent(allBtn)).trim();
-  await page.click(allBtn);await page.waitForTimeout(250);
-  ok((await page.textContent(allBtn)).trim()!==t0,"Collapse/Expand all changes its label");
-  ok(await page.evaluate(()=>[...document.querySelectorAll(".mdm-fold .mdm-chev")].every(c=>!c.classList.contains("open"))),"Collapse all: every card chevron points right");
-  await icons(page,"organizer, after Collapse all");
-  await page.click(allBtn);await page.waitForTimeout(250);
-  ok(await page.evaluate(()=>[...document.querySelectorAll(".mdm-fold .mdm-chev")].every(c=>c.classList.contains("open"))),"Expand all: every card chevron points down");
-  await icons(page,"organizer, after Expand all");
-  await page.click(".mdm-fold");await page.waitForTimeout(200);
-  await icons(page,"organizer, after one card fold");
-  const q=".mdm input[type=search],.mdm input[placeholder*='earch']";
-  await page.fill(q,"armour");await page.waitForTimeout(300);
-  await icons(page,"organizer, after a search (list re-rendered)");
-  await page.fill(q,"");await page.waitForTimeout(300);
-  await icons(page,"organizer, search cleared");
+   ok(!(await page.isVisible(".mx-drawer"))&&await page.isVisible(".mx-back"),"Esc closes the drawer first");
+   await page.click(".mx-bar .mx-undo");await page.waitForTimeout(400);
+   eq(await count(),before,"modules: Undo removes them again");
+   ok(!/In your filter/.test(await page.textContent('[data-md="c:caster"]')),"modules: the card can be added again after Undo");
+   await page.fill(".mx-q","gem");await page.waitForTimeout(300);
+   ok(await page.isVisible('[data-md="c:gems"]')&&!(await page.isVisible('[data-md="c:chase"]')),"modules: search filters the cards");
+   await page.fill(".mx-q","");await page.waitForTimeout(200);
+   /* an own module: save, see it, delete it */
+   await page.click("#mxSaveOpen");await page.fill("#mdName","Smoke own");await page.click("#mdAll");await page.waitForTimeout(300);
+   ok(await page.isVisible('[data-md^="m:"]'),"modules: a saved own module gets a card");
+   await page.click('[data-md^="m:"] .lc-scene');await page.waitForTimeout(400);
+   await page.click(".mx-own .danger");await page.click(".mx-drawer .mx-row .danger");await page.waitForTimeout(300);
+   eq(await page.$$eval('[data-md^="m:"]',c=>c.length),0,"modules: an own module can be deleted");
+  }
+  await icons(page,"modules overlay, used");
   await page.keyboard.press("Escape");await page.waitForTimeout(250);
-  ok(!(await page.isVisible(".mdm-back")),"Esc closes the organizer");
+  ok(!(await page.isVisible(".mx-back")),"Esc closes the overlay");
   ok(await page.evaluate(()=>document.activeElement&&document.activeElement.id==="mdOpen"),"focus returns to the Modules button");
+  await page.click("#t-modules");await page.waitForTimeout(600);
+  ok(await page.isVisible("#p-modules .mx-inline .lc"),"the Modules page shows the cards");
+  await page.click('#p-modules .mx-bar .gold');await page.waitForTimeout(400);
+  ok(await page.isVisible("#p-edit")&&!(await page.isVisible("#p-modules")),"Open Rule Editor goes back to the editor");
 
   if(mode==="throwing")ok(await page.evaluate(()=>document.querySelectorAll("svg.li").length>10),"throwing Lucide: the built-in icons were drawn");
   ok(errors.length===0,"script errors: "+errors.join(" | "));
@@ -644,19 +632,9 @@ async function runNarrow(){
    ok(cl.t>=sh.b,"Clear filter sits on its own row below Copy and Share");
    ok(cl.r<=420,"Clear filter is inside the viewport");}
   ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"editor: no horizontal scroll");
-  await page.click("#mdOpen");await page.waitForTimeout(600);
-  await icons(page,"organizer at 420px");
-  ok(await page.evaluate(()=>document.querySelector(".mdm").scrollWidth<=document.querySelector(".mdm").clientWidth+1),"organizer: no horizontal scroll");
-  const over=await page.evaluate(()=>{const m=document.querySelector(".mdm").getBoundingClientRect(),o=[];document.querySelectorAll(".mdm *").forEach(e=>{const q=e.getBoundingClientRect();if(!q.width||getComputedStyle(e).visibility==="hidden")return;if(q.right>m.right+1){let p=e.parentElement,clip=false;while(p&&p.className!==document.querySelector(".mdm").className){if(/(auto|scroll|hidden)/.test(getComputedStyle(p).overflowX)){clip=true;break;}p=p.parentElement;}if(!clip)o.push((e.id||e.className||e.tagName).toString().slice(0,30));}});return o;});
-  ok(over.length===0,"organizer: nothing sticks out on the right ("+over.slice(0,4).join(", ")+")");
-  const panes=await page.$$eval(".mdm-pane",p=>p.map(x=>{const r=x.getBoundingClientRect();return {t:r.top+scrollY,b:r.bottom+scrollY};}));
-  ok(panes.length===2&&panes[0].b<=panes[1].t+1,"organizer: the module list and the rules do not overlap");
-  const lst=await page.evaluate(()=>{const l=document.querySelector("#mdList").getBoundingClientRect(),p=document.querySelector(".mdm-pane").getBoundingClientRect();return l.bottom<=p.bottom+1&&l.top>=p.top;});
-  ok(lst,"organizer: the module list stays inside its own pane");
-  await page.locator("#mdRules").scrollIntoViewIfNeeded();await page.waitForTimeout(200);
-  ok(await page.isVisible(".mdm-dndhint"),"organizer: the reorder hint is visible");
-  const arrow=await page.$eval(".mdm-rules .mdm-ib",e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height);});
-  ok(arrow>=24,"organizer: arrow buttons are at least 24px ("+Math.round(arrow)+"px)");
+  await page.click("#mdOpen");await page.waitForTimeout(700);
+  await icons(page,"modules at 420px");
+  ok(await page.evaluate(()=>{const m=document.querySelector(".mx-scroll");return m.scrollWidth<=m.clientWidth+1;}),"modules: no horizontal scroll");
   await page.keyboard.press("Escape");await page.waitForTimeout(250);
   ok(errors.length===0,"script errors: "+errors.join(" | "));
   await browser.close();
