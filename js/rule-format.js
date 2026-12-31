@@ -67,6 +67,19 @@ const hasRaw=r=>(r.m||[]).some(p=>p[1]===null||!MORE_ORDER.includes(p[0]));
 const ruleClash=r=>(mval(r,"nb")==="1"||mval(r,"nr")==="1")&&(mval(r,"all")==="1"||!!mval(r,"an"));
 const anOnBasesOrReds=r=>!!mval(r,"an")&&!mlist(r,"a").length&&(mlist(r,"b").length>0||mlist(r,"rn").length>0);
 
+/* cut a name without splitting an emoji (surrogate pair) in half */
+const clip=(s,n)=>{s=String(s).slice(0,n);return /[\uD800-\uDBFF]$/.test(s)?s.slice(0,-1):s;};
+/* a rule no item can meet: it asks for more named affixes than it names, or wants an affix it also excludes */
+function impossible(r){
+  const a=mlist(r,"a");if(!a.length)return false;
+  const na=mlist(r,"na"),all=mval(r,"all")==="1";
+  if(all?a.some(x=>na.includes(x)):a.every(x=>na.includes(x)))return true;
+  return !all&&Math.max(+mval(r,"an")||0,+mval(r,"n")||0)>a.length;
+}
+/* known 3: fields carry whole numbers, ranges ("lo-hi") or lists; anything else was typed by hand or damaged */
+const NUM_KEYS=["all","an","nb","t","k","n","s","d","g","gx","r","nr","u","rt"],RANGE_KEYS=["i","q"];
+const badMore=r=>(r.m||[]).some(([k,v])=>v!==null&&v!==""&&(NUM_KEYS.includes(k)&&!/^\d+$/.test(v)||RANGE_KEYS.includes(k)&&!/^\d+-\d+$/.test(v)));
+
 const DECODE_MAX_CHARS=524288;
 function encode(f){return "BOFILTER:1,"+f.preset+f.rules.map(r=>"|"+FIELDS.map(k=>r[k]).join(",")+moreStr(r)+(r.extra&&r.extra.length?","+r.extra.join(","):"")).join("");}
 function decode(text){
@@ -93,16 +106,19 @@ function decode(text){
   const odd=f.rules.filter(r=>["type","rarity","level","line","action","colour","quality","count","sound"].some(k=>!known(k,r[k]))).length;
   if(odd)notes.push(odd+" rule"+(odd>1?"s use":" uses")+" values this page does not know. They are kept as they are, but the Drop Tester may read them wrongly.");
   if(f.rules.length>MAX_RULES)notes.push("The code has "+f.rules.length+" rules. "+COPY.limit);
-  const wide=[];f.rules.forEach((r,i)=>{const over=Object.keys(MAXL).map(k=>mlist(r,k).length-MAXL[k]).some(x=>x>0),n=mlist(r,"a").length;if(over)wide.push((i+1)+" ("+n+")");});
+  const wide=[];f.rules.forEach((r,i)=>{const over=Object.keys(MAXL).map(k=>mlist(r,k).length-MAXL[k]).some(x=>x>0);if(over)wide.push((i+1)+" ("+Math.max(...Object.keys(MAXL).filter(k=>mlist(r,k).length>MAXL[k]).map(k=>mlist(r,k).length))+")");});
   const noAn=[];f.rules.forEach((r,i)=>{if(mval(r,"an")&&!mlist(r,"a").length)noAn.push(i+1);});
   const clash=[];f.rules.forEach((r,i)=>{if((mval(r,"nb")==="1"||mval(r,"nr")==="1")&&(mval(r,"all")==="1"||mval(r,"an")))clash.push(i+1);});
   if(wide.length)notes.push("Rule "+wide.slice(0,6).join(", ")+(wide.length>6?" …":"")+" goes over a list limit ("+fill(LIST_LIMITS,LIMITS)+"). The Editor keeps to these limits, so check how the game reads the extra entries.");
   if(noAn.length)notes.push("Rule "+noAn.slice(0,6).join(", ")+" has Any N but no named affixes. Any N only works with named affixes, so the game may ignore it.");
   if(clash.length)notes.push("Rule "+clash.slice(0,6).join(", ")+" combines a \"none of these\" bases or reds list with All or Any N of the affixes. The game does not allow that.");
+  const never=[],broken=[];f.rules.forEach((r,i)=>{if(impossible(r))never.push(i+1);if(badMore(r))broken.push(i+1);});
+  if(never.length)notes.push("Rule "+never.slice(0,6).join(", ")+(never.length>6?" …":"")+" can never match: it asks for more affixes than it names, or wants an affix it also excludes.");
+  if(broken.length)notes.push("Rule "+broken.slice(0,6).join(", ")+(broken.length>6?" …":"")+" has unreadable values. They are kept as they are, but the Drop Tester may read them wrongly.");
   if(f.rules.some(r=>r.extra.length||hasRaw(r)))notes.push("Some rules carry fields this page does not know. They are kept as they are.");
   const warn=[];if(f.rules.length>MAX_RULES)warn.push("Your saved filter has "+f.rules.length+" rules. "+COPY.limit);
   if(wide.length)warn.push("A saved rule goes over a list limit ("+fill(LIST_LIMITS,LIMITS)+").");if(bad)warn.push("A saved rule had unreadable fields and was filled with defaults.");
   return{filter:f,notes,warn};
 }
 
-export {EASY_PACK_LIMIT,DECODE_MAX_CHARS,COPY,T,COLOURS,FIELDS,NEW_RULE,ALPHA,alphaKeep,nameOf,colOf,uid,newRule,MORE_ORDER,parseMore,moreStr,mval,mset,mrng,msetRng,mlist,msetList,fixAn,hasRaw,ruleClash,anOnBasesOrReds,encode,decode};
+export {EASY_PACK_LIMIT,DECODE_MAX_CHARS,COPY,T,COLOURS,FIELDS,NEW_RULE,ALPHA,alphaKeep,nameOf,colOf,uid,newRule,MORE_ORDER,parseMore,moreStr,mval,mset,mrng,msetRng,mlist,msetList,fixAn,hasRaw,ruleClash,anOnBasesOrReds,impossible,clip,encode,decode};

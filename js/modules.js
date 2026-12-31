@@ -2,7 +2,7 @@
    Names (module, rule, author) live only in app storage and share files, never in the BOFILTER code. */
 import {MODULE_MAX as CUSTOM_MAX} from "./config.js";
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
-import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,newRule,mset,mval,mlist,msetList,mrng,hasRaw,encode,decode,uid} from "./filter-engine.js";
+import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,newRule,mset,mval,mlist,msetList,mrng,hasRaw,clip,encode,decode,uid} from "./filter-engine.js";
 
 /* does an earlier active rule catch at least everything this rule catches? (same reading as the drop test) */
 export const TYPE_KIDS={1:[18,19,20,21,22,23,24,25,26,27,28,29,30,31,32],2:[5,6,7,8],3:[10,11,12],9:[34]};
@@ -206,7 +206,7 @@ export function splitRule(r){
   let parts=[{}];
   SPLIT_KEYS.forEach(k=>{const l=mlist(r,k);if(l.length<=MAXL[k]){return;}const ch=chunk(l,MAXL[k]);parts=parts.flatMap(p=>ch.map(c=>Object.assign({},p,{[k]:c})));});
   if(parts.length>MAX_RULES){notes.push(label+": splitting would need "+parts.length+" rules.");return {rules:[r],notes};}
-  const rules=parts.map((p,i)=>{const c=cloneRule(r);Object.keys(p).forEach(k=>msetList(c,k,p[k]));if(c.name)c.name=(c.name.slice(0,Math.max(0,NAME_MAX-6))+" "+(i+1)+"/"+parts.length).slice(0,NAME_MAX);if(c.id)c.id=uid();return c;});
+  const rules=parts.map((p,i)=>{const c=cloneRule(r);Object.keys(p).forEach(k=>msetList(c,k,p[k]));if(c.name)c.name=(clip(c.name,Math.max(0,NAME_MAX-6))+" "+(i+1)+"/"+parts.length).slice(0,NAME_MAX);if(c.id)c.id=uid();return c;});
   notes.push(label+" was split into "+rules.length+" rules to stay within the list limits.");
   return {rules,notes};
 }
@@ -352,7 +352,7 @@ export function cleanTags(v){
 }
 export function cleanModule(x){
   if(!x||typeof x.id!=="string"||typeof x.name!=="string"||typeof x.c!=="string")return null;
-  const o={id:x.id,name:x.name.slice(0,40),c:x.c,n:Array.isArray(x.n)?x.n.map(v=>String(v||"").slice(0,NAME_MAX)):[],t:+x.t||0};
+  const o={id:x.id,name:clip(x.name,40),c:x.c,n:Array.isArray(x.n)?x.n.map(v=>clip(v||"",NAME_MAX)):[],t:+x.t||0};
   if(typeof x.desc==="string"&&x.desc)o.desc=x.desc.slice(0,200);
   if(typeof x.cat==="string"&&x.cat)o.cat=x.cat.slice(0,30);
   const tg=cleanTags(x.tags);if(tg.length)o.tags=tg;
@@ -360,7 +360,7 @@ export function cleanModule(x){
 }
 export function uniqueName(list,base){
   const has=n=>list.some(x=>x.name.toLowerCase()===n.toLowerCase());
-  let n=base.slice(0,40),i=2;while(has(n)){const suf=" "+i++;n=base.slice(0,40-suf.length)+suf;}return n;
+  let n=clip(base,40),i=2;while(has(n)){const suf=" "+i++;n=clip(base,40-suf.length)+suf;}return n;
 }
 export function duplicateModule(list,id){
   const x=list.find(y=>y.id===id);if(!x)return {err:"Module not found."};

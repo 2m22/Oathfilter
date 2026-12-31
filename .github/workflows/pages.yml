@@ -57,9 +57,9 @@ jobs:
           for d in _site _site/test; do
             [ -f "$d/index.html" ] || continue
             if grep -q '__REL__\|__BUILD__' "$d/index.html"; then echo "::error::$d still has a __REL__ / __BUILD__ placeholder"; exit 1; fi
-            # old single-file layout: const BUILD="..." in index.html; new layout: window.__OF={build:"...",rel:"..."} in index.html
-            if grep -q 'const BUILD=\|window.__OF' "$d/index.html"; then
-              grep -q 'const BUILD="[0-9a-f]\{10\}"\|build:"[0-9a-f]\{10\}"' "$d/index.html" && [ -f "$d/version.json" ] || { echo "::error::$d has no build id / version.json"; exit 1; }
+            # a page with the of-build meta tag must carry a real 10-digit build id and a version.json
+            if grep -q 'name="of-build"' "$d/index.html"; then
+              grep -q 'name="of-build" content="[0-9a-f]\{10\}"' "$d/index.html" && [ -f "$d/version.json" ] || { echo "::error::$d has no build id / version.json"; exit 1; }
             fi
           done
           ls -R _site | head -30

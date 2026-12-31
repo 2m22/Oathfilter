@@ -1,7 +1,4 @@
 /* Landing hero above the tabs, the calm defaults of "Build focus" and the topic tabs of the Guide. No filter logic here. */
-export const HERO_KEY="oathfilter-hero";
-/* flag: what the user chose ("min" / "open"); without a choice, a saved filter means a returning visitor */
-export const heroState=(flag,hadFilter)=>flag==="min"||flag==="open"?flag:hadFilter?"min":"open";
 /* Build focus chips that sit behind "More" (a picked one stays visible) */
 export const EZ_MORE=EZ_DATA.more.slice(); /* from more in data/easy-mode.json */
 

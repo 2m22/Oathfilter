@@ -1396,11 +1396,6 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 
 /* ---- landing hero, calmer Build focus, tabbed Guide, About badges ---- */
 { const I=await import("../js/intro.js"),{EZ_ARCH}=await import("../js/filter-engine.js");
-  eq(I.heroState(null,false),"open","first visit: the hero is open");
-  eq(I.heroState(null,true),"min","a saved filter: the hero starts as a slim bar");
-  eq(I.heroState("min",false),"min","a collapsed hero stays collapsed");
-  eq(I.heroState("open",true),"open","a hero opened by hand stays open");
-  eq(I.heroState("junk",false),"open","an unknown flag is ignored");
   const keys=EZ_ARCH.map(a=>a.k);
   ok(I.EZ_MORE.every(k=>keys.includes(k)),"every extra focus chip exists");
   eq(I.EZ_MORE.join(),"slam,trap,totem,holy,bleed,ign,chaos,aoe,chain,channel,orbit","extra focus chips");
@@ -1862,6 +1857,22 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(newRuleIndex([H({type:17,rarity:0}),R({action:3}),H({type:14}),H({})]),2,"new rule: above the closing Hide block, not above an early narrow Hide");
   eq(newRuleIndex([R({action:2}),H({}),R({}),H({type:14})]),1,"new rule: above the first Hide that catches every item type");
   GAME_PRESETS.forEach(p=>{const r=decode(p[1]).filter.rules,i=newRuleIndex(r);ok(!r.slice(0,i).some(x=>x.on&&[0,4,5].includes(x.action)&&x.type===0&&!x.m.length&&!x.level&&!x.line&&!x.quality&&!x.count),"new rule: "+p[0]+": no broad Hide above it");});
+}
+
+/* Deep Check 2: import codes with values no item can meet are reported */
+{ const RF=await import("../js/rule-format.js"),E=await import("../js/ergo.js");
+  const dec=m=>decodeIt("BOFILTER:1,-1|1,0,0,0,0,0,0,0,0,0,3:"+m);
+  function decodeIt(c){return RF.decode(c);}
+  for(const m of ["a=life+mana;an=5","a=life;n=2","a=life;na=life","a=life+mana;all=1;na=mana"]){const d=dec(m);
+    ok(d.notes.some(x=>/can never match/.test(x)),"import warns about an impossible rule: "+m);
+    ok(E.ruleIssues(d.filter.rules).some(x=>x.kind==="dead"),"rule check marks it as dead: "+m);}
+  for(const m of ["a=life+mana;an=2","a=life+mana;na=life","a=life+mana;n=2;all=1","n=3","i=10-20;q=0-30;t=6"]){const d=dec(m);
+    ok(!d.notes.some(x=>/can never match|unreadable values/.test(x)),"no warning for a valid rule: "+m);
+    ok(!E.ruleIssues(d.filter.rules).some(x=>x.kind==="dead"),"rule check keeps it alive: "+m);}
+  for(const m of ["t=abc","n=-5","i=ten"])ok(dec(m).notes.some(x=>/unreadable values/.test(x)),"import warns about a broken value: "+m);
+  eq(RF.clip("ab\u{1F525}",3),"ab","a name is never cut inside an emoji");eq(RF.clip("abcd",3),"abc","clip keeps plain names");
+  const {linesForBase,testItem}=E,C=await import("../js/catalog.js"),base=C.BASES.find(b=>b.kind!=="rune"&&linesForBase(b.id).some(l=>C.RIVEN_IDS.includes(l.id))),line=linesForBase(base.id).find(l=>C.RIVEN_IDS.includes(l.id));
+  eq(testItem({base:base.id,rar:"R",lvl:90,lines:[{id:line.id,tier:0}]}).mods[0].t0,true,"Check one item can build a T0 line");
 }
 
 console.log(passed+" passed, "+failed+" failed");

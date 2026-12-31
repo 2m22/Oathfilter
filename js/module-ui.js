@@ -5,7 +5,7 @@
          replace(rules,name), caution(kinds) -> Promise<boolean>, toast(msg,bad), share(module), store:{all(),put(list),max}, storageMsg, copyBlocked,
          icon(name) -> html, opener() -> element to focus after closing}
    The styles are plain classes (.mdm*) in css/theme.css, so the modal also works when the Tailwind CDN is not reachable. */
-import {encode,uid,MAX_RULES,mlist} from "./filter-engine.js";
+import {encode,uid,MAX_RULES,mlist,clip} from "./filter-engine.js";
 import {BUILTIN,BUILTIN_CATS,builtinRules,moduleRules,fitRules,filterModules,insertCheck,sellCaution,CAUTION,cleanModule,cleanTags,uniqueName,duplicateModule,moduleToShare,moduleFromShare,CUSTOM_MAX} from "./modules.js";
 
 const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -290,7 +290,7 @@ export function mountModuleUi(Vue,ctx,el){
         ctx.replace(deep(r),m.name);mode.value={};say("Replaced your filter with “"+m.name+"”.");refresh();
       };
       const save=all0=>{
-        const rs=ctx.F().rules,n=rs.length,name=form.name.trim().slice(0,40);
+        const rs=ctx.F().rules,n=rs.length,name=clip(form.name.trim(),40);
         if(!name){say("Give the module a name first.",true);return;}
         if(!n){say("There are no rules to save.",true);return;}
         let a=parseInt(form.from,10),b=parseInt(form.to,10);
@@ -307,7 +307,7 @@ export function mountModuleUi(Vue,ctx,el){
       };
       const startEdit=m=>{mode.value={[m.id]:"ren"};edit.name=m.name;edit.desc=m.desc||"";edit.cat=m.cat||"";edit.tags=(m.tags||[]).join(", ");};
       const saveEdit=m=>{
-        const nn=edit.name.trim().slice(0,40);if(!nn){say("Give the module a name.",true);return;}
+        const nn=clip(edit.name.trim(),40);if(!nn){say("Give the module a name.",true);return;}
         const list0=ctx.store.all().map(cleanModule).filter(Boolean);
         if(list0.some(y=>y.id!==m.id&&y.name.toLowerCase()===nn.toLowerCase())){say("Another module is already called “"+nn+"”.",true);return;}
         const x=list0.find(y=>y.id===m.id);if(!x)return;x.name=nn;x.desc=edit.desc.trim().slice(0,200);x.cat=edit.cat.trim().slice(0,30);

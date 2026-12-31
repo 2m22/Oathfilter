@@ -1,7 +1,7 @@
 /* Rule list ergonomics. Pure logic on top of the engine, no DOM:
    virtual sections (a view on the flat rule array, no extra rules), style themes (look of existing highlight rules)
    and "Test a drop" (which rule catches a hand-picked item, and why the others do not). */
-import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType} from "./filter-engine.js";
+import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
 import {sectionKind} from "./section-kind.js";
 import {covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
 
@@ -140,7 +140,9 @@ export function testItem(s){
   const rar=s.rar||"R",lvl=Math.max(1,Math.min(100,Math.round(+s.lvl)||1)),avail=linesForBase(b.id),mods=[];
   if(rar==="M"||rar==="R")(s.lines||[]).forEach(p=>{
     const a=avail.find(x=>x.id===p.id);if(!a)return;
-    mods.push({id:a.id,pre:a.pre,lineLabel:a.label,group:a.group,tier:Math.max(1,Math.min(a.tiers,+p.tier||1)),tiers:a.tiers,lines:LINEMAP[a.group]||[]});
+    /* tier 0 = a Riven T0 line: rare gear only; it counts as T1 as well */
+    const t0=p.tier!==undefined&&+p.tier===0&&rar==="R"&&b.kind!=="idol"&&RIVEN_IDS.includes(a.id);
+    mods.push({id:a.id,pre:a.pre,lineLabel:a.label,group:a.group,tier:Math.max(1,Math.min(a.tiers,+p.tier||1)),tiers:a.tiers,lines:LINEMAP[a.group]||[],...(t0?{t0:true}:{})});
   });
   const red=rar==="U"?(redsForBase(b.id).find(u=>u.id===s.red)||redsForBase(b.id)[0]):null;
   const sock=Math.max(0,Math.min(6,+s.sockets||0)),tw=!!s.truesworn&&rar!=="U";
@@ -198,6 +200,7 @@ export function ruleIssues(rules,{maxRules=200}={}){
     if(r.type===17&&r.rarity!==0){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"Gems are only handled with Any rarity, so this rule never matches.",fix:"off"});return;}
     if(reds.length&&mval(r,"nr")!=="1"&&[1,2,3,4].includes(r.rarity)){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"It names reds, but its rarity leaves out uniques, so it never matches.",fix:"off"});return;}
     if((mval(r,"nb")==="1"||mval(r,"nr")==="1")&&mval(r,"all")==="1"){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"\"None of these\" cannot be combined with \"All of them\" (game rule).",fix:"off"});return;}
+    if(impossible(r)){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"It asks for more affixes than it names, or wants an affix it also excludes, so it never matches.",fix:"off"});return;}
     if(bases.length&&mval(r,"nb")!=="1"&&r.type!==0&&bases.every(id=>BASE_BY_ID[id]&&!baseInType(r.type,id,0,0))){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"None of its bases belongs to its item type, so it never matches.",fix:"off"});return;}
     if(reds.length&&mval(r,"nr")!=="1"&&r.type!==0&&reds.every(id=>UNIQUES.some(u=>u.id===id)&&!redInType(r.type,id,0,0))){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"None of its reds is of its item type, so it never matches.",fix:"off"});return;}
     if(r.rarity===1&&(r.line||r.quality||r.count||mlist(r,"a").length||mval(r,"t")||mval(r,"n"))){out.push({kind:"dead",sev:"warn",a:i,b:-1,why:"Normal items have no affixes, so its affix conditions can never be met. (How the page reads it; not checked in the game.)",fix:"off"});return;}

@@ -24,7 +24,7 @@ const need=(ok,msg)=>{if(!ok)throw new Error("format: "+msg);};
 export async function getCached(url,entry,f=fetch){
   const headers={"User-Agent":USER_AGENT,"Accept":"application/json"};
   if(entry&&entry.etag)headers["If-None-Match"]=entry.etag;
-  const res=await f(url,{headers});
+  const res=await f(url,{headers,signal:AbortSignal.timeout(20000)});
   if(res.status===304){
     if(!entry||entry.data===undefined)throw new Error("304 without cached copy: "+url);
     return {data:entry.data,etag:entry.etag,changed:false};

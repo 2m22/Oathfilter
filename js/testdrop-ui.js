@@ -1,5 +1,5 @@
 /* Item builder, first input of the single item check: pick type, base, rarity, item level and lines. The result is drawn by item-result.js. */
-import {BASED,BASES,BASE_BY_ID,REDD,SPECIAL,VARIANTS} from "./filter-engine.js";
+import {BASED,BASES,BASE_BY_ID,REDD,RIVEN_IDS,SPECIAL,VARIANTS} from "./filter-engine.js";
 import {linesForBase,redsForBase,testItem} from "./ergo.js";
 
 const SUB={bow:"Bows",claw:"Claws",dagger:"Daggers",dual:"Dual blades",fist:"Fists",sword2h:"2H swords",axe2h:"2H axes",mace2h:"2H maces",macesh:"Mace & shield",axe1h:"1H axes",mace1h:"1H maces",sword1h:"1H swords",scythe:"Scythes",staff:"Staves",wand:"Wands"};
@@ -26,8 +26,8 @@ export function mountTestDrop(host,{esc,li,onChange}){
     if(!rars.some(r=>r[0]===st.rar))st.rar="R";
     const avail=linesForBase(st.base).sort((a,b)=>a.label.localeCompare(b.label));
     st.lines=st.lines.filter(l=>avail.some(a=>a.id===l.id)).slice(0,maxLines());
-    const rows=st.lines.map((l,n)=>{const a=avail.find(x=>x.id===l.id);if(l.tier>a.tiers)l.tier=a.tiers;
-      return `<div class="tdline"><div class="selwrap tdl"><select data-tdline="${n}" aria-label="Affix ${n+1}">${avail.map(x=>opt(x.id,x.label+" ("+(x.pre===1?"prefix":"suffix")+")",l.id)).join("")}</select></div><div class="selwrap tdt"><select data-tdtier="${n}" aria-label="Tier of affix ${n+1}">${Array.from({length:a.tiers},(_,k)=>opt(k+1,"T"+(k+1),l.tier)).join("")}</select></div><button type="button" class="btn tdx" data-tddel="${n}" aria-label="Remove affix ${n+1}">${li("x")}</button></div>`;}).join("");
+    const rows=st.lines.map((l,n)=>{const a=avail.find(x=>x.id===l.id);if(l.tier>a.tiers)l.tier=a.tiers;const t0=st.rar==="R"&&BASE_BY_ID[st.base].kind!=="idol"&&RIVEN_IDS.includes(a.id);if(!l.tier&&!t0)l.tier=1;
+      return `<div class="tdline"><div class="selwrap tdl"><select data-tdline="${n}" aria-label="Affix ${n+1}">${avail.map(x=>opt(x.id,x.label+" ("+(x.pre===1?"prefix":"suffix")+")",l.id)).join("")}</select></div><div class="selwrap tdt"><select data-tdtier="${n}" aria-label="Tier of affix ${n+1}">${(t0?opt(0,"T0",l.tier):"")+Array.from({length:a.tiers},(_,k)=>opt(k+1,"T"+(k+1),l.tier)).join("")}</select></div><button type="button" class="btn tdx" data-tddel="${n}" aria-label="Remove affix ${n+1}">${li("x")}</button></div>`;}).join("");
     const chk=(k,t)=>`<label class="tdchk"><input type="checkbox" data-td="${k}" ${st[k]?"checked":""}> ${t}</label>`;
     return `<div class="tdgrid">${field("td-cat","Item type",select("td-cat","cat",order.map(k=>opt(k,labelOf(k),st.cat)).join("")))}
       ${field("td-base","Base",select("td-base","base",cats.get(st.cat).map(b=>opt(b.id,BASED[b.id]||b.name,st.base)).join("")))}

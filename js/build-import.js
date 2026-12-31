@@ -4,6 +4,7 @@ import {AFF,BASE_BY_ID,LINEN,REDN} from "./catalog.js";
 import {BZ_FILL,BZ_ORDER,EZ_ARCH,bzEzRules,bzLab} from "./easy-core.js";
 import {easyGen} from "./easy-gen.js";
 import {EZ_PRESETS,ezPreset} from "./easy-state.js";
+import {clip} from "./rule-format.js";
 import {typeMatch} from "./rule-match.js";
 function bzType(id){const b=BASE_BY_ID[id];if(!b)return 0;const t=BZ_ORDER.find(x=>typeMatch(x,b));return t||0;}
 const BZ_MODES=[["leveling","Leveling"],["endgame","Endgame"],["uber","Uber Strict"]];
@@ -22,7 +23,7 @@ function bzParse(bd){
       const nr=raw.replace(/^riven95_/,""),id=LINEN[nr]?nr:raw,tr=Math.max(1,Math.min(8,Math.round(+a.tier)||1)),l=bzLab(id);
       if(!g.has(t))g.set(t,new Map());const m=g.get(t),o=m.get(l)||[id,9,0];o[1]=Math.min(o[1],tr);o[2]++;m.set(l,o);});});
   if(skip.size)notes.push("Left out, not known here ("+skip.size+"): "+[...skip].slice(0,6).join(", ")+(skip.size>6?", …":"")+".");
-  const bld={n:String(bd&&typeof bd.name==="string"?bd.name:"").replace(/[\u0000-\u001f]/g,"").slice(0,40),ou:1,
+  const bld={n:clip(String(bd&&typeof bd.name==="string"?bd.name:"").replace(/[\u0000-\u001f]/g,""),40),ou:1,
     g:[...g.entries()].sort((x,y)=>x[0]-y[0]).map(([t,m])=>[t,[...m.values()].slice(0,24)]),u:[...u].slice(0,24),
     b:[...b.entries()].sort((x,y)=>x[0]-y[0]).map(([t,s])=>[t,[...s].slice(0,12)])};
   if(!bld.g.length&&bld.b.length)notes.push("The build has no rolled affixes, so only its Rare bases are highlighted (item level 82+).");
