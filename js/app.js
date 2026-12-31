@@ -1339,17 +1339,23 @@ function ezRow([label,ic,grp],ri){
   const groups=Array.isArray(grp[0])?grp:[grp],blocks=groups.flatMap(g=>g[2]);
   return ezFocusGroup([label,ic,blocks],ri);
 }
+/* Strictness cards: sample ground labels (decoration, game item names) and a strength meter, in the order of EZ_PRE_IDS */
+const EZ_SCENES=[[["dim","Normal Ring"],["","Magic Bow"],["rare","Rare Ruby Ring"],["","Iron Visage"]],[["rare","Rare Ruby Ring"],["core","Core-touched Relic"]],[["core","Core-touched Relic"]]];
+const EZ_PIPS=["Shows a lot","Balanced","Only the best"];
+/* Economy cards: one ground label that shows what the choice does with the item */
+const ezPv=(id,icon,title)=>`<h4 class="ezc3t"><span class="ezic">${li(icon)}</span>${title}</h4><div class="ezpv" aria-hidden="true"><span class="ezlbl" id="${id}"></span></div>`;
 function ezBuild(){
-  const pre=id=>{const p=EZ_PRESETS[id];return `<button type="button" data-ez="pre,${id}" aria-pressed="false" title="${esc(p.short)}"><span class="cn">${esc(p.name)}</span><span class="cd">${esc(p.short)}</span></button>`;};
+  const pre=id=>{const p=EZ_PRESETS[id];const i=EZ_PRE_IDS.indexOf(id);return `<button type="button" data-ez="pre,${id}" aria-pressed="false" title="${esc(p.short)}"><span class="ezsc" aria-hidden="true">${(EZ_SCENES[i]||[]).map(([c,t])=>`<span class="ezlbl ${c}">${t}</span>`).join("")}</span><span class="cn">${esc(p.name)}</span><span class="cd">${esc(p.short)}</span><span class="ezpips">${[0,1,2].map(n=>`<i${n<=i?' class="on"':""}></i>`).join("")}<span>${EZ_PIPS[i]||""}</span></span></button>`;};
   const kc=[["core","Core-touched"],["runes","Rune bases"],["tsw","Truesworn"]];
   $("#ezCtl").innerHTML=`
   <section class="ezs ezstep" aria-labelledby="ez-h1"><div class="ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Strictness</h3>${hb("ezPre")}<span id="ezFormula" class="ezpill" aria-live="polite"></span><button type="button" class="linkbtn ezreset" id="ezReset" data-ezact="reset" hidden></button></div>
     <div class="seg tray ezstrict" role="group" aria-label="Strictness">${EZ_PRE_IDS.map(pre).join("")}</div><p class="hint ezpdesc" id="ezPreDesc"></p><p class="hint ezsum" id="ezPreNote" hidden></p></section>
   <section class="ezs ezstep" aria-labelledby="ez-h2"><div class="ezh"><h3 id="ez-h2" class="ezt"><span class="ezn">2</span>Build focus</h3>${hb("ezWant")}<span class="ezpk" id="ezPicked" aria-live="polite"></span><span class="ezpk" id="ezBld" hidden></span>
-    <div class="ezbzline tray"><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import Build</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div></div>
+    </div>
+    <div class="ezbzline"><span class="ezbzlab">${li("zap")}<span>Got a build? Import it:</span></span><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import Build</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div>
     <div class="eztags" id="ezTags" aria-live="polite"></div>
-    <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div>
-    <details class="ezpickmore tray" id="ezPickMore"><summary>Details: Riven Lines</summary>
+    <div class="ezrows">${EZ_ROWS().map(ezRow).join("")}</div>
+    <details class="ezpickmore" id="ezPickMore"><summary>Details: Riven Lines</summary>
       <div class="ez3 ezpm">
         <div class="ezc3" id="ezT0"><h4 class="ezc3t">Riven Lines</h4><div class="chips">${ezBtn("t0,all","All Riven Lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum ezhit" id="ezT0Hit" hidden><span class="hitdot"></span><span>Build focus</span></p><p class="hint ezsum">Pick the Riven Lines you want to see. None picked: every Riven Line, in Uber Strict without the resistance lines.</p></div>
       </div></details></section>
@@ -1364,13 +1370,13 @@ function ezBuild(){
         <p class="hint ezsum ezmbhint" id="ezIMh" hidden><span class="mbdot"></span><span>Blue lines are ones that your picks from step 2 look for. Only the gold chips get the beam.</span></p><p class="hint ezsum">Idols with a picked line get a gold beam and the Chime. Auto picks the Grand lines with the lowest spawn weight; all other Idol lines have the same weight. Named lines on Idol rules are not confirmed in the game yet.</p><p class="hint ezsum">Auto also picks the Grand lines for faster Aura Skills and for Afterimage damage.</p></div></div></section>
   <section class="ezs ezstep" aria-labelledby="ez-h3"><div class="ezh"><h3 id="ez-h3" class="ezt"><span class="ezn">4</span>Economy &amp; always keep</h3><span class="ezprio">Always Keep overrides Sell &amp; Hide</span></div>
     <div class="ez3">
-      <div class="ezc3" id="ezNM"><h4 class="ezc3t">Normal &amp; Magic</h4><div class="chips">${ezBtn("hn","Normal")}${ezBtn("hm","Magic")}</div>
+      <div class="ezc3" id="ezNM">${ezPv("ezPvNM","package","Normal &amp; Magic")}<div class="chips">${ezBtn("hn","Normal")}${ezBtn("hm","Magic")}</div>
         <div class="seg tray" role="group" aria-label="Normal and Magic gear: sell or hide"><button type="button" data-ez="nm,sell" aria-pressed="false">Sell</button><button type="button" data-ez="nm,hide" aria-pressed="false">Hide</button></div><p class="hint ezsum" id="ezSumH"></p></div>
-      <div class="ezc3" id="ezDR"><h4 class="ezc3t">Dwarven Runes</h4>
+      <div class="ezc3" id="ezDR">${ezPv("ezPvDR","sparkles","Dwarven Runes")}
         <div class="seg tray" role="group" aria-label="Normal and Magic Dwarven Runes"><button type="button" data-ez="dr,show" aria-pressed="false">Show All</button><button type="button" data-ez="dr,hide" aria-pressed="false">Hide</button></div><p class="hint ezsum">Sell does not work on Dwarven Runes in the game (they give no gold), so there is no Sell here.</p></div>
-      <div class="ezc3" id="ezGH"><h4 class="ezc3t">Gems</h4>
+      <div class="ezc3" id="ezGH">${ezPv("ezPvGH","gem","Gems")}
         <div class="seg tray" role="group" aria-label="Gems"><button type="button" data-ez="gems,0" aria-pressed="false">Show</button><button type="button" data-ez="gems,1" aria-pressed="false">Hide</button><button type="button" data-ez="gems,2" aria-pressed="false">Sell</button></div><p class="hint ezsum">Show leaves Gems alone. Hide and Sell only work on Gems.</p></div>
-      <div class="ezc3 ezkeep" id="ezKeep"><h4 class="ezc3t">${li("shield")}Always keep</h4><button type="button" class="btn ezprot" data-ezact="protect" aria-pressed="false" id="ezProt"></button>
+      <div class="ezc3 ezkeep" id="ezKeep">${ezPv("ezPvK","shield","Always keep")}<button type="button" class="btn ezprot" data-ezact="protect" aria-pressed="false" id="ezProt"></button>
         <div class="chips">${kc.map(k=>ezBtn("keep,"+k[0],k[1])).join("")}${ezBtn("ga","Ashen & Gnome")}</div><p class="hint ezsum" id="ezSumK"></p></div>
     </div>
 </section>
@@ -1493,6 +1499,11 @@ function ezSync(){
   const keep=[s.keep.core&&"Core-touched",s.keep.runes&&"Rune bases",s.keep.tsw&&"Truesworn bases",s.ga&&"Ashen & Gnome-made"].filter(Boolean);
   $("#ezSumK").textContent=keep.length?"Always shown, above every hide and sell.":"Nothing is protected.";
   {const pb=$("#ezProt"),kc=$("#ezKeep");if(pb){pb.textContent=keep.length+"/4 Protected";pb.setAttribute("aria-pressed",keep.length===4?"true":"false");}if(kc)kc.classList.toggle("on",keep.length>0);}
+  {const pv=(id,cls,text)=>{const e=$(id);if(e){e.className="ezlbl "+cls;e.textContent=text;}};
+    pv("#ezPvNM",s.hn||s.hm?(s.hs?"sell":"hide"):"",s.hn&&!s.hm?"Normal Ring":"Magic Bow");
+    pv("#ezPvDR",s.hr?"hide":"","Dwarven Rune");
+    pv("#ezPvGH",["","hide","sell"][s.gems]||"","Gem");
+    pv("#ezPvK",keep.length?"core":"dim","Core-touched Relic");}
   {const nm=$("#ezNM");if(nm)nm.classList.toggle("off",!s.hn&&!s.hm);}
   const hid=[s.hn&&s.hm?"Normal and Magic gear":s.hn?"Normal gear":s.hm?"Magic gear":"",s.hr?"Normal and Magic Dwarven Runes":""].filter(Boolean);
   $("#ezSumH").textContent=hid.length?(s.hs&&(s.hn||s.hm)?"Hidden, and the gear is sold: ":"Hidden: ")+ezJoin(hid)+".":"Nothing is hidden by rarity.";

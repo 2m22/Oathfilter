@@ -1,7 +1,7 @@
-/* Onboarding wizard: the Easy Mode cockpit shown one step at a time (Strictness, Idols & Build, Economy & Keep).
+/* Onboarding wizard: the Easy Mode cockpit shown one step at a time (Strictness, Build, Idols, Economy & Keep, Look).
    It adds no controls of its own: the steps are the real cockpit sections, so every choice goes through the same state and generator.
    app.js passes small hooks (state, finish); this file only handles the stepper, the navigation and the wizard classes. */
-const STEPS=["Strictness","Build","Idols","Misc"],NEXT=["Next: Build →","Next: Idols →","Next: Misc →"],LAST=STEPS.length;
+const STEPS=["Strictness","Build","Idols","Economy","Look"],NEXT=["Next: Build →","Next: Idols →","Next: Economy →","Next: Look →"],LAST=STEPS.length;
 function wizMount(h){
   const box=document.getElementById("ezBox"),ctl=document.getElementById("ezCtl");
   if(!box||!ctl||box.querySelector("#wizBar"))return null;

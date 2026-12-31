@@ -913,7 +913,7 @@ body.theme-neon .icon-badge .li,body.theme-neon .icon-badge svg{filter:drop-shad
 .wizstep.active{border-color:var(--oath-gold,#eab308);box-shadow:0 0 14px color-mix(in srgb,var(--oath-gold,#eab308) 22%,transparent)}
 .wizstep.active .wizn{background:linear-gradient(135deg,var(--oath-amber,#f59e0b),var(--oath-warm,#d97706));color:#0b0c10}
 #ezBox.wiz #ezCtl>.ezstep{display:none}
-#ezBox.wiz[data-step="1"] #ezCtl>.ezstep:nth-child(1),#ezBox.wiz[data-step="2"] #ezCtl>.ezstep:nth-child(2),#ezBox.wiz[data-step="3"] #ezCtl>.ezstep:nth-child(3),#ezBox.wiz[data-step="4"] #ezCtl>.ezstep:nth-child(4),#ezBox.wiz[data-step="4"] #ezCtl>.ezstep:nth-child(5){display:block} /* the Look step (5) is shown with Misc in the wizard */
+#ezBox.wiz[data-step="1"] #ezCtl>.ezstep:nth-child(1),#ezBox.wiz[data-step="2"] #ezCtl>.ezstep:nth-child(2),#ezBox.wiz[data-step="3"] #ezCtl>.ezstep:nth-child(3),#ezBox.wiz[data-step="4"] #ezCtl>.ezstep:nth-child(4),#ezBox.wiz[data-step="5"] #ezCtl>.ezstep:nth-child(5){display:block}
 #ezBox.wiz #ezFoot,#ezBox.wiz #ezDet{display:none}
 #ezBox.wiz .l2-panel{background:var(--obsidian-800,#1b1f2a);border-color:var(--obsidian-700,#262b38)}
 .wiz .ezstrict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;border:0;background:none}
@@ -1325,3 +1325,63 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .ezlkseg button[aria-pressed="true"]{box-shadow:none}
 .lkmp{background:rgba(6,7,10,.92)}
 .ezlkseg,.ezlkseg.tray{box-shadow:none;background:none}
+
+/* ---- Optik-Paket D (review 1, 3, 8, 26, 29) ---- */
+/* sample ground label, used on the Strictness cards, Economy cards and Paste Filter */
+.ezlbl{position:relative;display:inline-block;padding:2px 12px;border:1px solid #777e8a;border-radius:2px;background:rgba(8,10,14,.9);color:#e0e3e8;font:600 13px var(--font-ui,"Barlow",sans-serif);letter-spacing:0;text-transform:none;line-height:1.5}
+.ezlbl.dim{color:#8b929c;border-color:#4a505a}.ezlbl.rare{color:#f5d76e;border-color:#f5d76e}
+.ezlbl.core{color:#ffa326;border:2px solid #ffa326;box-shadow:0 0 14px rgba(255,163,38,.55);font-weight:700}
+.ezlbl.core::before{content:"";position:absolute;left:50%;bottom:100%;width:4px;height:22px;margin-left:-2px;background:linear-gradient(transparent,#ffa326)}
+.ezlbl.hide{color:#8b929c;border-color:#4a505a;text-decoration:line-through;opacity:.8}
+.ezlbl.sell{color:var(--color-sell,#a78bfa);border-color:var(--color-sell,#a78bfa);text-decoration:line-through}
+/* Strictness cards (wizard only, the compact switch in Quick Setup stays as it is) */
+.ezsc,.ezpips{display:none}
+.wiz .ezstrict button.choice-card{position:relative;padding:0 0 18px;min-height:0;transition:transform .15s,box-shadow .15s,border-color .15s}
+.wiz .ezstrict button.choice-card>.cn,.wiz .ezstrict button.choice-card>.cd,.wiz .ezstrict button.choice-card>.ezpips{margin:0 20px}
+.wiz .ezsc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;align-self:stretch;height:150px;background:#2a2d36 url("../img/loot-ground.jpg") center/cover;border-bottom:1px solid var(--border-strong);border-radius:var(--r-card) var(--r-card) 0 0}
+.wiz .ezpips{display:flex;align-items:center;gap:5px;font:600 .7rem var(--font-ui,"Barlow",sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.ezpips i{width:22px;height:6px;border-radius:3px;background:var(--border-strong)}.ezpips i.on{background:rgb(var(--acc-rgb));box-shadow:0 0 8px rgba(var(--acc-rgb),.6)}
+.ezpips span{margin-left:6px}
+.wiz .ezstrict button.choice-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 22px rgba(var(--acc-rgb),.18)}
+.wiz .ezstrict button.choice-card[aria-pressed="true"]{border-width:2px;transform:translateY(-4px);box-shadow:0 0 0 4px rgba(var(--acc-rgb),.16),0 14px 34px rgba(var(--acc-rgb),.22)}
+.wiz .ezstrict button.choice-card[aria-pressed="true"]::after{content:"✓";position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgb(var(--acc-rgb));color:#0b0c10;font:700 16px/1 var(--font-ui,sans-serif)}
+/* Build focus and Economy: one card language */
+#ezBox .ezrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+#ezBox .ezrows>.ezg,#ezBox .ez3:not(.ezpm)>.ezc3,#ezBox .ezpickmore{border:1px solid var(--border-strong);border-radius:var(--r-card);background:var(--bg-card);box-shadow:0 8px 20px rgba(0,0,0,.3);transition:transform .15s,border-color .15s,box-shadow .15s}
+#ezBox .ezrows>.ezg{padding:0 16px 14px}
+#ezBox .ezrows>.ezg+.ezg{border-top:1px solid var(--border-strong)}
+#ezBox .ezrows>.ezg:has([aria-pressed="true"]),#ezBox .ez3>.ezc3.ezkeep.on{border-color:rgba(var(--acc-rgb),.6);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.1),0 10px 26px rgba(var(--acc-rgb),.14)}
+#ezBox .ezrows>.ezg:hover,#ezBox .ez3:not(.ezpm)>.ezc3:hover{border-color:rgba(var(--acc-rgb),.75);transform:translateY(-2px)}
+#ezBox .ezrows .ezgt,#ezBox .ez3:not(.ezpm) .ezc3t{display:flex;align-items:center;gap:10px;margin:0 -16px 14px;padding:12px 16px;border-bottom:1px solid var(--bd-soft);background:linear-gradient(180deg,rgba(var(--acc-rgb),.16),transparent);border-radius:var(--r-card) var(--r-card) 0 0;font-size:.85rem;color:rgb(var(--acc-rgb))}
+#ezBox .ezrows .ezgt .ezico,.ezic{box-sizing:border-box;width:30px;height:30px;padding:6px;flex:0 0 30px;border-radius:50%;background:rgba(var(--acc-rgb),.16);border:1px solid rgba(var(--acc-rgb),.45);color:rgb(var(--acc-rgb))}
+.ezic{display:grid;place-items:center;padding:0}.ezic .li{width:16px;height:16px;margin:0}
+#ezBox .ez3:not(.ezpm){grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+#ezBox .ez3:not(.ezpm)>.ezc3{display:flex;flex-direction:column;padding:0 16px 16px}
+#ezBox .ez3:not(.ezpm) .ezsum{margin-top:auto;padding-top:10px}
+#ezBox .ez3:not(.ezpm) .chips+.seg{margin-top:2px}
+.ezpv{display:flex;justify-content:center;align-items:center;height:64px;margin:-14px -16px 14px;background:#2a2d36 url("../img/loot-ground.jpg") center/cover}
+.ezbzline{display:flex;flex-wrap:nowrap;max-width:none;margin:0 0 14px;padding:8px 8px 8px 12px;border:1px dashed rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.06)}
+.ezbzline .field{width:auto;min-width:0;flex:1 1 0}.ezbzline .btn{white-space:nowrap}
+@media (max-width:620px){.ezbzline{flex-wrap:wrap}.ezbzline .field{flex-basis:100%}}
+.ezbzlab{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700;font-size:.85rem}
+@media (max-width:1100px){#ezBox .ez3:not(.ezpm){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){#ezBox .ezrows,#ezBox .ez3:not(.ezpm){grid-template-columns:1fr}}
+/* Paste Filter */
+.iowrap{max-width:860px;margin:0 auto}
+.iosteps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:0}
+.iosteps li{display:flex;gap:10px;align-items:center;padding:12px;border-radius:var(--r-card);background:rgba(var(--acc-rgb),.07);border:1px solid rgba(var(--acc-rgb),.3);font-size:.9rem}
+.iosteps b{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgb(var(--acc-rgb));color:#0b0c10}
+.iohero{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;height:170px;border:1px solid var(--border-strong);border-bottom:0;border-radius:16px 16px 0 0;background:#2a2d36 url("../img/loot-ground.jpg") center/cover}
+#p-io .iomain{margin:0;padding:22px 26px;border-radius:0 0 16px 16px}
+#p-io .iomain h2{justify-content:center;text-align:center;margin:0 0 4px;font:700 1.6rem var(--font-display);letter-spacing:.06em;color:rgb(var(--acc-rgb))}
+.iosub{text-align:center;margin:0 0 18px;color:var(--text-muted)}
+#p-io textarea{min-height:150px;border:2px dashed rgba(var(--acc-rgb),.55);border-radius:12px;font-size:1rem}
+#p-io textarea:focus{border-style:solid;box-shadow:0 0 0 4px rgba(var(--acc-rgb),.18)}
+#p-io #load{display:block;width:100%;min-height:52px;font-size:1.05rem}
+#p-io .iomain>p.hint:last-child{text-align:center}
+#p-io .ioback{margin:16px 0 0;padding:16px 22px;border-radius:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+#p-io .ioback>*{margin:0}#p-io .ioback p{flex:1 1 260px}
+@media (max-width:620px){.iosteps{grid-template-columns:1fr}}
+/* Guide: larger, brighter text and one accent colour */
+#p-info .gc,#p-info .gc.t-b,#p-info .gc.t-c{--tone:rgb(var(--acc-rgb));--tone-bg:rgba(var(--acc-rgb),.14);font-size:.98rem;line-height:1.7;color:var(--text-main);background:var(--bg-card)}
+#p-info .gc h3{font-size:1.05rem}

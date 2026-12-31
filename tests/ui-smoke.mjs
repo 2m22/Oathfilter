@@ -94,10 +94,10 @@ async function openPage(mode,width=1400,init){
   /* a first visit opens the onboarding wizard on step 1 (Strictness only); the other checks start from the usual Advanced Mode */
   const w1=await page.evaluate(()=>({bar:!document.getElementById("wizBar").hidden,step:document.getElementById("ezBox").dataset.step,vis:[...document.querySelectorAll("#ezCtl>.ezstep")].map(e=>getComputedStyle(e).display!=="none").join(),pre:document.querySelector('#ezCtl [data-ez="pre,endgame"]').getAttribute("aria-pressed")}));
   if(!w1.bar||w1.step!=="1"||w1.vis!=="true,false,false,false,false"||w1.pre!=="true")errors.push("first visit does not open the wizard on step 1 with Endgame: "+JSON.stringify(w1));
-  const w3=await page.evaluate(()=>{const c=s=>document.querySelector('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");
-    const r={done:!document.querySelector('#wizNav [data-wiz="done"]').hidden,step:document.getElementById("ezBox").dataset.step,keep:getComputedStyle(document.getElementById("ezKeep")).display!=="none"};
+  const w3=await page.evaluate(()=>{const c=s=>document.querySelector('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");const shown=id=>getComputedStyle(document.getElementById(id).closest(".ezstep")).display!=="none";const keep=shown("ezKeep")&&!shown("ezLook");c("next");
+    const r={done:!document.querySelector('#wizNav [data-wiz="done"]').hidden,step:document.getElementById("ezBox").dataset.step,keep:keep,look:shown("ezLook")&&!shown("ezKeep")};
     c("skip");document.querySelector('#ezMode [data-ezm="adv"]').click();return r;});
-  if(!w3.done||w3.step!=="4"||!w3.keep)errors.push("wizard last step shows no Finish button or Always keep: "+JSON.stringify(w3));
+  if(!w3.done||w3.step!=="5"||!w3.keep||!w3.look)errors.push("wizard last step shows no Finish button or Always keep: "+JSON.stringify(w3));
   await page.waitForTimeout(200);
   return {browser,page,errors};
 }
@@ -382,7 +382,7 @@ async function run(name,mode){
     ok((await page.$$("#p-info .gkey")).length===0,"no key cards above the Guide");
     ok(await page.evaluate(()=>{const s=document.querySelector("#p-info .gside").getBoundingClientRect(),m=document.querySelector("#p-info .gmain").getBoundingClientRect();return innerWidth<=760?m.top>=s.bottom-1:m.left>=s.right-1;}),"topic list beside the content");
     const tabs=await page.$$eval("#p-info [role=tab][data-gtab]",t=>t.map(x=>x.textContent.trim()));
-    eq(tabs.join("|"),"Quick start & Quick Setup|Rule order & 200-rule limit|Conditions & MORE|Paste Filter, export & saving|Drop Tester & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
+    eq(tabs.join("|"),"Quick start & Quick Setup|Rule order & 200-rule limit|More conditions|Paste Filter, export & saving|Drop Tester & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
     const shown=()=>page.$$eval("#p-info [data-gpanel]",p=>p.filter(x=>!x.hidden).map(x=>x.dataset.gpanel));
     eq((await shown()).join(),"start","one Guide topic is visible");
     await page.click('#p-info [data-gtab="more"]');eq((await shown()).join(),"more","a click switches the topic");
@@ -564,7 +564,7 @@ async function runWizard(){
   ok(ia.card&&ia.auto&&ia.rare>=8,"Idols card: Idol lines are listed and the rarest are preselected ("+JSON.stringify(ia)+")");
   ok(ia.autoOff&&ia.picked&&ia.none&&ia.back,"Idols card: a manual pick leaves auto, None clears, Automatic restores");
   ok(ia.acc===false,"no accent swatches in the wizard bar");
-  await page.evaluate(()=>{const q=s=>document.querySelector(s);q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="done"]').click();});
+  await page.evaluate(()=>{const q=s=>document.querySelector(s);q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="next"]').click();q('#wizNav [data-wiz="done"]').click();});
   await page.waitForTimeout(300);
   if(await page.isVisible('[data-ezact="replace"]')){await page.click('[data-ezact="replace"]');await page.waitForTimeout(300);ok(await page.isVisible("#wizDone"),"after confirming 'Replace your rules?' the wizard still ends in the done card");}
   ok(await page.isVisible('#wizDone [data-wiz="share"]'),"done card has a Share button");
@@ -584,7 +584,7 @@ async function runWizardGuard(){
   const rules=()=>page.evaluate(()=>(localStorage.getItem("oathfilter4")||"").split("|").length-1);
   ok(await rules()===3,"wizard guard: the seeded 3-rule filter is loaded ("+await rules()+")");
   await page.evaluate(()=>{const q=s=>document.querySelector(s);const ev=q("[data-view=edit]");if(ev)ev.click();const rep=q("#wizReplay");if(rep)rep.click();
-    const c=s=>q('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");c("done");});
+    const c=s=>q('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");c("next");c("done");});
   await page.waitForTimeout(400);
   ok(await page.isVisible('[data-ezact="replace"]'),"wizard guard: finishing the wizard asks 'Replace your rules?' when a filter already exists");
   ok(await rules()===3,"wizard guard: the existing filter is untouched until the answer");
@@ -602,7 +602,7 @@ async function runOverLimit(){
   const stored=()=>page.evaluate(()=>localStorage.getItem("oathfilter4"));
   const before=await stored();
   await page.evaluate(()=>{const q=s=>document.querySelector(s);const ev=q("[data-view=edit]");if(ev)ev.click();const rep=q("#wizReplay");if(rep)rep.click();
-    const c=s=>q('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");c("done");});
+    const c=s=>q('#wizNav [data-wiz="'+s+'"]').click();c("next");c("next");c("next");c("next");c("done");});
   await page.waitForTimeout(400);
   const t=await page.evaluate(()=>{const g=document.querySelector("#gt");return g&&!g.hidden?g.textContent:"";});
   ok(/^Not applied\./.test(t),"over limit: the toast says 'Not applied.' ("+t.slice(0,60)+")");

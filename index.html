@@ -148,13 +148,16 @@
 </div></div>
 </details>
 </div>
-<div class="panel" id="p-io" role="tabpanel" aria-labelledby="t-io" hidden><div class="cols">
-  <section class="plate u-flex-1-1-420px" aria-labelledby="h-imp"><h2 id="h-imp" class="coltitle">Paste Filter</h2>
+<div class="panel" id="p-io" role="tabpanel" aria-labelledby="t-io" hidden><div class="iowrap">
+  <ol class="iosteps"><li><b>1</b><span>In game: open the loot filter window</span></li><li><b>2</b><span>Copy your filter code</span></li><li><b>3</b><span>Paste it here and load it</span></li></ol>
+  <div class="iohero" aria-hidden="true"><span class="ezlbl rare">Rare Ruby Ring</span><span class="ezlbl core">Core-touched Relic</span><span class="ezlbl">Grand Idol</span></div>
+  <section class="plate iomain" aria-labelledby="h-imp"><h2 id="h-imp" class="coltitle">Paste Filter</h2>
+    <p class="iosub">Bring your in-game filter over.</p>
     <label class="lab" for="codeIn">Paste a BOFILTER code</label><textarea id="codeIn" class="field u-min-height-200px" placeholder="BOFILTER:1,..."></textarea>
     <p class="hint" id="impLim" role="status" hidden style="margin:8px 0 0;color:var(--hide-fg)"></p>
     <div class="u-margin-top-12px"><button type="button" class="btn gold" id="load">Load Filter</button></div><div class="sub u-margin-top-10px" id="loadConf" hidden><p class="hint u-margin-0-0-8px" id="loadConfT"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn danger" id="loadYes">Replace my filter</button><button type="button" class="btn" id="loadNo">Cancel</button></div></div><div class="toast" id="loadMsg" role="status"></div>
     <p class="hint u-margin-8px-0-0">Copy the code from the game's loot filter window.</p></section>
-  <section class="plate u-flex-1-1-420px" aria-labelledby="h-bk"><h2 id="h-bk" class="coltitle">Backup</h2>
+  <section class="plate ioback" aria-labelledby="h-bk"><h2 id="h-bk" class="coltitle">Backup</h2>
     <p class="hint u-margin-0-0-8px">One file with your filter, rule names, Quick Setup choices, modules and lists. It stays on your computer.</p>
     <div class="bk-acts"><button type="button" class="btn gold" id="bkSave">Download backup</button><button type="button" class="btn" id="bkLoad">Restore Backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></section>
 </div></div>
@@ -166,7 +169,7 @@
   <div class="gtabs" role="tablist" aria-orientation="vertical" aria-label="Guide topics">
    <button type="button" role="tab" id="gt-start" aria-controls="g-start" aria-selected="true" data-gtab="start">Quick start &amp; Quick Setup</button>
    <button type="button" role="tab" id="gt-order" aria-controls="g-order" aria-selected="false" data-gtab="order">Rule order &amp; {maxRules}-rule limit</button>
-   <button type="button" role="tab" id="gt-more" aria-controls="g-more" aria-selected="false" data-gtab="more">Conditions &amp; MORE</button>
+   <button type="button" role="tab" id="gt-more" aria-controls="g-more" aria-selected="false" data-gtab="more">More conditions</button>
    <button type="button" role="tab" id="gt-io" aria-controls="g-io" aria-selected="false" data-gtab="io">Paste Filter, export &amp; saving</button>
    <button type="button" role="tab" id="gt-drop" aria-controls="g-drop" aria-selected="false" data-gtab="drop">Drop Tester &amp; screenshot OCR</button>
    <button type="button" role="tab" id="gt-real" aria-controls="g-real" aria-selected="false" data-gtab="real">Real vs. guessed</button>
@@ -180,7 +183,7 @@
     <ol class="gsnav"><li><button type="button" data-gstep="0" aria-current="step"><i aria-hidden="true">1</i><span>Choose a mode</span></button></li><li><button type="button" data-gstep="1"><i aria-hidden="true">2</i><span>Set it up</span></button></li><li><button type="button" data-gstep="2"><i aria-hidden="true">3</i><span>Test it</span></button></li><li><button type="button" data-gstep="3"><i aria-hidden="true">4</i><span>Copy it</span></button></li></ol>
     <div class="gstep" data-gsp="0">
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Two ways in</h3><ul><li><b>Quick Setup</b> builds a whole filter from a few picks.</li><li><b>Rule Editor</b> starts from a game preset and lets you edit every single rule.</li></ul></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Three ways in</h3><ul><li><b>Quick Setup</b> builds a whole filter from a few picks.</li><li><b>Loot</b> goes item group by item group: colour, beam or hide.</li><li><b>Rule Editor</b> starts from a game preset and lets you edit every single rule.</li></ul></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>“I just want to play”</h3><p>Take Quick Setup, pick Endgame, tick your damage type. Done, you have a filter.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Not sure yet?</h3><p>Start with Quick Setup. You can apply the result to the Rule Editor later and keep tweaking there.</p></article>
    </div>
@@ -249,7 +252,7 @@
    </div>
  </div>
  <div class="gpanel" role="tabpanel" id="g-more" aria-labelledby="gt-more" data-gpanel="more" tabindex="0" hidden>
-   <header class="ghead"><h2>Conditions &amp; MORE</h2><p>What a rule can look at, and how picky you can get.</p></header>
+   <header class="ghead"><h2>More conditions</h2><p>What a rule can look at, and how picky you can get.</p></header>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Everything must fit</h3><p>All you set on one rule has to be true at the same time. MORE options count on top.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>Life or resistance?</h3><p>One rule looks at one affix group. Want life <i>or</i> resistance highlighted? Make two rules.</p></article>
@@ -259,12 +262,12 @@
    <table class="gtable"><caption class="sr">Rule conditions</caption><thead><tr><th scope="col">Condition</th><th scope="col">What it checks</th></tr></thead><tbody>
      <tr><th scope="row">Rarity</th><td>Any, normal, magic, normal and magic, rare, or rare and unique.</td></tr>
      <tr><th scope="row">Item type</th><td>Any gear, weapons or one weapon kind, armour slots, rings, amulets, belts, idols, gems, rune bases, core-touched, 4+ sockets or Truesworn.</td></tr>
-     <tr><th scope="row">Item level</th><td>One step: below 20, 40, 60 or 75, or 60, 75 or 82 and up. MORE adds a from–to range.</td></tr>
+     <tr><th scope="row">Item level</th><td>One step: below 20, 40, 60 or 75, or 60, 75 or 82 and up. More conditions adds a from–to range.</td></tr>
      <tr><th scope="row">Affix group</th><td>One group of affixes, such as life, resistance, critical, minion or fire damage.</td></tr>
      <tr><th scope="row">Roll quality</th><td>Any roll, good roll (T1 or T2) or top roll (T1). See Real vs. guessed.</td></tr>
      <tr><th scope="row">Affixes needed</th><td>How many matching affixes the item needs: 1+, 2+ or 3+.</td></tr>
     </tbody></table>
-   <h3 class="gsec">The MORE button</h3>
+   <h3 class="gsec">More conditions</h3>
    <table class="gtable"><caption class="sr">MORE options</caption><thead><tr><th scope="col">MORE field</th><th scope="col">What it does</th></tr></thead><tbody>
      <tr><th scope="row">Tier</th><td>A tier, and how many affixes of that tier or better the item needs.</td></tr>
      <tr><th scope="row">Sockets and levels</th><td>Sockets, item level and required level, as from–to ranges.</td></tr>
@@ -325,7 +328,7 @@
    <h3 class="gsec">Controls</h3>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Drop buttons</h3><p><b>Drop 1</b>, <b>Drop 25</b> and <b>Auto-drop</b> roll for the chosen Rupture Level. <b>Reset</b> clears the log and counters.</p></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>Quick spawn</h3><p>White, Magic good or bad, Rare valuable, decent, bad or mid, Unique / Red and Idol. Great for rules that random drops rarely hit.</p></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>Quick spawn</h3><p>White, Magic good or bad, Rare valuable, decent, bad or mid, Unique / Red, Idol, Gem and Dwarven Rune. Great for rules that random drops rarely hit.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Sliders</h3><ul><li><b>Affixes at T1:</b> T1 affixes on Rare valuable (1–6).</li><li><b>Item level</b> and <b>Idol size</b> (1–4).</li><li><b>Rupture Level:</b> drop mix and Riven Line chance.</li><li><b>Per click:</b> items per press.</li></ul></article>
    </div>
    <h3 class="gsec">Reading the result</h3>
@@ -404,8 +407,7 @@
      <li>Names and game data belong to their owners.</li>
      <li>The code is under the GPL-3.0, on <a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">GitHub</a>. Game content is not covered by it.</li>
      <li>Found a bug or have an idea? Open an issue on <a href="https://github.com/2m22/Oathfilter/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</li>
-     <li>No warranty, provided as it is. Check every filter in the game.</li></ul>
-    <p class="callout u-margin-12px-0-0"><b>Planned:</b> archetype modules, for example Caster Cold, Caster Lightning, Melee Physical, Melee Cold and Bow Physical.</p></section>
+     <li>No warranty, provided as it is. Check every filter in the game.</li></ul></section>
 </div></div>
 </main>
 <footer class="site-footer">
