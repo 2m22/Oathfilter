@@ -27,7 +27,7 @@
   --color-line:#2b3340;--color-line-strong:#3d4859;
   --color-ink:#e6edf3;--color-ink-muted:#9aa7b8;--color-ink-dim:#96a4b5;
   --color-gold:#e5a93c;--color-gold-soft:rgb(229 169 60 / .14);
-  --color-beam:#fbbf24;--color-hl:#38bdf8;--color-sell:#a78bfa;--color-hide:#f87171;--color-show:#4ade80;--color-warn:#f59e0b;
+  --color-beam:#fbbf24;--color-hl:#29d8ff;--color-sell:#a78bfa;--color-hide:#f87171;--color-show:#4ade80;--color-warn:#f59e0b;
   --font-display:"Cinzel",Georgia,serif;
   --font-ui:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
@@ -95,7 +95,7 @@
     <div class="sub mdm-entry"><button type="button" class="btn" id="mdOpen" aria-haspopup="dialog"><span class="mdm-ei" aria-hidden="true"></span><span>Modules</span></button><button type="button" class="btn u-margin-left-8px" id="bzOpen" aria-haspopup="dialog">Import Build</button><button type="button" class="hlp" data-help="modules" aria-label="Help: Modules" aria-expanded="false">?</button><button type="button" class="btn td-chip u-margin-left-8px" id="tdOpen">Test a drop</button></div><details class="sub fold" data-fold="preset" open><summary>Game preset</summary><div class="foldb"><label class="sr" for="preset">Game preset</label><div class="selwrap"><select id="preset"></select></div><button type="button" class="btn u-width-100 u-margin-top-8px" id="presetLoad" disabled>Load preset</button><div id="presetLoaded" class="hint" role="status" hidden></div><div id="presetAsk" aria-live="polite" hidden></div></div></details><details class="sub fold" data-fold="check" open><summary>Rule check</summary><div class="foldb"><button type="button" class="btn u-width-100" id="chkOrder" aria-haspopup="dialog"><span>Check rules</span><span id="chkBadge" class="chkbadge" hidden></span></button><div id="chkOut" role="status" aria-live="polite"></div></div></details></div>
     <details class="fold u-margin-top-12px" data-fold="list" open><summary>Rule list</summary><div class="foldb">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:12px"><div class="seg u-flex-1-1-auto-margin-0" role="group" aria-label="Show rules" id="rfilter"><button type="button" data-rf="all" aria-pressed="true">All</button><button type="button" data-rf="mark" aria-pressed="false">Highlights</button><button type="button" data-rf="show" aria-pressed="false">Show</button><button type="button" data-rf="hide" aria-pressed="false">Hide</button><button type="button" data-rf="sell" aria-pressed="false">Sell</button></div><button type="button" class="btn actonly" id="rfAct" data-rfact="1" aria-pressed="false" title="Show only rules that are switched on">Active only</button></div>
-    <div class="ergotools"><button type="button" class="btn" id="secAll">Collapse all sections</button><div class="selwrap ergotheme"><label class="sr" for="theme">Style theme</label><select id="theme"></select></div><button type="button" class="hlp" data-help="theme" aria-label="Help: Style theme" aria-expanded="false">?</button></div>
+    <div class="ergotools"><button type="button" class="btn" id="secAll">Collapse all sections</button></div>
     <div class="ergotools secols" id="secCols" role="group" aria-label="Colour by section"></div>
     <p class="hint u-margin-12px-0-0" id="rhint"></p>
     <div id="rows"><div class="plate r edwrap" id="edWrap" hidden><h3 id="edTitle" class="coltitle">Rule Editor</h3><div id="editor"></div></div></div>
@@ -410,7 +410,7 @@
 </main>
 <footer class="site-footer">
   <p class="u-margin-0">Oathfilter is an unofficial fan project and is not affiliated with Crater Studios. Thanks to <b>Lilshrimper</b> and his <a href="https://builder.lilshrimper.dev/lootfilter/" target="_blank" rel="noopener noreferrer">Broken Oath Builder</a>.</p>
-  <p class="u-margin-4px-0-0"><button type="button" class="linkbtn" data-view="about">About and credits</button><span id="fbWrap" hidden> · <button type="button" class="linkbtn" id="fbOpen">Send feedback</button></span><br><a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
+  <div class="footbtns"><button type="button" class="btn" data-view="about">About and credits</button><span id="fbWrap" hidden><button type="button" class="btn" id="fbOpen">Send feedback</button></span><a class="btn" href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">Source on GitHub</a></div>
 </footer>
 <div class="gt" id="gt" role="status" hidden></div>
 <div class="upd" id="upd" hidden><div class="updbox" role="alertdialog" aria-modal="true" aria-labelledby="updT" aria-describedby="updD"><div><b id="updT">A new version is available</b><span id="updD">Your filter is saved in this browser and stays as it is.</span></div><div class="bt"><button type="button" class="btn gold" id="updNow">Reload now</button><button type="button" class="btn" id="updLater">Remind me in 5 minutes</button><button type="button" class="btn gold" id="updOk" hidden>Got it</button></div><div id="updLog" hidden><span class="updh">What's new</span><ul class="updlog" id="updList"></ul><a href="https://github.com/2m22/Oathfilter/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" id="updAll">Full changelog</a></div></div></div>

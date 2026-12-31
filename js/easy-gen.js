@@ -35,7 +35,7 @@ const {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_IDOLIA}=(()=>{
   const G=[],N=[];
   idOf.forEach((id,t)=>{if(nt.has(t))N.push({id,t});else if(gw.has(t))G.push({id,t,w:gw.get(t)});});
   G.sort((x,y)=>x.w-y.w||x.t.localeCompare(y.t));N.sort((x,y)=>x.t.localeCompare(y.t));
-  const low=Math.min(...G.map(x=>x.w)),rare=G.filter(x=>x.w===low).map(x=>x.id); /* the rarest Grand lines: the lowest weight, read from the data (audit E-03; patch 102: all ten 2x2 Grand lines have weight 1, before only one had) */
+  const low=Math.min(...G.map(x=>x.w)),rare=G.filter(x=>x.w===low||x.id==="idol_grand_aura"||x.id==="idol_grand_eng_afterimage").map(x=>x.id); /* plus two lines Mathies always wants (31.12.2026) */ /* the rarest Grand lines: the lowest weight, read from the data (audit E-03; patch 102: all ten 2x2 Grand lines have weight 1, before only one had) */
   return{EZ_IDOLG:G,EZ_IDOLN:N,EZ_IDOLRARE:rare,EZ_IDOLIA:new Set(G.concat(N).map(x=>x.id))};
 })();
 const EZ_IDOLLOW=["cold_res","fire_res","lightning_res","poison_res","life_regen","minion_life"].filter(id=>EZ_IDOLIA.has(id)); /* Idol lines that do not make a T1 Idol worth a highlight */

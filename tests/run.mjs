@@ -1503,8 +1503,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 }
 { /* Idol lines (ia): null = the rarest Grand lines, an array = the user's choice */
   ok(EZ_IDOLG.every((x,i,l)=>i===0||l[i-1].w<=x.w)&&EZ_IDOLG[0].w===1,"Grand Idol lines are sorted by weight, the rarest first (patch 132: weight 1 is the lowest)");
-  ok(EZ_IDOLRARE.length>0&&EZ_IDOLRARE.every(id=>EZ_IDOLG.find(x=>x.id===id).w<=4),"auto Idol lines are the Grand lines with the lowest weight, patch 102: all ten have weight 1");
-  { const lw=Math.min(...EZ_IDOLG.map(x=>x.w));eq(EZ_IDOLRARE.length,EZ_IDOLG.filter(x=>x.w===lw).length,"auto Idol lines = the Grand lines with the lowest weight (read from the data)"); }
+  ok(["idol_grand_aura","idol_grand_eng_afterimage","idol_grand_bomb_plus","idol_grand_ring_plus","idol_grand_zombie_plus"].every(id=>EZ_IDOLRARE.includes(id)),"auto Idol lines hold Aura, Afterimage damage, Bombs, Blades and Minions");
+  { const lw=Math.min(...EZ_IDOLG.map(x=>x.w));eq(EZ_IDOLRARE.length,EZ_IDOLG.filter(x=>x.w===lw).length+2,"auto Idol lines = the Grand lines with the lowest weight plus the two fixed ones"); }
   ok(EZ_IDOLN.length>0&&!EZ_IDOLN.some(x=>EZ_IDOLG.find(g=>g.id===x.id)),"normal and Grand Idol lines do not overlap");
   ok(EZ_IDOLN.length>20&&EZ_IDOLN.every(x=>x.id&&x.t),"patch 102: the new Idol lines (Ignite damage, Chance to Block) and % Energy Shield are pickable lines");
   { const hid=id=>easyGen(ezPreset(id,ezSane({}))).rules.filter(r=>r.type===14&&r.action===0&&!mval(r,"b"));

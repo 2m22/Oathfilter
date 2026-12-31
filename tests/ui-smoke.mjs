@@ -868,10 +868,6 @@ async function runRules(mode){
    await page.click(`#rows .qpal [data-qset="${id},2"]`);await page.waitForTimeout(150);
    ok(!(await page.$("#rows .qpal"))&&/Frost/.test(await page.getAttribute(`#rows [data-qcol="${id}"]`,"title")),"a swatch sets the colour and closes");
    await page.click(`#rows [data-qcol="${id}"]`);await page.keyboard.press("Escape");await page.waitForTimeout(150);ok(!(await page.$("#rows .qpal")),"Esc closes the swatches");}
-  /* style themes */
-  {const before=await codes();await page.selectOption("#theme","quiet");await page.waitForTimeout(200);
-   const after=await codes();ok(after!==before&&after.split("|").length===before.split("|").length,"a theme changes the look, not the number of rules");
-   eq(await page.inputValue("#theme"),"quiet","the select shows the active theme");
   /* #2: colour per section changes only the colour of that section's highlight rules (beam and sound stay), Original look brings it back */
   {const snap=()=>page.evaluate(()=>[...document.querySelectorAll("#secCols select")].map(e=>e.dataset.seccol+":"+e.value+(e.disabled?"x":"")).join(","));
    ok(await page.$$eval("#secCols select",l=>l.length)===6,"one colour choice per section");
@@ -882,7 +878,6 @@ async function runRules(mode){
    eq(await page.$eval('#secCols select[data-seccol="'+sec+'"]',e=>e.value),"3","the section select shows the chosen colour");
    await page.keyboard.press("Control+z");await page.waitForTimeout(250);
    eq(await codes(),before,"Ctrl+Z undoes the section colour");}
-   await page.selectOption("#theme","orig");await page.waitForTimeout(200);eq(await codes(),before,"Original look restores the export");}
   /* Test a drop */
   await page.click("#tdOpen");await page.waitForTimeout(300);
   ok(await page.$eval("#dtFold",d=>d.open)&&await page.isVisible("#tdHost")&&!(await page.isVisible("#icShot")),"Test a drop opens the single item check on the builder");
