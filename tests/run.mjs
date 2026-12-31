@@ -939,6 +939,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 
 /* ---- Advanced: list only mods that fit / only fit the rule's item type ---- */
 {
+  { const idl=lineFit(14),labs=Object.entries(LINEN).filter(([id])=>/^idol_/.test(id)&&!/^idol_(grand|engine)/.test(id)).map(x=>x[1]);
+    ok(idl&&labs.every(l=>idl.fits.has(l))&&idl.fits.has(LINEN.idol_life_s),"Idols type: every normal Idol line is listed (+X to maximum Life included)"); }
   eq(lineFit(0),null,"Any gear has no mod filter");eq(lineFit(17),null,"Gems have no mod filter");
   const L=id=>LINEN[id],ring=lineFit(10),bow=lineFit(18),wep=lineFit(1),helm=lineFit(5),staff=lineFit(31),amu=lineFit(11),jew=lineFit(3);
   ok(ring.fits.has(L("life"))&&ring.fits.has(L("life_on_kill132"))&&!ring.fits.has(L("flat_armour")),"Rings can roll Life and Life on kill but not Armour");

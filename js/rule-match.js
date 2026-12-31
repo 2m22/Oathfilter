@@ -1,6 +1,6 @@
 /* Rule matching: item types, line groups, which lines and bases fit a type, matches().
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
-import {AFF,BASES,BASE_BY_ID,LINEN,UNIQUES} from "./catalog.js";
+import {AFF,BASES,BASE_BY_ID,LINEN,UNIQUES,idolLineId} from "./catalog.js";
 import {mlist,mrng,mval} from "./rule-format.js";
 /* how the page reads a rule: a best guess, not checked in the game */
 const LINEMAP={Life:[1],FireRes:[2,16],ColdRes:[2,17],LightningRes:[2,18],PoisonRes:[2,19],AllRes:[2,16,17,18,19],MaxFireRes91:[2,16],MaxColdRes91:[2,17],MaxLightningRes91:[2,18],MaxPoisonRes91:[2,19],
@@ -38,7 +38,7 @@ function lineFit(t,sc,d){
   const bySig=new Map();
   BASES.forEach(b=>{const k=b.tags.join(",");if(!bySig.has(k))bySig.set(k,{tags:b.tags,hit:false,miss:false});const e=bySig.get(k);if(typeMatch(t,b)&&(!sc||b.kind===sc)&&(!d||defOf(b.tags)===d))e.hit=true;else e.miss=true;});
   const fits=new Set(),elsewhere=new Set();
-  bySig.forEach(e=>AFF.forEach(a=>{if(!a.tags.some(x=>e.tags.includes(x))||a.ex.some(x=>e.tags.includes(x)))return;const l=LINEN[a.id];if(!l)return;if(e.hit)fits.add(l);if(e.miss)elsewhere.add(l);}));
+  bySig.forEach(e=>AFF.forEach(a=>{if(!a.tags.some(x=>e.tags.includes(x))||a.ex.some(x=>e.tags.includes(x)))return;const l=LINEN[a.id]||LINEN[idolLineId(a.id)];if(!l)return;if(e.hit)fits.add(l);if(e.miss)elsewhere.add(l);}));
   const only=new Set([...fits].filter(l=>!elsewhere.has(l)));
   const r=fits.size?{fits,only}:null;LF_CACHE.set(ck,r);return r;
 }
