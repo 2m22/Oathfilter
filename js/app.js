@@ -289,8 +289,16 @@ function ruleTipHTML(r,i){
   const c=condParts(r);
   sec.push(`<div class="tg"><div class="th">Conditions</div>${c.length?`<div class="tc">${c.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:`<div class="tm">None. The rule applies to all items.</div>`}</div>`);
   if((r.extra&&r.extra.length)||hasRaw(r))sec.push(`<div class="tm">This rule also has fields this page does not know. They stay in the export; the Drop Tester ignores them.</div>`);
-  return `<div class="tt"><b>Rule ${i+1}</b>${nm?`<span>${esc(nm)}</span>`:""}<span class="tact">${r.on?actWord(r.action):"Off"}</span></div>`+sec.join("");
+  return tipScene(r)+`<div class="tbody"><div class="tt"><b>Rule ${i+1}</b>${nm?`<span>${esc(nm)}</span>`:""}<span class="tact">${r.on?actWord(r.action):"Off"}</span></div>`+sec.join("")+`</div>`;
 }
+/* head of the preview: the rule's label on the ground, like the module cards (.lc-scene) */
+function tipScene(r){
+  const gone=!r.on||r.action===0||r.action>3,c=colOf(r.colour)[2];
+  const kind=gone?"lc-hide":r.action===3?"lc-beam":r.action===2?"lc-hl":"";
+  return `<div class="lc-scene" aria-hidden="true"><span class="lc-label ${kind}" style="--c:${gone?"#9a9a9a":isHl(r.action)?c:"#d9d2c0"}">${esc(sampleName(r))}</span></div>`;
+}
+/* card accent "r,g,b": the highlight colour, grey for anything else */
+const tipRgb=r=>r.on&&isHl(r.action)?colOf(r.colour)[2].slice(1).match(/../g).map(x=>parseInt(x,16)).join():"148,163,184";
 (function(){
   let tip=null,card=null,timer=0,quiet=false,kb=null,hx=0,hy=0,desc=null;
   const el=()=>tip||(tip=Object.assign(document.createElement("div"),{id:"rtip"}),tip.setAttribute("role","tooltip"),document.body.appendChild(tip),tip);
@@ -303,7 +311,7 @@ function ruleTipHTML(r,i){
   }
   function show(c){
     if(!c.isConnected)return;const i=F.rules.findIndex(r=>r.id===c.dataset.rid);if(i<0)return;
-    const t=el();t.innerHTML=ruleTipHTML(F.rules[i],i);t.classList.add("on");place(c);
+    const t=el();t.innerHTML=ruleTipHTML(F.rules[i],i);t.style.setProperty("--k",tipRgb(F.rules[i]));t.classList.add("on");place(c);
     const b=c.querySelector(".pickb");if(b){b.setAttribute("aria-describedby","rtip");desc=b;}
   }
   function hide(){clearTimeout(timer);timer=0;card=null;if(tip)tip.classList.remove("on");if(desc){desc.removeAttribute("aria-describedby");desc=null;}}

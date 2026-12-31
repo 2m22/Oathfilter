@@ -97,8 +97,8 @@ main{padding:16px 20px 8px}
 .hlp{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;padding:0;border:1px solid var(--border-strong);border-radius:50%;background:var(--bg-subtle);color:var(--text-muted);font-size:.75rem;font-weight:700;line-height:1;cursor:help;vertical-align:middle;text-transform:none;letter-spacing:0}
 .hlp:hover,.hlp[aria-expanded="true"]{color:var(--accent-gold);border-color:var(--accent-gold)}
 @media (pointer:coarse){.hlp{width:32px;height:32px;font-size:.9rem}}
-#hlpPop{position:fixed;pointer-events:none;z-index:var(--z-7);max-width:min(320px,calc(100vw - 16px));padding:10px 12px;border:1px solid var(--accent-gold);border-radius:8px;background:var(--bg-card);color:var(--text-main);font-size:.8125rem;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.5);text-transform:none;letter-spacing:0;font-weight:400}
-#hlpPop b{display:block;margin-bottom:3px;color:var(--accent-gold)}
+#hlpPop{position:fixed;pointer-events:none;z-index:var(--z-7);max-width:min(320px,calc(100vw - 16px));padding:12px 14px;border:1px solid var(--accent-gold);border-radius:14px;background:linear-gradient(180deg,rgba(var(--acc-rgb),.14),transparent 70%) var(--bg-card);color:var(--text-main);font-size:.8125rem;line-height:1.45;box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 24px rgba(var(--acc-rgb),.28);text-transform:none;letter-spacing:0;font-weight:400}
+#hlpPop b{display:block;margin-bottom:5px;font-family:var(--font-display);letter-spacing:.05em;color:var(--accent-gold)}
 #actCount{font-variant-numeric:tabular-nums}
 .divider{height:1px;margin:18px 0;background:var(--border)}
 .plate.r .divider{margin:11px 0}
@@ -157,7 +157,9 @@ textarea.field{height:auto;min-height:104px;padding:10px 12px;font-family:ui-mon
 #rows{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .rc{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--bg-card);border:1px solid var(--border);border-left:3px solid transparent;border-radius:8px;transition:background-color .15s,border-color .15s}
 .rc:hover{background:var(--bg-card-hover);border-color:var(--border-strong)}
-#rtip{position:fixed;left:0;top:0;z-index:var(--z-4);width:max-content;max-width:min(380px,calc(100vw - 16px));pointer-events:none;visibility:hidden;background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;box-shadow:0 10px 26px rgba(0,0,0,.55);font-size:.8125rem;line-height:1.35;color:var(--text-main)}
+#rtip{position:fixed;left:0;top:0;z-index:var(--z-4);width:max-content;min-width:min(280px,calc(100vw - 16px));max-width:min(380px,calc(100vw - 16px));pointer-events:none;visibility:hidden;background:var(--bg-card);border:1px solid rgb(var(--k));border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 24px rgba(var(--k),.28);font-size:.8125rem;line-height:1.35;color:var(--text-main)}
+#rtip .lc-scene{min-height:92px;border-radius:13px 13px 0 0}
+#rtip .tbody{padding:10px 14px 12px;background:linear-gradient(180deg,rgba(var(--k),.13),transparent 120px)}
 #rtip.on{visibility:visible}
 #rtip .tt{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin-bottom:6px}
 #rtip .tt b{font-family:var(--font-display);color:var(--accent-gold)}
