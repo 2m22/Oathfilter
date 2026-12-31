@@ -1352,10 +1352,11 @@ const ezJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.lengt
 const EZ_LKMODES=[["show","Show"],["hl","Highlight"],["beam","Highlight + beam"]],EZ_LKSAMPLE={core:"Core-touched Relic",tsw:"Truesworn Visage",bases:"Iron Visage",gear:"Serpent Ring",uniques:"Oathbound Relic",idols:"Grand Idol",runes:"Dwarven Rune",ashen:"Ashen Dagger"};
 let ezLkHtml="";
 function ezLookRow(id,name,sub,sample,col,mode,sel){
-  const hex=colOf(col)[2],pv=`<div class="ezlkpv"><span class="ezlkl${mode==="show"?" show":" hl"}" style="--hc:${hex}">${esc(sample)}</span><span class="ezlkbeam${mode==="beam"?"":" off"}" style="--hc:${hex}"></span></div>`;
+  const hex=colOf(col)[2],pv=`<span class="ezlkl${mode==="show"?" show":" hl"}" style="--hc:${hex}">${esc(sample)}</span><span class="ezlkbeam${mode==="beam"?"":" off"}" style="--hc:${hex}"></span>`;
   const sw=`<button type="button" class="swc def" data-lkc="${id},d" aria-pressed="${sel.c===undefined}" aria-label="${esc(name)}: default colour" title="Default">${li("rotate-ccw")}</button>`+COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-lkc="${id},${c[0]}" aria-pressed="${sel.c===c[0]}" aria-label="${esc(name)}: ${c[1]}" title="${c[1]}"></button>`).join("");
-  const sg=EZ_LKMODES.map(m=>`<button type="button" data-lkm="${id},${m[0]}" aria-pressed="${mode===m[0]}" aria-label="${esc(name)}: ${m[1]}">${m[1]}</button>`).join("");
-  return `<div class="ezlkrow"><div class="ezlkn">${esc(name)}<small>${esc(sub)}</small></div>${pv}<div class="ezlkc"><div class="ezlksw" role="group" aria-label="${esc(name)}: colour">${sw}<span class="ezlkcn">${sel.c===undefined?"Default":esc(colOf(sel.c)[1])}</span></div><div class="seg ezlkseg" role="group" aria-label="${esc(name)}: display">${sg}</div></div></div>`;
+  const sg=EZ_LKMODES.map(m=>`<button type="button" data-lkm="${id},${m[0]}" aria-pressed="${mode===m[0]}" aria-label="${esc(name)}: ${m[1]}"><i class="lkmp lkmp-${m[0]}" aria-hidden="true"></i><span>${m[1]}</span></button>`).join("");
+  const cn=sel.c===undefined?"Default":esc(colOf(sel.c)[1]);
+  return `<div class="ezlkrow" style="--hc:${hex}"><div class="ezlkpv">${pv}</div><div class="ezlkc"><div class="ezlkn">${esc(name)}<small>${esc(sub)}</small></div><div class="ezlksw" role="group" aria-label="${esc(name)}: colour">${sw}</div><div class="ezlkcn">${cn}</div><div class="seg ezlkseg" role="group" aria-label="${esc(name)}: display">${sg}</div></div></div>`;
 }
 function ezLookSync(){
   const el=$("#ezLookBody");if(!el)return;
@@ -1363,7 +1364,7 @@ function ezLookSync(){
   const grp=EZ_COLKEYS.map(k=>{const m=s.sm[k]||d[k].m,c=s.sc[k]!==undefined?s.sc[k]:d[k].c;return ezLookRow("g,"+k,EZ_COLNAMES[k],"",EZ_LKSAMPLE[k],c,m,{c:s.sc[k]});});
   /* a pick follows the Gear highlights choice (or the generator's own colour) until it has a choice of its own */
   const pk=picked.map(a=>{const p=s.pk[a.k]||{},gc=s.sc.gear!==undefined?s.sc.gear:a.col,gm=s.sm.gear||(s.hl?"hl":"show"),c=p.c!==undefined?p.c:gc,m=p.m||gm;return ezLookRow("p,"+a.k,a.n,p.c===undefined&&!p.m?"follows Gear highlights":"own look",a.n,c,m,{c:p.c});});
-  const html=`<p class="hint">Pick a colour and how each group is shown. The sample label shows the result.</p><div class="ezlkh">Groups</div>${grp.join("")}${picked.length?`<div class="ezlkh">Your picks</div>${pk.join("")}`:""}`;
+  const html=`<p class="hint">Pick a colour and how each group is shown. The sample label shows the result.</p><div class="ezlkh">Groups</div><div class="ezlkgrid">${grp.join("")}</div>${picked.length?`<div class="ezlkh">Your picks</div><div class="ezlkgrid">${pk.join("")}</div>`:""}`;
   const fa=document.activeElement,fq=fa&&fa.closest&&fa.closest("#ezLook")?(fa.dataset.lkc!==undefined?`[data-lkc="${fa.dataset.lkc}"]`:fa.dataset.lkm!==undefined?`[data-lkm="${fa.dataset.lkm}"]`:""):"";
   if(html!==ezLkHtml){ezLkHtml=html;el.innerHTML=html;if(fq){const nb=el.querySelector(fq);if(nb)nb.focus();}}
   const rs=$("#ezLkReset");if(rs)rs.hidden=!(Object.keys(s.sc).length||Object.keys(s.sm).length||Object.keys(s.pk).length);

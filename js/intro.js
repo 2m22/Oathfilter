@@ -12,7 +12,7 @@ const ENTRIES=[
   ["build","download","Import Build Link","Paste a build from the simulator; its gear becomes highlight rules.","Auto-Setup"]
 ];
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
-import {QS_KEYS,searchBar} from "./quick-search.js";
+import {QS_KEYS} from "./quick-search.js";
 import EZ_DATA from "../data/easy-mode.json" with {type:"json"};
 /* START tab texts: hero card, the 3-step workflow and the footer bar */
 const KICKER="Broken Oath Loot Filter Suite",HEAD="Where do you want to jump in?";
@@ -32,11 +32,9 @@ export const HERO_KEYS=[KICKER,HEAD,LIMIT_TEXTS.hero,...ENTRIES.flatMap(e=>[e[2]
 export function mountStart(host,{li,go}){
   host.innerHTML=`<section class="start" aria-labelledby="h-start">
     <div class="start-hero"><span class="start-badge">${KICKER}</span><h2 id="h-start" class="start-title">${HEAD}</h2><p class="start-value">${heroValue()}</p>
-      ${searchBar("qsbar-hero")}
-      <div class="qgrid">${ENTRIES.map(([k,ic,t,d,b])=>`<button type="button" class="quick-card" data-start="${k}"><span class="icon-badge">${li(ic)}</span><span class="qtxt"><b>${t}</b><small>${d}</small></span><span class="qtag">${fill(b,LIMITS)}</span></button>`).join("")}</div></div>
+      <div class="qgrid">${ENTRIES.map(([k,ic,t,d,b],i)=>`<button type="button" class="quick-card${i===0?" qmain":""}" data-start="${k}"><span class="icon-badge">${li(ic)}</span><span class="qtxt"><b>${t}</b><small>${d}</small></span>${i===0?`<span class="qcta">${FOOT[1]} →</span>`:""}<span class="qtag">${fill(b,LIMITS)}</span></button>`).join("")}</div></div>
     <div class="how" aria-labelledby="h-how"><div class="how-head"><span class="how-kicker">${HOW[0]}</span><h3 id="h-how" class="how-title">${HOW[1]}</h3></div>
-      <ol class="how-grid">${STEPS.map(([t,d],i)=>`<li class="how-card"><span class="how-n" aria-hidden="true">${i+1}</span><span class="qtxt"><b>${t}</b><small>${d}</small></span></li>`).join("")}</ol></div>
-    <div class="start-foot"><p>${FOOT[0]}</p><div class="start-foot-btns"><button type="button" class="btn gold" data-start="easy">${FOOT[1]}</button><button type="button" class="btn" data-start="adv">${FOOT[2]}</button></div></div></section>`;
+      <ol class="how-grid">${STEPS.map(([t,d],i)=>`<li class="how-card"><span class="how-n" aria-hidden="true">${i+1}</span><span class="qtxt"><b>${t}</b><small>${d}</small></span></li>`).join("")}</ol></div></section>`;
   host.addEventListener("click",e=>{const b=e.target.closest("button[data-start]");if(b)go(b.dataset.start);});
   return{collapse(){}};
 }
