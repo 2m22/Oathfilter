@@ -7,9 +7,9 @@ export const EZ_MORE=EZ_DATA.more.slice(); /* from more in data/easy-mode.json *
 
 /* START tab: three equal quick actions [key, icon, title, text, badge] */
 const ENTRIES=[
-  ["easy","sliders-horizontal","Quick Filter (Easy Mode)","Pick a strictness and a few highlights; the page writes the whole filter.","Recommended"],
-  ["adv","layers","Advanced Rule Editor","Every rule by hand, in the game's order, with modules and the rule check.","{maxRules} Rules"],
-  ["build","download","Import Build Link","Paste a build from the simulator; its gear becomes highlight rules.","Auto-Setup"]
+  ["easy","sliders-horizontal","Quick Setup","Pick a strictness and a few highlights; the page writes the whole filter.","Recommended"],
+  ["adv","layers","Rule Editor","Every rule by hand, in the game's order, with modules and the rule check.","{maxRules} Rules"],
+  ["build","download","Import Build","Paste a build from the simulator; its gear becomes highlight rules.","Auto-Setup"]
 ];
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
 import {QS_KEYS} from "./quick-search.js";
@@ -19,11 +19,11 @@ const KICKER="Broken Oath Loot Filter Suite",HEAD="Where do you want to jump in?
 const HOW=["How Oathfilter works","Simple 3-step workflow"];
 const STEPS=[
   ["Pick Strictness & Highlights","Choose how strict the filter is and tick the affixes and gear you want to see."],
-  ["Tune Economy & Advanced Rules","Decide what to sell or hide, keep what matters, then fine-tune single rules in the editor."],
+  ["Tune Economy & Rule Editor","Decide what to sell or hide, keep what matters, then fine-tune single rules in the Rule Editor."],
   ["Copy & Paste In-Game","Copy the filter code and paste it into the game's loot filter window."]
 ];
 const RESUME=["Pick up where you left off","Continue","rules"];
-const FOOT=["Ready to build your filter? Jump straight into the editor or inspect the active rules.","Open Quick Filter","Advanced Editor"];
+const FOOT=["Ready to build your filter? Jump straight into the editor or inspect the active rules.","Open Quick Setup","Rule Editor"];
 /* the value line, with the rule limit from config.js */
 export const heroValue=()=>fill(LIMIT_TEXTS.hero,LIMITS);
 export const HERO_KEYS=[KICKER,HEAD,LIMIT_TEXTS.hero,...ENTRIES.flatMap(e=>[e[2],e[3],e[4]]),...HOW,...STEPS.flat(),...FOOT,...RESUME,...QS_KEYS,"More ({n})","Less","Skill mechanics","Remove focus tag"];

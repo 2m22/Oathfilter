@@ -247,7 +247,7 @@ function easyGen(s,pack,merge){
   if(act.length&&!gearA.length&&!white&&!lvBase&&act.every(a=>!a.ids.length))notes.push("Your picks are Idol-only, so gear is not touched.");
   if(!pack&&R.length>EASY_PACK_LIMIT&&act.length){
     const g=merge?easyGen(s,true):easyGen(s,false,true);
-    if(g.rules.length<R.length){g.notes.push(merge?"Too many rules for Easy Mode ("+EASY_PACK_LIMIT+"), so the picks share rules and one colour: "+R.length+" rules became "+g.rules.length+".":"Too many separate rules for Easy Mode ("+EASY_PACK_LIMIT+"), so picks of the same colour share rules: "+R.length+" rules became "+g.rules.length+".");return g;}
+    if(g.rules.length<R.length){g.notes.push(merge?"Too many rules for Quick Setup ("+EASY_PACK_LIMIT+"), so the picks share rules and one colour: "+R.length+" rules became "+g.rules.length+".":"Too many separate rules for Quick Setup ("+EASY_PACK_LIMIT+"), so picks of the same colour share rules: "+R.length+" rules became "+g.rules.length+".");return g;}
   }
   /* the Look groups that have a rule a colour or a display mode can change (before ezRestyle, so the Look step only offers what does something) */
   const look=new Set();R.forEach(r=>{const t=PK.get(r);if(t?(r.action===1||r.action===2||r.action===3):(r.action===2||r.action===3))look.add(t?t.kind:/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r));});

@@ -61,7 +61,7 @@
     <nav class="nav header-nav" role="tablist" aria-label="Views" id="nav">
     <button type="button" role="tab" id="t-start" aria-controls="p-start" aria-selected="false" data-view="start" tabindex="-1">Start</button>
     <button type="button" role="tab" id="t-edit" aria-controls="p-edit" aria-selected="true" data-view="edit">Editor</button>
-    <button type="button" role="tab" id="t-io" aria-controls="p-io" aria-selected="false" data-view="io" tabindex="-1">Import</button>
+    <button type="button" role="tab" id="t-io" aria-controls="p-io" aria-selected="false" data-view="io" tabindex="-1">Paste Filter</button>
     <button type="button" role="tab" id="t-info" aria-controls="p-info" aria-selected="false" data-view="info" tabindex="-1">Guide</button>
     </nav>
     <div class="header-right">
@@ -75,13 +75,13 @@
 <main>
 <div class="panel" id="p-start" role="tabpanel" aria-labelledby="t-start" hidden><div id="startHost"></div></div>
 <div class="panel" id="p-edit" role="tabpanel" aria-labelledby="t-edit">
-<div class="ezbar"><span class="lab" id="ezModeLab">Mode</span><div class="seg" role="group" aria-labelledby="ezModeLab" id="ezMode"><button type="button" data-ezm="easy" aria-pressed="false">Easy</button><button type="button" data-ezm="loot" aria-pressed="false">Loot</button><button type="button" data-ezm="adv" aria-pressed="true">Advanced</button></div><div class="ezact"><span class="ezpair"><button type="button" class="btn gold" id="copyAdv">Copy filter code</button><button type="button" class="hlp" data-help="copyAdv" aria-label="Help: Copy filter code" aria-expanded="false">?</button></span><span class="ezpair"><button type="button" class="btn" id="shMake">Share</button><button type="button" class="hlp" data-help="share" aria-label="Help: Share" aria-expanded="false">?</button></span><button type="button" class="btn danger" id="clearF" title="Removes all rules. Ctrl+Z brings them back.">Clear filter</button></div></div>
+<div class="ezbar"><span class="lab" id="ezModeLab">Mode</span><div class="seg" role="group" aria-labelledby="ezModeLab" id="ezMode"><button type="button" data-ezm="easy" aria-pressed="false">Quick Setup</button><button type="button" data-ezm="loot" aria-pressed="false">Loot</button><button type="button" data-ezm="adv" aria-pressed="true">Rule Editor</button></div><div class="ezact"><span class="ezpair"><button type="button" class="btn gold" id="copyAdv">Copy filter code</button><button type="button" class="hlp" data-help="copyAdv" aria-label="Help: Copy filter code" aria-expanded="false">?</button></span><span class="ezpair"><button type="button" class="btn" id="shMake">Share</button><button type="button" class="hlp" data-help="share" aria-label="Help: Share" aria-expanded="false">?</button></span><button type="button" class="btn danger" id="clearF" title="Removes all rules. Ctrl+Z brings them back.">Clear filter</button></div></div>
 <div class="plate u-margin-0-0-16px" id="shPanel" hidden><div class="shres" id="shRes" hidden><label class="lab" for="shUrl">Share link</label><p class="hint u-margin-0-0-6px">This link includes your rule names. To paste into the game, use Copy filter code instead.</p><input id="shUrl" class="field" type="text" readonly>
   <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="shCopy">Copy link</button><button type="button" class="btn" id="shDisc">Copy for Discord</button><button type="button" class="btn" id="shClose">Close</button></div></div>
   <p class="hint u-margin-8px-0-0" id="shMsg" role="status" aria-live="polite"></p>
   <pre class="out u-max-height-160px-margin-top-8px" id="out" tabindex="0" hidden></pre></div>
 <div id="ezBox" hidden><section class="plate ezplate" aria-labelledby="h-ezc">
-    <div class="hrow u-margin-bottom-14px"><h2 id="h-ezc" class="coltitle u-margin-0">Easy Mode</h2><button type="button" class="hlp" data-help="ezMode" aria-label="Help: Easy Mode" aria-expanded="false">?</button></div>
+    <div class="hrow u-margin-bottom-14px"><h2 id="h-ezc" class="coltitle u-margin-0">Quick Setup</h2><button type="button" class="hlp" data-help="ezMode" aria-label="Help: Quick Setup" aria-expanded="false">?</button></div>
     <div id="ezCtl"></div>
     <div class="ezfoot" id="ezFoot"><div id="ezOut" role="status" aria-live="polite"></div></div>
     <details id="ezDet" class="ezdet"><summary id="ezDetS"><span id="ezDetT">Details</span></summary><div id="ezOut2" role="status" aria-live="polite"></div></details>
@@ -92,24 +92,24 @@
     <div class="hrow u-margin-bottom-10px"><h2 id="h-rules" class="coltitle u-margin-0">Rules</h2><button type="button" class="hlp" data-help="order" aria-label="Help: Rule order" aria-expanded="false">?</button></div>
     <div class="ergobar"><div class="sub" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn gold u-min-width-130px" id="newRule">+ New Rule</button><button type="button" class="btn" id="undo" disabled>Undo</button>
       <div class="u-flex-1-1-150px"><label class="sr" for="rq">Search rules</label><input id="rq" class="field" type="search" placeholder="Search rules, affixes, bases, reds"></div></div>
-    <div class="sub mdm-entry"><button type="button" class="btn" id="mdOpen" aria-haspopup="dialog"><span class="mdm-ei" aria-hidden="true"></span><span>Modules</span></button><button type="button" class="btn u-margin-left-8px" id="bzOpen" aria-haspopup="dialog">Import build</button><button type="button" class="hlp" data-help="modules" aria-label="Help: Modules" aria-expanded="false">?</button><button type="button" class="btn td-chip u-margin-left-8px" id="tdOpen">Test a drop</button></div><details class="sub fold" data-fold="preset" open><summary>Game preset</summary><div class="foldb"><label class="sr" for="preset">Game preset</label><div class="selwrap"><select id="preset"></select></div><button type="button" class="btn u-width-100 u-margin-top-8px" id="presetLoad" disabled>Load preset</button><div id="presetLoaded" class="hint" role="status" hidden></div><div id="presetAsk" aria-live="polite" hidden></div></div></details><details class="sub fold" data-fold="check" open><summary>Rule check</summary><div class="foldb"><button type="button" class="btn u-width-100" id="chkOrder" aria-haspopup="dialog"><span>Check rules</span><span id="chkBadge" class="chkbadge" hidden></span></button><div id="chkOut" role="status" aria-live="polite"></div></div></details></div>
+    <div class="sub mdm-entry"><button type="button" class="btn" id="mdOpen" aria-haspopup="dialog"><span class="mdm-ei" aria-hidden="true"></span><span>Modules</span></button><button type="button" class="btn u-margin-left-8px" id="bzOpen" aria-haspopup="dialog">Import Build</button><button type="button" class="hlp" data-help="modules" aria-label="Help: Modules" aria-expanded="false">?</button><button type="button" class="btn td-chip u-margin-left-8px" id="tdOpen">Test a drop</button></div><details class="sub fold" data-fold="preset" open><summary>Game preset</summary><div class="foldb"><label class="sr" for="preset">Game preset</label><div class="selwrap"><select id="preset"></select></div><button type="button" class="btn u-width-100 u-margin-top-8px" id="presetLoad" disabled>Load preset</button><div id="presetLoaded" class="hint" role="status" hidden></div><div id="presetAsk" aria-live="polite" hidden></div></div></details><details class="sub fold" data-fold="check" open><summary>Rule check</summary><div class="foldb"><button type="button" class="btn u-width-100" id="chkOrder" aria-haspopup="dialog"><span>Check rules</span><span id="chkBadge" class="chkbadge" hidden></span></button><div id="chkOut" role="status" aria-live="polite"></div></div></details></div>
     <details class="fold u-margin-top-12px" data-fold="list" open><summary>Rule list</summary><div class="foldb">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:12px"><div class="seg u-flex-1-1-auto-margin-0" role="group" aria-label="Show rules" id="rfilter"><button type="button" data-rf="all" aria-pressed="true">All</button><button type="button" data-rf="mark" aria-pressed="false">Highlights</button><button type="button" data-rf="show" aria-pressed="false">Show</button><button type="button" data-rf="hide" aria-pressed="false">Hide</button><button type="button" data-rf="sell" aria-pressed="false">Sell</button></div><button type="button" class="btn actonly" id="rfAct" data-rfact="1" aria-pressed="false" title="Show only rules that are switched on">Active only</button></div>
     <div class="ergotools"><button type="button" class="btn" id="secAll">Collapse all sections</button><div class="selwrap ergotheme"><label class="sr" for="theme">Style theme</label><select id="theme"></select></div><button type="button" class="hlp" data-help="theme" aria-label="Help: Style theme" aria-expanded="false">?</button></div>
     <div class="ergotools secols" id="secCols" role="group" aria-label="Colour by section"></div>
     <p class="hint u-margin-12px-0-0" id="rhint"></p>
-    <div id="rows"><div class="plate r edwrap" id="edWrap" hidden><h3 id="edTitle" class="coltitle">Rule editor</h3><div id="editor"></div></div></div>
+    <div id="rows"><div class="plate r edwrap" id="edWrap" hidden><h3 id="edTitle" class="coltitle">Rule Editor</h3><div id="editor"></div></div></div>
     <div class="hint u-margin-top-20px" id="actCount"></div></div></details></section>
 </div>
-<details class="fold dtfold l1" data-fold="droptest" data-fold-shut id="dtFold"><summary>Drop Test &amp; screenshot check</summary>
-<div id="p-test" class="foldb dtbody"><div class="dthead"><h2 class="coltitle">Drop Test &amp; screenshot check</h2><button type="button" class="btn" id="dtClose">Close</button></div><section class="plate iccheck" id="itemCheck" aria-labelledby="h-dc"><h2 id="h-dc" class="coltitle">Check one item</h2>
+<details class="fold dtfold l1" data-fold="droptest" data-fold-shut id="dtFold"><summary>Drop Tester &amp; screenshot check</summary>
+<div id="p-test" class="foldb dtbody"><div class="dthead"><h2 class="coltitle">Drop Tester &amp; screenshot check</h2><button type="button" class="btn" id="dtClose">Close</button></div><section class="plate iccheck" id="itemCheck" aria-labelledby="h-dc"><h2 id="h-dc" class="coltitle">Check one item</h2>
   <p class="hint u-margin-0">One item against your filter, top to bottom.</p>
-  <p class="hint icnote" id="icEasy" hidden>Checked against the rules in the Editor, not the Easy Mode preview.</p>
+  <p class="hint icnote" id="icEasy" hidden>Checked against the rules in the Rule Editor, not the Quick Setup preview.</p>
   <div class="seg icways" role="group" aria-label="Input" id="icWays"><button type="button" data-icway="build" aria-pressed="true">Build an item</button><button type="button" data-icway="shot" aria-pressed="false">Screenshot or text</button></div>
   <div id="icBuild"><div class="hint icnote" id="icCarry" role="status" hidden></div><div id="tdHost"></div></div>
   <div id="icShot" hidden>
     <div class="dcz" id="dcZone" tabindex="0" role="button" aria-label="Drop a screenshot here, paste it with Ctrl+V, or press Enter to choose a file"><b>Paste (Ctrl+V), drop or choose a screenshot</b><span>Drop or tooltip screenshot, like an idol or a rare item</span><button type="button" class="btn" id="dcPick" tabindex="-1">Choose file</button><input type="file" id="dcFile" accept="image/*" hidden></div>
-    <p class="hint hrow u-margin-8px-0-0" id="dcHint"><span>Read on your device, never uploaded. Works best with the game in English. Other languages use the selected language (beta).</span><button type="button" class="hlp" data-help="dcOcr" aria-label="Help: Screenshot reader" aria-expanded="false">?</button></p>
+    <p class="hint hrow u-margin-8px-0-0" id="dcHint"><span><span>Drop screenshots are processed locally in your browser and are only sent if you choose to attach one to the feedback form.</span> <span>Works best with the game in English. Other languages use the selected language (beta).</span></span><button type="button" class="hlp" data-help="dcOcr" aria-label="Help: Screenshot reader" aria-expanded="false">?</button></p>
     <progress id="dcPg" max="1" value="0" hidden class="u-width-100-margin-top-8px"></progress>
     <p class="hint u-margin-6px-0-0" id="dcSt" role="status" aria-live="polite"></p>
     <img id="dcPv" alt="Your screenshot" hidden class="u-max-width-100-max-height-b29d6e">
@@ -147,14 +147,14 @@
 </details>
 </div>
 <div class="panel" id="p-io" role="tabpanel" aria-labelledby="t-io" hidden><div class="cols">
-  <section class="plate u-flex-1-1-420px" aria-labelledby="h-imp"><h2 id="h-imp" class="coltitle">Import</h2>
+  <section class="plate u-flex-1-1-420px" aria-labelledby="h-imp"><h2 id="h-imp" class="coltitle">Paste Filter</h2>
     <label class="lab" for="codeIn">Paste a BOFILTER code</label><textarea id="codeIn" class="field u-min-height-200px" placeholder="BOFILTER:1,..."></textarea>
     <p class="hint" id="impLim" role="status" hidden style="margin:8px 0 0;color:var(--hide-fg)"></p>
-    <div class="u-margin-top-12px"><button type="button" class="btn gold" id="load">Load filter</button></div><div class="sub u-margin-top-10px" id="loadConf" hidden><p class="hint u-margin-0-0-8px" id="loadConfT"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn danger" id="loadYes">Replace my filter</button><button type="button" class="btn" id="loadNo">Cancel</button></div></div><div class="toast" id="loadMsg" role="status"></div>
+    <div class="u-margin-top-12px"><button type="button" class="btn gold" id="load">Load Filter</button></div><div class="sub u-margin-top-10px" id="loadConf" hidden><p class="hint u-margin-0-0-8px" id="loadConfT"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn danger" id="loadYes">Replace my filter</button><button type="button" class="btn" id="loadNo">Cancel</button></div></div><div class="toast" id="loadMsg" role="status"></div>
     <p class="hint u-margin-8px-0-0">Copy the code from the game's loot filter window.</p></section>
   <section class="plate u-flex-1-1-420px" aria-labelledby="h-bk"><h2 id="h-bk" class="coltitle">Backup</h2>
-    <p class="hint u-margin-0-0-8px">One file with your filter, rule names, Easy Mode choices, modules and lists. It stays on your computer.</p>
-    <div class="bk-acts"><button type="button" class="btn gold" id="bkSave">Download backup</button><button type="button" class="btn" id="bkLoad">Restore from file</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></section>
+    <p class="hint u-margin-0-0-8px">One file with your filter, rule names, Quick Setup choices, modules and lists. It stays on your computer.</p>
+    <div class="bk-acts"><button type="button" class="btn gold" id="bkSave">Download backup</button><button type="button" class="btn" id="bkLoad">Restore Backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></section>
 </div></div>
 
 <div class="panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden><div class="guide">
@@ -162,59 +162,59 @@
   <input type="search" id="gq" class="gq" placeholder="Search the Guide (Ctrl+K)" aria-label="Search the Guide" autocomplete="off" spellcheck="false">
   <p class="gqn" id="gqCount" role="status" hidden></p>
   <div class="gtabs" role="tablist" aria-orientation="vertical" aria-label="Guide topics">
-   <button type="button" role="tab" id="gt-start" aria-controls="g-start" aria-selected="true" data-gtab="start">Quick start &amp; Easy Mode</button>
+   <button type="button" role="tab" id="gt-start" aria-controls="g-start" aria-selected="true" data-gtab="start">Quick start &amp; Quick Setup</button>
    <button type="button" role="tab" id="gt-order" aria-controls="g-order" aria-selected="false" data-gtab="order">Rule order &amp; {maxRules}-rule limit</button>
    <button type="button" role="tab" id="gt-more" aria-controls="g-more" aria-selected="false" data-gtab="more">Conditions &amp; MORE</button>
-   <button type="button" role="tab" id="gt-io" aria-controls="g-io" aria-selected="false" data-gtab="io">Import, export &amp; saving</button>
-   <button type="button" role="tab" id="gt-drop" aria-controls="g-drop" aria-selected="false" data-gtab="drop">Drop Test &amp; screenshot OCR</button>
+   <button type="button" role="tab" id="gt-io" aria-controls="g-io" aria-selected="false" data-gtab="io">Paste Filter, export &amp; saving</button>
+   <button type="button" role="tab" id="gt-drop" aria-controls="g-drop" aria-selected="false" data-gtab="drop">Drop Tester &amp; screenshot OCR</button>
    <button type="button" role="tab" id="gt-real" aria-controls="g-real" aria-selected="false" data-gtab="real">Real vs. guessed</button>
    <button type="button" role="tab" id="gt-keys" aria-controls="g-keys" aria-selected="false" data-gtab="keys">Shortcuts</button>
   </div>
  </div>
  <div class="gmain">
  <div class="gpanel" role="tabpanel" id="g-start" aria-labelledby="gt-start" data-gpanel="start" tabindex="0">
-   <header class="ghead"><h2>Quick start &amp; Easy Mode</h2><p>From zero to a working filter in four steps.</p></header>
+   <header class="ghead"><h2>Quick start &amp; Quick Setup</h2><p>From zero to a working filter in four steps.</p></header>
    <div class="gsteps">
     <ol class="gsnav"><li><button type="button" data-gstep="0" aria-current="step"><i aria-hidden="true">1</i><span>Choose a mode</span></button></li><li><button type="button" data-gstep="1"><i aria-hidden="true">2</i><span>Set it up</span></button></li><li><button type="button" data-gstep="2"><i aria-hidden="true">3</i><span>Test it</span></button></li><li><button type="button" data-gstep="3"><i aria-hidden="true">4</i><span>Copy it</span></button></li></ol>
     <div class="gstep" data-gsp="0">
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Two ways in</h3><ul><li><b>Easy Mode</b> builds a whole filter from a few picks.</li><li><b>Advanced</b> starts from a game preset and lets you edit every single rule.</li></ul></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>“I just want to play”</h3><p>Take Easy Mode, pick Endgame, tick your damage type. Done, you have a filter.</p></article>
-    <article class="gc t-c"><span class="glab">Tip</span><h3>Not sure yet?</h3><p>Start easy. You can apply the result to the Editor later and keep tweaking there.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Two ways in</h3><ul><li><b>Quick Setup</b> builds a whole filter from a few picks.</li><li><b>Rule Editor</b> starts from a game preset and lets you edit every single rule.</li></ul></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>“I just want to play”</h3><p>Take Quick Setup, pick Endgame, tick your damage type. Done, you have a filter.</p></article>
+    <article class="gc t-c"><span class="glab">Tip</span><h3>Not sure yet?</h3><p>Start with Quick Setup. You can apply the result to the Rule Editor later and keep tweaking there.</p></article>
    </div>
-     <div class="gsact"><button type="button" class="btn gold" data-ggo="easy">Open Easy Mode</button><button type="button" class="btn" data-ggo="adv">Open the Editor</button></div>
+     <div class="gsact"><button type="button" class="btn gold" data-ggo="easy">Open Quick Setup</button><button type="button" class="btn" data-ggo="adv">Open Rule Editor</button></div>
     </div>
     <div class="gstep" data-gsp="1" hidden>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Pick or edit</h3><ul><li><b>Easy:</b> choose how strict (Leveling, Endgame or Uber Strict), then your build focus if you like.</li><li><b>Advanced:</b> click a rule, set what it checks and what it does, drag it into place.</li></ul></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Pick or edit</h3><ul><li><b>Quick Setup:</b> choose how strict (Leveling, Endgame or Uber Strict), then your build focus if you like.</li><li><b>Rule Editor:</b> click a rule, set what it checks and what it does, drag it into place.</li></ul></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>Spells and cold</h3><p>Spells + Cold keeps cold spell affixes and drops the Fire and Lightning ones. An item that also has another picked affix, say Spell Damage, stays visible.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Change what you like</h3><p>Touch any option after picking a strictness and the badge says <b>Custom</b>. Nothing gets reset.</p></article>
    </div>
-     <div class="gsact"><button type="button" class="btn gold" data-ggo="easy">Open Easy Mode</button><button type="button" class="btn" data-ggo="adv">Open the Editor</button></div>
+     <div class="gsact"><button type="button" class="btn gold" data-ggo="easy">Open Quick Setup</button><button type="button" class="btn" data-ggo="adv">Open Rule Editor</button></div>
     </div>
     <div class="gstep" data-gsp="2" hidden>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Let it rain</h3><p>Open the Drop Test and hit <b>Drop 25</b> or a Quick spawn button. Every sample tells you which rule caught it.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Let it rain</h3><p>Open the Drop Tester and hit <b>Drop 25</b> or a Quick spawn button. Every sample tells you which rule caught it.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>“Would I even see that ring?”</h3><p>Use <b>Check one item</b>: build the ring, or paste a screenshot of it, and see the first rule that grabs it.</p></article>
-    <article class="gc t-c"><span class="glab">Tip</span><h3>Easy Mode tests the preview</h3><p>While you are in Easy Mode, the Drop Test runs the Easy preview, not the rules in your Editor. <b>Check one item</b> is the exception: it always uses the Editor rules.</p></article>
+    <article class="gc t-c"><span class="glab">Tip</span><h3>Quick Setup tests the preview</h3><p>While you are in Quick Setup, the Drop Tester runs the Quick Setup preview, not the rules in your Rule Editor. <b>Check one item</b> is the exception: it always uses the Rule Editor rules.</p></article>
    </div>
-     <div class="gsact"><button type="button" class="btn gold" data-ggo="drop">Open Drop Test</button></div>
+     <div class="gsact"><button type="button" class="btn gold" data-ggo="drop">Open Drop Tester</button></div>
     </div>
     <div class="gstep" data-gsp="3" hidden>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>One button</h3><p>Press <b>Copy filter code</b> in the top bar, then paste the code into the game’s loot filter window.</p></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>What gets copied</h3><p>In Easy Mode you copy the Easy preview. Otherwise you copy your active filter.</p></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>What gets copied</h3><p>In Quick Setup you copy the Quick Setup preview. Otherwise you copy your active filter.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Last check</h3><p>Look at the filter in the game once. That is the only test that counts.</p></article>
    </div>
-     <div class="gsact"><button type="button" class="btn gold" data-ggo="adv">Open the Editor</button><button type="button" class="btn" data-ggo="io">Go to Import</button></div>
+     <div class="gsact"><button type="button" class="btn gold" data-ggo="adv">Open Rule Editor</button><button type="button" class="btn" data-ggo="io">Go to Paste Filter</button></div>
     </div>
     <div class="gsfoot"><button type="button" class="btn" data-gprev disabled>Back</button><span class="gsprog" aria-hidden="true"><i></i></span><button type="button" class="btn" data-gnext>Next</button></div>
    </div>
-   <h3 class="gsec">Easy Mode</h3>
+   <h3 class="gsec">Quick Setup</h3>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Strictness</h3><ul><li><b>Leveling</b> keeps basic gear and early bases.</li><li><b>Endgame</b> hides low-tier items and highlights good bases and affixes.</li><li><b>Uber Strict</b> hides almost everything except the best bases and top rolls.</li></ul></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>Preview first</h3><p>Easy Mode shows you the result before anything changes. <b>Apply to my filter</b> replaces the rules in your Editor, and Ctrl+Z brings the old ones back.</p></article>
-    <article class="gc t-c"><span class="glab">Tip</span><h3>Copy and Share</h3><p>In Easy Mode, “Copy filter code” and “Share” use the Easy preview. Share leaves your active filter alone.</p></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>Preview first</h3><p>Quick Setup shows you the result before anything changes. <b>Apply to my filter</b> replaces the rules in your Rule Editor, and Ctrl+Z brings the old ones back.</p></article>
+    <article class="gc t-c"><span class="glab">Tip</span><h3>Copy and Share</h3><p>In Quick Setup, “Copy filter code” and “Share” use the Quick Setup preview. Share leaves your active filter alone.</p></article>
    </div>
    <details class="gacc"><summary>Build focus in detail</summary><div class="gbody">
     <ul class="bl"><li>Each pick keeps its gear affixes and the matching Idols, and hides the other Idols.</li><li>A damage type (Physical, Fire, Cold, Lightning, Poison) or an ailment (Bleed, Ignite) narrows Attacks and Spells.</li><li>An affix that two picks share is listed once.</li><li>Choose at least one pick.</li></ul>
@@ -230,14 +230,14 @@
    <h3 class="gsec">Limits and safety nets</h3>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Up to {maxRules} rules</h3><p>The counter at the top shows how many you use. An item that no rule matches is shown as normal.</p></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>Never hidden</h3><p><span data-copy="never"></span> The Drop Test marks them <b>SHOW*</b>.</p></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>Never hidden</h3><p><span data-copy="never"></span> The Drop Tester marks them <b>SHOW*</b>.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Switch, don’t delete</h3><p>The switch on a rule skips it without deleting it. Handy for “do I still need this one?”.</p></article>
    </div>
    <h3 class="gsec">Working with the rule list</h3>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Move and open</h3><ul><li>Drag a rule anywhere on its row.</li><li>Click it to open its settings below the row.</li><li>The colour dot and the beam button change a highlight right there.</li></ul></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>Sections</h3><p>Headers group neighbouring rules of one kind. Only the view changes: no rules are added, the order stays, and you can drag a rule past a closed section.</p></article>
-    <article class="gc t-c"><span class="glab">Tip</span><h3>Clear filter</h3><p>The button next to Share removes all rules (Advanced Mode). Ctrl+Z brings them back.</p></article>
+    <article class="gc t-c"><span class="glab">Tip</span><h3>Clear filter</h3><p>The button next to Share removes all rules (Rule Editor). Ctrl+Z brings them back.</p></article>
    </div>
    <h3 class="gsec">Find problems before the game does</h3>
    <div class="g3">
@@ -283,32 +283,32 @@
     </tbody></table>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Colours and sounds</h3><ul><li><b>Colours:</b> Ember, Jade, Frost, Bone, Gold, Blood, Ash, White.</li><li><b>Sounds:</b> Auto (game default), Silent, Chime, Soft, Jewel, Wind.</li></ul></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>Gems</h3><p>Gems show unless a Gems rule hides or sells them. In Easy Mode you pick Hide or Sell for gems directly.</p></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>Gems</h3><p>Gems show unless a Gems rule hides or sells them. In Quick Setup you pick Hide or Sell for gems directly.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Colours are close, not exact</h3><p>The names come from a community tool and the page’s colours are approximations. See Real vs. guessed.</p></article>
    </div>
  </div>
  <div class="gpanel" role="tabpanel" id="g-io" aria-labelledby="gt-io" data-gpanel="io" tabindex="0" hidden>
-   <header class="ghead"><h2>Import, export &amp; saving</h2><p>Getting codes in and out, and not losing your work.</p></header>
+   <header class="ghead"><h2>Paste Filter, export &amp; saving</h2><p>Getting codes in and out, and not losing your work.</p></header>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Import a code</h3><p>Copy the code in the game’s loot filter window (it looks like <code>BOFILTER:1,…</code>) and paste it in the Import tab.</p></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>A friend’s filter</h3><p>Paste their code, press <b>Load filter</b>, confirm that it replaces yours. Changed your mind later? Back up first.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Paste Filter</h3><p>Copy the code in the game’s loot filter window (it looks like <code>BOFILTER:1,…</code>) and paste it in the Paste Filter tab.</p></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>A friend’s filter</h3><p>Paste their code, press <b>Load Filter</b>, confirm that it replaces yours. Changed your mind later? Back up first.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Nothing gets lost in translation</h3><p><span data-copy="unknown"></span> MORE options sit behind the ten numbers of a rule as <code>,3:key=value;key=value</code>, and you can edit them here.</p></article>
    </div>
    <h3 class="gsec">Getting it out</h3>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Copy filter code</h3><p>The button in the top bar copies the code for the game. Easy Mode copies the Easy preview, otherwise your active filter.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Copy filter code</h3><p>The button in the top bar copies the code for the game. Quick Setup copies the Quick Setup preview, otherwise your active filter.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>Share a link</h3><p><b>Share</b> makes a short link to your filter, rule names included. Whoever opens it sees a preview first, then loads it or saves it as a module.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Rule names stay here</h3><p>The game code carries no names. If the names matter to you, use Share or a backup.</p></article>
    </div>
    <h3 class="gsec">Saving</h3>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Automatic</h3><p>Your current filter is kept in this browser as you work. Modules live in this browser only.</p></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>Moving to another PC</h3><p><b>Download backup</b> on the Import tab: one file with filter, rule names, Easy Mode choices, modules and lists. <b>Restore from file</b> asks before it replaces anything.</p></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>Moving to another PC</h3><p><b>Download backup</b> on the Paste Filter tab: one file with filter, rule names, Quick Setup choices, modules and lists. <b>Restore Backup</b> asks before it replaces anything.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Reuse your work</h3><p>Save a few rules as a module and drop them into other filters. Save the whole filter as a module and “Replace filter” gets you back to that base.</p></article>
    </div>
  </div>
  <div class="gpanel" role="tabpanel" id="g-drop" aria-labelledby="gt-drop" data-gpanel="drop" tabindex="0" hidden>
-   <header class="ghead"><h2>Drop Test &amp; screenshot OCR</h2><p>Try your filter before the game does.</p></header>
+   <header class="ghead"><h2>Drop Tester &amp; screenshot OCR</h2><p>Try your filter before the game does.</p></header>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>What it does</h3><p>Rolls sample items and shows which rule catches each one.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>Check one item</h3><p>Build an item (type, base, rarity, item level, affixes, sockets) or paste, drop or choose a screenshot of a drop or tooltip. You get the first matching rule, or the closest rules and what does not fit, plus switched-off rules that would match first.</p></article>
@@ -350,7 +350,7 @@
    <div class="areal">
    <div class="astat"><h3><span class="abadge ok">Verified</span><span>Real</span></h3><ul class="bl"><li>BOFILTER 1 code format.</li><li>Rule order: the first match wins.</li><li>Limit of {maxRules} rules.</li><li>Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold.</li><li>The five game presets.</li><li>Bases, levels and tags; affix groups; unique names and bases (patch 132).</li></ul></div>
    <div class="astat"><h3><span class="abadge data">From data</span><span>From Broken Oath data</span></h3><ul class="bl"><li>MORE options and their keys (read from exported codes).</li><li>Lists of bases, named reds and named affixes.</li><li>Item level of each affix tier.</li></ul></div>
-   <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Drop Test samples</span></h3><ul class="bl"><li>Rarity, Rare line counts, tier weights and Riven Line chance come from the game data and the game log; how they combine is assumed.</li><li>From item level 84, 30 % of gear lines roll T1. This is measured in game logs; the rule behind it is unknown.</li><li>Drops per map and how often each base drops are not simulated.</li><li>No Riven Lines below Rupture Level 120: nothing is known there.</li></ul></div>
+   <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Drop Tester samples</span></h3><ul class="bl"><li>Rarity, Rare line counts, tier weights and Riven Line chance come from the game data and the game log; how they combine is assumed.</li><li>From item level 84, 30 % of gear lines roll T1. This is measured in game logs; the rule behind it is unknown.</li><li>Drops per map and how often each base drops are not simulated.</li><li>No Riven Lines below Rupture Level 120: nothing is known there.</li></ul></div>
    <div class="astat"><h3><span class="abadge guess">Assumed</span><span>Guessed</span></h3><ul class="bl"><li>Which affix belongs to which affix group. Good roll is read as T1 or T2 and top roll as T1, from the game text.</li><li>Uniques: their mods are ignored by affix rules.</li><li>How a Gems rule reads.</li><li>Colour names come from a community tool. The page's colours are approximations of the game's; the game data has no colour values.</li><li>Not tested in the game yet: shape lists (base filter) on Idol rules, the Endgame Rare rule that needs 2 or more top-roll lines (the count setting), and Tier 6 combined with named lines in Uber Strict.</li><li>Random sample flags: core-touched, 4+ sockets, truesworn, rune base, grade, required level, unsworn, chase red, sample runes.</li><li>Left out: bases that never drop at random (core-touched, ashen, gnome-made) and uniques with drop weight 0.</li></ul></div>
    <div class="astat"><h3><span class="abadge open">Unchecked</span><span>Not checked</span></h3><ul class="bl"><li>Whether newer builds changed the code format. The developer file <code>loot_filter.md</code> is older than the game: it still says 12 rules. Oathfilter allows up to {maxRules}.</li><li>If a game export does not load, please report it on GitHub.</li></ul></div>
    </div>
@@ -364,9 +364,9 @@
    </div>
    <table class="gtable"><caption class="sr">Keyboard shortcuts</caption><thead><tr><th scope="col">Keys</th><th scope="col">Action</th></tr></thead><tbody>
      <tr><th scope="row">Ctrl+Z</th><td>Undo the last change (Editor tab).</td></tr>
-     <tr><th scope="row">Ctrl+D</th><td>Duplicate the selected rule (Advanced Mode, Editor tab).</td></tr>
-     <tr><th scope="row">Alt+Up / Alt+Down</th><td>Select the previous or next rule (Advanced Mode, Editor tab).</td></tr>
-     <tr><th scope="row">Alt+Shift+Up / Alt+Shift+Down</th><td>Move the focused rule up or down (Advanced Mode).</td></tr>
+     <tr><th scope="row">Ctrl+D</th><td>Duplicate the selected rule (Rule Editor, Editor tab).</td></tr>
+     <tr><th scope="row">Alt+Up / Alt+Down</th><td>Select the previous or next rule (Rule Editor, Editor tab).</td></tr>
+     <tr><th scope="row">Alt+Shift+Up / Alt+Shift+Down</th><td>Move the focused rule up or down (Rule Editor).</td></tr>
      <tr><th scope="row">Ctrl+K</th><td>Search the Guide, or open Quick Search elsewhere.</td></tr>
      <tr><th scope="row">Ctrl+V</th><td>Check a screenshot from your clipboard.</td></tr>
      <tr><th scope="row">Esc</th><td>Close a help popover, clear the rule search or the Guide search.</td></tr>
@@ -381,9 +381,9 @@
   <section class="plate aproj" aria-labelledby="h-ab"><h2 id="h-ab" class="coltitle">About Oathfilter</h2>
     <p class="callout">A free, unofficial fan tool for Broken Oath. It has no connection to Crater Studios. A fan project, not official data.</p>
     <dl class="afacts">
-     <div><dt>In your browser</dt><dd>Building rules, the Drop Test and reading screenshots run on your device. Your filter and modules are saved in this browser.</dd></div>
-     <div><dt>Screenshots</dt><dd>Drop screenshots never leave your device.</dd></div>
-     <div><dt>What is sent</dt><dd>Your data is only sent when you use “Share”: the filter or module you share, with its rule names, goes to the Oathfilter share server to make the link. The screenshot reader downloads some files from a public CDN (jsDelivr) on first use.</dd></div>
+     <div><dt>In your browser</dt><dd>Your filter runs locally in your browser. Data only leaves your device when you actively use Share or submit the Feedback form.</dd></div>
+     <div><dt>Screenshots</dt><dd>Drop screenshots are processed locally in your browser and are only sent if you choose to attach one to the feedback form.</dd></div>
+     <div><dt>What is sent</dt><dd>When you use “Share”, the filter or module you share, with its rule names, goes to the Oathfilter share server to make the link. When you submit the Feedback form, your message, technical context and any ticked picture are sent. The screenshot reader downloads some files from a public CDN (jsDelivr) on first use.</dd></div>
      <div><dt>Data version</dt><dd>Broken Oath data, patch 132.</dd></div>
      <div><dt>Source</dt><dd>GPL-3.0 on <a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">GitHub</a>.</dd></div>
      <div><dt>Credits</dt><dd><a href="https://builder.lilshrimper.dev/lootfilter/" target="_blank" rel="noopener noreferrer">Lilshrimper</a> and Crater Studios.</dd></div>

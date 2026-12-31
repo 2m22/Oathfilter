@@ -239,7 +239,7 @@ async function run(name,mode){
 
   /* Drop Test: the SHOW* legend is shown whenever a SHOW* sample is on screen; the Sell tile says unconfirmed */
   ok((await page.$$("#nav [data-view=test],#nav [data-view=about]")).length===0,"the top tabs have no Drop Test or About tab");
-  eq((await page.$$eval("#nav [role=tab]",b=>b.map(x=>x.textContent.trim()))).join("|"),"Start|Editor|Import|Guide","four top tabs: Start, Editor, Import, Guide");
+  eq((await page.$$eval("#nav [role=tab]",b=>b.map(x=>x.textContent.trim()))).join("|"),"Start|Editor|Paste Filter|Guide","four top tabs: Start, Editor, Paste Filter, Guide");
   await page.click("#dtFold>summary");await page.waitForTimeout(300);
   ok(await page.$eval("#dtFold",d=>d.open)&&await page.isVisible("#h-dc"),"the Drop Test is a fold in the Editor, with the single item check");
   for(let i=0;i<8;i++){await page.click("button:has-text('Drop 25')");await page.waitForTimeout(120);}
@@ -268,7 +268,7 @@ async function run(name,mode){
   eq((await page.$$eval("#ezCtl .ezstrict button .cn",b=>b.map(x=>x.textContent.trim()))).join("|"),"Leveling|Endgame|Uber Strict","step 1: three strictness buttons");
   ok((await page.$$("#ez-rl,.ezsl,.eztk,.ezcard,#ezState,#ezBuildsB")).length===0,"no Rupture Level slider, no preset cards, no Custom badge");
   eq((await page.$$eval("#ezCtl .ezg .ezgt span",s=>s.map(x=>x.textContent))).join("|"),"Playstyle|Damage|Defense & Util","step 2: three highlight rows");
-  eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build highlights|Idols|Economy & always keep|Look|Live drop preview","Easy Mode headings");
+  eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build focus|Idols|Economy & always keep|Look|Live drop preview","Easy Mode headings");
   eq((await page.$$eval("#ezCtl .ez3:not(.ezpm) .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Core-touched|Rune bases|Truesworn|Ashen & Gnome","step 3: the cards and their chips");
   ok(/Always Keep overrides Sell & Hide/.test(await page.textContent("#ezCtl .ezprio")),"step 3 names the priority");
   ok((await page.$$eval("#ezSumK,#ezSumH",e=>e.map(x=>x.textContent.length>10))).every(Boolean),"each card has one summary line");
@@ -369,7 +369,7 @@ async function run(name,mode){
     await page.click('#ezCtl [data-ezact="clearall"]');await page.waitForTimeout(200);
     await page.selectOption("#langSel","en");await page.waitForTimeout(700);
     d=await txt();
-    ok(/Strictness/.test(d)&&/Build highlights/.test(d)&&/Guide/.test(d)&&!/Anleitung/.test(d),"switching back restores English");
+    ok(/Strictness/.test(d)&&/Build focus/.test(d)&&/Guide/.test(d)&&!/Anleitung/.test(d),"switching back restores English");
     ok(await page.$eval("#langSel",e=>e.value)==="en","the selector shows English again");
   }
 
@@ -378,7 +378,7 @@ async function run(name,mode){
     ok((await page.$$("#p-info .gkey")).length===0,"no key cards above the Guide");
     ok(await page.evaluate(()=>{const s=document.querySelector("#p-info .gside").getBoundingClientRect(),m=document.querySelector("#p-info .gmain").getBoundingClientRect();return innerWidth<=760?m.top>=s.bottom-1:m.left>=s.right-1;}),"topic list beside the content");
     const tabs=await page.$$eval("#p-info [role=tab][data-gtab]",t=>t.map(x=>x.textContent.trim()));
-    eq(tabs.join("|"),"Quick start & Easy Mode|Rule order & 200-rule limit|Conditions & MORE|Import, export & saving|Drop Test & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
+    eq(tabs.join("|"),"Quick start & Quick Setup|Rule order & 200-rule limit|Conditions & MORE|Paste Filter, export & saving|Drop Tester & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
     const shown=()=>page.$$eval("#p-info [data-gpanel]",p=>p.filter(x=>!x.hidden).map(x=>x.dataset.gpanel));
     eq((await shown()).join(),"start","one Guide topic is visible");
     await page.click('#p-info [data-gtab="more"]');eq((await shown()).join(),"more","a click switches the topic");
@@ -523,7 +523,7 @@ async function runBuildz(){
   await page.click("[data-ezm=easy]");await page.waitForTimeout(400);
   ok(await page.isVisible("#ezBzIn")&&await page.isVisible('#ezCtl [data-ezact="bzin"]')&&await page.isVisible('#ezCtl [data-ezact="demo"]'),"Easy Mode: the build field with Import, Demo and Clear sits in Build highlights");
   await page.fill("#ezBzIn",tok(bd));await page.click('#ezCtl [data-ezact="bzin"]');await page.waitForTimeout(500);
-  ok(/Use this build in Easy Mode\?/.test(await page.evaluate(()=>document.body.innerText)),"Easy Mode: the build opens the Easy Mode build dialog");
+  ok(/Use this build in Quick Setup\?/.test(await page.evaluate(()=>document.body.innerText)),"Easy Mode: the build opens the Easy Mode build dialog");
   {const b0=await page.textContent("#bzBd");ok(/^Rule budget after Apply: \d+ \/ 200 · .*Ashen 9/.test(b0),"Easy Mode build dialog: the rule budget is shown ("+b0+")");await page.selectOption("#bzMode","leveling");await page.waitForTimeout(150);const b1=await page.textContent("#bzBd");ok(b1!==b0&&/Rule budget after Apply/.test(b1),"the budget updates when the strictness changes ("+b1+")");}
   await page.click("#bzApply");await page.waitForTimeout(500);
   ok(await page.isVisible("#ezBld")&&/Build/.test(await page.textContent("#ezBld"))&&/\+ Build/.test(await page.textContent("#ezFormula")),"Easy Mode: Apply loads the build (named in Build highlights and in the formula)");
@@ -531,7 +531,7 @@ async function runBuildz(){
   await page.click('#ezCtl [data-ezact="clearall"]');await page.waitForTimeout(400);
   ok(!(await page.isVisible("#ezBld"))&&!/Build (Rings|Helms|Body|Amulets|Belts|Weapons|Gloves|Boots|uniques)/.test(await page.textContent("#ezOut2")),"Easy Mode: Clear takes the build rules out");
   await page.click('#ezCtl [data-ezact="demo"]');await page.waitForTimeout(600);
-  ok(/Use this build in Easy Mode\?/.test(await page.evaluate(()=>document.body.innerText)),"Easy Mode: Demo loads the example build");
+  ok(/Use this build in Quick Setup\?/.test(await page.evaluate(()=>document.body.innerText)),"Easy Mode: Demo loads the example build");
   await page.click("#shrNo");await page.waitForTimeout(200);
   await page.click("[data-ezm=adv]");await page.waitForTimeout(300);
   await page.goto(BASE+"#buildz=AAAA");await page.waitForTimeout(700);
@@ -672,7 +672,7 @@ async function runHero(){ passBox().name="hero";
   }
   /* START tab: first visit lands here; three equal quick actions; every visit, also with a saved filter, lands here */
   ok(await page.isVisible("#p-start")&&await page.$eval("#t-start",b=>b.getAttribute("aria-selected"))==="true","first visit: the Start tab is open");
-  eq((await page.$$eval("#p-start .quick-card b",b=>b.map(x=>x.textContent))).join("|"),"Quick Filter (Easy Mode)|Advanced Rule Editor|Import Build Link","three quick actions");
+  eq((await page.$$eval("#p-start .quick-card b",b=>b.map(x=>x.textContent))).join("|"),"Quick Setup|Rule Editor|Import Build","three quick actions");
   eq((await page.$$eval("#p-start .qtag",b=>b.map(x=>x.textContent))).join("|"),"Recommended|200 Rules|Auto-Setup","their badges, the rule limit from config.js");
   eq((await page.$$("#p-start .quick-card .icon-badge svg,#p-start .quick-card .icon-badge i")).length,3,"each card has its gold icon badge");
   {const w=await page.$$eval("#p-start .quick-card",c=>c.map(x=>Math.round(x.getBoundingClientRect().width)));ok(Math.abs(w[1]-w[2])<=2&&w[0]>w[1],"Quick Filter is the main card, the other two are the same width ("+w.join("/")+")");}
@@ -682,10 +682,10 @@ async function runHero(){ passBox().name="hero";
   eq(await page.textContent("#p-start .start-badge"),"Broken Oath Loot Filter Suite","hero badge");
   eq(await page.textContent("#h-start"),"Where do you want to jump in?","hero heading");
   ok(await page.isVisible(".header-right .qsbar-head")&&!(await page.$("#p-start .qsbar-hero")),"Quick Search is the Ctrl+K bar in the header only (no second search on Start)");
-  eq(await page.textContent("#p-start .qcta"),"Open Quick Filter \u2192","the main card carries the call to action");
+  eq(await page.textContent("#p-start .qcta"),"Open Quick Setup \u2192","the main card carries the call to action");
   eq(await page.textContent("#h-how"),"Simple 3-step workflow","how-it-works title");
   eq((await page.$$eval("#p-start .how-card .how-n",b=>b.map(x=>x.textContent))).join("|"),"1|2|3","three numbered steps");
-  eq((await page.$$eval("#p-start .how-card b",b=>b.map(x=>x.textContent))).join("|"),"Pick Strictness & Highlights|Tune Economy & Advanced Rules|Copy & Paste In-Game","step titles");
+  eq((await page.$$eval("#p-start .how-card b",b=>b.map(x=>x.textContent))).join("|"),"Pick Strictness & Highlights|Tune Economy & Rule Editor|Copy & Paste In-Game","step titles");
   ok(!(await page.$("#p-start .start-foot")),"no footer bar on Start (the main card has the button)");
   ok(await page.$eval("#p-start .start-resume",e=>e.hidden),"first visit: no 'Pick up where you left off' strip");
   {const p2=await page.context().newPage();await p2.goto(page.url());await p2.waitForTimeout(800);
@@ -702,8 +702,8 @@ async function runHero(){ passBox().name="hero";
   await page.keyboard.press("Escape");await page.waitForTimeout(150);
   ok(!(await page.isVisible(".qs-box")),"Esc closes Quick Search");
   await page.click(".header-right .qsbar-head");await page.waitForTimeout(200);
-  await page.fill(".qs-input","Advanced");await page.waitForTimeout(150);await page.keyboard.press("Enter");await page.waitForTimeout(300);
-  ok(!(await page.isVisible(".qs-box"))&&await page.isVisible("#edCols"),"Enter on Advanced opens the Advanced Editor");
+  await page.fill(".qs-input","Rule Editor");await page.waitForTimeout(150);await page.keyboard.press("Enter");await page.waitForTimeout(300);
+  ok(!(await page.isVisible(".qs-box"))&&await page.isVisible("#edCols"),"Enter on Rule Editor opens the Rule Editor");
   await page.click("#t-start");await page.waitForTimeout(200);
   await page.click('#p-start .qcta');await page.waitForTimeout(300);
   ok(await page.isVisible("#ezBox"),"main card button Open Quick Filter works");

@@ -8,8 +8,8 @@ import {COLL} from "./catalog.js";
 const EASY_PACK_LIMIT=MAX_RULES;
 /* Shared copy: one wording for messages that appear in several places */
 const COPY={
- salvage:"Salvage (action 5) comes from a game export. What exactly it salvages and which items it works on is not confirmed. The Drop Test treats Salvage like Sell: the item is not shown and counts as Sell.",
- sell:"Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. A gem under a Gems Sell rule is sold when it lands. The Drop Test counts it as Sell.",
+ salvage:"Salvage (action 5) comes from a game export. What exactly it salvages and which items it works on is not confirmed. The Drop Tester treats Salvage like Sell: the item is not shown and counts as Sell.",
+ sell:"Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. A gem under a Gems Sell rule is sold when it lands. The Drop Tester counts it as Sell.",
  never:"Uniques, runes, the Cube, currency, gold and flasks always stay visible, even when a Hide rule matches. Gems show unless a Gems rule hides or sells them.",
  undo:"Undo (Ctrl+Z) brings it back.",
  limit:"The game takes "+MAX_RULES+" rules.",
@@ -91,7 +91,7 @@ function decode(text){
   const known=(k,v)=>k==="colour"?COLOURS.some(c=>c[0]===v):T[k].some(o=>o[0]===v);
   if(bad)notes.push(bad+" rule"+(bad>1?"s have":" has")+" missing or unreadable fields. Default values were filled in, so the exported code can differ from the one you pasted.");
   const odd=f.rules.filter(r=>["type","rarity","level","line","action","colour","quality","count","sound"].some(k=>!known(k,r[k]))).length;
-  if(odd)notes.push(odd+" rule"+(odd>1?"s use":" uses")+" values this page does not know. They are kept as they are, but the drop test may read them wrongly.");
+  if(odd)notes.push(odd+" rule"+(odd>1?"s use":" uses")+" values this page does not know. They are kept as they are, but the Drop Tester may read them wrongly.");
   if(f.rules.length>MAX_RULES)notes.push("The code has "+f.rules.length+" rules. "+COPY.limit);
   const wide=[];f.rules.forEach((r,i)=>{const over=Object.keys(MAXL).map(k=>mlist(r,k).length-MAXL[k]).some(x=>x>0),n=mlist(r,"a").length;if(over)wide.push((i+1)+" ("+n+")");});
   const noAn=[];f.rules.forEach((r,i)=>{if(mval(r,"an")&&!mlist(r,"a").length)noAn.push(i+1);});

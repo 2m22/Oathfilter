@@ -14,7 +14,7 @@ const TPL=`
    <span id="chkS" class="chk-status" :class="errors?'bad':warns?'warn':'ok'" role="status" aria-live="polite">{{ status }}</span>
    <button type="button" class="btn mdm-x" @click="close" aria-label="Close rule check (Escape)"><span v-html="icon('x')"></span><span>Close</span></button>
   </header>
-  <p v-if="easy" class="callout mdm-note">Easy Mode builds its own rules. The check looks at your Advanced rules ({{ count }}).</p>
+  <p v-if="easy" class="callout mdm-note">Quick Setup builds its own rules. The check looks at your Rule Editor rules ({{ count }}).</p>
   <p class="hint chk-intro">{{ intro }}</p>
   <ol class="chk-list" v-if="issues.length">
    <li v-for="(x,k) in issues" :key="k" class="chk-card" :class="x.sev">

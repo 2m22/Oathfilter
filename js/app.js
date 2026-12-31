@@ -52,7 +52,7 @@ document.querySelectorAll("details.fold[data-fold]").forEach(d=>{const k=d.datas
 document.querySelectorAll("details.fold[data-fold]>summary,details.ezdet>summary").forEach(sm=>{if(!sm.querySelector(".fold-chev"))sm.insertAdjacentHTML("beforeend",li("chevron-right","fold-chev"));});
 /* mechanics the page writes but nobody has tested in the game yet (audit D-02); also listed in the Guide under Real vs. guessed */
 const EZ_UNTESTED={endgame:"The Rare rule that needs 2 or more top-roll lines is not tested in the game yet.",uber:"Tier 6 together with named lines is not tested in the game yet."};
-const HELP={roll:["Roll quality","Good roll: the affix rolled in one of its two best tiers (T1 or T2), for solid upgrades. Top roll: only its best tier (T1), for Uber Strict farming. Any roll: every tier. This reading comes from the game's own texts and is not measured in the game. More in the Guide, topic Real vs. guessed."],seccol:["Colour by section","Picks one highlight colour for all rules of a section, for example all Idols. Beam and sound stay as they are, and the choice also recolours T1 Idols. Original look brings the old colours back (until the page is reloaded or another filter is loaded). Ctrl+Z takes it back."],theme:["Style theme","Changes colour, beam and sound of your highlight rules, by section. It adds no rules and changes no conditions. Ashen bases stay Ash and T1 Idols stay Blood. Original look brings back the look from before the first theme (until the page is reloaded or another filter is loaded)."],"modules": ["Modules", "A module is a group of rules saved in this browser. You can save one rule, several rules or your whole filter. The Modules button opens the organizer: modules on the left, your rules on the right. Tick one or more modules and press the insert button, or drag them into the rule list. Several modules go in as one block in the order you ticked them, and you can drag rules to reorder them. Replace filter starts a new filter from one of your modules. Share makes a link, and whoever opens it can insert the rules into their own filter. If an insert would go over 200 rules, it is blocked. Ctrl+Z takes it back. Nothing is uploaded, and clearing the site data deletes them. For a backup or another device, use Copy filter code."], "ezMode": ["Easy Mode", "Builds the whole filter from a few choices. The result is a normal game filter code. Your choices stay in this browser. Use Advanced Mode to edit single rules."], "ezPre": ["Filter strictness", "Leveling: hides Normal and Magic gear from item level 20 (with no picks and no build: Normal gear from item level 10, plus Normal Idols); Rares are not hidden by rarity. Endgame: hides Normal and Magic gear and Rares under item level 75, and keeps Rares with 2 or more top-roll lines, and limits your picks to the tiers that drop at Rupture Level 75 (best 2). Uber Strict: hides every Rare except those with a Riven Line, hides Truesworn bases, and limits picks to the best tier at Rupture Level 84. Change any switch below and the label turns to Custom."], "ezLook": ["Look", "Last step: the colour and the display of each group. Show keeps the item plain, Highlight colours its label, Highlight + beam adds the light beam. The sample label shows the result. Under Your picks, each build pick (for example Minions) can get its own colour and display, and a pick beats its group. The round arrow brings back what the generator does. Only highlight rules change, Hide and Sell stay as they are. Your choices stay in this browser."], "ezWant": ["Build focus", "Each pick keeps gear with its affixes and the matching Idols. A damage type or ailment narrows Attacks and Spells: with Spells + Cold, only Cold spell affixes stay. With picks, gear without a picked affix is hidden. Idols without a picked affix are hidden too."], "copyAdv": ["Copy filter code", "Copies the code for the game's loot filter window. In Easy Mode it copies the Easy preview, otherwise your active filter. Nothing changes until you paste it in the game."], "share": ["Share", "Makes a link to your active filter with its rule names. In Easy Mode it shares the Easy preview; your active filter stays unchanged. The game code never contains names."], "order": ["Rule order", "The game checks rules from top to bottom and the first match decides. Drag rules, or use Alt+Shift+Up/Down, to reorder. Check rule order runs sample items through your filter."], "hide": ["Hide", "Hide never works on uniques, runes, the Cube, gems, currency, gold and flasks. The Drop Test marks them SHOW*."], "sell": ["Sell", "Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. The Drop Test counts it as Sell."], "more": ["More conditions", "Extra conditions from the game's MORE window. All of them must fit together with the options above. Up to 12 named affixes, 12 bases and 12 reds per rule (plus 6 not-these affixes)."], "dcOcr": ["Screenshot reader", "The text is read on your device and your image is never uploaded. The first scan downloads the text reader (tesseract.js, about 10 MB) from a public CDN."], "dcTier": ["Tier marker", "The bar “│” separates the item text from its tier marker, for example “… Life │ T2 [21-28]”."], "dcSell": ["Sold samples", "Samples caught by a Sell rule. In the game they are hidden like with Hide, and gear is turned into gold. Dwarven Runes give no gold."]};
+const HELP={roll:["Roll quality","Good roll: the affix rolled in one of its two best tiers (T1 or T2), for solid upgrades. Top roll: only its best tier (T1), for Uber Strict farming. Any roll: every tier. This reading comes from the game's own texts and is not measured in the game. More in the Guide, topic Real vs. guessed."],seccol:["Colour by section","Picks one highlight colour for all rules of a section, for example all Idols. Beam and sound stay as they are, and the choice also recolours T1 Idols. Original look brings the old colours back (until the page is reloaded or another filter is loaded). Ctrl+Z takes it back."],theme:["Style theme","Changes colour, beam and sound of your highlight rules, by section. It adds no rules and changes no conditions. Ashen bases stay Ash and T1 Idols stay Blood. Original look brings back the look from before the first theme (until the page is reloaded or another filter is loaded)."],"modules": ["Modules", "A module is a group of rules saved in this browser. You can save one rule, several rules or your whole filter. The Modules button opens the organizer: modules on the left, your rules on the right. Tick one or more modules and press the insert button, or drag them into the rule list. Several modules go in as one block in the order you ticked them, and you can drag rules to reorder them. Replace filter starts a new filter from one of your modules. Share makes a link, and whoever opens it can insert the rules into their own filter. If an insert would go over 200 rules, it is blocked. Ctrl+Z takes it back. Nothing is uploaded, and clearing the site data deletes them. For a backup or another device, use Copy filter code."], "ezMode": ["Quick Setup", "Builds the whole filter from a few choices. The result is a normal game filter code. Your choices stay in this browser. Use Rule Editor to edit single rules."], "ezPre": ["Filter strictness", "Leveling: hides Normal and Magic gear from item level 20 (with no picks and no build: Normal gear from item level 10, plus Normal Idols); Rares are not hidden by rarity. Endgame: hides Normal and Magic gear and Rares under item level 75, and keeps Rares with 2 or more top-roll lines, and limits your picks to the tiers that drop at Rupture Level 75 (best 2). Uber Strict: hides every Rare except those with a Riven Line, hides Truesworn bases, and limits picks to the best tier at Rupture Level 84. Change any switch below and the label turns to Custom."], "ezLook": ["Look", "Last step: the colour and the display of each group. Show keeps the item plain, Highlight colours its label, Highlight + beam adds the light beam. The sample label shows the result. Under Your picks, each build pick (for example Minions) can get its own colour and display, and a pick beats its group. The round arrow brings back what the generator does. Only highlight rules change, Hide and Sell stay as they are. Your choices stay in this browser."], "ezWant": ["Build focus", "Each pick keeps gear with its affixes and the matching Idols. A damage type or ailment narrows Attacks and Spells: with Spells + Cold, only Cold spell affixes stay. With picks, gear without a picked affix is hidden. Idols without a picked affix are hidden too."], "copyAdv": ["Copy filter code", "Copies the code for the game's loot filter window. In Quick Setup it copies the Quick Setup preview, otherwise your active filter. Nothing changes until you paste it in the game."], "share": ["Share", "Makes a link to your active filter with its rule names. In Quick Setup it shares the Quick Setup preview; your active filter stays unchanged. The game code never contains names."], "order": ["Rule order", "The game checks rules from top to bottom and the first match decides. Drag rules, or use Alt+Shift+Up/Down, to reorder. Check rule order runs sample items through your filter."], "hide": ["Hide", "Hide never works on uniques, runes, the Cube, gems, currency, gold and flasks. The Drop Tester marks them SHOW*."], "sell": ["Sell", "Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. The Drop Tester counts it as Sell."], "more": ["More conditions", "Extra conditions from the game's MORE window. All of them must fit together with the options above. Up to 12 named affixes, 12 bases and 12 reds per rule (plus 6 not-these affixes)."], "dcOcr": ["Screenshot reader", "Drop screenshots are processed locally in your browser and are only sent if you choose to attach one to the feedback form. The first scan downloads the text reader (tesseract.js, about 10 MB) from a public CDN."], "dcTier": ["Tier marker", "The bar “│” separates the item text from its tier marker, for example “… Life │ T2 [21-28]”."], "dcSell": ["Sold samples", "Samples caught by a Sell rule. In the game they are hidden like with Hide, and gear is turned into gold. Dwarven Runes give no gold."]};
 const hb=k=>`<button type="button" class="hlp" data-help="${k}" aria-label="Help: ${HELP[k][0]}" aria-expanded="false">?</button>`;
 (function(){
   const pop=document.createElement("div");pop.id="hlpPop";pop.setAttribute("role","tooltip");pop.hidden=true;document.body.appendChild(pop);
@@ -148,7 +148,7 @@ function openDropTest(target){if(V.view!=="edit")setView("edit");const f=$("#dtF
   window.dtModal=function dtModal(on){const f=$("#dtFold");if(!f)return;let bk=$("#dtBack");
     if(on){if(f.classList.contains("dtmodal"))return;opener=document.activeElement;was=f.open;
       if(!bk){bk=document.createElement("div");bk.id="dtBack";bk.addEventListener("mousedown",()=>dtModal(false));f.before(bk);}
-      f.open=true;f.classList.add("dtmodal");f.setAttribute("role","dialog");f.setAttribute("aria-modal","true");f.setAttribute("aria-label","Drop Test & screenshot check");bk.hidden=false;document.body.classList.add("dtlock");
+      f.open=true;f.classList.add("dtmodal");f.setAttribute("role","dialog");f.setAttribute("aria-modal","true");f.setAttribute("aria-label","Drop Tester & screenshot check");bk.hidden=false;document.body.classList.add("dtlock");
       document.addEventListener("keydown",onKey,true);renderDrops();const c=$("#dtClose");if(c)c.focus();}
     else{if(!f.classList.contains("dtmodal"))return;f.classList.remove("dtmodal");f.removeAttribute("role");f.removeAttribute("aria-modal");f.removeAttribute("aria-label");f.open=was;if(bk)bk.hidden=true;document.body.classList.remove("dtlock");
       document.removeEventListener("keydown",onKey,true);const b=opener;if(b&&b.focus&&document.contains(b))b.focus({preventScroll:true});}};}
@@ -162,7 +162,7 @@ function badges(r){
   if(r.line||r.quality||r.count){const n=r.count+1;b.push(["afx",n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+(n>1?"affixes":"affix")+(r.quality?" · "+nameOf("quality",r.quality).toLowerCase():"")]);}
   moreParts(r,"many").forEach(x=>b.push(["more",x])); /* longer lists are named in their own line, see rowLists */
   if(!b.length&&!ruleLists(r).length)b.push(["any","All items"]);
-  if((r.extra&&r.extra.length)||hasRaw(r))b.push(["more","Unknown fields (ignored in Drop Test)"]);
+  if((r.extra&&r.extra.length)||hasRaw(r))b.push(["more","Unknown fields (ignored in Drop Tester)"]);
   return b.map(x=>`<span class="b ${x[0]}">${esc(x[1])}</span>`).join("");
 }
 function sampleName(r){const t={31:"Hoarfrost Staff",32:"Ember Wand",18:"Gravewind Bow",10:"Serpent Ring",11:"Vow of Embers",4:"Rune Tablet",14:"Hollow Idol",20:"Ashen Dagger",23:"Cinder Greatsword",13:"Core-touched Relic"}[r.type];return t||(r.rarity===5?"Oathbound Relic":"Iron Visage");}
@@ -274,7 +274,7 @@ function ruleTipHTML(r,i){
   if(!na.length&&!nb.length&&!nr.length)sec.push(`<div class="tg"><div class="th">Specific mods</div><div class="tm">None picked. No named affix, base or red is required.</div></div>`);
   const c=condParts(r);
   sec.push(`<div class="tg"><div class="th">Conditions</div>${c.length?`<div class="tc">${c.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:`<div class="tm">None. The rule applies to all items.</div>`}</div>`);
-  if((r.extra&&r.extra.length)||hasRaw(r))sec.push(`<div class="tm">This rule also has fields this page does not know. They stay in the export; the drop test ignores them.</div>`);
+  if((r.extra&&r.extra.length)||hasRaw(r))sec.push(`<div class="tm">This rule also has fields this page does not know. They stay in the export; the Drop Tester ignores them.</div>`);
   return `<div class="tt"><b>Rule ${i+1}</b>${nm?`<span>${esc(nm)}</span>`:""}<span class="tact">${r.on?actWord(r.action):"Off"}</span></div>`+sec.join("");
 }
 (function(){
@@ -325,7 +325,7 @@ function renderAdvExport(){
   const b=$("#copyAdv");if(!b)return;
   const em=typeof EZ!=="undefined"&&!!EZ&&EZ.m==="easy",n=em?(simRules().n||F.rules.length):F.rules.length,over=n>MAX_RULES;
   b.textContent=over?"Copy filter code ("+n+" / "+MAX_RULES+")":"Copy filter code";b.classList.toggle("over",over);
-  b.title=over?(em?"The Easy Mode preview has ":"Your active filter has ")+n+" rules, but the game takes "+MAX_RULES+". It will not be copied from Easy Mode.":"Copies your active filter ("+n+" rule"+(n===1?"":"s")+"). In Easy Mode it copies the Easy Mode preview.";
+  b.title=over?(em?"The Quick Setup preview has ":"Your active filter has ")+n+" rules, but the game takes "+MAX_RULES+". It will not be copied from Quick Setup.":"Copies your active filter ("+n+" rule"+(n===1?"":"s")+"). In Quick Setup it copies the Quick Setup preview.";
 }
 function renderHead(){presetShow();if(typeof hero!=="undefined"&&hero&&hero.resume)hero.resume(resumable?F.rules.length:0);chkBadge();renderAdvExport();if(typeof renderMD==="function")renderMD();ui.count=F.rules.length;}
 
@@ -437,7 +437,7 @@ function keepScroll(fn,anchor){
 function renderEditor(anchor){keepScroll(renderEditorRaw,typeof anchor==="string"?anchor:null);}
 function renderEditorRaw(){
   const r=curRule(),ed=$("#editor"),i=F.rules.indexOf(r);
-  $("#edTitle").textContent=r?"Rule editor · rule "+(i+1):"Rule editor";
+  $("#edTitle").textContent=r?"Rule Editor · rule "+(i+1):"Rule Editor";
   if(!r){ed.innerHTML=`<p class="hint">No rule selected. The game shows everything while there are no rules.</p><div class="u-margin-top-16px"><button type="button" class="btn gold" id="addRule">Add new rule</button></div>`;return;}
   ed.innerHTML=`
    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-bottom:12px"><label style="display:flex;align-items:center;gap:12px"><input id="f-on" class="sw" type="checkbox" ${r.on?"checked":""}> Rule is active</label><span class="hint" id="posInfo"></span><span style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto"><button type="button" class="btn gold u-min-height-34px" id="addRule">${li("plus")}Add new rule</button><button type="button" class="btn u-min-height-34px" id="dupRule">${li("copy")}Duplicate</button><button type="button" class="btn danger u-min-height-34px" id="delRule">${li("trash")}Remove rule</button></span></div>
@@ -504,8 +504,8 @@ const sellRel=n=>n>0||DROPR.some(r=>r.on&&(r.action===4||r.action===5));
 function renderSimNote(sr){
   const el=$("#simNote");if(!el)return;
   let m;
-  if(sr.easy)m=ezLinked()?"Simulating: your active filter, which Easy Mode controls ("+sr.rules.length+" rules).":"Simulating: the Easy Mode preview ("+sr.rules.length+" rules), not applied to your active filter yet.";
-  else if(sr.n>MAX_RULES)m="Simulating: your active filter ("+F.rules.length+" rules). The Easy Mode preview has "+sr.n+" rules, over the limit of "+MAX_RULES+", so it cannot be simulated.";
+  if(sr.easy)m=ezLinked()?"Simulating: your active filter, which Quick Setup controls ("+sr.rules.length+" rules).":"Simulating: the Quick Setup preview ("+sr.rules.length+" rules), not applied to your active filter yet.";
+  else if(sr.n>MAX_RULES)m="Simulating: your active filter ("+F.rules.length+" rules). The Quick Setup preview has "+sr.n+" rules, over the limit of "+MAX_RULES+", so it cannot be simulated.";
   else m="Simulating: your active filter ("+F.rules.length+" rule"+(F.rules.length===1?"":"s")+").";
   el.textContent=m;el.classList.toggle("easysim",!!sr.easy&&!ezLinked());
 }
@@ -788,11 +788,11 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
     if(k==="easy"){setView("edit");if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){setView("edit");ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else{setView("edit");bzAsk();}};
-  const PAGES=[["start","Start"],["edit","Editor"],["io","Import"],["info","Guide"]];
+  const PAGES=[["start","Start"],["edit","Editor"],["io","Paste Filter"],["info","Guide"]];
   const qsItems=()=>[
     ...PAGES.map(([v,t])=>({g:"Pages",t,k:"view:"+v})),
-    {g:"Actions",t:"Quick Filter (Easy Mode)",k:"easy"},{g:"Actions",t:"Advanced Rule Editor",k:"adv"},{g:"Actions",t:"Import Build Link",k:"build"},
-    {g:"Actions",t:"Check rules",k:"check"},{g:"Actions",t:"Drop Test & screenshot check",k:"drop"},
+    {g:"Actions",t:"Quick Setup",k:"easy"},{g:"Actions",t:"Rule Editor",k:"adv"},{g:"Actions",t:"Import Build",k:"build"},
+    {g:"Actions",t:"Check rules",k:"check"},{g:"Actions",t:"Drop Tester & screenshot check",k:"drop"},
     ...$$("#p-info [data-gtab]").map(b=>({g:"Guide topics",t:b.textContent.trim(),k:"guide:"+b.dataset.gtab})),
     ...F.rules.map((r,i)=>({g:"Rules",t:"#"+(i+1)+" "+((r.name||"").trim()||summary(r).replace(/<[^>]+>/g,"")),k:"rule:"+r.id,x:summary(r).replace(/<[^>]+>/g,"")+" "+actWord(r.action)}))];
   const qsGo=k=>{
@@ -998,7 +998,7 @@ async function bkRestore(file){
   if(!b.ok){toast(BK_WHY[b.why],true);return;}
   shrShow({title:"Restore this backup?",desc:"It replaces the filter, modules and lists in this browser.",
     body:`<p class="shw">Rules: ${b.rules} · Modules: ${b.modules}${b.saved?" · "+esc(b.saved.slice(0,10)):""}</p>`+bkNotes(b).map(n=>`<p class="shw bk-note">${esc(n)}</p>`).join(""),focus:"bkNo",
-    buttons:[{id:"bkYes",text:"Restore backup",cls:"gold",fn:()=>{if(applyBackup(localStorage,b.data))location.reload();else{shrClose();toast("The backup could not be restored. Nothing was changed.",true);}}},
+    buttons:[{id:"bkYes",text:"Restore Backup",cls:"gold",fn:()=>{if(applyBackup(localStorage,b.data))location.reload();else{shrClose();toast("The backup could not be restored. Nothing was changed.",true);}}},
       {id:"bkNow",text:"Download current state first",fn:bkDownload},{id:"bkNo",text:"Cancel",fn:shrClose}]});
 }
 $("#bkSave").onclick=bkDownload;
@@ -1101,14 +1101,14 @@ function shPreview(b,views){
   if(views!=null)rows.push(["Opened",views+(views===1?" time":" times")]);
   const lst=named.slice(0,8).map(n=>"<li>"+esc(n)+"</li>").join("")+(named.length>8?"<li>+ "+(named.length-8)+" more</li>":"");
   const body=`<dl class="shl">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}${b.bz?"":`<dt>Rule names</dt><dd>${named.length?named.length+" included":"none"}</dd>`}</dl>${named.length?`<ul class="shn">${lst}</ul>`:""}`
-    +(b.bz?`<p class="u-margin-top-8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===b.mode?" selected":""}>${n}</option>`).join("")}</select></p><p class="u-margin-top-6px"><label class="pkchk"><input type="checkbox" id="bzHide"${b.hide?" checked":""}> Hide everything else (like the Easy Mode preset)</label></p><p class="shw">${b.mode==="endgame"?"Endgame: per gear piece the tier limits of Rupture Level 75; where the build wears a worse tier, that tier counts.":b.mode==="uber"?"Uber Strict: per gear piece the best tier only (Rupture Level 84).":"Leveling: per gear piece, the tier limit opens up step by step with the item level."}</p>`:"")
+    +(b.bz?`<p class="u-margin-top-8px"><label for="bzMode">Strictness </label><select id="bzMode">${BZ_MODES.map(([k,n])=>`<option value="${k}"${k===b.mode?" selected":""}>${n}</option>`).join("")}</select></p><p class="u-margin-top-6px"><label class="pkchk"><input type="checkbox" id="bzHide"${b.hide?" checked":""}> Hide everything else (like the Quick Setup preset)</label></p><p class="shw">${b.mode==="endgame"?"Endgame: per gear piece the tier limits of Rupture Level 75; where the build wears a worse tier, that tier counts.":b.mode==="uber"?"Uber Strict: per gear piece the best tier only (Rupture Level 84).":"Leveling: per gear piece, the tier limit opens up step by step with the item level."}</p>`:"")
     +(b.notes.length?`<p class="shw u-margin-top-8px">${b.notes.map(esc).join(" ")}</p>`:"")
     +`<p class="shw u-margin-top-8px" id="shrNote" role="status">${cur?"Loading it replaces your current filter ("+cur+" rule"+(cur===1?"":"s")+"). "+COPY.undo+" (Editor)":"Your current filter is empty."}</p>`
     +(moduleSaveError(b.f.rules)?`<p class="shw" id="shrLim" style="margin-top:6px;color:var(--hide-fg)" role="status">${esc(moduleSaveError(b.f.rules))}</p>`:"");
   shrShow({title:b.bz?"Import this build?":"Open this shared filter?",desc:b.bz?"The rules highlight the affixes on the gear of this build. With the hide switch on, other Normal, Magic and Rare gear is hidden too. Nothing changes until you choose.":"Nothing changes until you choose.",body,focus:"shrNo",buttons:[
     {id:"shrLoad",text:"Replace my filter",cls:"gold",fn:()=>{setFilter(b.f);ezMode("adv");setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
     {id:"shrIns",text:"Insert into my filter",fn:()=>{const n=$("#shrNote");
-      if(EZ.m==="easy"){n.textContent="Switch to Advanced Mode first, then open the link again.";n.style.color="var(--hide-fg)";return;}
+      if(EZ.m==="easy"){n.textContent="Switch to Rule Editor first, then open the link again.";n.style.color="var(--hide-fg)";return;}
       const rs=JSON.parse(JSON.stringify(b.f.rules));
       if(F.rules.length+rs.length>MAX_RULES){n.textContent=F.rules.length+" + "+rs.length+" = "+(F.rules.length+rs.length)+" / "+MAX_RULES+". Delete "+(F.rules.length+rs.length-MAX_RULES)+" rule"+(F.rules.length+rs.length-MAX_RULES===1?"":"s")+" first, or use Replace my filter.";n.style.color="var(--hide-fg)";return;}
       if(mdPlace(rs,b.filterName||"")){setView("edit");shrClose();}}},
@@ -1124,21 +1124,21 @@ function bzEasy(j,mode){
     +(nu?`<p class="u-margin-top-6px"><label class="pkchk"><input type="checkbox" id="bzU" checked> Highlight the build's uniques</label></p>`:"")
     +(pk.length?`<p class="shw u-margin-8px-0-4px">Also pick these Build focus pills (optional)</p><p class="shw">Only pills with rare affixes (spawn weight under 50) are ticked, so fewer items light up.</p>${pk.map(x=>`<label class="pkchk" style="display:flex;margin:4px 0"><input type="checkbox" class="bzpk" value="${esc(x.k)}"${x.rare?" checked":""}> ${esc(x.n)}${x.rare?" <small>(rare affixes)</small>":""}</label>`).join("")}`:"")
     +(p.notes.length?`<p class="shw u-margin-top-8px">${p.notes.map(esc).join(" ")}</p>`:"")
-    +`<p class="shw u-margin-top-8px">Easy Mode writes rules for the affixes on each gear piece of this build, every affix at its own tier. Your Build focus pills stay.</p>`
+    +`<p class="shw u-margin-top-8px">Quick Setup writes rules for the affixes on each gear piece of this build, every affix at its own tier. Your Build focus pills stay.</p>`
     +`<p class="shw bzbd" id="bzBd" role="status" aria-live="polite"></p>`;
   /* what Easy Mode would build with the choices made so far (the same call Apply makes; nothing is changed here) */
   const bzState=()=>{const arch=Object.assign({},EZ.s.arch);document.querySelectorAll(".bzpk").forEach(c=>{arch[c.value]=c.checked?1:0;});const u=$("#bzU");return ezPreset($("#bzMode").value,Object.assign({},EZ.s,{arch,bld:Object.assign({},p.bld,{ou:u&&!u.checked?0:1})}));};
   const bzBdShow=()=>{const el=$("#bzBd");if(!el)return;try{const n=easyGen(bzState()).rules;el.textContent="Rule budget after Apply: "+n.length+" / "+MAX_RULES+" · "+budgetLine(n);}catch(e){el.textContent="";}};
-  shrShow({title:"Use this build in Easy Mode?",desc:"Nothing changes until you choose.",body,focus:"bzApply",buttons:[
+  shrShow({title:"Use this build in Quick Setup?",desc:"Nothing changes until you choose.",body,focus:"bzApply",buttons:[
     {id:"bzApply",text:"Apply",cls:"gold",fn:()=>{const arch=Object.assign({},EZ.s.arch);document.querySelectorAll(".bzpk").forEach(c=>{arch[c.value]=c.checked?1:0;});
       const u=$("#bzU"),bld=Object.assign({},p.bld,{ou:u&&!u.checked?0:1});
-      EZ.s=ezPreset($("#bzMode").value,Object.assign({},EZ.s,{arch,bld}));ezTouched();shrClose();toast("Build loaded into Easy Mode"+(nm?" “"+nm+"”":"")+".");}},
+      EZ.s=ezPreset($("#bzMode").value,Object.assign({},EZ.s,{arch,bld}));ezTouched();shrClose();toast("Build loaded into Quick Setup"+(nm?" “"+nm+"”":"")+".");}},
     {id:"shrNo",text:"Cancel",fn:shrClose}]});
   bzBdShow();[$("#bzMode"),$("#bzU"),...document.querySelectorAll(".bzpk")].forEach(e=>{if(e)e.addEventListener("change",bzBdShow);});}
 function bzAsk(msg){
-  shrShow({title:"Import build",desc:"Paste the link from the build simulator. It is read in your browser and nothing is uploaded.",
+  shrShow({title:"Import Build",desc:"Paste the link from the build simulator. It is read in your browser and nothing is uploaded.",
     body:`<label class="sr" for="bzIn">Paste the build link or code</label><input id="bzIn" class="field u-width-100" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the build link or code"><p class="shw" id="bzErr" role="status" style="margin-top:8px;color:var(--hide-fg)">${msg?esc(msg):""}</p>`,focus:"bzGo",
-    buttons:[{id:"bzGo",text:"Import",cls:"gold",fn:async()=>{
+    buttons:[{id:"bzGo",text:"Import Build",cls:"gold",fn:async()=>{
       const v=($("#bzIn").value||"").trim(),m=v.match(/buildz=([A-Za-z0-9_-]+)/)||v.match(/^([A-Za-z0-9_-]{20,})$/);
       if(!m){$("#bzErr").textContent="This is not a valid build link.";return;}
       try{const j=await bzUnpack(m[1]);if(EZ.m==="easy")bzEasy(j);else shPreview(bzBuild(j));}catch(e){$("#bzErr").textContent="This is not a valid build link.";}}},
@@ -1218,7 +1218,7 @@ async function dcFile(file){
   if(file.size>15*1048576){dcStatus("The image is larger than 15 MB.",true);return;}
   const job=++DC.job;DC.busy=true;DC.file=file;icShowWay("shot");
   const pv=$("#dcPv");if(pv){try{if(pv.dataset.u)URL.revokeObjectURL(pv.dataset.u);pv.dataset.u=URL.createObjectURL(file);pv.src=pv.dataset.u;pv.hidden=false;}catch(e){}}
-  dcStatus("Downloading the text reader from a CDN… (first time only, about 10 MB). Your image is read on your device.");dcProg(0);
+  dcStatus("Downloading the text reader from a CDN… (first time only, about 10 MB). Drop screenshots are processed locally in your browser and are only sent if you choose to attach one to the feedback form.");dcProg(0);
   try{
     await dcLoad();
     if(job!==DC.job)return;
@@ -1312,13 +1312,13 @@ function ezBuild(){
   $("#ezCtl").innerHTML=`
   <section class="ezs ezstep" aria-labelledby="ez-h1"><div class="ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Strictness</h3>${hb("ezPre")}<span id="ezFormula" class="ezpill" aria-live="polite"></span><button type="button" class="linkbtn ezreset" id="ezReset" data-ezact="reset" hidden></button></div>
     <div class="seg tray ezstrict" role="group" aria-label="Strictness">${EZ_PRE_IDS.map(pre).join("")}</div><p class="hint ezpdesc" id="ezPreDesc"></p><p class="hint ezsum" id="ezPreNote" hidden></p></section>
-  <section class="ezs ezstep" aria-labelledby="ez-h2"><div class="ezh"><h3 id="ez-h2" class="ezt"><span class="ezn">2</span>Build highlights</h3>${hb("ezWant")}<span class="ezpk" id="ezPicked" aria-live="polite"></span><span class="ezpk" id="ezBld" hidden></span>
-    <div class="ezbzline tray"><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div></div>
+  <section class="ezs ezstep" aria-labelledby="ez-h2"><div class="ezh"><h3 id="ez-h2" class="ezt"><span class="ezn">2</span>Build focus</h3>${hb("ezWant")}<span class="ezpk" id="ezPicked" aria-live="polite"></span><span class="ezpk" id="ezBld" hidden></span>
+    <div class="ezbzline tray"><label class="sr" for="ezBzIn">Build link</label><input id="ezBzIn" class="field" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a build link"><button type="button" class="btn" data-ezact="bzin">Import Build</button><button type="button" class="btn" data-ezact="demo">Demo</button><button type="button" class="btn ezclr" data-ezact="clearall" title="Unpick every highlight and remove the build. Ctrl+Z brings them back.">Clear</button></div></div>
     <div class="eztags" id="ezTags" aria-live="polite"></div>
     <div class="ezrows tray">${EZ_ROWS().map(ezRow).join("")}</div>
     <details class="ezpickmore tray" id="ezPickMore"><summary>Details: Riven Lines</summary>
       <div class="ez3 ezpm">
-        <div class="ezc3" id="ezT0"><h4 class="ezc3t">Riven Lines</h4><div class="chips">${ezBtn("t0,all","All Riven Lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum ezhit" id="ezT0Hit" hidden><span class="hitdot"></span><span>Build highlights</span></p><p class="hint ezsum">Pick the Riven Lines you want to see. None picked: every Riven Line, in Uber Strict without the resistance lines.</p></div>
+        <div class="ezc3" id="ezT0"><h4 class="ezc3t">Riven Lines</h4><div class="chips">${ezBtn("t0,all","All Riven Lines")}${EZ_T0.map(id=>ezBtn("t0,"+id,cleanLineText(LINEN[id]))).join("")}</div><p class="hint ezsum ezhit" id="ezT0Hit" hidden><span class="hitdot"></span><span>Build focus</span></p><p class="hint ezsum">Pick the Riven Lines you want to see. None picked: every Riven Line, in Uber Strict without the resistance lines.</p></div>
       </div></details></section>
   <section class="ezs ezstep" aria-labelledby="ez-hi"><div class="ezh"><h3 id="ez-hi" class="ezt"><span class="ezn">3</span>${li("gem")}Idols</h3></div>
     <div class="ezidols l2-panel" id="ezIdols">
@@ -1471,9 +1471,9 @@ function ezPreview(g){
   const bg=ezBadge(EZ.s,linked,!!EZ.h);
   let alerts="",msg="",btn="";
   if(over)alerts+=`<div class="ezerr" role="alert"><b>${COPY.over(n)}</b><p class="hint u-margin-6px-0-0">Nothing was applied. Your filter keeps its ${act} rule${act===1?"":"s"}.</p></div>`;
-  if(div)alerts+=`<div class="ezbanner" role="alert"><b>Your filter was changed outside Easy Mode.</b><p class="hint u-margin-6px-0-8px">Easy Mode stopped controlling it, so your work is safe. Replace it with the Easy Mode rules (Ctrl+Z brings yours back) or keep it and carry on in Advanced.</p><div class="ezrow"><button type="button" class="btn danger" data-ezact="replace"${over?" disabled":""}>Replace with Easy Mode rules</button><button type="button" class="btn" data-ezact="keep">Keep my filter, go to Advanced</button></div></div>`;
-  else if(linked)msg="Applied. Easy Mode controls your filter.";
-  else if(ezAsk&&!over)alerts+=`<div class="ezbanner" role="alert"><b>Replace your current ${act} rule${act===1?"":"s"}?</b><p class="hint u-margin-6px-0-8px">Easy Mode builds the whole filter. Ctrl+Z brings your rules back.</p><div class="ezrow"><button type="button" class="btn gold" data-ezact="replace">Replace</button><button type="button" class="btn" data-ezact="cancel">Cancel</button></div></div>`;
+  if(div)alerts+=`<div class="ezbanner" role="alert"><b>Your filter was changed outside Quick Setup.</b><p class="hint u-margin-6px-0-8px">Quick Setup stopped controlling it, so your work is safe. Replace it with the Quick Setup rules (Ctrl+Z brings yours back) or keep it and carry on in Rule Editor.</p><div class="ezrow"><button type="button" class="btn danger" data-ezact="replace"${over?" disabled":""}>Replace with Quick Setup rules</button><button type="button" class="btn" data-ezact="keep">Keep my filter, go to Rule Editor</button></div></div>`;
+  else if(linked)msg="Applied. Quick Setup controls your filter.";
+  else if(ezAsk&&!over)alerts+=`<div class="ezbanner" role="alert"><b>Replace your current ${act} rule${act===1?"":"s"}?</b><p class="hint u-margin-6px-0-8px">Quick Setup builds the whole filter. Ctrl+Z brings your rules back.</p><div class="ezrow"><button type="button" class="btn gold" data-ezact="replace">Replace</button><button type="button" class="btn" data-ezact="cancel">Cancel</button></div></div>`;
   else{msg="Not applied yet.";btn=`<button type="button" class="btn gold" data-ezact="apply"${over?" disabled":""}>${li("check")}Apply to my filter</button>`;}
   const w=g.notes.concat(sh);
   const top=alerts+`<div class="ezbrow">${bg?`<span class="ezbadge${bg.custom?" custom":""}">${esc(bg.label)}</span>`:""}<span class="ezcnt${over?" bad":""}"><b>${n} / ${MAX_RULES}</b> rules</span>${msg?`<span class="hint ezmsg">${esc(msg)}</span>`:""}${btn}</div>`+
@@ -1500,8 +1500,8 @@ function ezTouched(){
     const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.dataset.ezact){
       const a=b.dataset.ezact;
-      if(a==="apply"){if(F.rules.length&&!ezLinked()){ezAsk=true;ezPreview();}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");}
-      else if(a==="replace"){if(ezApply()){toast("Easy Mode rules applied. Ctrl+Z undoes it.");if(wizAsk){wizAsk=false;ezCopy();if(window.wizFinish)window.wizFinish();}}}
+      if(a==="apply"){if(F.rules.length&&!ezLinked()){ezAsk=true;ezPreview();}else if(ezApply())toast("Quick Setup rules applied. Ctrl+Z undoes it.");}
+      else if(a==="replace"){if(ezApply()){toast("Quick Setup rules applied. Ctrl+Z undoes it.");if(wizAsk){wizAsk=false;ezCopy();if(window.wizFinish)window.wizFinish();}}}
       else if(a==="cancel"){ezAsk=false;wizAsk=false;ezPreview();}
       else if(a==="keep"){EZ.h="";ezSave();ezAsk=false;wizAsk=false;ezMode("adv");}
       else if(a==="adv")ezMode("adv");
@@ -1514,7 +1514,7 @@ function ezTouched(){
       else if(a==="demo"){fetch("data/demo-build.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>bzEasy(j)).catch(()=>toast("The demo build could not be loaded.",true));}
       else if(a==="clearall"){const s=EZ.s;EZ_ARCH.forEach(x=>{s.arch[x.k]=0;});s.bld=null;EZ.s=ezSane(s);ezTouched();toast("Highlights and build cleared. "+COPY.undo);}
       else if(a==="protect"){const s=EZ.s,all=s.keep.core&&s.keep.runes&&s.keep.tsw&&s.ga,v=all?0:1,before=JSON.parse(JSON.stringify(s));s.keep.core=s.keep.runes=s.keep.tsw=v;s.ga=v;if(ezOwnedChanged(before,s)&&s.pre)s.pre="custom";EZ.s=ezSane(s);ezTouched();}
-      else if(a==="bzclear"){const s=EZ.s;s.bld=null;EZ.s=ezSane(s);ezTouched();toast("Build removed from Easy Mode.");}
+      else if(a==="bzclear"){const s=EZ.s;s.bld=null;EZ.s=ezSane(s);ezTouched();toast("Build removed from Quick Setup.");}
       return;
     }
     if(b.dataset.ezmore!==undefined){const gi=+b.dataset.ezmore,on=!EZ_OPEN.has(gi);on?EZ_OPEN.add(gi):EZ_OPEN.delete(gi);b.closest(".ezg").classList.toggle("open",on);b.setAttribute("aria-expanded",on);b.textContent=on?"Less":"More ("+b.dataset.n+")";return;}
@@ -1550,7 +1550,7 @@ function ezTouched(){
     onOpen:()=>{EZ.w=1;ezSave();},
     onSkip:()=>{EZ.w=0;ezSave();ezPreview();},
     /* a filter of your own (not an untouched game preset such as the start filter, not the last Easy Mode output) is never replaced without asking, even when Easy Mode was never applied (audit E-01) */
-    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&String(F.preset)==="-1"&&!ezLinked()){ezAsk=true;wizAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Easy Mode rules applied. Ctrl+Z undoes it.");else{ezPreview();ok=false;}if(copy)ezCopy();return ok&&copy;},
+    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&String(F.preset)==="-1"&&!ezLinked()){ezAsk=true;wizAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Quick Setup rules applied. Ctrl+Z undoes it.");else{ezPreview();ok=false;}if(copy)ezCopy();return ok&&copy;},
     onDrop:()=>dtModal(true),onAdv:()=>ezMode("adv"),onShare:()=>{$("#shMake").click();const p=$("#shPanel");if(p&&p.scrollIntoView)p.scrollIntoView({block:"nearest",behavior:"smooth"});}});
   window.wizRules=(n,b,t)=>{if(wiz)wiz.rules(n,b,t);};
   window.wizFinish=()=>{if(wiz)wiz.finish();};

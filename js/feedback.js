@@ -107,6 +107,7 @@ const TPL=`<div class="mdm fb-dlg" role="dialog" aria-modal="true" aria-labelled
   <input class="fb-hp" id="fbWeb" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   ${picBlock("snapshot","Screenshot of the page (optional)")}
   ${picBlock("ocr","Tooltip screenshot for the reader (optional)")}
+  <p class="hint">Drop screenshots are processed locally in your browser and are only sent if you choose to attach one to the feedback form.</p>
   <p class="hint">Pictures are only sent if you tick their box (off by default).</p>
   <p class="hint">You can also paste a screenshot with Ctrl+V.</p>
   <p class="hint">Sent along:</p>
@@ -149,7 +150,7 @@ export function mountFeedback(ctx,host,opener){
   };
   const showContext=()=>{
     const c=ctx.context(),set=(id,v)=>{q(id).textContent=v;};
-    set("#fbcBuild",c.build);set("#fbcMode",c.mode==="easy"?"Easy Mode":"Advanced");set("#fbcLang",c.lang);
+    set("#fbcBuild",c.build);set("#fbcMode",c.mode==="easy"?"Quick Setup":"Rule Editor");set("#fbcLang",c.lang);
     set("#fbcRules",c.rules+" / "+c.max);set("#fbcGems",c.modules.includes("gems")?"Yes":"No");set("#fbcView",c.viewport);
   };
   host.querySelectorAll(".fb-pic").forEach(b=>{const key=b.dataset.pic;

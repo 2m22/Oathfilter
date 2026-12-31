@@ -22,7 +22,7 @@ const TPL=`
    <span class="mdm-count" :class="over?'bad':''" aria-label="Rules in your filter">{{ rules.length }} / {{ max }} rules</span>
    <button type="button" class="btn mdm-x" @click="close" aria-label="Close organizer (Escape)"><span v-html="icon('x')"></span><span>Close</span></button>
   </header>
-  <p v-if="easy" class="callout mdm-note">Easy Mode builds its own rules. Switch to Advanced Mode to insert modules or move rules. You can still browse, save and share modules.</p>
+  <p v-if="easy" class="callout mdm-note">Quick Setup builds its own rules. Switch to Rule Editor to insert modules or move rules. You can still browse, save and share modules.</p>
   <p class="hint mdm-msg" role="status" aria-live="polite" :class="bad?'bad':''">{{ msg }}</p>
   <div class="mdm-body">
 
@@ -34,7 +34,7 @@ const TPL=`
       <button type="button" :aria-pressed="src==='mine'" @click="src='mine'">Mine ({{ mine.length }})</button>
      </div></div>
     <details class="mdm-more">
-     <summary><span>Create or import a module</span><span class="mdm-mchev" aria-hidden="true" v-html="icon('chevron-right')"></span></summary>
+     <summary><span>Create or add a module</span><span class="mdm-mchev" aria-hidden="true" v-html="icon('chevron-right')"></span></summary>
      <div class="mdm-edit">
       <span class="hint">Save rules of your filter ({{ rules.length }} now) as a module.</span>
       <div class="mdm-tools">
@@ -48,9 +48,9 @@ const TPL=`
        <div class="mdm-f1"><label class="lab" for="mdTagIn">Tags (optional)</label><input id="mdTagIn" class="field" type="text" v-model="form.tags" placeholder="a, b, c" autocomplete="off"></div>
       </div>
       <div class="mdm-row"><button type="button" class="btn gold" id="mdSave" @click="save(false)">Save module</button><button type="button" class="btn" id="mdAll" @click="save(true)">Save all rules</button></div>
-      <label class="lab u-margin-top-8px" for="mdImp">Import a module</label>
+      <label class="lab u-margin-top-8px" for="mdImp">Add Module</label>
       <textarea id="mdImp" class="field" rows="2" v-model="imp" placeholder="Paste a copied module here"></textarea>
-      <div class="mdm-row"><button type="button" class="btn" @click="doImport">Import module</button></div>
+      <div class="mdm-row"><button type="button" class="btn" @click="doImport">Add Module</button></div>
      </div>
     </details>
     <div class="mdm-tools">
@@ -109,7 +109,7 @@ const TPL=`
         <button type="button" class="btn mdm-sm" @click="askReplace(m)">Replace filter</button>
         <button type="button" class="btn mdm-sm" @click="dup(m)">Duplicate</button>
         <button type="button" class="btn mdm-sm" @click="share(m)">Share</button>
-        <button type="button" class="btn mdm-sm" @click="copy(fileOf(m),'Module copied. Paste it into Import module.')">Copy</button>
+        <button type="button" class="btn mdm-sm" @click="copy(fileOf(m),'Module copied. Paste it into Add Module.')">Copy</button>
         <button type="button" class="btn mdm-sm danger" @click="mode={};mode[m.id]='del'">Delete</button>
       </div>
       </template>
@@ -136,7 +136,7 @@ const TPL=`
      <button type="button" class="btn gold mdm-batch" id="mdBatch" :disabled="blocked" @click="insertIds(sel)">
       <span v-html="icon('layers')"></span><span>Insert {{ sel.length }} selected module{{ sel.length===1?'':'s' }} ({{ plan.rules.length }} rule{{ plan.rules.length===1?'':'s' }}) at insert point</span></button>
      <ul v-if="sel.length||easy" class="mdm-checks">
-      <li v-if="easy" class="hint warn">Advanced Mode only.</li>
+      <li v-if="easy" class="hint warn">Rule Editor only.</li>
       <template v-else>
        <li class="hint" :class="over?'bad':''">Total after insert: <b>{{ check.total }} / {{ check.max }}</b>.<span v-if="over"> Delete {{ check.total-check.max }} rule{{ check.total-check.max===1?'':'s' }} first.</span></li>
        <li v-for="n in plan.notes" :key="n" class="hint">{{ n }}</li>
@@ -226,7 +226,7 @@ export function mountModuleUi(Vue,ctx,el){
 
       /* ---- insert (button, drag and drop) ---- */
       const insertIds=async(ids,pos)=>{
-        if(easy.value){say("Easy Mode builds its own rules. Switch to Advanced Mode to insert modules.",true);return;}
+        if(easy.value){say("Quick Setup builds its own rules. Switch to Rule Editor to insert modules.",true);return;}
         const mods=ids.map(id=>all.value.find(m=>m.id===id)).filter(Boolean);
         if(!mods.length){say("Select at least one module first.",true);return;}
         const rs=[],notes=[];
@@ -324,7 +324,7 @@ export function mountModuleUi(Vue,ctx,el){
         const r=moduleFromShare(imp.value);if(r.err){say(r.err,true);return;}
         const list0=ctx.store.all().map(cleanModule).filter(Boolean);if(list0.length>=CUSTOM_MAX){say("You can keep up to "+CUSTOM_MAX+" modules. Delete one first.",true);return;}
         r.module.name=uniqueName(list0,r.module.name);list0.unshift(r.module);
-        if(!ctx.store.put(list0)){say(ctx.storageMsg,true);return;}imp.value="";say("Imported “"+r.module.name+"” ("+r.rules+" rule"+(r.rules===1?"":"s")+").");refresh();
+        if(!ctx.store.put(list0)){say(ctx.storageMsg,true);return;}imp.value="";say("Added “"+r.module.name+"” ("+r.rules+" rule"+(r.rules===1?"":"s")+").");refresh();
       };
 
       /* ---- open / close, focus ---- */

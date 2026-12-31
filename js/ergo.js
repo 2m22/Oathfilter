@@ -219,7 +219,7 @@ export function ruleIssues(rules,{maxRules=200}={}){
       const part=hides.find(j=>partialOverlap(rules[j],r));
       if(part!==undefined){out.push({kind:"partial",sev:"warn",a:i,b:part,why:"Rule #"+(part+1)+" above hides part of what this rule shows, so this rule only shows the rest. Move it above rule #"+(part+1)+" if the whole range should show.",fix:""});return;}
       const nk=hides.find(j=>newkeysAbove(rules[j],r));
-      if(nk!==undefined)out.push({kind:"newkeys",sev:"warn",a:i,b:nk,why:"Rule #"+(nk+1)+" above uses none-of lists, Any N or All of them, so it may hide items this rule would show. Not checked in the game; test with the Drop test and move this rule above #"+(nk+1)+" if it should win.",fix:""});
+      if(nk!==undefined)out.push({kind:"newkeys",sev:"warn",a:i,b:nk,why:"Rule #"+(nk+1)+" above uses none-of lists, Any N or All of them, so it may hide items this rule would show. Not checked in the game; test with the Drop Tester and move this rule above #"+(nk+1)+" if it should win.",fix:""});
     }
   });
   /* 4: budget */

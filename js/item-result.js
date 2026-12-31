@@ -50,7 +50,7 @@ export function resultHtml(m,{rules,esc,actWord,summary}){
     const s=m.stated;
     h+=`<div class="icstated" data-state="${s.state}"><p class="dcsrc">${s.byName?"Named in the screenshot text.":"Named by the game in the tooltip."}</p><p class="dcsrc">${jump(s.i,name(s.i))}</p>`;
     if(s.state==="agree")h+=`<p class="dcok">Our top-to-bottom check agrees.</p>`;
-    else if(s.state==="differ")h+=`<p class="dcwarn">Our top-to-bottom check picks another rule. Either the screenshot does not show everything, or the Drop Test treats something differently from the game.</p>`;
+    else if(s.state==="differ")h+=`<p class="dcwarn">Our top-to-bottom check picks another rule. Either the screenshot does not show everything, or the Drop Tester treats something differently from the game.</p>`;
     else if(s.state==="off")h+=`<p class="dcwarn">This rule is switched off in your filter.</p>`;
     else if(s.state==="nomatch")h+=`<p class="dcwarn">By what the screenshot shows, this rule should not match. Check that the filter in the Editor is the one you used in the game.</p>`;
     else h+=`<p class="dcnote">Cannot confirm:</p><ul class="dcnotes">${s.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
