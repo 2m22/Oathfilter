@@ -14,7 +14,7 @@
      "tier": 1
     },
     {
-     "id": "ring_attack_speed",
+     "id": "attack_speed",
      "tier": 1
     },
     {
@@ -22,7 +22,7 @@
      "tier": 1
     },
     {
-     "id": "ring_cast_speed",
+     "id": "cast_speed",
      "tier": 1
     },
     {
@@ -42,7 +42,7 @@
      "tier": 1
     },
     {
-     "id": "ring_mana_leech",
+     "id": "mana_leech",
      "tier": 1
     },
     {
@@ -102,7 +102,7 @@
      "tier": 1
     },
     {
-     "id": "armour_local",
+     "id": "flat_armour",
      "tier": 1
     },
     {

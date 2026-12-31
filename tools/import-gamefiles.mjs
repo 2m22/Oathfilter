@@ -19,14 +19,21 @@ const inArg=args.find((a,i)=>!a.startsWith("--")&&!["--report","--read","--build
 if(!inArg){console.error("usage: node tools/import-gamefiles.mjs <game Data folder> [--write] [--report file.md]");process.exit(2);}
 const ROOT=new URL("../",import.meta.url),OUT=new URL("data/game.json",ROOT);
 
-/* ---- find Items/ ---- */
+/* ---- find Items/ ----
+   Since patch 132 the game reads NewMeta/Items/<file>.json.nm (plain JSON, new line schema); the old Items/*.json are no longer kept up to date.
+   NewMeta is used when it exists next to the folder given (use --legacy for the old files). Line texts of the new data come from NewMeta/Texts/line_words.en.json.nm. */
 function itemsDir(p){
-  const c=[p,path.join(p,"Items"),path.join(p,"Data","Items"),path.join(p,"BrokenOath","Data","Items")];
-  const d=c.find(x=>fs.existsSync(path.join(x,"item_bases.json")));
-  if(!d)throw new Error("no Items/item_bases.json under "+p);return d;}
-const DIR=itemsDir(path.resolve(inArg));
+  const c=[p,path.join(p,"Items"),path.join(p,"Data","Items"),path.join(p,"BrokenOath","Data","Items"),path.join(p,"NewMeta","Items"),path.join(p,"Data","NewMeta","Items"),path.join(p,"BrokenOath","Data","NewMeta","Items")];
+  const d=c.find(x=>fs.existsSync(path.join(x,"item_bases.json"))||fs.existsSync(path.join(x,"item_bases.json.nm")));
+  if(!d)throw new Error("no Items/item_bases.json under "+p);
+  const nm=path.basename(path.dirname(d))==="NewMeta"?d:path.join(path.dirname(d),"NewMeta","Items");
+  if(!flag("--legacy")&&fs.existsSync(path.join(nm,"item_bases.json.nm")))return nm;
+  return d;}
+const DIR=itemsDir(path.resolve(inArg)),NEWMETA=path.basename(path.dirname(DIR))==="NewMeta";
 const FILES=["item_bases.json","uniques.json","affixes.json","affixes_riven95.json","affixes_pen95.json","affixes_vowfx98.json","stat_text.json"];
-const rd=f=>{const p=path.join(DIR,f);if(!fs.existsSync(p))throw new Error("missing game file: "+p);return JSON.parse(fs.readFileSync(p,"utf8"));};
+/* NewMeta has no affixes_pen95.json (its lines moved into affixes.json); an empty list stands in for it */
+const rd=f=>{const p=path.join(DIR,f+(NEWMETA?".nm":""));if(!fs.existsSync(p)){if(NEWMETA&&f==="affixes_pen95.json")return{affixes:[]};throw new Error("missing game file: "+p);}return JSON.parse(fs.readFileSync(p,"utf8"));};
+const WORDS=(()=>{if(!NEWMETA)return{};const p=path.join(path.dirname(DIR),"Texts","line_words.en.json.nm");return fs.existsSync(p)?JSON.parse(fs.readFileSync(p,"utf8")).Words||{}:{};})();
 const F={bases:rd("item_bases.json").bases,uniques:rd("uniques.json").uniques,affixes:rd("affixes.json").affixes,
   riven:rd("affixes_riven95.json").affixes,pen:rd("affixes_pen95.json").affixes,vow:rd("affixes_vowfx98.json").affixes,text:rd("stat_text.json").texts};
 const PREV=JSON.parse(fs.readFileSync(OUT,"utf8"));
@@ -37,6 +44,8 @@ const note=(s,t)=>notes.push([s,t]);
 const uniq=a=>[...new Set(a)];
 /* keep the previous order; drop what the files no longer have; append new keys in file order */
 function keepOrder(prevKeys,fileKeys){const fs_=new Set(fileKeys),ps=new Set(prevKeys);return prevKeys.filter(k=>fs_.has(k)).concat(fileKeys.filter(k=>!ps.has(k)));}
+/* line text of a new line: NewMeta words (affixes/<id>, {v} {w} -> #) when there are any, else built from the stat key like before */
+const textOf=a=>{const w=WORDS["affixes/"+a.Id];return w?w.replace(/\{[vw]2?\}|\{abs\}/g,"#").replace(/\s+/g," ").trim():genText(a.Mod);};
 const BASE=new Map(F.bases.map(b=>[b.Id,b])),UNQ=new Map(F.uniques.map(u=>[u.Id,u]));
 const tagsOf=b=>uniq(b.Tags||[]);
 const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
@@ -56,11 +65,19 @@ next.data={};
 /* affix lines: every id of affixes.json and affixes_vowfx98.json (pen95 lines come in as switch lines, Riven lines as aliases) */
 { const all=F.affixes.concat(F.vow),byId=new Map(all.map(a=>[a.Id,a]));
   const ids=keepOrder(Object.keys(PREV.data.lid),all.map(a=>a.Id));next.data.lid={};
-  ids.forEach(id=>{if(id in PREV.data.lid)next.data.lid[id]=PREV.data.lid[id];else{next.data.lid[id]=genText(byId.get(id).Mod);note("lines","new line "+id+": generated text \""+next.data.lid[id]+"\" (check, add a picker line if it should be pickable)");}});
-  next.data.lines=PREV.data.lines.filter(x=>x[1] in next.data.lid).map(x=>x.slice());
+  ids.forEach(id=>{if(id in PREV.data.lid)next.data.lid[id]=PREV.data.lid[id];else{next.data.lid[id]=textOf(byId.get(id));note("lines","new line "+id+": generated text \""+next.data.lid[id]+"\" (check, add a picker line if it should be pickable)");}});
+  /* picker: one row per text. A row whose id is gone moves to another id with the same text (gear before Idol); a text no row has yet gets a row for its first new id */
+  { const prefer=i=>/^(idol|drune)_/.test(i)?1:0,seen=new Set(),rows=[];
+    PREV.data.lines.forEach(x=>{let id=x[1];
+      if(!(id in next.data.lid)){const alt=Object.keys(next.data.lid).filter(k=>next.data.lid[k]===x[0]).sort((a,b)=>prefer(a)-prefer(b))[0];
+        if(!alt){note("lines","picker line \""+x[0]+"\" ("+id+") has no line with that text any more, dropped");return;}note("lines","picker line \""+x[0]+"\": id "+id+" -> "+alt);id=alt;}
+      if(seen.has(id))return;seen.add(id);rows.push([x[0],id]);});
+    const texts=new Set(rows.map(x=>x[0]));
+    Object.keys(next.data.lid).filter(k=>(!(k in PREV.data.lid)||PREV.switchLines.some(x=>x[0]===k))&&!texts.has(next.data.lid[k])).sort((a,b)=>prefer(a)-prefer(b)).forEach(id=>{const t=next.data.lid[id];if(texts.has(t))return;texts.add(t);rows.push([t,id]);note("lines","new picker line \""+t+"\" ("+id+")");});
+    next.data.lines=rows; }
   const lid=next.data.lid;delete next.data.lid;next.data.lid=lid; /* key order: bases, reds, lines, lid */ }
 next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_/,""))).filter(id=>id in next.data.lid);
-{ const pt=new Map(PREV.switchLines.map(x=>[x[0],x]));next.switchLines=keepOrder([...pt.keys()],F.pen.map(a=>a.Id)).map(id=>pt.get(id)||(note("lines","new switch line "+id),[id,genText(F.pen.find(a=>a.Id===id).Mod),0])); }
+{ const pt=new Map(PREV.switchLines.map(x=>[x[0],x]));next.switchLines=keepOrder([...pt.keys()],F.pen.map(a=>a.Id)).map(id=>pt.get(id)||(note("lines","new switch line "+id),[id,textOf(F.pen.find(a=>a.Id===id)),0])); }
 
 /* bases: groups and shared tags stay as they are; ids, names, levels and the remaining tags come from the files */
 { const used=new Set();
@@ -82,6 +99,13 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
   const ps=new Map(PREV.special.map(v=>[v[0],v]));
   next.special=keepOrder([...ps.keys()],F.bases.filter(b=>/^gm_/.test(b.Id)).map(b=>b.Id)).map(id=>{const b=BASE.get(id);used.add(id);return[id,b.Name,b.Slot.toLowerCase(),b.Level];});
   next.looseBases=PREV.looseBases.filter(x=>BASE.has(x.id)).map(x=>{used.add(x.id);const b=BASE.get(x.id);return{...x,name:b.Name,lvl:b.Level};});
+  /* the Great Idol only exists as a red base (BaseTag IdolGreat): known by id, never a droppable base */
+  F.bases.filter(b=>b.Id==="idol_great"&&!used.has(b.Id)&&!next.looseBases.some(x=>x.id===b.Id)).forEach(b=>{next.looseBases.push({id:b.Id,name:b.Name,kind:"idol",sub:"",lvl:b.Level,tags:["Idol","IdolGreat"]});used.add(b.Id);note("bases","Great Idol (idol_great) kept as a loose base: it only exists as a red base");});
+  /* new bases: placed in the group whose rows share the id prefix (bow_11 next to bow_1..), by level; no such group: reported for a hand placement */
+  F.bases.filter(b=>!used.has(b.Id)&&!/^(ct|ash|gm)_/.test(b.Id)).forEach(b=>{const pre=b.Id.replace(/_\d+$/,"");
+    const g=next.baseGroups.find(g=>g.rows.some(r=>r[0].replace(/_\d+$/,"")===pre))||null;if(!g)return;
+    const t=tagsOf(b),extra=t.filter(x=>!g.tags.includes(x));
+    const row=extra.length?[b.Id,b.Name,b.Level,extra[0]]:[b.Id,b.Name,b.Level];let i=g.rows.length;while(i>0&&g.rows[i-1][2]>b.Level)i--;g.rows.splice(i,0,row);used.add(b.Id);note("bases","new base "+b.Id+" ("+b.Name+") placed in "+g.kind+"/"+g.sub);});
   F.bases.filter(b=>!used.has(b.Id)).forEach(b=>note("bases","new base "+b.Id+" ("+b.Name+", "+b.Class+"): not in any group yet, add it to a base group by hand"));
 }
 
@@ -110,21 +134,21 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
   /* group name: the game Group, unless it does not lead back to the line id the way idolLineId (catalog.js) reads it; then a name from the id (IdolChaospen for idol_chaospen_x) */
   const back=(k,id)=>{const x=k.replace(/([a-z0-9])([A-Z])/g,"$1_$2").toLowerCase();return[x,x.replace(/^idol_totem_/,"idol_ballista_"),x.replace(/^idol_(\w+?)_([smlx])$/,"idol_$1_damage_$2")].includes(id);};
   const gname=a=>{const sz=a.Id.slice(-1);if(back(a.Group+"_"+sz,a.Id))return a.Group;return "Idol"+a.Id.slice(5,-2).split("_").map(w=>w[0].toUpperCase()+w.slice(1)).join("");};
-  const groups=new Map();idol.forEach(a=>{const sz=a.Id.slice(-1);if(!"smlx".includes(sz))return;a={...a,Group:gname(a)};const g=groups.get(a.Group)||{type:a.Type==="Prefix"?"P":"S",sizes:"",tiers:0,rows:[]};g.sizes+=sz;g.tiers=Math.max(g.tiers,a.Tiers.length);g.rows.push([sz,a]);groups.set(a.Group,g);});
+  const groups=new Map();idol.forEach(a=>{const sz=a.Id.slice(-1);if(!/_[smlx]$/.test(a.Id))return;a={...a,Group:gname(a)};const g=groups.get(a.Group)||{type:a.Type==="Prefix"?"P":"S",sizes:"",tiers:0,rows:[]};g.sizes+=sz;g.tiers=Math.max(g.tiers,a.Tiers.length);g.rows.push([sz,a]);groups.set(a.Group,g);});
   const pg=new Map(PREV.idol.groups.map(g=>[g[0],g]));
-  next.idol={groups:keepOrder([...pg.keys()],[...groups.keys()]).map(k=>{const g=groups.get(k);return[k,g.type,"smlx".split("").filter(s=>g.sizes.includes(s)).join(""),pg.has(k)?pg.get(k)[3]:g.tiers];}),lv:{},grand:[]};
+  next.idol={groups:keepOrder([...pg.keys()],[...groups.keys()]).map(k=>{const g=groups.get(k);const xr=g.rows.find(r=>r[0]==="x");return[k,g.type,"smlx".split("").filter(s=>g.sizes.includes(s)).join(""),pg.has(k)?pg.get(k)[3]:g.tiers].concat(xr?[xr[1].BaseTags.includes("IdolGrand")?1:0]:[]);}),lv:{},grand:[]};
   /* item levels per tier: written where the default (84 ... 20, or 84 70 56 for three tiers) does not fit, as before */
   const lvPrev=PREV.idol.lv;
   keepOrder(Object.keys(lvPrev),[...groups].flatMap(([k,g])=>g.rows.map(([sz])=>k+"_"+sz))).forEach(key=>{const [k,sz]=[key.slice(0,key.lastIndexOf("_")),key.slice(-1)];const g=groups.get(k);if(!g)return;
     const row=g.rows.find(r=>r[0]===sz);if(!row)return;const lv=row[1].Tiers.map(t=>t.ILvl);
-    if(key in lvPrev||!(lv.join()==="84,70,56,20"||lv.join()==="84,70,56"))next.idol.lv[key]=lv;});
+    next.idol.lv[key]=lv;});
   const pgr=new Map(PREV.idol.grand.map(g=>[g[0],g]));
-  next.idol.grand=keepOrder([...pgr.keys()],grand.map(a=>a.Id.replace(/^idol_grand_/,""))).map(k=>{const a=grand.find(x=>x.Id==="idol_grand_"+k);const lv=a.Tiers.map(t=>t.ILvl);return[k,a.Weight,a.Tiers.length,lv[0],lv[lv.length-1]];});
+  next.idol.grand=keepOrder([...pgr.keys()],grand.map(a=>a.Id.replace(/^idol_grand_/,""))).map(k=>{const a=grand.find(x=>x.Id==="idol_grand_"+k);const lv=a.Tiers.map(t=>t.ILvl);return[k,a.Weight,a.Tiers.length,lv[0],lv[lv.length-1]].concat(lv.length>2?[lv]:[]);});
 }
 
 /* source block */
 const rel=f=>"Items/"+f;
-next.source={...PREV.source,build:+(opt("--build")||PREV.source.build),read:opt("--read")||PREV.source.read,files:FILES.map(rel)};
+next.source={...PREV.source,build:+(opt("--build")||PREV.source.build),read:opt("--read")||PREV.source.read,files:FILES.map(f=>NEWMETA?"NewMeta/"+rel(f)+".nm":rel(f))};
 const ORDER=["_doc","source","data","rivenLines","switchLines","baseGroups","armour","variants","special","looseBases","uniques","chase","primal","affixes","tierWeights","idol","condLines"];
 const OUTJ={};ORDER.forEach(k=>{OUTJ[k]=next[k];});
 
@@ -174,5 +198,12 @@ process.stdout.write(md);
 const rep=opt("--report");if(rep)fs.writeFileSync(rep,md);
 
 /* ---- write ---- */
-if(flag("--write")){fs.writeFileSync(OUT,fmtGame(OUTJ));console.error("wrote data/game.json");}
+if(flag("--write")){fs.writeFileSync(OUT,fmtGame(OUTJ));console.error("wrote data/game.json");
+  /* per-tier value ranges for the screenshot checker (js/drop-check.js, TIERR_SRC): every affix of affixes.json, affixes_riven95.json and the switch files, old order first, new ids after it */
+  const DCF=new URL("js/drop-check.js",ROOT),src=fs.readFileSync(DCF,"utf8"),a0=src.indexOf("TIERR_SRC=`")+11,a1=src.indexOf("`",a0);
+  const nf=v=>String(Math.round(v*100)/100),rng=t=>nf(t.Min)+"-"+nf(t.Max)+(t.Min2!=null?"~"+nf(t.Min2)+"-"+nf(t.Max2):"");
+  const all=F.affixes.concat(F.riven,F.pen,F.vow),by=new Map(all.map(x=>[x.Id,x]));
+  const oldIds=src.slice(a0,a1).split("\n").map(l=>l.split("|")[0]).filter(Boolean);
+  const ids=keepOrder(oldIds,all.map(x=>x.Id));
+  fs.writeFileSync(DCF,src.slice(0,a0)+ids.map(id=>id+"|"+by.get(id).Tiers.map(rng).join(";")).join("\n")+src.slice(a1));console.error("wrote js/drop-check.js tier ranges ("+ids.length+" lines)");}
 process.exitCode=changed.length?1:0;

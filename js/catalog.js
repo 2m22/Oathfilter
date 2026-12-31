@@ -68,11 +68,11 @@ const IDOL_G=G.idol.groups.map(p=>p.join("|")).join(";");
 const IDOL_LV=Object.fromEntries(Object.entries(G.idol.lv).map(([k,v])=>[k,v.join(";")]));
 G.idol.groups.forEach(p=>{const n=+p[3];p[2].split("").forEach(sz=>{
   const tag="Idol"+({s:1,m:2,l:3,x:4})[sz];const tiers=(sz==="s"&&n===3)?3:n;
-  const tg=[tag];if(sz==="x"&&p[1]==="S"&&!/Total|TotemLife|ManaLeech|Minion(Life|Speed)|Channel|Slam|Bow/.test(p[0]))tg.push("IdolGrand");
+  const tg=[tag];if(sz==="x"&&(p.length>4?p[4]===1:p[1]==="S"&&!/Total|TotemLife|ManaLeech|Minion(Life|Speed)|Channel|Slam|Bow/.test(p[0])))tg.push("IdolGrand"); /* p[4]: 1 when the game lists the X-Large line for Grand idols (BaseTags IdolGrand), written by the importer since patch 132 */
   const lvs=IDOL_LV[p[0]+"_"+sz],lv=lvs?lvs.split(";").map(Number):null;
   AFF.push({id:p[0]+"_"+sz,type:p[1],group:p[0],tags:tg,ex:[],w:100,n:lv?lv.length:tiers,hi:lv?lv[0]:84,lo:lv?lv[lv.length-1]:(tiers===3?56:20),lv});});});
 /* fixed grand idol prefixes (group IdolGrand): name, weight, tiers, top ilvl, lowest ilvl */
-G.idol.grand.forEach(p=>{AFF.push({id:"idol_grand_"+p[0],type:"P",group:"IdolGrand",tags:["IdolGrand"],ex:[],w:+p[1],n:+p[2],hi:+p[3],lo:+p[4],lv:+p[2]===1?[+p[3]]:[+p[3],+p[4]]});});
+G.idol.grand.forEach(p=>{AFF.push({id:"idol_grand_"+p[0],type:"P",group:"IdolGrand",tags:["IdolGrand"],ex:[],w:+p[1],n:+p[2],hi:+p[3],lo:+p[4],lv:p[5]?p[5].slice():+p[2]===1?[+p[3]]:[+p[3],+p[4]]});}); /* p[5]: all tier item levels, written when a Grand line has more than two tiers (patch 132) */
 const IDOL={groups:G.idol.groups,lv:IDOL_LV,grand:G.idol.grand};
 /* The affix table names Idol size tiers IdolFireRes_s; the game and the line list name the same affix idol_fire_res_s. A few differ in the middle (IdolTotemSpeed_m = idol_ballista_speed_m, IdolFire_m = idol_fire_damage_m). Returns the line id (or the input when it is not an Idol size tier). */
 const idolLineId=id=>{if(!/^Idol[A-Z]/.test(id))return id;const k=id.replace(/([a-z0-9])([A-Z])/g,"$1_$2").toLowerCase();return[k,k.replace(/^idol_totem_/,"idol_ballista_"),k.replace(/^idol_(\w+?)_([smlx])$/,"idol_$1_damage_$2")].find(c=>c in LINEN)||id;};

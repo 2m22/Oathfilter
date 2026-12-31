@@ -6,8 +6,8 @@
    "n": "Attacks",
    "col": 7,
    "ids": [
-    "attack_speed_local",
-    "crit_local",
+    "attack_speed",
+    "crit_global",
     "crit_multi"
    ],
    "idol": []
@@ -20,7 +20,7 @@
     "spell_inc",
     "cast_speed",
     "skill_level",
-    "crit_local",
+    "crit_global",
     "crit_multi"
    ],
    "idol": [
@@ -65,13 +65,12 @@
    "col": 7,
    "ids": [
     "fire_dmg_inc",
-    "fire_pen95_2h",
-    "fire_spell_added",
+    "fire_pen95_1h",
     "fire_added_local",
     "attack_added_fire"
    ],
    "idol": [
-    "idol_elemental_s",
+    "idol_elemental_l",
     "idol_grand_elemental_pen"
    ]
   },
@@ -82,10 +81,8 @@
    "col": 7,
    "ids": [
     "cold_dmg_inc",
-    "cold_pen95_2h",
+    "cold_pen95_1h",
     "chill_effect",
-    "freeze_duration",
-    "cold_spell_added",
     "cold_added_local",
     "attack_added_cold"
    ],
@@ -98,10 +95,9 @@
    "col": 7,
    "ids": [
     "lightning_dmg_inc",
-    "lightning_pen95_2h",
+    "lightning_pen95_1h",
     "shock_chance",
     "shock_effect",
-    "lightning_spell_added",
     "lightning_added_local",
     "attack_added_lightning"
    ],
@@ -114,7 +110,7 @@
    "col": 7,
    "ids": [],
    "idol": [
-    "idol_holy_damage_m"
+    "idol_holy_damage_l"
    ]
   },
   {
@@ -124,10 +120,8 @@
    "col": 7,
    "ids": [
     "poison_dmg_inc",
-    "poison_effect",
     "poison_pen85_2h",
-    "dot_multi",
-    "poison_spell_added"
+    "dot_multi"
    ],
    "idol": []
   },
@@ -138,7 +132,6 @@
    "col": 7,
    "ids": [
     "bleed_chance",
-    "bleed_effect",
     "dot_multi"
    ],
    "idol": []
@@ -150,7 +143,6 @@
    "col": 7,
    "ids": [
     "ignite_chance",
-    "ignite_effect",
     "dot_multi"
    ],
    "idol": []
@@ -160,7 +152,7 @@
    "n": "Chaos",
    "col": 7,
    "ids": [
-    "entropy_multi_wpn",
+    "entropy_inc",
     "idol_entropy_sooner_l",
     "idol_chaospen_x"
    ],
@@ -172,7 +164,6 @@
    "col": 7,
    "ids": [
     "curse_effect",
-    "curse_limit",
     "vow_effect98"
    ],
    "idol": []
@@ -194,7 +185,7 @@
     "move_speed"
    ],
    "idol": [
-    "idol_movement_damage_m"
+    "idol_movement_damage_l"
    ]
   },
   {
@@ -214,7 +205,7 @@
    "col": 7,
    "ids": [],
    "idol": [
-    "idol_slam_damage_m",
+    "idol_slam_damage_l",
     "idol_grand_slam_spike"
    ]
   },
@@ -223,8 +214,8 @@
    "n": "Bow / Projectile",
    "col": 7,
    "ids": [
-    "attack_speed_local",
-    "crit_local",
+    "attack_speed",
+    "crit_global",
     "crit_multi",
     "skill_level",
     "phys_inc_local",
@@ -235,7 +226,7 @@
     "attack_added_lightning"
    ],
    "idol": [
-    "idol_projectile_damage_m",
+    "idol_projectile_damage_l",
     "idol_grand_bow_projectile"
    ]
   },
@@ -245,7 +236,7 @@
    "col": 7,
    "ids": [],
    "idol": [
-    "idol_chain_damage_m",
+    "idol_chain_damage_l",
     "idol_grand_chain_plus"
    ]
   },
@@ -255,7 +246,7 @@
    "col": 7,
    "ids": [],
    "idol": [
-    "idol_trap_damage_m",
+    "idol_trap_damage_l",
     "idol_grand_trap_plus",
     "idol_grand_eng_trap"
    ]
@@ -266,8 +257,8 @@
    "col": 7,
    "ids": [],
    "idol": [
-    "idol_ballista_speed_m",
-    "idol_ballista_life_m",
+    "idol_ballista_speed_l",
+    "idol_ballista_life_l",
     "idol_grand_ballista_plus",
     "idol_grand_eng_totem"
    ]
@@ -278,7 +269,6 @@
    "col": 7,
    "ids": [],
    "idol": [
-    "idol_channel_cost_m",
     "idol_grand_channel_ramp"
    ]
   },
@@ -288,9 +278,8 @@
    "col": 7,
    "ids": [],
    "idol": [
-    "idol_orbit_damage_m",
-    "idol_grand_orbit_plus",
-    "idol_grand_eng_orbit"
+    "idol_orbit_damage_l",
+    "idol_grand_orbit_plus"
    ]
   },
   {
@@ -349,7 +338,7 @@
    "n": "Armour",
    "col": 7,
    "ids": [
-    "armour_local",
+    "flat_armour",
     "defence_inc",
     "str_flat",
     "all_attr"
@@ -363,7 +352,7 @@
    "n": "Evasion",
    "col": 7,
    "ids": [
-    "evasion_local",
+    "flat_evasion",
     "defence_inc",
     "dex_flat",
     "all_attr"
@@ -378,7 +367,6 @@
    "col": 7,
    "ids": [
     "es_global",
-    "es_pct_ng",
     "es_recharge",
     "defence_inc",
     "int_flat",
@@ -396,20 +384,14 @@
   "lightning_added_local": "attack",
   "attack_added_lightning": "attack",
   "attack_added_fire": "attack",
-  "attack_added_cold": "attack",
-  "fire_spell_added": "spell",
-  "cold_spell_added": "spell",
-  "lightning_spell_added": "spell",
-  "poison_spell_added": "spell"
+  "attack_added_cold": "attack"
  },
  "excluded": [
-  "life_on_kill",
-  "ring_life_on_kill",
-  "mana_on_kill",
-  "ring_mana_on_kill",
-  "idol_life_kill_s",
-  "cooldown_recovery",
-  "req_reduce"
+  "life_on_kill132",
+  "mana_on_kill132",
+  "idol_life_kill132_l",
+  "idol_life_kill132_x",
+  "cooldown_recovery"
  ],
  "layout": [
   {"k":"play","n":"Playstyle","rows":[{"n":"","chips":["attack","spell","minion","melee","slam","bow","trap","totem"]}]},

@@ -26,8 +26,8 @@ function cap(mode,l,it,tier){const id=lineId(l);if(mode==="leveling")return ezTh
 /* core lines of an item within their limit, split into "free" (the preset has no tier limit for the line, Leveling only: ezThr = 0)
    and "capped". A rule carries ONE tier limit, so the engine writes free and capped lines into separate rules (ladderChunk/ladderCover in easy-core.js):
    a pair of one free and one capped line can never match. Such items are "mixed" and are counted apart (engine limit, not a measurement error). */
-function qual(p,mode,it){const t=bzType(it.baseId),want=p.core.get(t);let free=0,capped=0;
-  for(const md of it.mods){const l=md.lineLabel;if(!want.has(l))continue;const raw=mode==="leveling"?ezThr(lineId(l),it.lvl,2):ezThr(lineId(l),RL[mode],1);
+function qual(p,mode,it){const t=bzType(it.baseId),want=p.core.get(t);let free=0,capped=0;const seen=new Set(); /* since patch 132 two ids can share one text: a text rolled twice counts once */
+  for(const md of it.mods){const l=md.lineLabel;if(!want.has(l)||seen.has(l))continue;seen.add(l);const raw=mode==="leveling"?ezThr(lineId(l),it.lvl,2):ezThr(lineId(l),RL[mode],1);
     if(md.tier<=(raw||(mode==="leveling"?8:want.get(l)))){if(raw||mode!=="leveling")capped++;else free++;}}
   return{free,capped,need:Math.min(2,want.size)};}
 function specBase(p,mode,it){if(it.rar!=="R"||it.kind==="idol")return null;const want=p.core.get(bzType(it.baseId));if(!want||!want.size)return null;if(mode==="endgame"&&it.lvl<75)return null;return qual(p,mode,it);}
@@ -35,7 +35,7 @@ export function isSpec(p,mode,it){const q=specBase(p,mode,it);return !!q&&(q.fre
 export function isMixed(p,mode,it){const q=specBase(p,mode,it);return !!q&&!isSpec(p,mode,it)&&q.free+q.capped>=q.need;}
 export function isWish(p,mode,it){if(it.rar!=="R"||it.kind==="idol")return false;const t=bzType(it.baseId),want=p.core.get(t);if(!want||!want.size)return false;
   if(mode==="endgame"&&it.lvl<75)return false;if(mode==="uber"&&it.lvl<82)return false;
-  let n=0;for(const md of it.mods){const l=md.lineLabel;if(!want.has(l))continue;const c=mode==="leveling"?ezThr(lineId(l),it.lvl,2)||8:mode==="endgame"?want.get(l)+1:1;if(md.tier<=c)n++;}
+  let n=0;const seen=new Set();for(const md of it.mods){const l=md.lineLabel;if(!want.has(l)||seen.has(l))continue;seen.add(l);const c=mode==="leveling"?ezThr(lineId(l),it.lvl,2)||8:mode==="endgame"?want.get(l)+1:1;if(md.tier<=c)n++;}
   return n>=Math.min(2,want.size);}
 export const first=(rules,it)=>{for(const r of rules)if(r.on!==0&&matches(r,it))return r;return null;};
 export const shown=a=>a!==0&&a!==4&&a!==5; /* Hide, Sell and Salvage all take the item off the ground */

@@ -7,6 +7,8 @@ import {EZ_PRESETS,ezPreset} from "./easy-state.js";
 import {typeMatch} from "./rule-match.js";
 function bzType(id){const b=BASE_BY_ID[id];if(!b)return 0;const t=BZ_ORDER.find(x=>typeMatch(x,b));return t||0;}
 const BZ_MODES=[["leveling","Leveling"],["endgame","Endgame"],["uber","Uber Strict"]];
+/* line ids of the game files before patch 132 (older builder exports) -> the id the game uses now */
+const OLD_ID={armour_local:"flat_armour",armour_local_small:"flat_armour",evasion_local:"flat_evasion",evasion_local_small:"flat_evasion",attack_speed_local:"attack_speed",crit_local:"crit_global",riven95_crit_local:"riven95_crit_global",ring_attack_speed:"attack_speed",ring_cast_speed:"cast_speed",gloves_cast_speed:"cast_speed",ring_mana_leech:"mana_leech",riven95_skill_level_bow:"riven95_skill_level"};
 function bzParse(bd){
   const notes=[],skip=new Set(),g=new Map(),u=new Set(),b=new Map();let items=0;
   const list=bd&&Array.isArray(bd.items)?bd.items:[];
@@ -16,7 +18,7 @@ function bzParse(bd){
     if(un){if(REDN[un])u.add(un);else skip.add(un);return;}
     const t=bzType(String(it.base||"")),af=Array.isArray(it.affixes)?it.affixes.slice(0,12):[];
     if(BASE_BY_ID[it.base]&&!/^(normal|magic)$/i.test(String(it.rarity))){if(!b.has(t))b.set(t,new Set());b.get(t).add(it.base);}
-    af.forEach(a=>{const raw=a&&typeof a.id==="string"?a.id:"";if(!bzLab(raw)){if(raw)skip.add(raw);return;}
+    af.forEach(a=>{const raw0=a&&typeof a.id==="string"?a.id:"",raw=OLD_ID[raw0]||raw0;if(!bzLab(raw)){if(raw)skip.add(raw);return;}
       const nr=raw.replace(/^riven95_/,""),id=LINEN[nr]?nr:raw,tr=Math.max(1,Math.min(8,Math.round(+a.tier)||1)),l=bzLab(id);
       if(!g.has(t))g.set(t,new Map());const m=g.get(t),o=m.get(l)||[id,9,0];o[1]=Math.min(o[1],tr);o[2]++;m.set(l,o);});});
   if(skip.size)notes.push("Left out, not known here ("+skip.size+"): "+[...skip].slice(0,6).join(", ")+(skip.size>6?", …":"")+".");

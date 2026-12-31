@@ -10,7 +10,7 @@
    "item_level": 84,
    "affixes": [
     {
-     "id": "riven95_skill_level_bow",
+     "id": "riven95_skill_level",
      "tier": 1
     },
     {
@@ -18,11 +18,11 @@
      "tier": 1
     },
     {
-     "id": "attack_speed_local",
+     "id": "attack_speed",
      "tier": 1
     },
     {
-     "id": "crit_local",
+     "id": "crit_global",
      "tier": 1
     },
     {
@@ -58,7 +58,7 @@
    "item_level": 84,
    "affixes": [
     {
-     "id": "evasion_local_small",
+     "id": "flat_evasion",
      "tier": 1
     },
     {
@@ -78,7 +78,7 @@
    "item_level": 84,
    "affixes": [
     {
-     "id": "evasion_local",
+     "id": "flat_evasion",
      "tier": 1
     },
     {
@@ -110,7 +110,7 @@
      "tier": 1
     },
     {
-     "id": "evasion_local_small",
+     "id": "flat_evasion",
      "tier": 2
     },
     {
@@ -130,7 +130,7 @@
      "tier": 1
     },
     {
-     "id": "evasion_local_small",
+     "id": "flat_evasion",
      "tier": 1
     },
     {
@@ -154,7 +154,7 @@
      "tier": 1
     },
     {
-     "id": "ring_attack_speed",
+     "id": "attack_speed",
      "tier": 2
     },
     {

@@ -118,7 +118,7 @@
      "tier": 1
     },
     {
-     "id": "gloves_cast_speed",
+     "id": "cast_speed",
      "tier": 2
     },
     {
@@ -166,7 +166,7 @@
      "tier": 1
     },
     {
-     "id": "ring_cast_speed",
+     "id": "cast_speed",
      "tier": 1
     },
     {

@@ -14,11 +14,11 @@
      "tier": 1
     },
     {
-     "id": "riven95_crit_local",
+     "id": "riven95_crit_global",
      "tier": 1
     },
     {
-     "id": "attack_speed_local",
+     "id": "attack_speed",
      "tier": 1
     },
     {
@@ -38,7 +38,7 @@
      "tier": 1
     },
     {
-     "id": "armour_local",
+     "id": "flat_armour",
      "tier": 1
     },
     {

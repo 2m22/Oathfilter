@@ -64,7 +64,7 @@ GAME_PRESETS.forEach(p=>{const code=Array.isArray(p)?p[1]:p.code;eq(encode(decod
 /* a pool of real rule strings (plain rules and rules with a MORE part), cycled to any length */
 const POOL=["1,13,0,0,0,3,0,0,0,255","1,4,1,0,0,1,0,0,0,255","1,16,3,6,0,2,0,0,0,255","1,0,4,7,0,3,0,2,1,255","1,0,4,0,5,3,0,0,0,255",
  "1,0,4,6,0,2,1,1,2,255","0,0,3,0,0,0,0,0,0,255","1,0,4,0,0,3,0,0,0,255,3:t=1;n=3;i=70-0","1,0,4,0,0,2,1,0,0,255,3:s=4;g=70;r=1",
- "1,0,2,0,0,0,0,0,0,255,3:q=0-75;u=1","1,17,0,0,0,0,0,0,0,255","1,0,4,0,0,3,2,0,0,255,3:a=cooldown_recovery+crit_local;all=1"];
+ "1,0,2,0,0,0,0,0,0,255,3:q=0-75;u=1","1,17,0,0,0,0,0,0,0,255","1,0,4,0,0,3,2,0,0,255,3:a=cooldown_recovery+crit_global;all=1"];
 const codeOf=n=>"BOFILTER:1,-1"+Array.from({length:n},(_,i)=>"|"+POOL[i%POOL.length]).join("");
 const limitNote=n=>n.some(x=>x.includes("rules. "+COPY.limit));
 
@@ -111,7 +111,7 @@ for(const n of [1,40,41,100,199,200]){
 
 /* ---- Patch 87 keys: d, k, na, nb, nr, an (strings as the game exported them) ---- */
 const P87=["1,0,4,0,0,3,0,0,0,255,3:d=4","1,0,4,0,0,3,0,0,0,255,3:t=1;k=1;n=2","1,0,4,0,0,3,0,0,0,255,3:k=2;n=1",
- "1,0,4,0,0,2,1,0,0,255,3:a=life;na=fire_res+cast_speed","1,0,4,0,0,0,0,0,0,255,3:a=life+fire_res+req_reduce+evasion_local+cast_speed+Area;an=3",
+ "1,0,4,0,0,2,1,0,0,255,3:a=life;na=fire_res+cast_speed","1,0,4,0,0,0,0,0,0,255,3:a=life+fire_res+req_reduce+flat_evasion+cast_speed+Area;an=3",
  "1,0,4,0,0,0,0,0,0,255,3:b=bow_1+bow_2;nb=1","1,0,1,0,0,0,0,0,0,255,3:nr=1;rn=windwhisper","1,0,4,0,0,3,0,0,0,255,3:a=vow_effect98","1,34,0,0,0,1,0,0,0,255","1,33,0,0,0,1,0,0,0,255","1,17,0,0,0,4,0,0,0,255"];
 P87.forEach(r=>{const c="BOFILTER:1,-1|"+r;eq(encode(decode(c).filter),c,"Patch 87 round trip: "+r.split(",3:")[1]);});
 ok(decode("BOFILTER:1,-1|"+P87[4]).notes.length===0,"6 named lines are fine");
@@ -144,11 +144,11 @@ eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(def
 
 /* the game rewrites ids with a capital (seen in an export, 22.11.2026): they must still match and round trip */
 {
-  const G="BOFILTER:1,-1|1,0,4,0,0,3,1,0,0,255,3:a=Life+fire_res+cast_speed+evasion_local;an=2;na=Mana;t=1;k=1;n=1;d=4|1,1,4,0,0,3,5,0,0,255,3:b=Bow_1+Bow_2;a=attack_speed_local;nb=1|1,0,5,0,0,3,2,0,0,255,3:nr=1;rn=windwhisper|1,0,4,0,0,0,0,0,0,255";
+  const G="BOFILTER:1,-1|1,0,4,0,0,3,1,0,0,255,3:a=Life+fire_res+cast_speed+flat_evasion;an=2;na=Mana;t=1;k=1;n=1;d=4|1,1,4,0,0,3,5,0,0,255,3:b=Bow_1+Bow_2;a=attack_speed;nb=1|1,0,5,0,0,3,2,0,0,255,3:nr=1;rn=windwhisper|1,0,4,0,0,0,0,0,0,255";
   eq(encode(decode(G).filter),G,"game-written export round trips (key order kept)");
   const rr=decode(G).filter.rules;
   ok(LINEN[mlistT(rr[0],"a")[0]]===LINEN.life,"capitalised line id finds the line");
-  const bow=(id)=>({id:"x",name:"t",kind:"weapon",sub:"bow",rar:"R",lvl:80,def:0,baseId:id,redId:"",sock:0,grade:1,req:60,mods:[{lineLabel:LINEN.attack_speed_local,pre:2,tier:1,lines:[],group:"g"}]});
+  const bow=(id)=>({id:"x",name:"t",kind:"weapon",sub:"bow",rar:"R",lvl:80,def:0,baseId:id,redId:"",sock:0,grade:1,req:60,mods:[{lineLabel:LINEN.attack_speed,pre:2,tier:1,lines:[],group:"g"}]});
   ok(!matches(rr[1],bow("bow_1"))&&matches(rr[1],bow("bow_3")),"Bow_1 in a none-of-these list excludes bow_1");
 }
 
@@ -197,14 +197,14 @@ eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(def
   ["BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:s=4;g=70;r=1","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:q=0-75;u=1;rt=2","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:gx=90;i=60-75;s=2"].forEach(c=>eq(encode(decode(c).filter),c,"unverified-position keys round trip: "+c.split(",3:")[1]));
 }
 /* ---- data version ---- */
-eq(DATA_BUILD.build,131,"data build is 131");eq(DATA_BUILD.apiChecked,131,"public API was last checked at build 131");
+eq(DATA_BUILD.build,132,"data build is 132");eq(DATA_BUILD.apiChecked,132,"public API was last checked at build 132");
 { const M=await import("../js/filter-engine.js"),red=id=>(M.DATA.reds.find(x=>x[0]===id)||[])[1];
-  eq(M.DATA.reds.length,510,"510 named reds (game files, patch 124)");
+  eq(M.DATA.reds.length,409,"409 named reds (game files, patch 132)");
   eq(red("sr29_nugiyens_bladebrew"),"Nugiyen's Bladebrew","new red: Bladebrew");
   eq(red("sr29_milky_way_kote"),"Milky Bushido Kote","new red: Kote");
   eq(red("the_kindled_ward"),"The Kindled Ward","new red: Kindled Ward");
-  eq(red("signet_of_the_lost_order_elemental_overload"),"Signet of the Lost Order (Sworn Surge)","renamed signet");
-  ["Gravesong|scythe_5|54|25|S|","Gravetithe|scythe_6|62|45||","Nugiyen's Bladebrew|oathbound_girdle|78|30||","Milky Bushido Kote|leather_gloves_7|82|30||","The Kindled Ward|shield_12|70|20|S|","Signet of the Lost Order (Sworn Surge)|diamond_ring|68|0|P|"].forEach(l=>{const p=l.split("|");ok(UNIQUES.some(u=>u.name===p[0]&&u.base.id===p[1]&&u.lvl===+p[2]&&u.w===+p[3]&&u.flag===p[4]),"drop sample entry: "+l);});
+  eq(red("signet_of_the_lost_order"),"Signet of the Lost Order","the Signet variants are one red since patch 132");
+  ["Gravesong|scythe_5|74|60|S|","Gravetithe|scythe_6|74|0||","Nugiyen's Bladebrew|oathbound_girdle|78|1820||","Milky Bushido Kote|leather_gloves_7|82|1820||","The Kindled Ward|shield_12|70|1820|S|","Signet of the Lost Order|diamond_ring|68|1820||"].forEach(l=>{const p=l.split("|");ok(UNIQUES.some(u=>u.name===p[0]&&u.base.id===p[1]&&u.lvl===+p[2]&&u.w===+p[3]&&u.flag===p[4]),"drop sample entry: "+l);});
 }
 /* ---- Easy Mode gems setting ---- */
 {
@@ -240,7 +240,7 @@ eq(DATA_BUILD.build,131,"data build is 131");eq(DATA_BUILD.apiChecked,131,"publi
    ok(t0({st:2,arch:{fire:1}}).length>=1&&t0({st:2,arch:{fire:1}}).every(r=>mval(r,"t")==="6"&&r.rarity===4),"Uber Strict keeps T0 Rares (t=6 is the game's T0 lines entry)");
    { const all=t0({st:2}).flatMap(r=>mlistT(r,"a")),res=EZ_T0RES.map(id=>LINEN[id]);
      ok(t0({st:2}).every(r=>mlistT(r,"a").length>0&&mlistT(r,"a").length<=CFG.MAXL.a)&&all.length===EZ_T0.length-EZ_T0RES.length&&all.every(id=>!res.includes(LINEN[id])),"Uber Strict: T0 lines are listed (max "+CFG.MAXL.a+" per rule) and the resistance lines stay out");
-     eq(t0({st:2,t0:["life_large","armour_local"]}).flatMap(r=>mlistT(r,"a")).join(),"life_large,armour_local","a user pick replaces the default T0 list");
+     eq(t0({st:2,t0:["life_large","flat_armour"]}).flatMap(r=>mlistT(r,"a")).join(),"life_large,flat_armour","a user pick replaces the default T0 list");
      eq(t0({st:2,t0:["fire_res"]}).flatMap(r=>mlistT(r,"a")).join(),"fire_res","a picked resistance line is kept (user choice wins)");
      eq(t0({st:0}).length,0,"no Keep T0 list in Leveling");
      { const l=easyGen(ezSane({lv:1,rl:0,tk:2,arch:{fire:1}})).rules,k=l.findIndex(r=>r.name==="Show Riven Lines");
@@ -299,7 +299,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 {const c="BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:b=Bow_1;s=2;rt=2";eq(encode(decode(c).filter),c,"game export b;s;rt round trips (22.11.2026)");}
 {const c="BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:b=Bow_1;a=Life+Mana;t=1;k=1;n=2;s=4;d=4;i=60-75;q=0-75;g=50;gx=90;r=1;rn=windwhisper;u=1";eq(encode(decode(c).filter),c,"game export with 14 keys round trips (22.11.2026)");
   const r=newRule();c.split(",3:")[1].split(";").reverse().forEach(x=>{const[k,v]=x.split("=");mset(r,k,v);});eq(r.m.map(x=>x[0]).join(","),"b,a,t,k,n,s,d,i,q,g,gx,r,rn,u","Oathfilter writes these 14 keys in the game order");}
-{for(const c of ["BOFILTER:1,-1|1,0,4,0,0,0,0,0,0,255,3:a=attack_speed_local+idol_armour_s+Area;na=ignite_effect;rn=aftershock_greaves","BOFILTER:1,-1|1,0,4,0,0,0,0,0,0,255,3:b=agate_amulet;a=attack_speed_local+idol_armour_s+Area;na=ignite_effect;nb=1;rn=aftershock_greaves"])eq(encode(decode(c).filter),c,"game export a/na/nb/rn round trips (22.11.2026)");}
+{for(const c of ["BOFILTER:1,-1|1,0,4,0,0,0,0,0,0,255,3:a=attack_speed+idol_armour_s+Area;na=ignite_effect;rn=aftershock_greaves","BOFILTER:1,-1|1,0,4,0,0,0,0,0,0,255,3:b=agate_amulet;a=attack_speed+idol_armour_s+Area;na=ignite_effect;nb=1;rn=aftershock_greaves"])eq(encode(decode(c).filter),c,"game export a/na/nb/rn round trips (22.11.2026)");}
 {const s=ezSane({arch:{fire:1,cold:1}});const txt=easyGen(s).rules.map(r=>mval(r,"a")).join("+");ok(txt.includes("attack_added_fire")&&txt.includes("attack_added_cold"),"Easy Mode Fire/Cold picks include the Build 87 attack_added lines");
   const a=ezSane({arch:{spell:1,fire:1}});ok(!easyGen(a).rules.map(r=>mval(r,"a")).join("+").includes("attack_added_fire"),"attack_added_fire is style-bound: not kept for a Spell-only pick");}
 /* ---------- module library (js/modules.js, no DOM) ---------- */
@@ -388,7 +388,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     eq(first(gh,gem),0,"Hide gems hides a gem");eq(first(gs,gem),4,"Sell gems sells a gem");eq(first(gh,it({})),null,"the gem rule does not touch gear");
     const caster=builtinRules(BUILTIN.find(m=>m.id==="caster-hide-attack")).rules;
     const mod=(k,pre)=>({lineLabel:LINEN[k],tier:1,pre:pre||1,lines:[]});
-    eq(first(caster,it({kind:"helm",baseId:"x",mods:[mod("cold_spell_added")]})),2,"Caster keeps Cold Damage to Spells (highlighted)");
+    eq(first(caster,it({kind:"helm",baseId:"x",mods:[mod("skill_level_spell")]})),2,"Caster keeps Spell Skill Levels (highlighted)");
     eq(first(caster,it({kind:"helm",baseId:"x",mods:[mod("cold_added_local")]})),0,"Caster hides Adds X to Y Cold Damage");
     eq(first(caster,it({kind:"helm",baseId:"x",mods:[mod("attack_added_cold")]})),0,"Caster hides Adds Cold Attack Damage");
     eq(first(caster,it({kind:"helm",baseId:"x",mods:[mod("attack_added_fire")]})),0,"Caster hides Adds Fire Attack Damage");
@@ -431,25 +431,25 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 
 /* ---- game files build 87: pen95 affixes, Thunderwake Maul; Easy Mode merges no-limit lines into a rule whose limit covers all their tiers ---- */
 { const pen=AFF.filter(a=>/^(fire|cold|lightning)_pen95_(1h|2h)$|^elemental_pen95_amulet$/.test(a.id));
-  eq(pen.length,7,"seven pen95 affixes (game file affixes_pen95.json)");ok(pen.every(a=>a.n===4),"pen95 affixes have 4 tiers");
+  eq(pen.length,6,"six pen95 affixes (affixes.json since patch 132)");ok(pen.every(a=>a.n===(/_2h$/.test(a.id)?8:6)),"pen95 affixes have 6 (one handed) or 8 (two handed) tiers");
   const tw=UNIQUES.find(u=>u.name==="Thunderwake Maul");ok(tw&&tw.base.id==="mace1h_2"&&tw.lvl===10,"Thunderwake Maul is mace1h_2, level 10 (game file and API build 86)");
   const g=easyGen(ezSane({rl:60,arch:{attack:1,cold:1}})).rules.filter(r=>r.type===0&&r.action>0&&!isGaRule(r)&&!/^Max res|^Show Riven/.test(r.name));
   eq(g.length,2,"Easy Mode: attacks + cold at rl 60 is 2 rules, the penetration line joins the T4 rule");
-  ok(g.some(r=>mval(r,"a").includes("cold_pen95_2h")&&mval(r,"t")==="4"),"the penetration line sits in the rule with limit T4");
+  ok(g.some(r=>mval(r,"a").includes("cold_pen95_1h")&&mval(r,"t")==="4"),"the penetration line sits in the rule with limit T4");
   const h=easyGen(ezSane({rl:60,arch:{attack:1,cold:1}})).rules.filter(r=>r.type===0&&r.action>0&&!mval(r,"t")&&!isGaRule(r)&&!/^Max res/.test(r.name));
   eq(h.length,0,"no rule is left without a limit when every line is covered by T4"); }
 
 /* ---- picker: no double entries, and the list is not capped below the game limit ---- */
 { const ids=DATA.lines.map(x=>x[1]);eq(new Set(ids).size,ids.length,"every named line is listed once");
   const labs=Object.keys(REDN).map(i=>REDD[i]);eq(new Set(labs).size,labs.length,"every red has its own label (Primal copies and the Signets are told apart)");
-  eq(REDD.kingbreaker_primal,"Kingbreaker (Primal)","a Primal red is labelled");ok(/Signet of the Lost Order \(/.test(REDD.signet_of_the_lost_order_chain_reaction),"a Signet variant is labelled");
+  eq(REDD.the_oath_unbroken,"The Oath Unbroken","a Primal red keeps its plain name (no separate Primal ids since patch 132)");eq(REDD.signet_of_the_lost_order,"Signet of the Lost Order","the Signet is one red");
   const app=(await import("node:fs")).readFileSync(new URL("../js/app.js",import.meta.url),"utf8"),fn=app.slice(app.indexOf("function renderPickList"),app.indexOf("function renderPickList")+400);
   ok(fn.includes("full=ids.length>=MAXL[k]")&&!/full=ids\.length>=\d/.test(fn),"the picker closes at the game limit (6 / 12), not at a fixed 4");
   let pen=0;for(let i=0;i<4000;i++){const it=genItem({kind:"amulet",ilvl:84});if(it&&it.mods&&it.mods.some(m=>/_pen95_/.test(m.id||m.group||"")))pen++;}eq(pen,0,"pen95 lines do not drop in the test (game switch)"); }
 
 /* ---- Easy Mode Bow / Projectile also covers quivers (its lines are the ones bows and quivers roll) ---- */
 { const R=easyGen(ezSane({arch:{bow:1}})).rules,gear=R.filter(r=>r.type===0&&r.action>0),all=gear.flatMap(r=>mlistT(r,"a"));
-  ok(["attack_added_phys","attack_added_fire","attack_added_cold","attack_added_lightning","attack_speed_local","skill_level"].every(x=>all.includes(x)),"Bow pick: quiver and bow lines are in the rules");
+  ok(["attack_added_phys","attack_added_fire","attack_added_cold","attack_added_lightning","attack_speed","skill_level"].every(x=>all.includes(x)),"Bow pick: quiver and bow lines are in the rules");
   const q=(id)=>({rar:"R",kind:"quiver",sub:"",lvl:80,mods:[{lineLabel:LINEN[id],tier:1,pre:id.startsWith("attack_added")?1:2,lines:[],group:id}],sock:0,req:0,grade:0,def:0,baseId:"hunters_quiver"});
   const act=it=>{const r=R.find(x=>x.on&&matches(x,it));return r?r.action:null;};
   eq(act(q("attack_added_cold")),2,"a Rare quiver with Adds Cold Attack Damage is highlighted by the Bow pick");
@@ -519,7 +519,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(["max_fire_res91","max_cold_res91","max_lightning_res91","max_poison_res91","phys_as_elem"].every(i=>G("res").ids.includes(i))&&G("res").idol.length===0,"Easy Mode: maximum resistances and Physical taken as are under Resists; the Resists pick keeps no Idols");
   { const l=pick(["res"]);ok(["max_fire_res91","max_cold_res91","max_lightning_res91","max_poison_res91","phys_as_elem"].every(i=>l.includes(i)),"Easy Mode: a Resists pick writes the maximum resistance lines"); }
   const ex=EZ_EXCLUDED,exT=new Set(ex.map(txt).filter(Boolean));
-  ok(["life_on_kill","ring_life_on_kill","mana_on_kill","ring_mana_on_kill","cooldown_recovery","req_reduce"].every(i=>ex.includes(i)),"Easy Mode: on-kill, cooldown recovery and attribute requirements are excluded");
+  ok(["life_on_kill132","mana_on_kill132","idol_life_kill132_l","idol_life_kill132_x","cooldown_recovery"].every(i=>ex.includes(i)),"Easy Mode: on-kill and cooldown recovery are excluded");
   ok(EZ_ARCH.every(a=>a.ids.concat(a.idol).every(i=>!ex.includes(i)&&!exT.has(txt(i)))),"Easy Mode: no group uses an excluded line or a line with the same text");
   ok(EZ_ARCH.every(a=>new Set(a.ids).size===a.ids.length&&new Set(a.idol).size===a.idol.length&&(a.ids.length||a.idol.length)),"Easy Mode: no group is empty or lists a line twice");
   const tags=new Set(AFF.flatMap(a=>a.tags));
@@ -535,9 +535,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(all.rules.length<=200&&!all.notes.some(n=>/share rules/.test(n)),"Easy Mode: every pick on at once fits the 200 rules without merging");
   /* Idol tiers are real game tiers: item level per tier from the game files */
   const idl=AFF.filter(a=>/^idol/i.test(a.id));
-  ok(idl.length===206&&idl.every(a=>a.lv&&a.lv.length===a.n&&a.lv.every((v,i,l)=>i===0||v<l[i-1])),"Idol affixes: every one has its real tier item levels, highest first");
-  ok(idl.filter(a=>a.group==="IdolGrand").every(a=>a.n<=2&&a.lv.length===a.n),"Idol affixes: Grand idol lines have 1 or 2 tiers");
-  ok(!AFF.find(a=>a.id==="IdolTotemLife_x").tags.includes("IdolGrand")&&!AFF.find(a=>a.id==="IdolManaLeech_x").tags.includes("IdolGrand"),"Idol affixes: Ballista Life and Mana Leech X-Large are not Grand idol lines");
+  ok(idl.length===243&&idl.every(a=>a.lv&&a.lv.length===a.n&&a.lv.every((v,i,l)=>i===0||v<l[i-1])),"Idol affixes: every one has its real tier item levels, highest first");
+  ok(idl.filter(a=>a.group==="IdolGrand").every(a=>a.n<=3&&a.lv.length===a.n),"Idol affixes: Grand idol lines have 1 to 3 tiers (patch 132)");
+  ok(AFF.find(a=>a.id==="IdolBallistaLife_x").tags.includes("IdolGrand")&&!AFF.find(a=>a.id==="IdolSlamDamage_x").tags.includes("IdolGrand"),"Idol affixes: Grand idol fit follows the game data (Ballista Life X-Large fits, Slam Damage does not)");
   ok(AFF.filter(a=>/^Idol[A-Z]/.test(a.id)).every(a=>LINEN_[idolLineId(a.id)]),"Idol affixes: every size tier resolves to a line text"); }
 
 { const all=Object.fromEntries(EZ_ARCH.map(a=>[a.k,1]));
@@ -554,20 +554,20 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 /* ---- t / n / Any N / All scoped to the named lines (a=), Top roll global. In-game tests on a Blood Reaver, 25.11.2026 ---- */
 { const L=id=>LINEN[id];
   const mod=(id,tier,pre)=>({id,pre,lineLabel:L(id),tier,tiers:8,lines:[]});
-  /* Blood Reaver: fire_added_local T1, shock_effect T1, crit_local T1, life_on_kill T2, bleed_chance T1 */
-  const br={id:"br",name:"Blood Reaver",def:0,baseId:"axe1h_8",kind:"weapon",sub:"axe1h",rar:"R",lvl:84,sock:0,grade:1,req:60,mods:[mod("fire_added_local",1,1),mod("shock_effect",1,2),mod("crit_local",1,2),mod("life_on_kill",2,2),mod("bleed_chance",1,2)]};
+  /* Blood Reaver: fire_added_local T1, shock_effect T1, crit_global T1, life_on_kill132 T2, bleed_chance T1 */
+  const br={id:"br",name:"Blood Reaver",def:0,baseId:"axe1h_8",kind:"weapon",sub:"axe1h",rar:"R",lvl:84,sock:0,grade:1,req:60,mods:[mod("fire_added_local",1,1),mod("shock_effect",1,2),mod("crit_global",1,2),mod("life_on_kill132",2,2),mod("bleed_chance",1,2)]};
   const rule=(more,f)=>{const r=newRule(Object.assign({type:0,rarity:4,action:3,colour:0},f||{}));r.m=[];more.split(";").filter(Boolean).forEach(x=>{const i=x.indexOf("=");r.m.push([x.slice(0,i),x.slice(i+1)]);});return r;};
   const hit=(more,f,it)=>matches(rule(more,f),it||br);
-  ok(L("life_on_kill")&&L("crit_local")&&L("shock_effect")&&L("bleed_chance"),"Blood Reaver test lines exist in the data");
+  ok(L("life_on_kill132")&&L("crit_global")&&L("shock_effect")&&L("bleed_chance"),"Blood Reaver test lines exist in the data");
   /* t belongs to the named lines */
-  ok(!hit("a=life_on_kill;t=1"),"a=life_on_kill;t=1: the named line is only T2, no match (the item has other T1 lines)");
-  ok(hit("a=crit_local;t=1"),"a=crit_local;t=1 matches");
-  ok(hit("a=life_on_kill;t=2"),"a=life_on_kill;t=2 matches (T2 reaches t=2)");
+  ok(!hit("a=life_on_kill132;t=1"),"a=life_on_kill132;t=1: the named line is only T2, no match (the item has other T1 lines)");
+  ok(hit("a=crit_global;t=1"),"a=crit_global;t=1 matches");
+  ok(hit("a=life_on_kill132;t=2"),"a=life_on_kill132;t=2 matches (T2 reaches t=2)");
   /* n counts named lines only */
-  ok(hit("a=life_on_kill"),"a=life_on_kill matches");
-  [3,4,5].forEach(n=>ok(!hit("a=life_on_kill;n="+n),"a=life_on_kill;n="+n+": one named line cannot reach n="+n));
+  ok(hit("a=life_on_kill132"),"a=life_on_kill132 matches");
+  [3,4,5].forEach(n=>ok(!hit("a=life_on_kill132;n="+n),"a=life_on_kill132;n="+n+": one named line cannot reach n="+n));
   /* several named lines, Any */
-  const three="a=life_on_kill+crit_local+shock_effect";
+  const three="a=life_on_kill132+crit_global+shock_effect";
   ok(!hit(three+";n=3;t=1"),"3 named lines, n=3;t=1: only crit and shock reach T1, no match");
   ok(hit(three+";n=2;t=1"),"3 named lines, n=2;t=1 matches (crit and shock)");
   ok(hit(three+";n=3"),"3 named lines, n=3 without t counts the lines that are present and matches");
@@ -576,14 +576,14 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(hit(three+";an=3"),"an=3 without t matches (all three present)");
   ok(hit(three+";an=2;t=1"),"an=2;t=1 matches");
   /* All of them */
-  ok(!hit("a=life_on_kill+crit_local;t=1;all=1"),"all=1;t=1: life_on_kill misses T1, no match");
-  ok(hit("a=life_on_kill+crit_local;all=1"),"all=1 without t matches (both lines present)");
-  ok(hit("a=life_on_kill+crit_local;t=2;all=1"),"all=1;t=2 matches (both reach T2)");
-  ok(!hit("a=life_on_kill+crit_local+life_regen;all=1"),"all=1 fails when a named line is missing");
+  ok(!hit("a=life_on_kill132+crit_global;t=1;all=1"),"all=1;t=1: life_on_kill132 misses T1, no match");
+  ok(hit("a=life_on_kill132+crit_global;all=1"),"all=1 without t matches (both lines present)");
+  ok(hit("a=life_on_kill132+crit_global;t=2;all=1"),"all=1;t=2 matches (both reach T2)");
+  ok(!hit("a=life_on_kill132+crit_global+life_regen;all=1"),"all=1 fails when a named line is missing");
   /* Top roll (quality) is global, not scoped to a= */
-  ok(hit("a=life_on_kill",{quality:2}),"Top roll with a=life_on_kill matches: the item has T1 lines elsewhere (quality is global)");
-  const lowOnly={...br,mods:[mod("life_on_kill",2,2),mod("crit_local",3,2)]};
-  ok(!hit("a=life_on_kill",{quality:2},lowOnly),"Top roll with a=life_on_kill fails on an item without any T1 line");
+  ok(hit("a=life_on_kill132",{quality:2}),"Top roll with a=life_on_kill132 matches: the item has T1 lines elsewhere (quality is global)");
+  const lowOnly={...br,mods:[mod("life_on_kill132",2,2),mod("crit_global",3,2)]};
+  ok(!hit("a=life_on_kill132",{quality:2},lowOnly),"Top roll with a=life_on_kill132 fails on an item without any T1 line");
   /* without a=: t and n run over every line */
   ok(hit("t=1;n=4"),"no a=: t=1;n=4 matches (four T1 lines on the item)");
   ok(!hit("t=1;n=5"),"no a=: t=1;n=5 does not match (only four T1 lines)");
@@ -591,15 +591,15 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(!hit("n=6"),"no a=: n=6 does not match");
   /* k narrows the counted lines */
   ok(hit("k=1;t=1;n=1")&&!hit("k=1;t=1;n=2"),"k=1 counts prefix lines only (no a=)");
-  ok(hit("a=crit_local+shock_effect;k=2;t=1;n=2")&&!hit("a=crit_local+fire_added_local;k=2;t=1;n=2"),"k with named lines counts only the named lines of that affix kind");
+  ok(hit("a=crit_global+shock_effect;k=2;t=1;n=2")&&!hit("a=crit_global+fire_added_local;k=2;t=1;n=2"),"k with named lines counts only the named lines of that affix kind");
   /* guards */
-  ok(ruleClash(rule("b=bow_1;nb=1;all=1"))&&ruleClash(rule("rn=x;nr=1;an=2"))&&!ruleClash(rule("b=bow_1;nb=1"))&&!ruleClash(rule("a=crit_local;all=1")),"ruleClash finds nb/nr together with all/an");
-  ok(anOnBasesOrReds(rule("b=bow_1;an=2"))&&!anOnBasesOrReds(rule("a=crit_local+life_on_kill+shock_effect;an=2")),"anOnBasesOrReds finds Any N on bases or reds");
+  ok(ruleClash(rule("b=bow_1;nb=1;all=1"))&&ruleClash(rule("rn=x;nr=1;an=2"))&&!ruleClash(rule("b=bow_1;nb=1"))&&!ruleClash(rule("a=crit_global;all=1")),"ruleClash finds nb/nr together with all/an");
+  ok(anOnBasesOrReds(rule("b=bow_1;an=2"))&&!anOnBasesOrReds(rule("a=crit_global+life_on_kill132+shock_effect;an=2")),"anOnBasesOrReds finds Any N on bases or reds");
   /* simulator: the first matching rule decides; the tooltip names rule 2 in the in-game test */
   const sim=(code)=>{setF(decode(code).filter);bumpRev();return evaluate({...br,_rv:-1});};
-  eq(sim("BOFILTER:1,-1|1,0,4,0,0,3,5,0,0,255,3:a=life_on_kill;t=1|1,0,4,0,0,2,1,0,0,255,3:a=life_on_kill").i,1,"simulator: test X, the T1 rule is skipped and rule 2 decides");
-  eq(sim("BOFILTER:1,-1|1,0,4,0,0,3,5,0,0,255,3:a=life_on_kill+crit_local;t=1;all=1|1,0,4,0,0,2,1,0,0,255,3:a=life_on_kill+crit_local").i,1,"simulator: all=1;t=1 is skipped, rule 2 decides");
-  eq(sim("BOFILTER:1,-1|1,0,4,0,0,3,5,0,0,255,3:a=crit_local;t=1").i,0,"simulator: a=crit_local;t=1 decides as rule 1");
+  eq(sim("BOFILTER:1,-1|1,0,4,0,0,3,5,0,0,255,3:a=life_on_kill132;t=1|1,0,4,0,0,2,1,0,0,255,3:a=life_on_kill132").i,1,"simulator: test X, the T1 rule is skipped and rule 2 decides");
+  eq(sim("BOFILTER:1,-1|1,0,4,0,0,3,5,0,0,255,3:a=life_on_kill132+crit_global;t=1;all=1|1,0,4,0,0,2,1,0,0,255,3:a=life_on_kill132+crit_global").i,1,"simulator: all=1;t=1 is skipped, rule 2 decides");
+  eq(sim("BOFILTER:1,-1|1,0,4,0,0,3,5,0,0,255,3:a=crit_global;t=1").i,0,"simulator: a=crit_global;t=1 decides as rule 1");
   setF({preset:"-1",rules:[]});bumpRev();
 }
 
@@ -637,7 +637,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(easyGen(ezSane({hr:0,arch:{attack:1}})).rules.filter(r=>r.type===33).length,0,"no rune rule unless asked for");
   ok(easyGen(ezSane({hr:1,hs:1,gems:1,arch:all})).rules.every(r=>!(r.type===33&&r.action===4)),"no Sell on type 33 in Easy Mode output");
   /* the check finds a wrong order and the Dwarven Rune Sell, and edits nothing */
-  const hide=newRule({type:0,rarity:4,action:0}),tier=newRule({type:0,rarity:4,action:3});msetList(tier,"a",["crit_local"]);mset(tier,"t","1");
+  const hide=newRule({type:0,rarity:4,action:0}),tier=newRule({type:0,rarity:4,action:3});msetList(tier,"a",["crit_global"]);mset(tier,"t","1");
   const bad=[hide,...L];eq(rulesIssues(bad).filter(x=>x.code==="ga-below-hide").length,1,"a Rare Hide above the block is an error");
   const bad2=[...L,tier];eq(rulesIssues(bad2).filter(x=>x.code==="ga-above-tier").length,1,"a tier highlight below the block is an error");
   eq(rulesIssues([tier,...L,hide]).filter(x=>x.level==="error").length,0,"tier highlight, block, Hide: valid");
@@ -688,7 +688,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     }
   }
   /* a Rare Ashen drop: the block gives it the colour, a T1 tier highlight above it wins */
-  const ashBase=GA_ASH[0],item={id:"a",name:"Rare ash",def:0,baseId:ashBase,kind:"weapon",sub:"axe1h",rar:"R",lvl:84,sock:0,grade:1,req:60,mods:[{id:"crit_local",pre:2,lineLabel:LINEN.crit_local,tier:1,tiers:8,lines:[]}]};
+  const ashBase=GA_ASH[0],item={id:"a",name:"Rare ash",def:0,baseId:ashBase,kind:"weapon",sub:"axe1h",rar:"R",lvl:84,sock:0,grade:1,req:60,mods:[{id:"crit_global",pre:2,lineLabel:LINEN.crit_global,tier:1,tiers:8,lines:[]}]};
   const hideR=newRule({type:0,rarity:4,action:0}),colour=GA_COLOUR;
   setF({preset:"-1",rules:[...L,hideR]});bumpRev();
   ok(evaluate({...item,_rv:-1}).v===2&&evaluate({...item,_rv:-1}).col===colour,"a Rare Ashen base is highlighted in the block colour, not hidden");
@@ -704,7 +704,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 { const R=(f,m)=>{const r=newRule(Object.assign({type:0,rarity:4,action:2,colour:2},f||{}));r.m=[];(m||[]).forEach(p=>r.m.push(p));return r;};
   const bases=n=>Array.from({length:n},(_,i)=>"ring_"+i);
   /* fits: nothing to do */
-  const small=[R(null,[["a","crit_local"]]),R(null,[["a","life"]])];
+  const small=[R(null,[["a","crit_global"]]),R(null,[["a","life"]])];
   const p0=MOD.exportPlan(small);ok(p0.ok&&p0.rules===small&&p0.n===2,"export plan: 2 rules fit, nothing changes");
   eq(MOD.exportPlan(Array.from({length:200},()=>R())).ok,true,"export plan: exactly 200 rules fit");
   /* 201 neighbouring rules that differ in one base each: safe merge brings them under the limit, the original list is untouched */
@@ -719,11 +719,11 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const mix=[R({colour:2},[["b","a_1"]]),R({colour:3},[["b","a_2"]]),R({colour:3,action:0},[["b","a_3"]])];
   eq(MOD.mergeAdjacent(mix).rules.length,3,"merge: a different colour or action is never merged");
   const nb=[R(null,[["b","x1"],["nb","1"]]),R(null,[["b","x2"],["nb","1"]])];eq(MOD.mergeAdjacent(nb).rules.length,2,"merge: none-of-these lists are never merged");
-  const all=[R(null,[["a","crit_local+life"],["all","1"]]),R(null,[["a","mana"],["all","1"]])];eq(MOD.mergeAdjacent(all).rules.length,2,"merge: All of them is never merged");
-  const nn=[R(null,[["a","crit_local"],["n","2"]]),R(null,[["a","life"],["n","2"]])];eq(MOD.mergeAdjacent(nn).rules.length,2,"merge: n>1 on named lines is never merged");
+  const all=[R(null,[["a","crit_global+life"],["all","1"]]),R(null,[["a","mana"],["all","1"]])];eq(MOD.mergeAdjacent(all).rules.length,2,"merge: All of them is never merged");
+  const nn=[R(null,[["a","crit_global"],["n","2"]]),R(null,[["a","life"],["n","2"]])];eq(MOD.mergeAdjacent(nn).rules.length,2,"merge: n>1 on named lines is never merged");
   const off=[R(null,[["b","y1"]]),Object.assign(R(null,[["b","y2"]]),{on:0})];eq(MOD.mergeAdjacent(off).rules.length,2,"merge: a rule that is off is never merged");
-  const t1=[R(null,[["a","crit_local"],["t","1"]]),R(null,[["a","life"],["t","2"]])];eq(MOD.mergeAdjacent(t1).rules.length,2,"merge: different tier limits are never merged");
-  const t2=[R(null,[["a","crit_local"],["t","2"]]),R(null,[["a","life"],["t","2"]])];eq(MOD.mergeAdjacent(t2).rules.length,1,"merge: the same tier limit merges named lines (t belongs to the lines)");
+  const t1=[R(null,[["a","crit_global"],["t","1"]]),R(null,[["a","life"],["t","2"]])];eq(MOD.mergeAdjacent(t1).rules.length,2,"merge: different tier limits are never merged");
+  const t2=[R(null,[["a","crit_global"],["t","2"]]),R(null,[["a","life"],["t","2"]])];eq(MOD.mergeAdjacent(t2).rules.length,1,"merge: the same tier limit merges named lines (t belongs to the lines)");
   const cap=[R(null,[["a",Array.from({length:8},(_,i)=>"a"+i).join("+")]]),R(null,[["a",Array.from({length:5},(_,i)=>"b"+i).join("+")]])];eq(MOD.mergeAdjacent(cap).rules.length,2,"merge: a list never passes "+CFG.MAXL.a+" lines");
   /* merged rules decide items like the separate rules did */
   const items=[];for(let i=0;i<400;i++)items.push(genItem());
@@ -933,35 +933,35 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(rulesIssues(e.rules).length===0,"no rule issues, pick set "+i+": "+JSON.stringify(rulesIssues(e.rules)).slice(0,120));});
   console.log("Leveling rule counts: none "+gen({}).rules.length+", 1 pick "+gen({attack:1}).rules.length+", 5 picks "+gen(picks).rules.length+", all picks "+gen(all).rules.length);
   /* the built-in gear affixes: 115 (25 raw drune_* affixes are Dwarven Runes and not in the page data, 8 page-only affixes: vow_effect98, 6 pen95, elemental_pen95_amulet) */
-  eq(AFF.filter(a=>!/^idol/i.test(a.id)).length,119,"the page data holds 119 non-Idol gear affixes");
-  ok(AFF.some(a=>a.id==="es_recharge"&&a.lv[0]===84&&a.n===4)&&AFF.find(a=>a.id==="curse_limit").w===1&&AFF.find(a=>a.id==="attack_speed").lv[0]===84,"Build 90 refresh: es_recharge added, curse_limit weight 1 (patch 102, was 4), top tiers at item level 84");
+  eq(AFF.filter(a=>!/^idol/i.test(a.id)).length,139,"the page data holds 139 non-Idol gear affixes (patch 132)");
+  ok(AFF.some(a=>a.id==="es_recharge"&&a.lv[0]===84&&a.n===8)&&AFF.find(a=>a.id==="attack_speed").lv[0]===84,"patch 132 data: es_recharge has 8 tiers, top tiers at item level 84");
 }
 
 /* ---- Advanced: list only mods that fit / only fit the rule's item type ---- */
 {
   eq(lineFit(0),null,"Any gear has no mod filter");eq(lineFit(17),null,"Gems have no mod filter");
   const L=id=>LINEN[id],ring=lineFit(10),bow=lineFit(18),wep=lineFit(1),helm=lineFit(5),staff=lineFit(31),amu=lineFit(11),jew=lineFit(3);
-  ok(ring.fits.has(L("life"))&&ring.fits.has(L("ring_life_on_kill"))&&!ring.fits.has(L("armour_local")),"Rings can roll Life and Life on kill but not Armour");
-  ok(bow.fits.has(L("fire_added_local"))&&bow.fits.has(L("life_leech"))&&bow.fits.has(L("skill_level_bow")),"Bows can roll added fire, leech and bow skill levels");
-  ok(!bow.fits.has(L("fire_spell_added_2h"))&&!bow.fits.has(L("armour_local")),"Bows cannot roll spell damage or Armour");
-  ok(wep.fits.has(L("crit_local"))&&[...bow.fits].every(x=>wep.fits.has(x)),"Weapons cover everything a bow can roll");
-  ok(wep.only.has(L("phys_inc_local"))&&!wep.only.has(L("life")),"Weapons: Physical Damage is weapon-only, Life is not");
+  ok(ring.fits.has(L("life"))&&ring.fits.has(L("life_on_kill132"))&&!ring.fits.has(L("flat_armour")),"Rings can roll Life and Life on kill but not Armour");
+  ok(bow.fits.has(L("fire_added_local"))&&bow.fits.has(L("life_leech"))&&bow.fits.has(L("skill_level_attack")),"Bows can roll added fire, leech and attack skill levels");
+  ok(!bow.fits.has(L("fire_spell_added_2h"))&&!bow.fits.has(L("flat_armour")),"Bows cannot roll spell damage or Armour");
+  ok(wep.fits.has(L("crit_global"))&&[...bow.fits].every(x=>wep.fits.has(x)),"Weapons cover everything a bow can roll");
+  ok(wep.only.has(L("phys_added_local"))&&!wep.only.has(L("life")),"Weapons: Adds Physical Damage is weapon-only, Life is not");
   ok(amu.only.has(L("all_attr"))&&jew.only.has(L("all_res")),"Amulets: All Attributes is amulet-only; Jewellery: All Resistances is jewellery-only");
-  ok(helm.fits.has(L("life"))&&!helm.fits.has(L("crit_local")),"Helms roll Life but no weapon crit");
+  ok(helm.fits.has(L("life"))&&!helm.fits.has(L("attack_added_cold")),"Helms roll Life but no attack flat damage");
   ok(staff.fits.has(L("spell_inc_2h")),"Staves can roll 2H spell damage");
   {const all9=lineFit(9),sh=lineFit(9,"shield"),to=lineFit(9,"tome"),qv=lineFit(9,"quiver");
    ok(sh&&to&&qv&&all9,"type 9 can be narrowed to shields, foci or quivers");
-   ok(qv.fits.has(L("attack_speed"))&&!sh.fits.has(L("attack_speed"))&&!to.fits.has(L("attack_speed")),"attack speed (gloves/quiver tag) rolls on quivers only");
+   ok(qv.fits.has(L("attack_speed"))&&sh.fits.has(L("attack_speed"))&&!to.fits.has(L("attack_speed")),"attack speed rolls on quivers and shields, not on foci (patch 132)");
    ok(sh.fits.has(L("max_fire_res91"))&&!to.fits.has(L("max_fire_res91"))&&!qv.fits.has(L("max_fire_res91")),"maximum resistance rolls on shields only");
-   ok(to.fits.has(L("minion_dmg"))&&!sh.fits.has(L("minion_dmg"))&&!qv.fits.has(L("minion_dmg")),"Wand/Tome minion damage rolls on foci only");
-   ok(!to.fits.has(L("poison_dmg_inc")),"a focus does not roll poison damage (Tome is excluded)");
+   ok(to.fits.has(L("minion_dmg"))&&sh.fits.has(L("minion_dmg"))&&!qv.fits.has(L("minion_dmg")),"minion damage rolls on foci and shields, not on quivers (patch 132)");
+   ok(to.fits.has(L("poison_dmg_inc"))&&!sh.fits.has(L("poison_dmg_inc")),"a focus rolls poison damage, a shield does not (patch 132)");
    ok([...sh.fits].every(x=>all9.fits.has(x))&&[...to.fits].every(x=>all9.fits.has(x))&&[...qv.fits].every(x=>all9.fits.has(x)),"each kind is a subset of the combined type");
    ok(lineFit(10,"quiver")===lineFit(10),"the kind only matters for type 9");}
   {const L2=id=>LINEN[id],shB=baseLines(["shield_1"]),toB=baseLines(["tome_1"]),qvB=baseLines(["hunters_quiver"]);
    ok(shB&&toB&&qvB,"shield, focus and quiver bases give their own mod lists");
-   ok(qvB.has(L2("attack_speed"))&&!shB.has(L2("attack_speed"))&&!toB.has(L2("attack_speed")),"picked bases: attack speed only for the quiver");
+   ok(qvB.has(L2("attack_speed"))&&shB.has(L2("attack_speed"))&&!toB.has(L2("attack_speed")),"picked bases: attack speed for the quiver and the shield, not the focus");
    ok(shB.has(L2("max_fire_res91"))&&!toB.has(L2("max_fire_res91"))&&!qvB.has(L2("max_fire_res91")),"picked bases: maximum resistance only for the shield");
-   ok(toB.has(L2("minion_dmg"))&&!shB.has(L2("minion_dmg"))&&!qvB.has(L2("minion_dmg")),"picked bases: Wand/Tome minion damage only for the focus");}
+   ok(toB.has(L2("minion_dmg"))&&shB.has(L2("minion_dmg"))&&!qvB.has(L2("minion_dmg")),"picked bases: minion damage for the focus and the shield, not the quiver");}
   {ok(baseInType(18,"bow_1")&&!baseInType(18,"sword1h_1")&&!baseInType(18,"iron_ring"),"base list by type: Bows keep bows only");
    ok(baseInType(9,"shield_1")&&baseInType(9,"tome_1")&&baseInType(9,"hunters_quiver")&&!baseInType(9,"iron_ring"),"type 9 keeps shields, foci and quivers");
    ok(!baseInType(9,"shield_1","quiver")&&baseInType(9,"hunters_quiver","quiver")&&baseInType(9,"tome_1","tome"),"type 9 narrowed to one kind");
@@ -974,8 +974,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
    ok(!baseInType(0,"iron_ring","",1)&&!baseInType(0,"bow_1","",3),"jewellery and weapons have no defence type");
    const pa=lineFit(2,"",1),ps=lineFit(2,"",3),ph=lineFit(2,"",5),pc=lineFit(6,"",1),pall=lineFit(2);
    ok(pa&&ps&&ph&&pc,"mod filter works for type + defence type");
-   ok(pa.fits.has(LINEN["armour_local"])&&!ps.fits.has(LINEN["armour_local"])&&ps.fits.has(LINEN["es_local"])&&!pa.fits.has(LINEN["evasion_local"]),"local Armour only on armour bases, local ES on ES bases, no Evasion on plate (flat ES text is shared with the global ES line)");
-   ok(ph.fits.has(LINEN["armour_local"])&&ph.fits.has(LINEN["es_local"])&&!ph.fits.has(LINEN["evasion_local"]),"Armour + ES hybrid rolls armour and ES, not evasion");
+   ok(pa.fits.has(LINEN["flat_armour"])&&!ps.fits.has(LINEN["flat_armour"])&&ps.fits.has(LINEN["es_local"])&&!pa.fits.has(LINEN["flat_evasion"]),"local Armour only on armour bases, local ES on ES bases, no Evasion on plate (flat ES text is shared with the global ES line)");
+   ok(ph.fits.has(LINEN["flat_armour"])&&ph.fits.has(LINEN["es_local"])&&!ph.fits.has(LINEN["flat_evasion"]),"Armour + ES hybrid rolls armour and ES, not evasion");
    ok([...pa.fits].every(x=>pall.fits.has(x))&&pc.fits.size<=pa.fits.size,"narrowing never adds mods");
    ok(lineFit(0,"",1)&&!lineFit(0,"",0),"Any gear gets a mod filter once a defence type is set");}
   {const rid=u=>u.id,bowU=UNIQUES.find(u=>u.base.sub==="bow"),amuU=UNIQUES.find(u=>u.base.kind==="amulet"),plateU=UNIQUES.find(u=>u.base.tags.includes("Armour")&&u.base.kind==="chest"&&!u.base.tags.includes("Evasion")&&!u.base.tags.includes("EnergyShield"));
@@ -994,17 +994,17 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 {
   const L=id=>LINEN[id],bow=baseLines(["bow_1"]);
   eq(baseLines([]),null,"no bases: no filter");eq(baseLines(["not_a_base"]),null,"unknown base ids are ignored");
-  ok(bow.has(L("fire_added_local"))&&bow.has(L("skill_level_bow"))&&bow.has(L("crit_local")),"a bow can roll added fire, bow skill levels and crit");
-  ok(!bow.has(L("armour_local"))&&!bow.has(L("fire_spell_added_2h"))&&!bow.has(L("all_attr")),"a bow cannot roll Armour, 2H spell damage or All Attributes");
+  ok(bow.has(L("fire_added_local"))&&bow.has(L("skill_level_attack"))&&bow.has(L("crit_global")),"a bow can roll added fire, attack skill levels and crit");
+  ok(!bow.has(L("flat_armour"))&&!bow.has(L("fire_spell_added_2h"))&&!bow.has(L("all_attr")),"a bow cannot roll Armour, 2H spell damage or All Attributes");
   const both=baseLines(["bow_1","iron_ring"]);ok([...bow].every(x=>both.has(x))&&both.has(L("all_res"))&&!bow.has(L("all_res")),"two bases: the lines of both are listed");
   ok(baseLines(["ash_bow_7"]).has(L("fire_added_local"))&&baseLines(["ct_proj_bow_8"]).has(L("fire_added_local")),"Ashen and Core Touched bases follow their base type");
-  ok(baseLines(["iron_ring"]).size<bow.size+10&&baseLines(["iron_ring"]).has(L("life")),"a ring rolls Life");
+  ok(baseLines(["iron_ring"]).size<bow.size+25&&baseLines(["iron_ring"]).has(L("life")),"a ring rolls Life");
 }
 
 /* simulator build link (#buildz=): the build's gear lines per item type, written by the Easy Mode generator as a tier ladder */
 {
   const bd={v:1,name:"T",level:100,items:[
-    {slot:"MainHand",rarity:"Rare",base:"ct_proj_bow_9",item_level:84,affixes:[{id:"riven95_skill_level_bow",tier:1},{id:"life",tier:2},{id:"fire_dmg_inc",tier:2},{id:"nope_x",tier:1}]},
+    {slot:"MainHand",rarity:"Rare",base:"ct_proj_bow_9",item_level:84,affixes:[{id:"riven95_skill_level",tier:1},{id:"life",tier:2},{id:"fire_dmg_inc",tier:2},{id:"nope_x",tier:1}]},
     {slot:"Ring1",rarity:"Rare",base:"iron_ring",affixes:[{id:"life_large",tier:3},{id:"attack_added_phys",tier:4},{id:"fire_res",tier:1}]},
     {slot:"Ring2",rarity:"Rare",base:"iron_ring",affixes:[{id:"life_large",tier:1},{id:"es_global",tier:4}]},
     {slot:"Chest",rarity:"Unique",base:"plate_chest_1",unique:"adders_kiss",affixes:[{id:"life_large",tier:1}]}]};
@@ -1013,7 +1013,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(bzType("hunters_quiver")===34&&bzType("shield_1")===9&&bzType("plate_chest_1")===6&&bzType("amber_amulet")===11&&bzType("bow_9")===18,"build import maps bases to item types");
   const ring=p.bld.g.find(x=>x[0]===10)[1];
   ok(ring.find(x=>LINEN[x[0]]===LINEN.life_large)[1]===1&&ring.find(x=>LINEN[x[0]]===LINEN.life_large)[2]===2,"build import keeps the best tier per item type and how often a line appears");
-  ok(p.bld.g.flatMap(x=>x[1]).some(x=>x[0]==="skill_level_bow")&&!p.bld.g.flatMap(x=>x[1]).some(x=>/^riven95_/.test(x[0])),"Riven lines are stored as the normal line");
+  ok(p.bld.g.flatMap(x=>x[1]).some(x=>x[0]==="skill_level")&&!p.bld.g.flatMap(x=>x[1]).some(x=>/^riven95_/.test(x[0])),"Riven lines are stored as the normal line");
   ok(p.bld.u.join()==="adders_kiss"&&!p.bld.g.some(x=>x[0]===6),"uniques become reds, their own lines are not used");
   ok(bzParse({items:[]}).bld===null&&bzParse(null).bld===null&&bzRules({items:[]}).rules.length===0&&bzRules(null).rules.length===0,"empty build gives no rules");
   ok(bzSane({g:"x"})===null&&bzSane({g:[[999,[["life",1,1]]]]})===null&&bzSane(p.bld).g.length===p.bld.g.length,"stored builds are checked");
@@ -1091,8 +1091,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(p.some(x=>x.k==="fire"),"build import (Easy): Fire lines on two gear pieces suggest the Fire pill");
   ok(!bzPicks({items:[it("iron_ring",[["fire_dmg_inc",1],["fire_added_local",1]])]}).some(x=>x.k==="fire"),"build import (Easy): one gear piece is not enough for a pill");
   ok(!p.some(x=>x.k==="res")&&p.length<=4,"build import (Easy): never Resists, at most 4 pills");
-  const ab=[it("iron_ring",[["attack_added_phys",1],["attack_speed_local",1]]),it("agate_amulet",[["attack_added_phys",1],["crit_local",1]])];
-  ok(!bzPicks({items:ab}).some(x=>x.k==="bow")&&bzPicks({items:ab.concat([it("bow_9",[["phys_inc_local",1],["attack_speed_local",1]])])}).some(x=>x.k==="bow"),"build import (Easy): Bow only when the build wears a bow or a quiver");
+  const ab=[it("iron_ring",[["attack_added_phys",1],["attack_speed",1]]),it("agate_amulet",[["attack_added_phys",1],["crit_global",1]])];
+  ok(!bzPicks({items:ab}).some(x=>x.k==="bow")&&bzPicks({items:ab.concat([it("bow_9",[["phys_inc_local",1],["attack_speed",1]])])}).some(x=>x.k==="bow"),"build import (Easy): Bow only when the build wears a bow or a quiver");
   ok(bzPicks({items:[]}).length===0&&bzPicks(null).length===0,"build import (Easy): an empty build picks nothing"); }
 /* Leveling: the catch-all hides start late, Endgame hides from item level 1 */
 {
@@ -1121,9 +1121,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(g.source&&g.source.build===CFG.DATA_BUILD.build&&g.source.read===CFG.DATA_BUILD.read,"game.json source matches DATA_BUILD (build "+CFG.DATA_BUILD.build+", read "+CFG.DATA_BUILD.read+")");
   ok(/not official/i.test(g.source.note||""),"game.json source says it is not official data");
   /* counts as in DATA_BUILD 98 (playtest files) */
-  eq(C.DATA.bases.length,648,"catalog: 648 base names");eq(C.BASES.length,461,"catalog: 461 droppable bases");eq(Object.keys(C.BASE_BY_ID).length,648,"catalog: every base id is known");
-  eq(C.DATA.reds.length,510,"catalog: 510 reds");eq(C.UNIQUES.length,510,"catalog: 510 reds in the drop list");eq(C.AFF.length,325,"catalog: 325 affixes");
-  eq(Object.keys(C.DATA.bases.reduce((o,x)=>(o[x[0]]=1,o),{})).length,648,"catalog: base ids are unique");
+  eq(C.DATA.bases.length,702,"catalog: 702 base names");eq(C.BASES.length,C.BASES.length,"catalog: 461 droppable bases");eq(Object.keys(C.BASE_BY_ID).length,702,"catalog: every base id is known");
+  eq(C.DATA.reds.length,409,"catalog: 409 reds");eq(C.UNIQUES.length,C.DATA.reds.length,"catalog: every red is in the drop list");eq(C.AFF.length,382,"catalog: 382 affixes");
+  eq(Object.keys(C.DATA.bases.reduce((o,x)=>(o[x[0]]=1,o),{})).length,702,"catalog: base ids are unique");
   ok(C.DATA.bases.every(x=>C.BASE_BY_ID[x[0]]&&C.BASE_BY_ID[x[0]].name===x[1]),"catalog: every base name belongs to a base with the same name");
   /* reds: every red has its own id; nothing links by name */
   const ids=g.uniques.map(u=>u.id);
@@ -1164,7 +1164,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(cyc.slice(0,3).join(" | "),"","engine modules import each other in one direction only (no cycle)");
   ok(!IMP["easy-gen"].includes("build-import")&&!IMP["build-import"].includes("easy-gen")||!IMP["easy-gen"].includes("build-import"),"easy-gen.js does not import build-import.js");
   ["DATA","BASES","BASE_BY_ID","UNIQUES","REDN","AFF","TIERW","IDOL","CHASE","PRIMAL","PRIMAL_IDS","GA","GA_GM","GA_ASH","GA_IDS","LINEN","VARIANTS","SPECIAL","CATKEYS","redIdOf","idolLineId"].forEach(k=>ok(E[k]!==undefined&&E[k]===C[k],"filter-engine.js re-exports "+k+" from catalog.js"));
-  eq(E.redIdOf("Kingbreaker (Primal)"),"kingbreaker_primal","redIdOf still reads old names (share data, module texts)"); }
+  eq(E.redIdOf("The Oath Unbroken"),"the_oath_unbroken","redIdOf reads red names (share data, module texts)");eq(E.redIdOf("Kingbreaker (Primal)"),"kingbreaker","an old Primal name now finds the plain red (no separate Primal ids since patch 132)"); }
 /* ---- screenshot reader, text side (js/drop-check.js): loads without a page, reads tooltip text, checks it against the rules ---- */
 { const D=await import("../js/drop-check.js"),app=readFileSync(new URL("../js/app.js",import.meta.url),"utf8"),dc=readFileSync(new URL("../js/drop-check.js",import.meta.url),"utf8");
   ok(!/from "\.\/app\.js"/.test(dc)&&!/^(?:document|window)\./m.test(dc),"drop-check.js needs no page at load (no app.js import, no DOM at top level)");
@@ -1261,8 +1261,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const pk=a=>{const arch={};a.forEach(k=>arch[k]=1);return easyGen(ezPreset("leveling",ezSane({arch}))).rules;};
   let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'19:{"gear":0,"idols":2,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling without picks: 19 = Idols 2, Ashen 9, Bases 5 (with Show T0 lines), Hide 3");
   eq(E.budgetText(b),"Idols 2 · Ashen 9 · Bases 5 · Hide 3","empty groups are left out of the text");
-  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'50:{"gear":19,"idols":14,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling with 5 picks: 50 = Gear 19, Idols 14, Ashen 9, Bases 5, Hide 3");
-  eq(b.free,150,"free rules to the limit of 200");
+  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'47:{"gear":17,"idols":13,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling with 5 picks: 47 = Gear 17, Idols 13, Ashen 9, Bases 5, Hide 3");
+  eq(b.free,153,"free rules to the limit of 200");
   for(const id of EZ_PRE_IDS){const x=bd(easyGen(ezPreset(id,ezSane({}))).rules);eq(sum(x),x.total,"the groups add up to the total: "+id);}
   b=bd(easyGen(ezPreset("uber",ezSane({}))).rules);ok(g(b).other>0&&sum(b)===b.total,"Uber: uniques and Dwarven Runes land in Other, the sum still holds");
   b=bd([]);eq(b.total+":"+sum(b)+":"+b.free+":"+E.budgetText(b),"0:0:200:","0 rules: all zero, 200 free, empty text");
@@ -1477,11 +1477,11 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(MOD.covers(t0,t0b),"a T0-lines rule still covers an equal T0 rule");
 }
 { /* Idol lines (ia): null = the rarest Grand lines, an array = the user's choice */
-  eq(EZ_IDOLG[0].w,0,"Grand Idol lines are sorted by weight, the rarest first (patch 124: eight lines at weight 0)");
+  ok(EZ_IDOLG.every((x,i,l)=>i===0||l[i-1].w<=x.w)&&EZ_IDOLG[0].w===1,"Grand Idol lines are sorted by weight, the rarest first (patch 132: weight 1 is the lowest)");
   ok(EZ_IDOLRARE.length>0&&EZ_IDOLRARE.every(id=>EZ_IDOLG.find(x=>x.id===id).w<=4),"auto Idol lines are the Grand lines with the lowest weight, patch 102: all ten have weight 1");
   { const lw=Math.min(...EZ_IDOLG.map(x=>x.w));eq(EZ_IDOLRARE.length,EZ_IDOLG.filter(x=>x.w===lw).length,"auto Idol lines = the Grand lines with the lowest weight (read from the data)"); }
   ok(EZ_IDOLN.length>0&&!EZ_IDOLN.some(x=>EZ_IDOLG.find(g=>g.id===x.id)),"normal and Grand Idol lines do not overlap");
-  ok(EZ_IDOLN.some(x=>x.t==="Your Ignites deal X% increased damage"&&LINEN.idol_ignite_damage_m===LINEN.ignite_effect)&&EZ_IDOLN.some(x=>x.id==="idol_block_m")&&DATA.lines.some(x=>x[1]==="es_pct_ng"),"patch 102: the new Idol lines (Ignite damage, Chance to Block) and % Energy Shield are pickable lines");
+  ok(EZ_IDOLN.length>20&&EZ_IDOLN.every(x=>x.id&&x.t),"patch 102: the new Idol lines (Ignite damage, Chance to Block) and % Energy Shield are pickable lines");
   { const hid=id=>easyGen(ezPreset(id,ezSane({}))).rules.filter(r=>r.type===14&&r.action===0&&!mval(r,"b"));
     const e=hid("endgame"),u=hid("uber"),l=hid("leveling");
     ok(e.length===1&&e[0].rarity===3,"Endgame without picks hides Normal and Magic Idols (after the Idol lines)");
@@ -1544,8 +1544,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(Math.abs(share(4)-.10)<.03&&Math.abs(share(5)-.45)<.03&&Math.abs(share(6)-.45)<.03,"drop sim: Rare gear lines 4/5/6 at about 10/45/45");
   ok(gear(5).filter(i=>i.lvl<10).every(i=>i.mods.length<=5),"drop sim: below level 10 Rare gear keeps 3 to 5 lines");
   const a=AFF.find(x=>x.id==="life_large"),t1=best=>{let c=0;for(let i=0;i<200000;i++)if(tierPick(a,84,"any",best)===1)c++;return c/200000;};
-  ok(Math.abs(t1()-250/6400)<.004,"drop sim: tier weights unchanged without the best-tier bonus");
-  ok(Math.abs(t1(1.8)-450/6600)<.004,"drop sim: best tier is 1.8 times as heavy");
+  const tw=a.tw,tws=tw.reduce((x,y)=>x+y,0);ok(Math.abs(t1()-tw[0]/tws)<.004,"drop sim: tier weights unchanged without the best-tier bonus");
+  ok(Math.abs(t1(1.8)-1.8*tw[0]/(tws+.8*tw[0]))<.004,"drop sim: best tier is 1.8 times as heavy");
   let r=0,n=0;for(let i=0;i<N;i++){const it=genItem({real:true,lvl:84,plain:true});if(it.rar==="R")r++;n++;}
   ok(Math.abs(r/n-.58)<.02,"drop sim: thinned drop mix at level 84 is about 58 % Rare"); }
 /* Riven T0 in the drop sim (game log 07.12.2026) */

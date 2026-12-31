@@ -14,11 +14,11 @@
      "tier": 1
     },
     {
-     "id": "crit_local",
+     "id": "crit_global",
      "tier": 1
     },
     {
-     "id": "attack_speed_local",
+     "id": "attack_speed",
      "tier": 2
     }
    ]
@@ -34,11 +34,11 @@
      "tier": 1
     },
     {
-     "id": "crit_local",
+     "id": "crit_global",
      "tier": 2
     },
     {
-     "id": "attack_speed_local",
+     "id": "attack_speed",
      "tier": 1
     }
    ]
@@ -54,7 +54,7 @@
      "tier": 1
     },
     {
-     "id": "ring_attack_speed",
+     "id": "attack_speed",
      "tier": 2
     },
     {
