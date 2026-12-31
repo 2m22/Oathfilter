@@ -71,8 +71,8 @@ function rarPick(ml,rl){let w;const R=RARITY_ML;if(ml<=R[0][0])w=R[0].slice(1);e
 function genItem(f){
   f=f||{};const cl=f.cls?CLASSES[f.cls]:null;
   const x=Math.random()*100;
-  if(!cl&&!f.real&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:"never hidden"};}
-  const rar=f.forceRar?f.forceRar:cl?(cl.rar==="I"?(Math.random()<.5?"M":"R"):cl.rar):f.real?(f.lvl?rarPick(f.lvl,f.rl):(x<70?"N":x<95?"M":x<99.5?"R":"U")):x<44?"N":x<72?"M":x<94?"R":"U"; /* f.real: the game drop weights 70 / 25 / 4.5 / 0.5 (scaling.json DropRarityWeights); without it the old guess 44 / 28 / 22 / 6 keeps the Drop Test busy */
+  if(!cl&&!f.real&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:/ Gem$/.test(mn)?"gem":"never hidden"};}
+  const rar=f.forceRar?f.forceRar:cl?(cl.rar==="I"?(Math.random()<.5?"M":"R"):cl.rar):f.real?(f.lvl?rarPick(f.lvl,f.rl):(x<70?"N":x<95?"M":x<99.5?"R":"U")):(y=>y<44?"N":y<72?"M":y<94?"R":"U")(Math.random()*100); /* own roll: x already decided Misc above (x<10). f.real: the game drop weights 70 / 25 / 4.5 / 0.5 (scaling.json DropRarityWeights); without it the old guess 44 / 28 / 22 / 6 keeps the Drop Test busy */
   if(rar==="U"){
     const u=wpick(UNIQUES,redW),b=u.base; /* drop weight from the game files; weight 0 = very rare (estimate: a tenth of the smallest weight above 0, Mathies 24.12.2026) */
     const sk=Math.random()<.06?4+rnd(3):rnd(4);

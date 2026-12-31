@@ -1184,7 +1184,11 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     eq(D.dcRule(mk([["a",life],["t","1"]]),dd(5,1)).s,"no","screenshot check: a=Life t=1 does not pass when only another line is T1");
     eq(D.dcRule(mk([["a",life],["t","1"]]),dd(1,5)).s,"yes","screenshot check: a=Life t=1 passes when Life is T1");
     eq(D.dcRule(mk([["a",life+"+"+fire],["t","1"],["n","2"]]),dd(1,5)).s,"no","screenshot check: n=2 counts named lines that reach t");
-    eq(D.dcRule(mk([["a",life],["t","1"]]),dd(null,1)).s,"maybe","screenshot check: unreadable tier of a named line is maybe"); } }
+    eq(D.dcRule(mk([["a",life],["t","1"]]),dd(null,1)).s,"maybe","screenshot check: unreadable tier of a named line is maybe");
+    { const pf=D.dcAff(r.mods[0].label).type==="P"?1:2; /* k=1 only prefix lines, k=2 only suffix lines (confirmed in game) */
+      const d2=dd(1,5);d2.mods[0].pre=pf;d2.mods[1].pre=3-pf;
+      eq(D.dcRule(mk([["a",life],["t","1"],["k",String(pf)]]),d2).s,"yes","screenshot check: k matches the position of the named line");
+      eq(D.dcRule(mk([["a",life],["t","1"],["k",String(3-pf)]]),d2).s,"no","screenshot check: k rejects the named line on the other position"); } } }
 /* ---- translation tool and game-term glossary (tools/i18n.mjs, data/i18n-glossary.json) ---- */
 { const T=await import("../tools/i18n.mjs"),fsx=await import("node:fs"),os=await import("node:os"),px=await import("node:path");
   eq(readFileSync(new URL("../data/i18n-glossary.json",import.meta.url),"utf8"),T.glossaryText(),"i18n-glossary.json matches the game words in lang/*.json (node tools/i18n.mjs glossary --write)");
@@ -1477,6 +1481,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(!MOD.covers(t0,t1),"a T0-lines rule does not cover a T1 rule");
   const t0b=newRule({type:0,rarity:4,action:2});mset(t0b,"t","6");msetList(t0b,"a",["x"]);
   ok(MOD.covers(t0,t0b),"a T0-lines rule still covers an equal T0 rule");
+  { const mk=o=>newRule(o),any=mk({type:0,rarity:0,action:2});
+    ok(!MOD.covers(any,mk({type:17,rarity:0}))&&!MOD.covers(any,mk({type:33,rarity:0})),"rule check: Any gear does not shadow gems or Dwarven Runes");
+    ok(MOD.covers(mk({type:9,rarity:0,action:2}),mk({type:34,rarity:0})),"rule check: Shields, foci & quivers covers quivers"); }
 }
 { /* Idol lines (ia): null = the rarest Grand lines, an array = the user's choice */
   ok(EZ_IDOLG.every((x,i,l)=>i===0||l[i-1].w<=x.w)&&EZ_IDOLG[0].w===1,"Grand Idol lines are sorted by weight, the rarest first (patch 132: weight 1 is the lowest)");
@@ -1732,7 +1739,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     eq(d.N+d.M+d.R+d.U+d.X,N,"drop-sim: default genItem() sums to N across N,M,R,U,X");
     ok(d.N>0&&d.M>0&&d.R>0&&d.U>0&&d.X>0,"drop-sim: default genItem() drops every rarity (N,M,R,U,X)");
     ok(d.X/N>=0.06&&d.X/N<=0.14,"drop-sim: default Misc share near 10% (got "+pct(d.X,N)+")");
-    ok(d.N/N>=0.30&&d.N/N<=0.38,"drop-sim: default Normal share near 34% (got "+pct(d.N,N)+")");
+    ok(d.N/N>=0.37&&d.N/N<=0.42,"drop-sim: default Normal share near 40% (44% of the 90% that are not Misc) (got "+pct(d.N,N)+")");
     ok(d.M/N>=0.24&&d.M/N<=0.32,"drop-sim: default Magic share near 28% (got "+pct(d.M,N)+")");
     ok(d.R/N>=0.18&&d.R/N<=0.26,"drop-sim: default Rare share near 22% (got "+pct(d.R,N)+")");
     ok(d.U/N>=0.03&&d.U/N<=0.09,"drop-sim: default Unique share near 6% (got "+pct(d.U,N)+")");
