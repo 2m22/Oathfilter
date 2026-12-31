@@ -745,7 +745,7 @@ function dcParse(text){
        :e.riven?{tier:0,unsure:false,src:"riven"}:dcResolveTier(e.tier,e.rng,ids);
     d.mods.push({label:e.label,tier:r.tier,unsure:!!r.unsure,src:r.src,rng:e.rng||null,fixed:r.src==="range-fix"});});
   d.riven=d.mods.some(x=>x.tier===0);
-  d.mods.forEach(x=>{const a=x.label?dcAff(x.label):null;x.tiers=a?a.n:0;x.lines=a?(LINEMAP[a.group]||[]):[];});
+  d.mods.forEach(x=>{const a=x.label?dcAff(x.label):null;x.tiers=a?a.n:0;x.pre=a?(a.type==="P"?1:2):null;x.lines=a?(LINEMAP[a.group]||[]):[];});
   for(let i=0;i<F.rules.length;i++){const n=(F.rules[i].name||"").trim();if(n.length>=3&&all.includes(dcNorm(n)))d.nameHit.push(i);}
   return d;
 }
@@ -794,12 +794,12 @@ function dcRule(r,d){
   const bs=mlist(r,"b");if(bs.length)need(d.baseId?bs.includes(d.baseId):null,"Base not recognised","bases");
   const rs=mlist(r,"rn");if(rs.length)need(d.rar&&d.rar!=="U"?false:(d.redId?rs.includes(d.redId):null),"Red not recognised","named reds");
   if(as.length){
-    const an=+mval(r,"an")||0,all=mval(r,"all")==="1",tierOk=x=>!tt||(x.tier!==null&&(tt===6?x.tier===0:x.tier<=tt)),sure=x=>!tt||x.tier===null||tierOk(x);
-    const hit=id=>labelled.some(x=>x.label===LINEN[id]&&tierOk(x)),maybeHit=id=>labelled.some(x=>x.label===LINEN[id]&&sure(x));
+    const an=+mval(r,"an")||0,all=mval(r,"all")==="1",kk=(tt||nn)?+mval(r,"k")||0:0,/* k only narrows the lines while t or n is set, like in rule-match.js */kOk=x=>!kk||x.pre===kk,kSure=x=>!kk||x.pre===null||x.pre===kk,tierOk=x=>!tt||(x.tier!==null&&(tt===6?x.tier===0:x.tier<=tt)),sure=x=>!tt||x.tier===null||tierOk(x);
+    const hit=id=>labelled.some(x=>x.label===LINEN[id]&&tierOk(x)&&kOk(x)),maybeHit=id=>labelled.some(x=>x.label===LINEN[id]&&sure(x)&&kSure(x));
     const done=n=>all?n===as.length:n>=Math.max(1,an,nn);
     if(!done(as.filter(hit).length)){
       if(unl||!labelled.length)why.push("Some affixes were not recognised");
-      else if(tt&&done(as.filter(maybeHit).length))why.push("Some tiers not readable");
+      else if((tt||kk)&&done(as.filter(maybeHit).length))why.push("Some tiers not readable");
       else fail("named affixes");
     }
   }
