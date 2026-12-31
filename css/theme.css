@@ -1270,6 +1270,12 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .lt-h{margin:22px 0 8px}
 .lt-rest{display:grid;grid-template-columns:150px auto;gap:12px;align-items:center;justify-content:start;margin-bottom:8px}
 .lt-rest .seg button{padding:0 14px}
+.lt-sw{display:flex;flex-wrap:wrap;gap:8px}
+.lt-sw .swc{width:24px;height:24px;padding:0;cursor:pointer}
+.lt-lane .lt-sw{grid-column:2 / -1}
+.lt-rest .lt-sw{grid-column:2}
+/* the Loot view uses 15% more width than the other views */
+#p-edit:has(#lootBox:not([hidden])){max-width:calc(var(--w-page)*1.15)}
 .lt-big{margin:0 0 8px;font-size:1.05rem;font-weight:600}
 .lt-ground{display:flex;flex-wrap:wrap;gap:12px;padding:16px;border-radius:10px;background:var(--bg-subtle)}
 .lt-ground .lbl{font-size:1rem}

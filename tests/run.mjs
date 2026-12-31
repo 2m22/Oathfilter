@@ -1815,6 +1815,12 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const bad=new Set();for(let i=0;i<6000;i++){const it=genItem({real:true,lvl:84,rl:100,forceRar:"R"});LT.forEach(t=>{if(t===33||L.plainType(t)||!E.typeMatch(t,it)||it.rar==="U"||(it.kind==="idol"&&t!==14))return;const p=affixPool(t);it.mods.forEach(m=>{if(!m.lineLabel)return;const x=p.find(y=>y.text===m.lineLabel);if(!x||!(x.pre&m.pre))bad.add(E.nameOf("type",t)+": "+m.lineLabel);});});}
   eq([...bad].slice(0,5).join(" | "),"","loot: simulated rares only carry affixes of the list, on the right side");
   {const p=new Set(affixPool(14).map(x=>x.text)),miss=Object.keys(LINEN).filter(id=>/^idol_/.test(id)&&!p.has(LINEN[id]));eq(miss.join(),"","loot: every Idol affix with a filter id is in the Idols list");}
+  {const R=[newRule({type:0,rarity:4,action:1,name:"show rares"}),newRule({type:0,rarity:4,action:0,name:"mine"})];
+    L.setRest(R,13,"rest","2",5);ok(R[0].type===13&&R[0].action===2&&R[0].colour===5,"loot: a colour for Core-touched goes above every rule");
+    L.setRest(R,13,"rest","3");eq(R[0].colour,5,"loot: changing the action keeps the colour");L.setColour(R,13,"rest","2");eq(R[0].colour,2,"loot: the colour changes in place");
+    L.setRest(R,10,"rest","2");ok(R.indexOf(L.restRule(R,10,"rest"))<R.findIndex(r=>r.name==="show rares"),"loot: highlighted others sit above a broad Show rule");
+    L.putAffix(R,10,affixPool(10)[0].id,"show",6);L.setRest(R,10,"rest","");L.setRest(R,10,"rest","2");
+    ok(R.indexOf(L.laneRule(R,10,"show"))<R.indexOf(L.restRule(R,10,"rest")),"loot: highlighted others stay below the Show row");eq(L.laneRule(R,10,"show").colour,6,"loot: a new row takes the chosen colour");}
   eq(affixPool(33).length,29,"loot: Dwarven Runes have 29 affixes");
   const ids=affixPool(10).map(x=>x.id),code=R=>encode({preset:"-1",rules:R});
   const hide=()=>newRule({type:0,rarity:4,action:0,name:"mine"}),R=[newRule({type:0,rarity:4,action:1,name:"show rares"}),hide()];
