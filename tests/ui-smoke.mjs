@@ -672,18 +672,23 @@ async function runHero(){ passBox().name="hero";
   eq((await page.$$eval("#p-start .quick-card b",b=>b.map(x=>x.textContent))).join("|"),"Quick Filter (Easy Mode)|Advanced Rule Editor|Import Build Link","three quick actions");
   eq((await page.$$eval("#p-start .qtag",b=>b.map(x=>x.textContent))).join("|"),"Recommended|200 Rules|Auto-Setup","their badges, the rule limit from config.js");
   eq((await page.$$("#p-start .quick-card .icon-badge svg,#p-start .quick-card .icon-badge i")).length,3,"each card has its gold icon badge");
-  {const w=await page.$$eval("#p-start .quick-card",c=>c.map(x=>Math.round(x.getBoundingClientRect().width)));ok(Math.max(...w)-Math.min(...w)<=2,"the three cards are the same width ("+w.join("/")+")");}
+  {const w=await page.$$eval("#p-start .quick-card",c=>c.map(x=>Math.round(x.getBoundingClientRect().width)));ok(Math.abs(w[1]-w[2])<=2&&w[0]>w[1],"Quick Filter is the main card, the other two are the same width ("+w.join("/")+")");}
   ok(/200 rules/.test(await page.textContent("#p-start"))&&/share link/.test(await page.textContent("#p-start")),"value line names the limit and the one thing that leaves the browser");
   ok(!/Drop Test/i.test(await page.textContent("#p-start")),"no Drop Test on the Start page");
   /* START structure: hero, how it works, footer bar, Quick Search */
   eq(await page.textContent("#p-start .start-badge"),"Broken Oath Loot Filter Suite","hero badge");
   eq(await page.textContent("#h-start"),"Where do you want to jump in?","hero heading");
-  ok(await page.isVisible("#p-start .start-hero .qsbar-hero")&&await page.isVisible(".header-right .qsbar-head"),"Quick Search trigger in the hero and the Ctrl+K bar in the header");
+  ok(await page.isVisible(".header-right .qsbar-head")&&!(await page.$("#p-start .qsbar-hero")),"Quick Search is the Ctrl+K bar in the header only (no second search on Start)");
+  eq(await page.textContent("#p-start .qcta"),"Open Quick Filter \u2192","the main card carries the call to action");
   eq(await page.textContent("#h-how"),"Simple 3-step workflow","how-it-works title");
   eq((await page.$$eval("#p-start .how-card .how-n",b=>b.map(x=>x.textContent))).join("|"),"1|2|3","three numbered steps");
   eq((await page.$$eval("#p-start .how-card b",b=>b.map(x=>x.textContent))).join("|"),"Pick Strictness & Highlights|Tune Economy & Advanced Rules|Copy & Paste In-Game","step titles");
-  ok(/Ready to build your filter\?/.test(await page.textContent("#p-start .start-foot")),"footer bar text");
-  eq((await page.$$eval("#p-start .start-foot button",b=>b.map(x=>x.textContent.trim()))).join("|"),"Open Quick Filter|Advanced Editor","footer buttons");
+  ok(!(await page.$("#p-start .start-foot")),"no footer bar on Start (the main card has the button)");
+  ok(await page.$eval("#p-start .start-resume",e=>e.hidden),"first visit: no 'Pick up where you left off' strip");
+  {const p2=await page.context().newPage();await p2.goto(page.url());await p2.waitForTimeout(800);
+   const vis=await p2.isVisible("#p-start .start-resume"),txt=vis?await p2.textContent("#p-start .start-resume"):"";
+   ok(vis&&/Pick up where you left off/.test(txt)&&/\d+\s*rules/.test(txt),"returning visitor (saved filter): the strip shows the rule count");
+   await p2.close();}
   /* Quick Search: Ctrl+K opens, typing filters, Esc closes, Enter runs */
   await page.keyboard.press("Control+k");await page.waitForTimeout(200);
   ok(await page.isVisible(".qs-box"),"Ctrl+K opens Quick Search");
@@ -693,12 +698,12 @@ async function runHero(){ passBox().name="hero";
   ok(await page.isVisible(".qs-none"),"no match shows the empty note");
   await page.keyboard.press("Escape");await page.waitForTimeout(150);
   ok(!(await page.isVisible(".qs-box")),"Esc closes Quick Search");
-  await page.click("#p-start .qsbar-hero");await page.waitForTimeout(200);
+  await page.click(".header-right .qsbar-head");await page.waitForTimeout(200);
   await page.fill(".qs-input","Advanced");await page.waitForTimeout(150);await page.keyboard.press("Enter");await page.waitForTimeout(300);
   ok(!(await page.isVisible(".qs-box"))&&await page.isVisible("#edCols"),"Enter on Advanced opens the Advanced Editor");
   await page.click("#t-start");await page.waitForTimeout(200);
-  await page.click('#p-start .start-foot [data-start="easy"]');await page.waitForTimeout(300);
-  ok(await page.isVisible("#ezBox"),"footer button Open Quick Filter works");
+  await page.click('#p-start .qcta');await page.waitForTimeout(300);
+  ok(await page.isVisible("#ezBox"),"main card button Open Quick Filter works");
   await page.click("#t-start");await page.waitForTimeout(200);
   await page.click('#p-start .quick-card[data-start="easy"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#ezBox")&&await page.isVisible("#p-edit"),"Quick Filter opens the Editor in Easy Mode");
@@ -706,8 +711,8 @@ async function runHero(){ passBox().name="hero";
   await page.click('[data-wiz="skip"]');await page.waitForTimeout(200);
   ok(await page.isVisible("#wizReplay"),"after skipping, the cockpit keeps the Replay Setup Wizard button");
   await page.click("#t-start");await page.waitForTimeout(200);
-  await page.click('#p-start .start-foot [data-start="easy"]');await page.waitForTimeout(300);
-  ok(await page.isVisible("#wizBar"),"footer Open Quick Filter button also opens the wizard");
+  await page.click('#p-start .qcta');await page.waitForTimeout(300);
+  ok(await page.isVisible("#wizBar"),"the Open Quick Filter button also opens the wizard");
   await page.click('[data-wiz="skip"]');await page.waitForTimeout(200);
   await page.click("#t-start");await page.waitForTimeout(200);await page.click('#p-start .quick-card[data-start="adv"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#edCols")&&!(await page.isVisible("#ezBox")),"Advanced Rule Editor opens the Editor in Advanced Mode");

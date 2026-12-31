@@ -47,7 +47,6 @@
 <body>
 <header class="site-header">
   <div class="header-top">
-    <div class="header-left" aria-hidden="true"></div>
     <div class="brand-center">
       <svg class="brand-emblem" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
         <path d="M32 4 L54 13 V31 C54 45 44 55 32 60 C20 55 10 45 10 31 V13 Z" fill="#0d131a" stroke="#e5a93b" stroke-width="3.5" stroke-linejoin="round"/>
@@ -59,19 +58,19 @@
       </svg>
       <div class="brand-text"><h1 class="brand-title">OATHFILTER</h1><span class="brand-sub">Loot filter builder</span></div>
     </div>
+    <nav class="nav header-nav" role="tablist" aria-label="Views" id="nav">
+    <button type="button" role="tab" id="t-start" aria-controls="p-start" aria-selected="false" data-view="start" tabindex="-1">Start</button>
+    <button type="button" role="tab" id="t-edit" aria-controls="p-edit" aria-selected="true" data-view="edit">Editor</button>
+    <button type="button" role="tab" id="t-io" aria-controls="p-io" aria-selected="false" data-view="io" tabindex="-1">Import</button>
+    <button type="button" role="tab" id="t-info" aria-controls="p-info" aria-selected="false" data-view="info" tabindex="-1">Guide</button>
+    </nav>
     <div class="header-right">
       <span id="qsHead"></span>
       <label class="langsel" title="Language of the page and of game texts (affixes, item bases, unique names). Long help and guide texts stay English. The filter code and shared filters are always English."><span id="langLbl">Language</span><select id="langSel" aria-label="Language"></select></label>
-      <button type="button" class="btn theme-btn" id="themeToggle" aria-pressed="false" title="Switch between Classic Gold and Neon Accent theme"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg><span>Neon</span></button>
+      <button type="button" class="btn theme-btn" id="themeToggle" aria-pressed="false" title="Switch between Classic Gold and Neon Accent theme"><span class="td td-gold" aria-hidden="true"></span><span class="td td-neon" aria-hidden="true"></span><span class="sr">Neon</span></button>
       <div id="cap" class="count"></div>
     </div>
   </div>
-  <nav class="nav header-nav" role="tablist" aria-label="Views" id="nav">
-  <button type="button" role="tab" id="t-start" aria-controls="p-start" aria-selected="false" data-view="start" tabindex="-1">Start</button>
-  <button type="button" role="tab" id="t-edit" aria-controls="p-edit" aria-selected="true" data-view="edit">Editor</button>
-  <button type="button" role="tab" id="t-io" aria-controls="p-io" aria-selected="false" data-view="io" tabindex="-1">Import</button>
-  <button type="button" role="tab" id="t-info" aria-controls="p-info" aria-selected="false" data-view="info" tabindex="-1">Guide</button>
-  </nav>
 </header>
 <main>
 <div class="panel" id="p-start" role="tabpanel" aria-labelledby="t-start" hidden><div id="startHost"></div></div>

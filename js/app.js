@@ -177,7 +177,7 @@ function visibleRules(){const q=V.q.trim().toLowerCase();return F.rules.map((r,i
   if(V.act&&!r.on)return false;
   if(V.filter==="hide"&&r.action!==0)return false;if(V.filter==="show"&&r.action!==1)return false;if(V.filter==="mark"&&!isHl(r.action))return false;if(V.filter==="sell"&&r.action!==4)return false;
   if(q&&!(summary(r)+" "+actWord(r.action)+" "+(r.name||"")).toLowerCase().includes(q))return false;return true;});}
-let hero=null; /* landing header, mounted in init */
+let hero=null,resumable=false; /* a filter was saved in this browser before this visit */ /* landing header, mounted in init */
 let tdUi=null;
 function renderRows(){renderRowsRaw();}
 function rowBadges(r){const t=document.createElement("template");t.innerHTML=badges(r);const all=[...t.content.children];
@@ -309,7 +309,7 @@ function renderAdvExport(){
   b.textContent=over?"Copy filter code ("+n+" / "+MAX_RULES+")":"Copy filter code";b.classList.toggle("over",over);
   b.title=over?(em?"The Easy Mode preview has ":"Your active filter has ")+n+" rules, but the game takes "+MAX_RULES+". It will not be copied from Easy Mode.":"Copies your active filter ("+n+" rule"+(n===1?"":"s")+"). In Easy Mode it copies the Easy Mode preview.";
 }
-function renderHead(){presetShow();chkBadge();renderAdvExport();if(typeof renderMD==="function")renderMD();ui.count=F.rules.length;}
+function renderHead(){presetShow();if(typeof hero!=="undefined"&&hero&&hero.resume)hero.resume(resumable?F.rules.length:0);chkBadge();renderAdvExport();if(typeof renderMD==="function")renderMD();ui.count=F.rules.length;}
 
 /* ---- editor ---- */
 const chipRow=(k,r)=>`<div class="chips">${T[k].map(o=>`<button type="button" class="cb2" data-set="${k},${o[0]}" aria-pressed="${r[k]===o[0]}">${esc(o[1])}</button>`).join("")}</div>`;
@@ -1352,10 +1352,11 @@ const ezJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.lengt
 const EZ_LKMODES=[["show","Show"],["hl","Highlight"],["beam","Highlight + beam"]],EZ_LKSAMPLE={core:"Core-touched Relic",tsw:"Truesworn Visage",bases:"Iron Visage",gear:"Serpent Ring",uniques:"Oathbound Relic",idols:"Grand Idol",runes:"Dwarven Rune",ashen:"Ashen Dagger"};
 let ezLkHtml="";
 function ezLookRow(id,name,sub,sample,col,mode,sel){
-  const hex=colOf(col)[2],pv=`<div class="ezlkpv"><span class="ezlkl${mode==="show"?" show":" hl"}" style="--hc:${hex}">${esc(sample)}</span><span class="ezlkbeam${mode==="beam"?"":" off"}" style="--hc:${hex}"></span></div>`;
+  const hex=colOf(col)[2],pv=`<span class="ezlkl${mode==="show"?" show":" hl"}" style="--hc:${hex}">${esc(sample)}</span><span class="ezlkbeam${mode==="beam"?"":" off"}" style="--hc:${hex}"></span>`;
   const sw=`<button type="button" class="swc def" data-lkc="${id},d" aria-pressed="${sel.c===undefined}" aria-label="${esc(name)}: default colour" title="Default">${li("rotate-ccw")}</button>`+COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-lkc="${id},${c[0]}" aria-pressed="${sel.c===c[0]}" aria-label="${esc(name)}: ${c[1]}" title="${c[1]}"></button>`).join("");
-  const sg=EZ_LKMODES.map(m=>`<button type="button" data-lkm="${id},${m[0]}" aria-pressed="${mode===m[0]}" aria-label="${esc(name)}: ${m[1]}">${m[1]}</button>`).join("");
-  return `<div class="ezlkrow"><div class="ezlkn">${esc(name)}<small>${esc(sub)}</small></div>${pv}<div class="ezlkc"><div class="ezlksw" role="group" aria-label="${esc(name)}: colour">${sw}<span class="ezlkcn">${sel.c===undefined?"Default":esc(colOf(sel.c)[1])}</span></div><div class="seg ezlkseg" role="group" aria-label="${esc(name)}: display">${sg}</div></div></div>`;
+  const sg=EZ_LKMODES.map(m=>`<button type="button" data-lkm="${id},${m[0]}" aria-pressed="${mode===m[0]}" aria-label="${esc(name)}: ${m[1]}"><i class="lkmp lkmp-${m[0]}" aria-hidden="true"></i><span>${m[1]}</span></button>`).join("");
+  const cn=sel.c===undefined?"Default":esc(colOf(sel.c)[1]);
+  return `<div class="ezlkrow" style="--hc:${hex}"><div class="ezlkpv">${pv}</div><div class="ezlkc"><div class="ezlkn">${esc(name)}<small>${esc(sub)}</small></div><div class="ezlksw" role="group" aria-label="${esc(name)}: colour">${sw}</div><div class="ezlkcn">${cn}</div><div class="seg ezlkseg" role="group" aria-label="${esc(name)}: display">${sg}</div></div></div>`;
 }
 function ezLookSync(){
   const el=$("#ezLookBody");if(!el)return;
@@ -1363,7 +1364,7 @@ function ezLookSync(){
   const grp=EZ_COLKEYS.map(k=>{const m=s.sm[k]||d[k].m,c=s.sc[k]!==undefined?s.sc[k]:d[k].c;return ezLookRow("g,"+k,EZ_COLNAMES[k],"",EZ_LKSAMPLE[k],c,m,{c:s.sc[k]});});
   /* a pick follows the Gear highlights choice (or the generator's own colour) until it has a choice of its own */
   const pk=picked.map(a=>{const p=s.pk[a.k]||{},gc=s.sc.gear!==undefined?s.sc.gear:a.col,gm=s.sm.gear||(s.hl?"hl":"show"),c=p.c!==undefined?p.c:gc,m=p.m||gm;return ezLookRow("p,"+a.k,a.n,p.c===undefined&&!p.m?"follows Gear highlights":"own look",a.n,c,m,{c:p.c});});
-  const html=`<p class="hint">Pick a colour and how each group is shown. The sample label shows the result.</p><div class="ezlkh">Groups</div>${grp.join("")}${picked.length?`<div class="ezlkh">Your picks</div>${pk.join("")}`:""}`;
+  const html=`<p class="hint">Pick a colour and how each group is shown. The sample label shows the result.</p><div class="ezlkh">Groups</div><div class="ezlkgrid">${grp.join("")}</div>${picked.length?`<div class="ezlkh">Your picks</div><div class="ezlkgrid">${pk.join("")}</div>`:""}`;
   const fa=document.activeElement,fq=fa&&fa.closest&&fa.closest("#ezLook")?(fa.dataset.lkc!==undefined?`[data-lkc="${fa.dataset.lkc}"]`:fa.dataset.lkm!==undefined?`[data-lkm="${fa.dataset.lkm}"]`:""):"";
   if(html!==ezLkHtml){ezLkHtml=html;el.innerHTML=html;if(fq){const nb=el.querySelector(fq);if(nb)nb.focus();}}
   const rs=$("#ezLkReset");if(rs)rs.hidden=!(Object.keys(s.sc).length||Object.keys(s.sm).length||Object.keys(s.pk).length);
@@ -1535,7 +1536,7 @@ async function setLang(code,quiet){
 (function init(){
   let start=null;
   let initWarn="";
-  try{const c=localStorage.getItem("oathfilter4");if(c){const d=decode(c);start=d.filter;initWarn=d.warn.join(" ");}}catch(e){try{const raw=localStorage.getItem("oathfilter4");if(raw)localStorage.setItem("oathfilter4-unreadable",raw);}catch(x){} /* the next save would overwrite the unreadable filter: keep its text */ initWarn="Your saved filter could not be read, so the default preset was loaded. The old text was kept in this browser.";}
+  try{const c=localStorage.getItem("oathfilter4");if(c){resumable=true;const d=decode(c);start=d.filter;initWarn=d.warn.join(" ");}}catch(e){try{const raw=localStorage.getItem("oathfilter4");if(raw)localStorage.setItem("oathfilter4-unreadable",raw);}catch(x){} /* the next save would overwrite the unreadable filter: keep its text */ initWarn="Your saved filter could not be read, so the default preset was loaded. The old text was kept in this browser.";}
   setF(start||PRESETS[4].build());F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
   try{const nm=JSON.parse(localStorage.getItem("oathfilter-names")||"null");if(nm&&Array.isArray(nm.n)&&nm.c===localStorage.getItem("oathfilter4"))F.rules.forEach((r,i)=>{r.name=String(nm.n[i]||"").slice(0,NAME_MAX);});}catch(e){}
   S.cur=F.rules[0]?F.rules[0].id:null;
@@ -1546,6 +1547,7 @@ async function setLang(code,quiet){
     setView("edit");
     if(k==="easy"){if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
+    else if(k==="resume"){window.scrollTo({top:0});}
     else bzAsk();
   }});
   fullRender();setView("start");
