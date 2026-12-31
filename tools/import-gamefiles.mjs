@@ -143,6 +143,7 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
     const row=g.rows.find(r=>r[0]===sz);if(!row)return;const lv=row[1].Tiers.map(t=>t.ILvl);
     next.idol.lv[key]=lv;});
   const pgr=new Map(PREV.idol.grand.map(g=>[g[0],g]));
+  next.idol.engine=F.affixes.filter(a=>/^idol_engine_/.test(a.Id)).map(a=>[a.Id,a.Weight]); /* Engine prefixes of the X-Large (Idol4) idol: one tier, no item level in the files */
   next.idol.grand=keepOrder([...pgr.keys()],grand.map(a=>a.Id.replace(/^idol_grand_/,""))).map(k=>{const a=grand.find(x=>x.Id==="idol_grand_"+k);const lv=a.Tiers.map(t=>t.ILvl);return[k,a.Weight,a.Tiers.length,lv[0],lv[lv.length-1]].concat(lv.length>2?[lv]:[]);});
 }
 

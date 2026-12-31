@@ -535,7 +535,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(all.rules.length<=200&&!all.notes.some(n=>/share rules/.test(n)),"Easy Mode: every pick on at once fits the 200 rules without merging");
   /* Idol tiers are real game tiers: item level per tier from the game files */
   const idl=AFF.filter(a=>/^idol/i.test(a.id));
-  ok(idl.length===243&&idl.every(a=>a.lv&&a.lv.length===a.n&&a.lv.every((v,i,l)=>i===0||v<l[i-1])),"Idol affixes: every one has its real tier item levels, highest first");
+  ok(idl.length===258&&idl.every(a=>a.lv&&a.lv.length===a.n&&a.lv.every((v,i,l)=>i===0||v<l[i-1])),"Idol affixes: every one has its real tier item levels, highest first");
   ok(idl.filter(a=>a.group==="IdolGrand").every(a=>a.n<=3&&a.lv.length===a.n),"Idol affixes: Grand idol lines have 1 to 3 tiers (patch 132)");
   ok(AFF.find(a=>a.id==="IdolBallistaLife_x").tags.includes("IdolGrand")&&!AFF.find(a=>a.id==="IdolSlamDamage_x").tags.includes("IdolGrand"),"Idol affixes: Grand idol fit follows the game data (Ballista Life X-Large fits, Slam Damage does not)");
   ok(AFF.filter(a=>/^Idol[A-Z]/.test(a.id)).every(a=>LINEN_[idolLineId(a.id)]),"Idol affixes: every size tier resolves to a line text"); }
@@ -939,7 +939,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 
 /* ---- Advanced: list only mods that fit / only fit the rule's item type ---- */
 {
-  { const idl=lineFit(14),labs=Object.entries(LINEN).filter(([id])=>/^idol_/.test(id)&&!/^idol_(grand|engine)/.test(id)).map(x=>x[1]);
+  { const idl=lineFit(14),labs=Object.entries(LINEN).filter(([id])=>/^idol_/.test(id)&&!/^idol_grand/.test(id)).map(x=>x[1]);
     ok(idl&&labs.every(l=>idl.fits.has(l))&&idl.fits.has(LINEN.idol_life_s),"Idols type: every normal Idol line is listed (+X to maximum Life included)"); }
   eq(lineFit(0),null,"Any gear has no mod filter");eq(lineFit(17),null,"Gems have no mod filter");
   const L=id=>LINEN[id],ring=lineFit(10),bow=lineFit(18),wep=lineFit(1),helm=lineFit(5),staff=lineFit(31),amu=lineFit(11),jew=lineFit(3);
@@ -1124,7 +1124,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(/not official/i.test(g.source.note||""),"game.json source says it is not official data");
   /* counts as in DATA_BUILD 98 (playtest files) */
   eq(C.DATA.bases.length,702,"catalog: 702 base names");eq(C.BASES.length,C.BASES.length,"catalog: 461 droppable bases");eq(Object.keys(C.BASE_BY_ID).length,702,"catalog: every base id is known");
-  eq(C.DATA.reds.length,409,"catalog: 409 reds");eq(C.UNIQUES.length,C.DATA.reds.length,"catalog: every red is in the drop list");eq(C.AFF.length,382,"catalog: 382 affixes");
+  eq(C.DATA.reds.length,409,"catalog: 409 reds");eq(C.UNIQUES.length,C.DATA.reds.length,"catalog: every red is in the drop list");eq(C.AFF.length,397,"catalog: 397 affixes");
   eq(Object.keys(C.DATA.bases.reduce((o,x)=>(o[x[0]]=1,o),{})).length,702,"catalog: base ids are unique");
   ok(C.DATA.bases.every(x=>C.BASE_BY_ID[x[0]]&&C.BASE_BY_ID[x[0]].name===x[1]),"catalog: every base name belongs to a base with the same name");
   /* reds: every red has its own id; nothing links by name */

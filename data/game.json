@@ -3208,7 +3208,8 @@
    ["mana",2000,3,84,56,[84,70,56]],
    ["thrown",2000,3,84,56,[84,70,56]],
    ["lightning",2000,3,84,56,[84,70,56]]
-  ]
+  ],
+  "engine": [["idol_engine_armour",30],["idol_engine_block",30],["idol_engine_block_fire",30],["idol_engine_life",30],["idol_engine_life_chaos",30],["idol_engine_mana",30],["idol_engine_shield",30],["idol_engine_evasion",30],["idol_engine_strength",30],["idol_engine_dexterity",30],["idol_engine_intelligence",30],["idol_engine_fortify",30],["idol_engine_golem",30],["idol_engine_attack_speed",30],["idol_engine_cast_speed",30]]
  },
  "condLines": []
 }

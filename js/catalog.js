@@ -71,6 +71,8 @@ G.idol.groups.forEach(p=>{const n=+p[3];p[2].split("").forEach(sz=>{
   const tg=[tag];if(sz==="x"&&(p.length>4?p[4]===1:p[1]==="S"&&!/Total|TotemLife|ManaLeech|Minion(Life|Speed)|Channel|Slam|Bow/.test(p[0])))tg.push("IdolGrand"); /* p[4]: 1 when the game lists the X-Large line for Grand idols (BaseTags IdolGrand), written by the importer since patch 132 */
   const lvs=IDOL_LV[p[0]+"_"+sz],lv=lvs?lvs.split(";").map(Number):null;
   AFF.push({id:p[0]+"_"+sz,type:p[1],group:p[0],tags:tg,ex:[],w:100,n:lv?lv.length:tiers,hi:lv?lv[0]:84,lo:lv?lv[lv.length-1]:(tiers===3?56:20),lv});});});
+/* Engine prefixes (Idol4, one tier): id, weight */
+(G.idol.engine||[]).forEach(p=>AFF.push({id:p[0],type:"P",group:"IdolEngine",tags:["Idol4"],ex:[],w:+p[1],n:1,hi:84,lo:84,lv:[84]}));
 /* fixed grand idol prefixes (group IdolGrand): name, weight, tiers, top ilvl, lowest ilvl */
 G.idol.grand.forEach(p=>{AFF.push({id:"idol_grand_"+p[0],type:"P",group:"IdolGrand",tags:["IdolGrand"],ex:[],w:+p[1],n:+p[2],hi:+p[3],lo:+p[4],lv:p[5]?p[5].slice():+p[2]===1?[+p[3]]:[+p[3],+p[4]]});}); /* p[5]: all tier item levels, written when a Grand line has more than two tiers (patch 132) */
 const IDOL={groups:G.idol.groups,lv:IDOL_LV,grand:G.idol.grand};
