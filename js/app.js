@@ -1535,7 +1535,7 @@ async function setLang(code,quiet){
 (function init(){
   let start=null;
   let initWarn="";
-  try{const c=localStorage.getItem("oathfilter4");if(c){const d=decode(c);start=d.filter;initWarn=d.warn.join(" ");}}catch(e){initWarn="Your saved filter could not be read, so the default preset was loaded.";}
+  try{const c=localStorage.getItem("oathfilter4");if(c){const d=decode(c);start=d.filter;initWarn=d.warn.join(" ");}}catch(e){try{const raw=localStorage.getItem("oathfilter4");if(raw)localStorage.setItem("oathfilter4-unreadable",raw);}catch(x){} /* the next save would overwrite the unreadable filter: keep its text */ initWarn="Your saved filter could not be read, so the default preset was loaded. The old text was kept in this browser.";}
   setF(start||PRESETS[4].build());F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
   try{const nm=JSON.parse(localStorage.getItem("oathfilter-names")||"null");if(nm&&Array.isArray(nm.n)&&nm.c===localStorage.getItem("oathfilter4"))F.rules.forEach((r,i)=>{r.name=String(nm.n[i]||"").slice(0,NAME_MAX);});}catch(e){}
   S.cur=F.rules[0]?F.rules[0].id:null;
