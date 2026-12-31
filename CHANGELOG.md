@@ -2,6 +2,12 @@
 
 All notable changes for players. Newest first.
 
+## 2026-12-31
+
+### Fixed
+- The rule check now names the rules in plain words instead of showing raw data.
+- The rule check and the note in the rule list now agree on whether a covered rule is redundant, similar or in conflict.
+
 ## 2026-12-30
 
 ### Added
