@@ -36,6 +36,8 @@ const TPL=`
    <header class="mx-hero">
     <div class="mx-intro"><h2 id="mxT" class="mx-title">Modules</h2><p>Ready-made rule packs. Pick one, adjust it, drop it into your filter.</p></div>
     <input class="field mx-q" type="search" ref="search" v-model="q" placeholder="Search: ring, gems, caster..." aria-label="Search">
+    <button type="button" class="btn gold" id="mxBuild" @click="workshop('')">Build a module</button>
+    <button type="button" class="btn" v-if="hasDraft" @click="workshop(null)">Continue draft</button>
     <button type="button" class="btn" id="mxSaveOpen" @click="openForm('save')">Save rules as module</button>
     <button type="button" class="btn" id="mxPasteOpen" @click="openForm('paste')">Paste a module</button>
     <button type="button" class="btn mx-x" v-if="!page" @click="close" aria-label="Close organizer (Escape)"><span v-html="icon('x')"></span><span>Close</span></button>
@@ -105,17 +107,10 @@ const TPL=`
        <div class="mx-row"><button type="button" class="btn" @click="copy(shareUrl,'Link copied.')">Copy link</button><button type="button" class="btn" @click="copy('[Oathfilter module]('+shareUrl+')','Discord link copied.')">Copy for Discord</button></div>
       </div>
       <template v-if="D.own">
-       <div v-if="mode==='ren'" class="mx-edit">
-        <input class="field" type="text" maxlength="40" v-model="edit.name" aria-label="Module name" @keydown.enter.prevent="saveEdit">
-        <input class="field" type="text" maxlength="200" v-model="edit.desc" aria-label="Description" placeholder="Description (optional)">
-        <input class="field" type="text" maxlength="30" v-model="edit.cat" aria-label="Category" placeholder="Category (optional)">
-        <input class="field" type="text" v-model="edit.tags" aria-label="Tags, separated by commas" placeholder="Tags, separated by commas (optional)">
-        <div class="mx-row"><button type="button" class="btn gold" @click="saveEdit">Save</button><button type="button" class="btn" @click="mode=''">Cancel</button></div>
-       </div>
-       <div v-else-if="mode==='del'" class="mx-row"><span class="hint">Delete this module?</span><button type="button" class="btn danger" @click="del">Delete</button><button type="button" class="btn" @click="mode=''">Cancel</button></div>
+       <div v-if="mode==='del'" class="mx-row"><span class="hint">Delete this module?</span><button type="button" class="btn danger" @click="del">Delete</button><button type="button" class="btn" @click="mode=''">Cancel</button></div>
        <div v-else-if="mode==='rep'" class="mx-row"><span class="hint">Replace all {{ n }} rules of your filter?</span><button type="button" class="btn danger" @click="replace">Replace filter</button><button type="button" class="btn" @click="mode=''">Cancel</button></div>
        <div v-else class="mx-row mx-own">
-        <button type="button" class="btn" @click="startEdit">Edit</button>
+        <button type="button" class="btn" @click="workshop(D.own.id)">Edit</button>
         <button type="button" class="btn" @click="askReplace">Replace filter</button>
         <button type="button" class="btn" @click="dup">Duplicate</button>
         <button type="button" class="btn" @click="copy(fileOf(),'Module copied. Paste it with Paste a module.')">Copy</button>
@@ -134,14 +129,12 @@ const TPL=`
      <h3 class="lc-name">Save rules as module</h3>
      <p class="hint">Save rules of your filter ({{ n }} now) as a module.</p>
      <label class="lab" for="mdName">Name</label><input id="mdName" class="field" type="text" maxlength="40" v-model="form.name" placeholder="e.g. Hide junk" autocomplete="off" @keydown.enter.prevent="save(false)">
-     <div class="mx-row">
-      <label class="mx-f"><span class="lab">From rule</span><input id="mdFrom" class="field" type="number" min="1" inputmode="numeric" v-model="form.from"></label>
-      <label class="mx-f"><span class="lab">To rule</span><input id="mdTo" class="field" type="number" min="1" inputmode="numeric" v-model="form.to"></label>
-     </div>
+     <span class="lab">Rules in this module</span>
+     <div class="ws-pick" id="mdPick"><label v-for="x in picklist" :key="x.id"><input type="checkbox" :value="x.id" v-model="form.sel"> <span>{{ x.text }}</span></label></div>
      <label class="lab" for="mdDesc">Description (optional)</label><input id="mdDesc" class="field" type="text" maxlength="200" v-model="form.desc" autocomplete="off">
      <label class="lab" for="mdCatIn">Category (optional)</label><input id="mdCatIn" class="field" type="text" maxlength="30" v-model="form.cat" autocomplete="off">
      <label class="lab" for="mdTagIn">Tags (optional)</label><input id="mdTagIn" class="field" type="text" v-model="form.tags" placeholder="a, b, c" autocomplete="off">
-     <div class="mx-row"><button type="button" class="btn gold" id="mdSave" @click="save(false)">Save module</button><button type="button" class="btn" id="mdAll" @click="save(true)">Save all rules</button><button type="button" class="btn" @click="dlgKind=''">Cancel</button></div>
+     <div class="mx-row"><button type="button" class="btn gold" id="mdSave" @click="save(false)">Save selected</button><button type="button" class="btn" id="mdAll" @click="save(true)">Save all rules</button><button type="button" class="btn" @click="dlgKind=''">Cancel</button></div>
     </template>
     <template v-else>
      <h3 class="lc-name">Paste a module</h3>
@@ -165,7 +158,7 @@ export function mountModuleUi(Vue,ctx,el){
       const open=ref(false),page=ref(false),q=ref(""),group=ref("All"),msg=ref(""),bad=ref(false),sel=ref(""),mode=ref(""),shareUrl=ref(""),imp=ref(""),dlgKind=ref(""),tick=ref(0);
       const dlg=ref(null),drawer=ref(null),search=ref(null);
       const picks=reactive({}),undoSig=ref("");
-      const form=reactive({name:"",from:"",to:"",desc:"",cat:"",tags:"",over:""}),edit=reactive({name:"",desc:"",cat:"",tags:""});
+      const form=reactive({name:"",sel:[],desc:"",cat:"",tags:"",over:""});
       let opener=null,cardOpener=null;
       onMounted(swapIcons);
       /* a button that is replaced while it has the focus would leave the overlay without keyboard control: give the focus back */
@@ -251,6 +244,8 @@ export function mountModuleUi(Vue,ctx,el){
       const undo=()=>{if(!canUndo.value)return;ctx.undo();undoSig.value="";tick.value++;say("Removed again.");};
       const toRules=()=>{ctx.toRules();tick.value++;say("");};
       const toEditor=()=>{sel.value="";reset();close();ctx.go("edit");};
+      const workshop=id=>{sel.value="";reset();close();ctx.workshop(id);};
+      const hasDraft=computed(()=>{tick.value;return ctx.hasDraft();});
 
       /* ---- own module management ---- */
       const own=()=>mine.value.find(x=>"m:"+x.id===sel.value);
@@ -260,34 +255,24 @@ export function mountModuleUi(Vue,ctx,el){
         const k=sellCaution(r.rules);if(k.length&&!(await ctx.caution(k.map(s=>s.kind))))return;
         ctx.replace(r.rules,m.name);mode.value="";tick.value++;say("Replaced your filter with “"+m.name+"”.");
       };
-      const openForm=kind=>{dlgKind.value=kind;say("");form.over="";nextTick(()=>{const t=dlg.value&&dlg.value.querySelector(kind==="save"?"#mdName":"#mdImp");if(t)t.focus({preventScroll:true});});};
+      const picklist=computed(()=>{tick.value;return dlgKind.value==="save"?rulesNow().map((r,i)=>({id:r.id,text:(i+1)+". "+((r.name||"").trim()||ctx.describe(r))})):[];});
+      const openForm=kind=>{dlgKind.value=kind;say("");form.over="";form.sel=rulesNow().some(r=>r.id===ctx.curId())?[ctx.curId()]:[];nextTick(()=>{const t=dlg.value&&dlg.value.querySelector(kind==="save"?"#mdName":"#mdImp");if(t)t.focus({preventScroll:true});});};
       const stored=()=>ctx.store.all().map(cleanModule).filter(Boolean);
       const save=all=>{
         const rs=rulesNow(),len=rs.length,name=clip(form.name.trim(),40);
         if(!name){say("Give the module a name first.",true);return;}
         if(!len){say("There are no rules to save.",true);return;}
-        let a=parseInt(form.from,10),b=parseInt(form.to,10);
-        if(all){a=1;b=len;}else{const cur=rs.findIndex(r=>r.id===ctx.curId())+1;if(!a)a=cur;if(!b)b=a;}
-        if(!(a>=1)||b<a||b>len){say("Choose rule numbers from 1 to "+len+", with “From” not above “To”.",true);return;}
+        const part=all?rs.slice():rs.filter(r=>form.sel.includes(r.id));
+        if(!part.length){say("Tick at least one rule.",true);return;}
         const list=stored(),i=list.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
         if(i>=0&&form.over!==name.toLowerCase()){form.over=name.toLowerCase();say("“"+list[i].name+"” already exists. Save again to overwrite it.");return;}
         if(i<0&&list.length>=CUSTOM_MAX){say("You can keep up to "+CUSTOM_MAX+" modules. Delete one first.",true);return;}
-        const part=rs.slice(a-1,b),old=i>=0?list[i]:null;
+        const old=i>=0?list[i]:null;
         const rec=cleanModule({id:old?old.id:"m"+Date.now().toString(36)+uid().slice(0,3),name:old?old.name:name,c:encode({preset:"-1",rules:part}),n:part.map(r=>r.name||""),t:Date.now(),desc:form.desc.trim()||(old&&old.desc)||"",cat:form.cat.trim()||(old&&old.cat)||"",tags:form.tags.trim()?cleanTags(form.tags):(old&&old.tags)||[]});
         if(old)list[i]=rec;else list.unshift(rec);
         if(!ctx.store.put(list)){say(ctx.storageMsg,true);return;}
-        form.name=form.from=form.to=form.desc=form.cat=form.tags=form.over="";dlgKind.value="";tick.value++;
+        form.name=form.desc=form.cat=form.tags=form.over="";form.sel=[];dlgKind.value="";tick.value++;
         say((old?"Updated “":"Saved “")+rec.name+"” ("+part.length+(part.length===1?" rule).":" rules)."));
-      };
-      const startEdit=()=>{const m=own();if(!m)return;edit.name=m.name;edit.desc=m.desc||"";edit.cat=m.cat||"";edit.tags=(m.tags||[]).join(", ");mode.value="ren";};
-      const saveEdit=()=>{
-        const m=own(),nn=clip(edit.name.trim(),40);if(!m)return;if(!nn){say("Give the module a name.",true);return;}
-        const list=stored();
-        if(list.some(y=>y.id!==m.id&&y.name.toLowerCase()===nn.toLowerCase())){say("Another module is already called “"+nn+"”.",true);return;}
-        const x=list.find(y=>y.id===m.id);if(!x)return;x.name=nn;x.desc=edit.desc.trim().slice(0,200);x.cat=edit.cat.trim().slice(0,30);
-        const tg=cleanTags(edit.tags);if(tg.length)x.tags=tg;else delete x.tags;
-        if(!x.desc)delete x.desc;if(!x.cat)delete x.cat;
-        if(!ctx.store.put(list)){say(ctx.storageMsg,true);return;}mode.value="";tick.value++;say("Saved.");
       };
       const del=()=>{const m=own();if(!m)return;if(ctx.store.put(ctx.store.all().filter(y=>y.id!==m.id))){sel.value="";reset();tick.value++;say("Deleted “"+m.name+"”.");}else say("Could not delete (browser storage error).",true);};
       const dup=()=>{const m=own();if(!m)return;const r=duplicateModule(stored(),m.id);if(r.err){say(r.err,true);return;}if(!ctx.store.put(r.list)){say(ctx.storageMsg,true);return;}tick.value++;say("Duplicated as “"+r.module.name+"”.");};
@@ -338,8 +323,8 @@ export function mountModuleUi(Vue,ctx,el){
         }
       };
       vmRef={open:doOpen,close,setPage,refresh:()=>{tick.value++;},isOpen:()=>open.value};
-      return {open,page,q,group,msg,bad,sel,mode,shareUrl,imp,dlgKind,form,edit,dlg,drawer,search,mineName:MINE,max:MAX_RULES,n,easy,canUndo,chips,sections,D,icon,
-        show,shut,choose,add,undo,toEditor,toRules,askReplace,replace,openForm,save,startEdit,saveEdit,del,dup,fileOf,copy,share,doImport,close,onKey};
+      return {open,page,q,group,msg,bad,sel,mode,shareUrl,imp,dlgKind,form,dlg,drawer,search,mineName:MINE,max:MAX_RULES,n,easy,canUndo,chips,sections,D,icon,
+        show,shut,choose,add,undo,toEditor,toRules,askReplace,replace,openForm,save,workshop,hasDraft,picklist,del,dup,fileOf,copy,share,doImport,close,onKey};
     }
   });
   app.mount(el);

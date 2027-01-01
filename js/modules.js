@@ -394,7 +394,7 @@ export function rulesText(rules){
 const cache=new Map();
 export function moduleRules(m){
   if(m.builtin){if(!cache.has(m.id))cache.set(m.id,builtinRules(m).rules);return cache.get(m.id);}
-  try{return decode(m.c).filter.rules;}catch(e){return [];}
+  try{return decode(m.c).filter.rules.map((r,i)=>{if(m.n&&m.n[i])r.name=clip(m.n[i],NAME_MAX);return r;});}catch(e){return [];}
 }
 export function moduleHay(m){
   const names=(m.n||[]).join(" ");
