@@ -933,6 +933,11 @@ async function runCheck(){
   ok(await page.$$eval(".chk-card",l=>l.length===1&&/Hides too much/i.test(l[0].textContent)&&/for example/.test(l[0].textContent)),"rule check: one card for the Hide, with an example drop");
   await page.click(".chk-card .btn.gold:has-text('Move rule #1 below #3')");await page.waitForTimeout(300);
   ok(await page.isVisible(".chk-none"),"rule check: after Move down the filter is valid");
+  /* a Sell below a beam with the same conditions: the button switches it off and never moves it up */
+  await page.keyboard.press("Escape");await page.click("[data-view=io]");await page.fill("#codeIn","BOFILTER:1,-1|1,0,4,0,0,3,3,0,0,255|1,0,4,0,0,4,0,0,0,255");await page.click("#load");await page.waitForTimeout(200);
+  if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(300);
+  await page.click("[data-view=edit]");await page.waitForTimeout(300);await page.click("#chkOrder");await page.waitForTimeout(400);
+  ok(await page.$$eval(".chk-card .btn.gold",l=>l.length===1&&/Switch off rule #2/.test(l[0].textContent)),"rule check: a Sell under a beam is switched off, not moved up");
   ok(errors.length===0,"no script errors: "+errors.join(" | "));
   await browser.close();
 }

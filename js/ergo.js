@@ -1,7 +1,7 @@
 /* Rule list ergonomics. Pure logic on top of the engine, no DOM:
    virtual sections (a view on the flat rule array, no extra rules), style themes (look of existing highlight rules)
    and "Test a drop" (which rule catches a hand-picked item, and why the others do not). */
-import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
+import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,RAR,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
 import {sectionKind} from "./section-kind.js";
 import {covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
 import {probeDrops,takenDrops,dropLabel} from "./rule-probe.js";
@@ -230,8 +230,9 @@ export function ruleIssues(rules,{maxRules=200}={}){
       if(nk!==undefined)out.push({kind:"newkeys",sev:"warn",a:i,b:nk,why:"Rule #"+(nk+1)+" above uses none-of lists, Any N or All of them, so it may hide items this rule would show. Not checked in the game; test with the Drop Tester and move this rule above #"+(nk+1)+" if it should win.",fix:""});
     }
   });
-  /* 5: example drops */
-  dropCheck(rules,out);
+  /* 5: example drops, and no button that makes loot less visible */
+  const drops=dropCheck(rules,out);
+  vetFixes(rules,out,drops);
   /* 4: budget */
   const n=rules.length;
   if(n>maxRules)out.push({kind:"budget",sev:"error",a:-1,b:-1,why:"The filter has "+n+" rules; the game takes "+maxRules+" and drops the rest.",fix:""});
@@ -239,9 +240,10 @@ export function ruleIssues(rules,{maxRules=200}={}){
   return out;
 }
 function dropCheck(rules,out){
+  let drops=null;
   const first=rules.findIndex(r=>r.on&&HIDE_ACT.has(r.action));
-  if(first<0||!rules.slice(first).some(r=>r.on&&!HIDE_ACT.has(r.action)))return; /* no Show rule below a Hide: nothing can be taken */
-  const drops=probeDrops(rules,testItem,linesForBase),taken=takenDrops(rules,drops);
+  if(first<0||!rules.slice(first).some(r=>r.on&&!HIDE_ACT.has(r.action)))return drops; /* no Show rule below a Hide: nothing can be taken */
+  drops=probeDrops(rules,testItem,linesForBase);const taken=takenDrops(rules,drops);
   /* per Hide rule: the Show rules it takes drops from, proven by the stages above or by an example */
   const by=new Map(),victims=h=>by.get(h)||by.set(h,new Map()).get(h);
   taken.forEach(t=>victims(rules.indexOf(t.h)).set(rules.indexOf(t.s),t.it));
@@ -265,6 +267,36 @@ function dropCheck(rules,out){
     if(x.b<0||!(x.fix==="down"||x.kind==="partial"||x.kind==="newkeys"))return;
     const fix=x.fix||"move";
     x.fix=takenDrops(applyRuleFix(rules,{fix,a:x.a,b:x.b}),drops).length<before?fix:"";
+  });
+  return drops;
+}
+
+/* how much of a drop the player gets to see under a rule: hidden < sold or salvaged < shown < highlighted < beam */
+const SEEN=a=>a===3?4:a===2?3:a===1?2:a===4||a===5?1:0;
+/* would putting rule a above rule b make some drop less visible than it is now? Tried on the example drops; uniques (not among them) are judged by the rules jumped over. */
+function dims(rules,a,b,drops){
+  const m=rules[a],over=rules.slice(b,a).filter(r=>r.on);
+  if(over.some(r=>SEEN(r.action)>SEEN(m.action)&&/U/.test(RAR[r.rarity]||"")&&/U/.test(RAR[m.rarity]||"")&&(!r.type||!m.type||r.type===m.type)&&(mlist(r,"rn").length||r.rarity===5||mval(r,"r"))))return true;
+  const next=applyRuleFix(rules,{fix:"move",a,b});
+  const pos=new Map(next.map((r,i)=>[r,i])),was=new Map(rules.map((r,i)=>[r,i]));
+  const first=(d,p)=>d.m.reduce((f,r)=>p.has(r)&&(!f||p.get(r)<p.get(f))?r:f,null);
+  return drops.some(d=>d.m.includes(m)&&first(d,pos)===m&&first(d,was)!==m&&SEEN(m.action)<SEEN(first(d,was)?first(d,was).action:1));
+}
+/* A "move up" is only offered when it hides or dims nothing and leaves rule b something to do. Otherwise, for a rule that never decides anyway, switching it off is the safe fix: it changes no drop. */
+function vetFixes(rules,out,drops){
+  out.forEach(x=>{
+    if(x.fix!=="move"||x.b<0)return;
+    const A=rules[x.b],r=rules[x.a],dead=x.kind==="shadow"||x.kind==="contradiction";
+    const lower=SEEN(r.action)<SEEN(A.action);
+    /* the same items and no gain: moving would only swap which rule is useless, and the check would ask to swap them back */
+    const swap=dead&&SEEN(r.action)===SEEN(A.action)&&covers(r,A);
+    if(!lower&&!swap&&!dims(rules,x.a,x.b,drops||probeDrops(rules,testItem,linesForBase)))return;
+    if(!dead){x.fix="";return;}
+    x.fix="off";
+    const n=x.b+1;
+    x.why=HIDE_ACT.has(r.action)&&!HIDE_ACT.has(A.action)
+      ?"Rule #"+n+" above catches every item this rule would and shows it, the opposite result, so this rule never decides. Switch it off, or give rule #"+n+" narrower conditions if some of these items should go."
+      :"Rule #"+n+" above catches every item this rule would, so its own look or action never applies. Switch off whichever of the two you do not want.";
   });
 }
 

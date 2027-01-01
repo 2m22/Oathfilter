@@ -1307,6 +1307,23 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     let cur=top;for(let n=0;n<10;n++){const f=G.ruleIssues(cur).find(i=>i.fix);if(!f)break;cur=G.applyRuleFix(cur,f);}
     eq(G.ruleIssues(cur).length+":"+cur.length,"0:"+base.length,"the fixes clean it up without losing a rule");
     const tw=base.findIndex(r=>r.action===0&&r.type===16);if(tw>=0)ok(G.ruleIssues([base[tw],...base.filter((r,i)=>i!==tw)]).length>0,"a Hide for Truesworn bases at the top is noticed");}
+  /* a suggested move never hides or dims anything */
+  x=chk("|1,0,4,0,0,3,3,0,0,255|1,0,4,0,0,4,0,0,0,255");
+  eq(x.map(i=>i.kind+":"+i.a+">"+i.b+":"+i.fix).join(),"contradiction:1>0:off","Sell below a beam with the same conditions: switch it off, never move it up");
+  eq(G.ruleIssues(G.applyRuleFix(R("|1,0,4,0,0,3,3,0,0,255|1,0,4,0,0,4,0,0,0,255"),x[0])).length,0,"after switching it off the check is clean");
+  eq(chk("|1,0,4,0,0,2,0,0,0,255|1,8,4,0,0,0,0,0,0,255")[0].fix,"off","a narrower Hide under a Highlight is not moved above it");
+  eq(chk("|1,0,4,0,0,3,3,0,0,255|1,8,4,0,0,1,0,0,0,255")[0].fix,"off","a plain Show is not moved above a Beam");
+  eq(chk("|1,0,4,0,0,2,0,0,0,255|1,0,4,0,0,2,3,0,0,255")[0].fix,"off","same conditions, same strength: no swapping back and forth");
+  eq(chk("|1,0,4,0,0,0,0,0,0,255|1,8,4,0,0,4,0,0,0,255")[0].fix,"move","a narrower Sell may move above a Hide: nothing gets less visible");
+  /* whatever the order, pressing the offered buttons never makes a drop less visible, and it ends */
+  {const seen=a=>a===3?4:a===2?3:a===1?2:a?1:0,items=[];for(let i=0;i<1500;i++)items.push(genItem(i%2?{}:{real:1,lvl:80}));
+    const pool=R("|1,0,4,0,0,3,3,0,0,255|1,0,4,0,0,4,0,0,0,255|1,0,4,0,0,2,0,0,0,255|1,8,4,0,0,0,0,0,0,255|1,0,0,0,0,1,0,0,0,255|1,1,4,0,0,3,5,0,0,255|1,0,3,0,0,0,0,0,0,255|1,0,4,6,0,4,0,0,0,255");
+    const out=(rs,it)=>{const r=rs.find(r=>r.on&&matches(r,it));return r?seen(r.action):2;};
+    let worse=0,endless=0;
+    for(let t=0;t<60;t++){let cur=pool.map(r=>[Math.random(),r]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]),n=0;
+      for(;n<20;n++){const f=G.ruleIssues(cur).find(i=>i.fix);if(!f)break;const next=G.applyRuleFix(cur,f);worse+=items.filter(it=>out(next,it)<out(cur,it)).length;cur=next;}
+      if(n===20)endless++;}
+    eq(worse+":"+endless,"0:0","60 shuffled filters: no button hides or dims a drop, and none goes round in circles");}
   const big=Array.from({length:185},(_,i)=>Object.assign(newRule(),{type:5+(i%8),rarity:4,level:i%8,action:2,on:1}));
   ok(G.ruleIssues(big).some(i=>i.kind==="budget"&&i.sev==="warn"),"185 rules: a budget warning");
   const huge=Array.from({length:201},()=>Object.assign(newRule(),{on:0}));ok(G.ruleIssues(huge).some(i=>i.kind==="budget"&&i.sev==="error"),"201 rules: a budget error");
