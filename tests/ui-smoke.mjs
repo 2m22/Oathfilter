@@ -738,6 +738,7 @@ async function runHero(){ passBox().name="hero";
   await page.click('[data-wiz="skip"]');await page.waitForTimeout(200);
   await page.click("#t-start");await page.waitForTimeout(200);await page.click('#p-start .st-pick[data-pre="leveling"]');await page.click('#p-start .qcta');await page.waitForTimeout(300);
   eq(await page.evaluate(()=>JSON.parse(localStorage.getItem("oathfilter-easy")).s.pre),"leveling","the strictness picked on Start is set in Quick Setup");
+  eq(await page.$eval("#ezBox",e=>e.dataset.step),"2","the wizard does not ask for the strictness again: it starts at Build");
   await page.click('[data-wiz="skip"]');await page.waitForTimeout(200);
   await page.click("#t-start");await page.waitForTimeout(200);await page.click('#p-start .quick-card[data-start="adv"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#edCols")&&!(await page.isVisible("#ezBox")),"Advanced Rule Editor opens the Editor in Advanced Mode");
