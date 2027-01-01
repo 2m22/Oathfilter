@@ -849,7 +849,7 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
 {
   $("#qsHead").outerHTML=searchBar("qsbar-head");
   const startGo=k=>{
-    if(k==="easy"){setView("edit");if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
+    if(k==="easy"){setView("edit");if(!(window.wizStart&&window.wizStart(pre?2:1)))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){setView("edit");ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else{setView("edit");bzAsk();}};
   const PAGES=[["start","Start"],["edit","Editor"],["io","Paste Filter"],["info","Guide"]];
@@ -1659,7 +1659,7 @@ function ezTouched(){
   window.wizRules=(n,b,t)=>{if(wiz)wiz.rules(n,b,t);};
   window.wizFinish=()=>{if(wiz)wiz.finish();};
   /* Start hub / Quick Search: "Quick Filter (Easy Mode)" opens the wizard (EZ.w=1); the cockpit keeps its replay button */
-  window.wizStart=()=>{if(!wiz)return false;ezMode("easy");EZ.w=1;ezSave();wiz.open(1);ezPreview();return true;};
+  window.wizStart=step=>{if(!wiz)return false;ezMode("easy");EZ.w=1;ezSave();wiz.open(step||1);ezPreview();return true;};
   if(wiz&&EZ.w&&EZ.m==="easy"){wiz.open(1);ezPreview();}
 })();
 
@@ -1696,7 +1696,7 @@ async function setLang(code,quiet){
   hero=mountStart($("#startHost"),{li,esc,go:(k,pre)=>{
     setView("edit");
     /* a strictness picked in the Start scene is set like a click on it in Quick Setup; without a pick the saved settings stay */
-    if(k==="easy"){if(pre&&EZ_PRESETS[pre]){EZ.s=ezPreset(pre,EZ.s);ezTouched();}if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
+    if(k==="easy"){if(pre&&EZ_PRESETS[pre]){EZ.s=ezPreset(pre,EZ.s);ezTouched();}if(!(window.wizStart&&window.wizStart(pre?2:1)))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="resume"){window.scrollTo({top:0});}
     else bzAsk();
