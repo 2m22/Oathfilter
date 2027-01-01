@@ -22,7 +22,7 @@ const EZ_LINEIDS=new Set(DATA.lines.map(x=>x[1]));
 const EZ_GEARTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")!==0).map(k=>LINEN[k])); /* line texts that exist on gear: a line only Idols have (Chaos: entropy sooner, chaos pen) never matches in a gear rule */
 const EZ_IDOLTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")===0).map(k=>LINEN[k]));
 /* T0 (Riven) lines, one per distinct text; the resistance lines are the ones Uber Strict does not keep by default (Mathies, 03.12.2026) */
-const EZ_T0=(()=>{const seen=new Set();return RIVEN_IDS.filter(id=>{const t=LINEN[id];if(!t||!EZ_LINEIDS.has(id)||seen.has(t))return false;seen.add(t);return true;});})();
+const EZ_T0=(()=>{const byText=new Map(DATA.lines.map(x=>[LINEN[x[1]],x[1]])),seen=new Set(),out=[];RIVEN_IDS.forEach(id=>{const t=LINEN[id],line=EZ_LINEIDS.has(id)?id:byText.get(t);if(!t||!line||seen.has(t))return;seen.add(t);out.push(line);});return out;})(); /* the Named lines list has one id per text, so a Riven line listed under another id is taken by its text (01.01.2027: "% maximum Life" was missing) */
 const EZ_T0RES=EZ_T0.filter(id=>/_res\d*$/.test(id));
 /* Idol shapes: a turned shape is the same shape (1x3 and 3x1 share one rule) */
 /* Idol lines the Idols section offers: one entry per line text of the game's Named lines list (same text = same line).
@@ -207,6 +207,7 @@ function easyGen(s,pack,merge){
   if(idolTop)mk({type:14,rarity:0,quality:2,action:3,colour:4,sound:1},"Top-roll Idols",shp); /* Uber Strict: an Idol with a top-roll line gets the gold beam and Chime. Top roll on Idols works in game (tested several times by Mathies, 02.12.2026; idea from two Uber Strict streamers) */
   if(!idolTop)mk({type:14,rarity:0,action:s.hl?3:2,colour:5},"Show T1 Idols",r=>{mset(r,"t","1");msetList(r,"na",EZ_IDOLLOW);shp(r);}); /* 31.12.2026 (Mathies, #38): T1 Idols with a low-value line (resistances, Life regeneration, Minion life) are not highlighted; they stay shown. Named lines on Idol rules are not confirmed in game. T1 Idols stay shown before any Idol hide. The tier limit on Idol rules works in game (confirmed 28.11.2026). */
   if(!idolTop&&(idolWhite||s.idol==="none"||szOn))mk({type:14,rarity:0,action:1},"Keep other T1 Idols",r=>{mset(r,"t","1");shp(r);}); /* the T1 Idols the rule above leaves out (low-value lines) stay shown, as before: only the highlight is gone */
+  if(idolWhite&&s.st)mk({type:14,rarity:0,action:1},"Red Idols",r=>{mset(r,"r","1");shp(r);}); /* red Idols are not caught by "Other idols" (01.01.2027); a chosen Idol shape still counts for them */
   if(s.idol==="none"){mk({type:14,action:0},"Idols");if(act.some(a=>!a.ids.length))notes.push("Idol-only picks do nothing while all Idols are hidden.");}
   else if(idolWhite&&s.st)mk({type:14,action:0},"Other idols"); /* 01.01.2027 (Mathies): Leveling shows the other Idols */
   else if(s.idol==="match"&&s.st>=1&&rarHide&&!lvBase){const w=s.hn&&s.hm?"Normal and magic":s.hn?"Normal":"Magic";mk({type:14,rarity:s.hn&&s.hm?3:s.hn?1:2,action:0},"Hide "+w+" Idols");} /* Endgame and Uber Strict (04.12.2026, Mathies): Idols that no rule above shows or highlights lose their Normal and Magic copies, like gear; Rare Idols stay shown. Rarity on an Idol hide is already used by the Leveling base; not yet tested in game for Magic */

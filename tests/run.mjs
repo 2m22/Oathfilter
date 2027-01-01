@@ -2041,6 +2041,10 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   eq(E.T.line.map(o=>o[0]).filter(v=>v&&!have.has(v)).join(),"","every line value matches at least one affix group");
   const r=E.newRule({rarity:4,line:1});let hit=0;for(let i=0;i<3000;i++)if(E.matches(r,E.genItem({cls:"raremid",lvl:84})))hit++;
   ok(hit>0,"a \"Has a line: Life\" rule matches rolled rares in the drop test");}
+{ const E=await import("../js/filter-engine.js"),first=(rs,it)=>{const r=rs.find(r=>r.on!==0&&E.matches(r,it));return r?r.action:1;};
+  const red=E.UNIQUES.find(u=>u.name==="Sunpath Shard"),it={kind:"idol",rar:"U",redId:red.id,baseId:red.base.id,lvl:84,mods:[],sock:0,req:1,grade:0,def:0,sub:""};
+  for(const p of ["endgame","uber"])ok(first(E.easyGen(E.ezSane(E.ezPreset(p,{arch:{attack:1}}))).rules,it)!==0,"a red Idol stays shown with a pick ("+p+")");
+  ok(E.EZ_T0.some(id=>E.LINEN[id]===E.LINEN.life_pct_ng),"the Riven list holds % maximum Life"); }
 
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

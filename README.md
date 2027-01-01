@@ -67,4 +67,4 @@ GitHub Pages (`.github/workflows/pages.yml`) deploys `main` to `/` and `test` to
 
 * **Drop Simulator Idea:** Lilshrimper
 * **Sound List & Format Reference:** Community filter builder author
-* **License:** Code is licensed under **GPL-3.0** (see [`LICENSE`](LICENSE)). *Broken Oath* names, item data, and game content belong to Crater Studios and are not covered by GPL-3.0.
+* **License:** Code is licensed under **GPL-3.0** (see [`LICENSE`](LICENSE)). *Broken Oath* names, item data, game art (`img/game/`) and game content belong to Crater Studios and are not covered by GPL-3.0.
