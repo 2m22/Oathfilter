@@ -2,6 +2,12 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (14)
+
+### Fixed
+- Quick Setup with a build picked (Endgame and Uber Strict) no longer hides red Idols.
+- The Riven Lines rule now also keeps "% increased maximum Life", block chance and the two-handed minion lines.
+
 ## 2027-01-01 (13)
 
 ### Fixed
