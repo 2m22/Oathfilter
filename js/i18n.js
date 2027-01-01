@@ -43,14 +43,17 @@ export function createI18n(getDict){
     if(SKIP.test(root.tagName))return;
     for(let c=root.firstChild;c;c=c.nextSibling)walk(c);
   };
-  let obs=null;
-  const apply=(root)=>{if(obs)obs.disconnect();try{walk(root||document.body);}finally{if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});}};
+  let obs=null,q=new Set(),pend=false;
+  const OPTS={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS};
+  const flush=()=>{take(obs.takeRecords());pend=false;const l=[...q];q=new Set();obs.disconnect();try{l.forEach(walk);}finally{obs.observe(document.body,OPTS);}};
+  /* disconnect() throws away what the observer has not delivered yet, so every path takes those records first */
+  const take=ms=>{
+    ms.forEach(m=>{if(m.type==="childList")m.addedNodes.forEach(n=>q.add(n));else q.add(m.target);});
+    if(q.size&&!pend){pend=true;queueMicrotask(flush);}
+  };
+  const apply=(root)=>{if(obs){take(obs.takeRecords());obs.disconnect();}try{walk(root||document.body);}finally{if(obs)obs.observe(document.body,OPTS);}};
   const start=()=>{
-    let q=new Set(),pend=false;
-    obs=new MutationObserver(ms=>{
-      ms.forEach(m=>{if(m.type==="childList")m.addedNodes.forEach(n=>q.add(n));else q.add(m.target);});
-      if(!pend){pend=true;queueMicrotask(()=>{pend=false;const l=[...q];q=new Set();obs.disconnect();try{l.forEach(n=>walk(n.nodeType===3?n:n));}finally{obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});}});}
-    });
+    obs=new MutationObserver(take);
     apply(document.body);
   };
   return{tx,apply,start,lookup};

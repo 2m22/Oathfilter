@@ -1528,3 +1528,4 @@ body.scrolled #copyTop{display:inline-flex;position:absolute;right:0;top:50%;tra
 .ws-body #editor{padding:10px 12px 12px;border-top:1px solid var(--border)}
 .ws-body #posInfo{display:none}
 .ws-pick{display:grid;gap:4px;max-height:260px;overflow:auto}
+.rhint{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.76rem;color:var(--warn-fg);font-weight:600}.rhint .btn{font-size:.76rem;padding:2px 10px;min-height:0}

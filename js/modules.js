@@ -347,7 +347,7 @@ card({id:"def",group:"Armour",name:"One defence type",desc:"Highlights Rare armo
 card({id:"ashen",group:"Armour",name:"Ashen bases",desc:"Keeps every Ashen base visible, at any rarity.",opts:[["Look",["Highlight","Beam + sound"]]],
   build:o=>pick(["ashen-hl","ashen-beam"][o[0]]),prev:(o,r)=>[L("Ashen base",r[0])]});
 card({id:"caster",group:"Affixes",name:"Caster gear",desc:"Highlights Rare gear with spell affixes.",opts:[["Element",["All spells","Fire","Cold","Lightning"]],["Flat attack damage",["Keep","Hide"]]],
-  build:o=>{const pair=bi("caster-hide-attack").build(),el=o[0]?pick(["caster-fire","caster-cold","caster-lightning"][o[0]-1]).rules:[pair[0]];return {rules:o[1]?[...el,pair[1]]:el,pos:"top"};},
+  build:o=>{const pair=bi("caster-hide-attack").build(),el=o[0]?pick(["caster-fire","caster-cold","caster-lightning"][o[0]-1]).rules:[pair[0]];return {rules:o[1]?[...el,pair[1]]:el,pos:"top",split:!!o[1]};},
   prev:(o,r)=>[L(["Rare Ruby Ring","Rare Ember Wand","Rare Hoarfrost Staff","Rare Storm Amulet"][o[0]],r[0]),...(r[1]?[L("Rare attack ring",r[1])]:[])]});
 card({id:"tier",group:"Affixes",name:"Top tier rolls",desc:"Highlights Rare gear with several high affixes.",opts:[["Wanted",["Two T1 prefixes","Two T1 suffixes","Three T1-T2"]]],
   build:o=>pick(["focus-t1-prefix","focus-t1-suffix","focus-high-tier"][o[0]]),prev:(o,r)=>[L("Rare Ruby Ring",r[0])]});
@@ -368,7 +368,7 @@ export const CARDS=cards;
 export function cardModule(c,o){
   const b=c.build(o),f=fitRules(b.rules);f.rules.forEach(r=>{r.id=uid();});
   const label=c.opts.map(([,v],i)=>v[o[i]]).join(", ");
-  return {name:c.name+(label?": "+label:""),rules:f.rules,notes:f.notes,pos:b.pos};
+  return {name:c.name+(label?": "+label:""),rules:f.rules,notes:f.notes,pos:b.pos,split:b.split};
 }
 export const cardPreview=(c,o)=>c.prev(o,c.build(o).rules);
 /* where a module goes without asking: hide-only at the end; "top" modules first; "end" modules that hide at the end;

@@ -10,8 +10,11 @@ const spread=(a,n)=>a.length<=n?a:Array.from({length:n},(_,i)=>a[Math.floor(i*a.
 
 /* what the Hide / Sell rules ask for: a Show rule's examples are also tried with these, so the two can meet */
 function wishes(rules){
-  const w={flags:[],levels:[],bases:[]};
-  for(const r of rules){if(!HIDE.has(r.action))continue;
+  const w={flags:[],levels:[],bases:[],lines:[]},seen=new Set();
+  for(const r of rules){if(!HIDE.has(r.action)&&r.action!==3)continue;
+    const a=HIDE.has(r.action)?mlist(r,"a"):[];
+    if(a.length){const k=mval(r,"all")==="1"?Math.min(6,a.length):Math.min(6,Math.max(1,+mval(r,"n")||0,+mval(r,"an")||0)),key=k+":"+a.join();
+      if(!seen.has(key)&&seen.size<8){seen.add(key);w.lines.push([a,k]);}}
     const f=r.type===16?"truesworn":r.type===13?"core":r.type===4?"runebase":r.type===15||mval(r,"s")?"sockets":"";
     if(f&&!w.flags.includes(f))w.flags.push(f);
     const[il,ih]=mrng(r,"i"),lv=LEVEL[r.level]||LEVEL[0];
@@ -46,6 +49,13 @@ function examples(r,make,lines,w){
     if(has.length){sets.push(has.slice(0,6));const k=Math.max(1,need);if(has.length>k)sets.push(has.slice(-k));}
     else if(need)sets.push(grp.slice(0,need),grp.slice(-need));
     else{sets.push([]);if(free.length)sets.push(free.slice(0,2),free.slice(-2));}
+    /* the same items once more with the lines a Hide asks for, so the two can meet */
+    const plain=sets.slice();
+    for(const [ids,k] of w.lines){
+      const want=ids.map(id=>free.find(a=>a.label===LINEN[id])).filter(Boolean).slice(0,k);
+      if(want.length<k)continue;
+      for(const s of plain)sets.push([...want,...s.filter(a=>!want.includes(a))].slice(0,6));
+    }
     for(const rar of (RAR[r.rarity]||"")){
       if(rar==="U")continue; /* uniques are never hidden */
       for(const set of (rar==="N"?[[]]:sets))for(const lvl of levels)for(const f of ["",...w.flags]){

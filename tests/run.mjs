@@ -1993,5 +1993,35 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   eq(testItem({base:base.id,rar:"R",lvl:90,lines:[{id:line.id,tier:0}]}).mods[0].t0,true,"Check one item can build a T0 line");
 }
 
+/* ---- bug check 01.01.2027: module names, rule check with named affixes and beams, module placement, drop levels ---- */
+{ const E=await import("../js/filter-engine.js"),G=await import("../js/ergo.js");
+  const named=[E.newRule({rarity:4,action:2}),E.newRule({rarity:4,action:0})];named[0].name="Keep me";named[1].name="Hide me";
+  const own={name:"x",c:E.encode({preset:"-1",rules:named}),n:named.map(r=>r.name)};
+  eq(MOD.moduleRules(own).map(r=>r.name).join(),"Keep me,Hide me","an own module keeps its rule names");
+  const card=o=>MOD.cardModule(MOD.CARDS.find(c=>c.id==="caster"),o),attack=()=>MOD.builtinRules(MOD.BUILTIN.find(m=>m.id==="melee-lines")).rules;
+  const fire=card([1,1]),bad=MOD.builtinRules({build:()=>fire.rules}).rules.concat(attack());
+  ok(G.ruleIssues(bad).some(x=>x.a===1&&(x.kind==="partial"||x.kind==="blocks")||x.b===1||x.a===1&&x.kind==="blocks"),"rule check finds an affix Hide that takes drops a rule below shows");
+  for(const p of E.PRESETS){
+    const base=p.build().rules;base.forEach(r=>{r.id=E.uid();});
+    for(const el of [0,1,2,3]){
+      const m=card([el,1]),plan=G.modulePlan(base,MOD.builtinRules({build:()=>m.rules}).rules,m.pos,m.split);
+      eq(plan.tail.length,1,"caster with Hide is split ("+p.label+")");
+      const next=base.slice(0,plan.at).concat(plan.rules,base.slice(plan.at),plan.tail);
+      ok(next[next.length-1].action===0,"the caster Hide lands at the bottom ("+p.label+")");
+      const beams=base.map((r,i)=>[r,i]).filter(([r])=>r.action===3&&r.type===13).map(x=>x[1]);
+      ok(beams.every(i=>i<plan.at),"the caster highlight lands below Core-touched ("+p.label+" "+el+")");
+    }
+    ok(!G.ruleIssues(base).some(x=>x.kind==="dimmed"),"no 'no beam' note in the game preset "+p.label);
+  }
+  /* a Jewellery T1 life beam below three life highlights never lights up */
+  const life=(level,t)=>{const r=E.newRule({rarity:4,action:2,level});E.mset(r,"a","life");if(t)E.mset(r,"t",t);r.id=E.uid();return r;};
+  const beam=E.newRule({type:3,rarity:4,action:3});E.mset(beam,"a","life");E.mset(beam,"t",1);beam.id=E.uid();
+  const three=[life(3),life(4,4),life(6,3),beam],found=G.ruleIssues(three).find(x=>x.a===3);
+  ok(!!found&&found.fix==="move","rule check reports a beam that the rules above take first, with a move");
+  if(found){const moved=G.applyRuleFix(three,found);ok(!G.ruleIssues(moved).some(x=>x.kind==="dimmed"),"after the move no beam note is left");}
+  let high=0;for(let i=0;i<20000;i++)if(E.genItem({real:true,lvl:12}).lvl>12)high++;
+  eq(high,0,"a drop test at level 12 drops nothing above level 12");
+}
+
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

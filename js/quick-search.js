@@ -140,6 +140,8 @@ export function mountQuickSearch(host,{items,go,esc,catalog,max=MAX,placeholder=
   list.addEventListener("mousemove",e=>{const li=e.target.closest(".qs-item");if(li&&+li.dataset.i!==sel){sel=+li.dataset.i;mark();}});
   back.addEventListener("mousedown",e=>{if(e.target===back)close();});
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-qs]"))open();});
-  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="k"){e.preventDefault();back.hidden?open():close();}},true);
+  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="k"){e.preventDefault();if(!back.hidden)close();else if(!blocked())open();}},true);
+  /* another window is open: the search would open behind it and swallow the typing */
+  const blocked=()=>[...document.querySelectorAll('dialog[open],[aria-modal="true"],.mx-drawer,.mx-modal')].some(x=>!back.contains(x)&&x.getClientRects().length>0);
   return{open,close};
 }

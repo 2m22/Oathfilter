@@ -827,21 +827,21 @@ function dcRule(r,d){
   return dcOut(no,why,soft,miss);
 }
 const dcOut=(no,why,soft,miss=[])=>({s:no?"no":(why.filter(Boolean).length?"maybe":"yes"),why:[...new Set(why.filter(Boolean))],soft,miss});
-function dcCheck(d){
+function dcCheck(d,rules=F.rules){
   const res={d,win:null,maybe:[],stated:null,notes:[],none:false,near:[],offAbove:[]};
   if(d.rune||d.dwarven||d.jewel){res.notes.push((d.jewel?"Jewels":"Runes")+" are not checked here. Only gear, idols and rune bases (Normal items with an Oathword line) are.");return res;}
   const near=[];
-  F.rules.forEach((r,i)=>{if(res.win)return;const c=dcRule(r,d);
+  rules.forEach((r,i)=>{if(res.win)return;const c=dcRule(r,d);
     if(!r.on){if(c.s==="yes")res.offAbove.push(i);return;}
     if(c.s==="yes"){res.win={i,c};}else if(c.s==="maybe")res.maybe.push({i,c});else near.push({i,misses:c.miss.length?c.miss:["other conditions"]});});
   if(!res.win&&!res.maybe.length)res.near=near.sort((a,b)=>a.misses.length-b.misses.length||a.i-b.i).slice(0,5);
-  const guard=i=>(F.rules[i].action===0||F.rules[i].action===4||F.rules[i].action===5)&&d.rar==="U";
+  const guard=i=>(rules[i].action===0||rules[i].action===4||rules[i].action===5)&&d.rar==="U";
   if(res.win){res.win.guard=guard(res.win.i);}
   if(d.ruleNo!==null){
     const i=d.ruleNo-1;
-    if(i>=0&&i<F.rules.length){const c=dcRule(F.rules[i],d);res.stated={i,c,name:d.ruleName,agree:res.win?res.win.i===i:null};}
-    else res.notes.push("The tooltip names rule "+d.ruleNo+", but your filter has only "+F.rules.length+" rules. Paste the filter you used in the game.");
-  }else if(d.nameHit.length){const i=d.nameHit[0];res.stated={i,c:dcRule(F.rules[i],d),byName:true};}
+    if(i>=0&&i<rules.length){const c=dcRule(rules[i],d);res.stated={i,c,name:d.ruleName,agree:res.win?res.win.i===i:null};}
+    else res.notes.push("The tooltip names rule "+d.ruleNo+", but your filter has only "+rules.length+" rules. Paste the filter you used in the game.");
+  }else if(d.nameHit.length){const i=d.nameHit[0];res.stated={i,c:dcRule(rules[i],d),byName:true};}
   if(!res.win&&!res.maybe.length&&!res.stated)res.none=true;
   const uns=d.mods.map((x,i)=>x.unsure?i+1:0).filter(Boolean);
   uns.forEach(n=>res.notes.push("The tier of affix "+n+" does not fit the affix table (a digit may be misread), so it is treated as unknown. Fix the text and check again."));

@@ -8,7 +8,7 @@ import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN,FEEDBACK} from "./con
 import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
 import {stats} from "./stats.js";
-import {SECTION_NAMES,ruleBudgetBreakdown,budgetText,ruleIssues,coverKind,moveRule,sectionsOf,SECTION_COLOUR_KINDS,sectionColour,applySectionColour,ruleGroups,ruleLists,cutLines,newRuleIndex,lookSnapshot,testItem,testDrop,linesForBase} from "./ergo.js";
+import {SECTION_NAMES,ruleBudgetBreakdown,budgetText,modulePlan,ruleIssues,coverKind,moveRule,sectionsOf,SECTION_COLOUR_KINDS,sectionColour,applySectionColour,ruleGroups,ruleLists,cutLines,newRuleIndex,lookSnapshot,testItem,testDrop,linesForBase} from "./ergo.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {fromBuild,fromShot,resultHtml,specFromShot} from "./item-result.js";
 import {wizMount} from "./wizard.js";
@@ -216,6 +216,10 @@ let tdUi=null;
 function renderRows(){renderRowsRaw();}
 function rowBadges(r){const t=document.createElement("template");t.innerHTML=badges(r);const all=[...t.content.children];
   return all.slice(0,TAG_SHOW_MAX).map(x=>x.outerHTML).join("")+(all.length>TAG_SHOW_MAX?`<span class="b any">+${all.length-TAG_SHOW_MAX} more</span>`:"");}
+/* beam rules that a weaker rule above takes drops from: rule id -> the id of that rule (filled by chkBadge, shown in the row) */
+let DIM=new Map();
+function dimHTML(r,i){const k=DIM.has(r.id)?F.rules.findIndex(x=>x.id===DIM.get(r.id)):-1;
+  return k>=0&&k<i?`<div class="rhint"><span>Rule ${k+1} catches these first</span><button type="button" class="btn" data-rup="${r.id}">Move above rule ${k+1}</button></div>`:"";}
 function rowHTML(r,i,free,hidden){
   const sh=shadowOf(i),AC=["hide","show","highlight","beam","sell","salvage"][r.action]||"show",hex=colOf(r.colour)[2],hl=isHl(r.action),open=S.open&&r.id===S.cur,nm=(r.name||"").trim(),n=i+1;
   const warn=sh>=0?(()=>{const k=coverKind(F.rules[sh],r),N=sh+1;return `<span class="shadow ${k==="opposite"?"conf":""}" title="Rule ${N} is active, comes first and matches at least these items, so this rule may never apply. ${k==="same"?"Both do the same, so this rule is redundant.":k==="similar"?"Both have a similar result, only the look or the kind of hiding differs.":"The two rules do different things, so this one is probably not working as you intend."} Check the order.">${k==="same"?"Redundant: rule "+N+" does the same":k==="similar"?"Covered by rule "+N+" (similar result)":"Overridden by rule "+N+" (different action)"}</span>`;})():"";
@@ -224,7 +228,7 @@ function rowHTML(r,i,free,hidden){
    <span class="nb">#${n}</span>
    <button type="button" class="pickb" data-pick="${r.id}" aria-expanded="${open}" aria-label="Edit rule ${n}${nm?" ("+esc(nm)+")":""}: ${esc(summary(r))}">${groundHTML(r)}<span class="conds">${nm?`<span class="rname">${esc(nm)}</span>`:""}<span class="bd">${rowBadges(r)}</span>${rowLists(r)}${warn}</span></button>
    <span class="qa"><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${hl?`<button type="button" class="qb qcol" data-qcol="${r.id}" aria-expanded="${S.pal===r.id}" aria-label="Rule ${n}: highlight colour ${colOf(r.colour)[1]}" title="Highlight colour: ${colOf(r.colour)[1]}"><span class="color-dot" style="background:${hex}"></span></button><button type="button" class="qb qbeam" data-qbeam="${r.id}" aria-pressed="${r.action===3}" aria-label="Rule ${n}: light beam" title="Light beam">${li("sparkles")}</button>`:`<span class="qb gap"></span><span class="qb gap"></span>`}<input class="sw sm" type="checkbox" data-on="${r.id}" ${r.on?"checked":""} aria-label="Rule ${n} active"><span class="rchev" aria-hidden="true">${li("chevron-right")}</span></span>
-   ${hl&&S.pal===r.id?`<div class="qpal" role="group" aria-label="Highlight colour">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-qset="${r.id},${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}<span class="qpn">${colOf(r.colour)[1]}</span></div>`:""}</div>`;
+   ${hl&&S.pal===r.id?`<div class="qpal" role="group" aria-label="Highlight colour">${COLOURS.map(c=>`<button type="button" class="swc" style="--c:${c[2]}" data-qset="${r.id},${c[0]}" aria-pressed="${r.colour===c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join("")}<span class="qpn">${colOf(r.colour)[1]}</span></div>`:""}${dimHTML(r,i)}</div>`;
 }
 const secIds=s=>F.rules.slice(s.from,s.to+1).map(r=>r.id),isShut=s=>secIds(s).every(id=>S.shut.has(id));
 const secHTML=(s,shut,free,shown)=>`<button type="button" class="sech" data-sec="${s.key}" aria-expanded="${!shut}" ${free?"":"disabled"}>${li("chevron-right")}<b>${SECTION_NAMES[s.kind]}</b><span class="secn">${free?s.count+(s.count===1?" rule":" rules"):shown+" of "+s.count+" shown"} · ${s.active} active · #${s.from+1}${s.to>s.from?"–#"+(s.to+1):""}</span></button>`;
@@ -570,9 +574,9 @@ function addDrops(n,f){let last=null;for(let k=0;k<n;k++){last=genItem(f||realDr
 /* ---- export ---- */
 function renderOut(){$("#out").textContent=encode(F);if(window.shSync)window.shSync();}
 function toast(m,bad){const e=$("#gt");e.hidden=false;e.textContent=m;e.className="gt"+(bad?" bad":"");clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3600);}
-async function copyCode(arg,adv){
+async function copyCode(arg,adv,said){
   const own=typeof arg==="string",txt=own?arg:encode(F);
-  const done=()=>toast("Copied."); /* the 200-rule gate (exportGate) runs before every copy, so no over-limit toast is needed here */
+  const done=()=>toast(said||"Copied."); /* the 200-rule gate (exportGate) runs before every copy, so no over-limit toast is needed here */
   try{await navigator.clipboard.writeText(txt);done();return;}catch(e){}
   try{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(ok){done();return;}}catch(e){}
   if(own&&!adv){ezShowCode(txt);toast(COPY.blocked+" The code is selected below: press Ctrl+C.",true);return;}
@@ -657,6 +661,7 @@ document.addEventListener("click",e=>{
   if(t.id==="secAll"){if(sectionsOf(F.rules).some(isShut))S.shut.clear();else F.rules.forEach(x=>S.shut.add(x.id));renderRows();return;}
   if(d.qcol){S.pal=S.pal===d.qcol?null:d.qcol;renderRows();const b=document.querySelector(S.pal?'#rows .qpal [aria-pressed="true"],#rows .qpal button':'#rows [data-qcol="'+d.qcol+'"]');if(b)b.focus({preventScroll:true});return;}
   if(d.qset){const[id,v]=d.qset.split(","),x=F.rules.find(y=>y.id===id);S.pal=null;if(x){x.colour=+v;touch();const b=document.querySelector('#rows [data-qcol="'+id+'"]');if(b)b.focus({preventScroll:true});}return;}
+  if(d.rup){const a=F.rules.findIndex(x=>x.id===d.rup),b=F.rules.findIndex(x=>x.id===DIM.get(d.rup));if(b>=0&&a>b){F.preset="-1";const[x]=F.rules.splice(a,1);F.rules.splice(b,0,x);S.cur=x.id;fullRender();toast("Rule moved. "+COPY.undo);}return;}
   if(d.qbeam){const x=F.rules.find(y=>y.id===d.qbeam);if(x&&isHl(x.action)){x.action=x.action===3?2:3;touch();const b=document.querySelector('#rows [data-qbeam="'+d.qbeam+'"]');if(b)b.focus({preventScroll:true});}return;}
   if(t.id==="newRule"||t.id==="addRule"){if(F.rules.length<MAX_RULES)$("#newDlg").showModal();else toast(COPY.limit,true);return;}
   const r=curRule();
@@ -714,13 +719,13 @@ document.addEventListener("change",e=>{
 let nameT=null,rowT=null,rqT=null;
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="f-name"){const r=curRule();if(r){r.name=clip(t.value,NAME_MAX);if(inWs()){wsUi.changed();return;}clearTimeout(rowT);rowT=setTimeout(renderRows,150);clearTimeout(nameT);nameT=setTimeout(save,500);}return;}
+  if(t.id==="f-name"){const r=curRule();if(r){r.name=clip(t.value,NAME_MAX);if(inWs()){wsUi.changed();return;}clearTimeout(rowT);rowT=setTimeout(renderRows,150);clearTimeout(nameT);nameT=setTimeout(()=>{save();window.shSync();},500);}return;}
   if(t.id==="rq"){V.q=t.value;clearTimeout(rqT);rqT=setTimeout(renderRows,100);return;}
   if(t.dataset.pk){S.pk[t.dataset.pk]=t.value;renderPickList(t.dataset.pk);}
 });
 $("#clearF").onclick=()=>{if(!F.rules.length){toast("The filter is already empty.");return;}F.preset="-1";F.rules=[];S.cur=null;S.open=false;fullRender();toast("Filter cleared. "+COPY.undo);};
 /* the 200 rule limit is checked only when the filter leaves the page (Copy / Share), never while editing. The game cuts a pasted filter silently at rule 200. */
-async function copyFilter(rules,preset,adv){const out=await exportGate(rules,"copy");if(!out)return;stats.copy(EZ.s.pre&&(EZ.m==="easy"||ezLinked())?EZ.s.pre:"custom");copyCode(encode({preset,rules:out}),adv);}
+async function copyFilter(rules,preset,adv,said){const out=await exportGate(rules,"copy");if(!out)return;stats.copy(EZ.s.pre&&(EZ.m==="easy"||ezLinked())?EZ.s.pre:"custom");copyCode(encode({preset,rules:out}),adv,said||"Copied your filter ("+out.length+" rules).");}
 $("#copyAdv").onclick=()=>{if(EZ.m==="easy"&&V.view==="edit")ezCopy();else copyFilter(F.rules,F.preset,true);};
 /* header that stays: --hdr is its height (0 while it scrolls away on narrow screens), and once the Copy button of the editor bar is out of sight the header shows its own */
 const hdrH=()=>{const h=$(".site-header");return h&&getComputedStyle(h).position==="sticky"?h.offsetHeight:0;};
@@ -762,14 +767,14 @@ function renderMD(){if(mdUi)mdUi.refresh();}
 /* the workshop replaces the card page while it is open */
 function wsShow(id){$("#mdPage").hidden=true;wsUi.show(id);}
 /* insert rules into the filter (the module cards and the pre-insert check are in module-ui.js; shared links use this too) */
-function mdPlace(rs,name,pos="after"){ /* pos: "top" | "after" | "end" | a rule index (0 = before the first rule) */
+function mdPlace(rs,name,pos="after",tail=[]){ /* pos: "top" | "after" | "end" | a rule index (0 = before the first rule) */
   if(typeof EZ!=="undefined"&&EZ.m==="easy")return false;
-  const n=rs.length,tot=F.rules.length+n;
+  const n=rs.length+tail.length,tot=F.rules.length+n;
   if(tot>MAX_RULES){toast(F.rules.length+" + "+n+" = "+tot+" / "+MAX_RULES+". Delete "+(tot-MAX_RULES)+" rule"+(tot-MAX_RULES===1?"":"s")+" first.",true);return false;}
-  const fit=fitRules(rs);rs=fit.rules;
+  const fit=fitRules(rs),end=fitRules(tail);rs=fit.rules;fit.notes.push(...end.notes);
   const at=placeAt(F.rules,pos,S.cur);
-  rs.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
-  F.preset="-1";F.rules.splice(at,0,...rs);S.cur=rs[0].id;S.open=true;S.shut.clear();V.filter="all";V.q="";$("#rq").value="";
+  rs.concat(end.rules).forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
+  F.preset="-1";F.rules.splice(at,0,...rs);F.rules.push(...end.rules);rs=rs.concat(end.rules);S.cur=rs[0].id;S.open=true;S.shut.clear();V.filter="all";V.q="";$("#rq").value="";
   fullRender();toast("Inserted "+rs.length+" rule"+(rs.length===1?"":"s")+(name?" from “"+name+"”":"")+". "+COPY.undo);
   if(fit.notes.length)toast(fit.notes[0],true);
   return true;
@@ -783,12 +788,12 @@ function mdDescribe(r){
 async function mdShare(x){
   const pl={bofilter:x.c,ruleNames:(x.n||[]).map(v=>clip(v||"",NAME_MAX))};
   try{const key=await shKey(pl),old=shCache.get(key,shBase());
-    if(old)return {url:old,offline:old.indexOf("#s=")>0};
-    try{const url=shBase()+"#f="+await shPost(pl);shCache.put(key,url);return {url,offline:false};}catch(e){const url=shBase()+"#s="+await shPack(pl);return {url,offline:true};}}
+    if(old)return {url:old+"&m",offline:old.indexOf("#s=")>0};
+    try{const url=shBase()+"#f="+await shPost(pl);shCache.put(key,url);return {url:url+"&m",offline:false};}catch(e){const url=shBase()+"#s="+await shPack(pl)+"&m";return {url,offline:true};}}
   catch(e){return null;}
 }
 if(Vue){
-  mdUi=mountModuleUi(Vue,{F:()=>F,curId:()=>S.cur,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",insert:(rs,pos,name)=>mdPlace(rs,name,pos),
+  mdUi=mountModuleUi(Vue,{F:()=>F,curId:()=>S.cur,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",insert:(rs,pos,name,tail)=>mdPlace(rs,name,pos,tail),tx:s=>tx(s),
     undo,go:v=>setView(v),toRules:()=>ezMode("adv"),describe:r=>mdDescribe(r).title,caution:kinds=>askCaution(kinds),icon:n=>li(n),opener:()=>$("#mdOpen"),
     replace:(rs,name)=>{setFilter({preset:"-1",rules:fitRules(rs).rules});toast("Started from “"+name+"” ("+rs.length+" rule"+(rs.length===1?"":"s")+"). "+COPY.undo);},
     toast,share:mdShare,workshop:id=>{setView("modules");wsShow(id);},hasDraft:()=>!!wsUi&&wsUi.hasDraft(),store:MD,storageMsg:COPY.storage,copyBlocked:COPY.blocked+" Select the text and press Ctrl+C."},$("#mdHost"));
@@ -802,7 +807,7 @@ if(Vue){
   $("#mdOpen").onclick=()=>toast("The module organizer needs the Vue library, which could not be loaded. Check your connection and reload the page.",true);
 }
 $("#mdOpen .mdm-ei").innerHTML=li("layers");
-initAccount({filter:()=>shSrc(),encode,decode,uid,toast,modules:MD,refreshModules:renderMD,
+initAccount({filter:()=>EZ.m==="easy"?{preset:"-1",rules:easyGen(EZ.s).rules}:F,encode,decode,uid,toast,modules:MD,refreshModules:renderMD,
   load:g=>{setFilter(g.filter);ezMode("adv");setView("edit");}},$("#accHead"));
 /* ---- old local filters: read-only, copied into modules once ---- */
 const LF={key:"oathfilter-saved",max:LEGACY_SAVED_MAX,
@@ -826,22 +831,17 @@ let impLimT=null;function impLimit(){const w=$("#impLim"),t=importLimitNote($("#
   $("#qs").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b)addDrops(sp.c,{cls:b.dataset.q,n:sp.n,size:sp.sz,lvl:sp.lv,rl:sp.rl});});
 })();
 /* Rule check dialog (js/check-ui.js): conflicts found from the rules alone, Jump to rule, one-click fixes */
-function jumpToRule(id){
-  if(V.view!=="edit")setView("edit");
-  revealRule(id);S.cur=id;renderRows();renderEditor();
-  const row=document.querySelector('#rows .rc[data-rid="'+id+'"]');if(!row)return;
-  row.scrollIntoView({behavior:"smooth",block:"center"});
-  row.classList.remove("highlight-flash");void row.offsetWidth;row.classList.add("highlight-flash");setTimeout(()=>row.classList.remove("highlight-flash"),1800);
-}
 let chkUi=null;
-if(Vue){chkUi=mountCheckUi(Vue,{rules:()=>F.rules,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",describe:r=>mdDescribe(r).title,icon:n=>li(n),jump:jumpToRule,
-  apply:(rs,what)=>{F.rules.splice(0,F.rules.length,...rs);touch();toast(what+". "+COPY.undo);}},$("#chkHost"));}
+if(Vue){chkUi=mountCheckUi(Vue,{rules:()=>F.rules,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",describe:r=>mdDescribe(r).title,icon:n=>li(n),jump:id=>dcShowRule(id,"highlight-flash"),
+  apply:(rs,what)=>{F.rules.splice(0,F.rules.length,...rs);touch();renderEditor();toast(what+". "+COPY.undo);}},$("#chkHost"));}
 $("#chkOrder").onclick=()=>{if(chkUi)chkUi.open();else toast("The rule check needs the Vue library, which could not be loaded. Check your connection and reload the page.",true);};
 
 /* #3: findings badge on the Check rules button. Conflicts (sev "error") turn it orange with a warning icon, notes only keep it neutral with an info icon; no findings, no badge. renderHead() asks for an update after every change of the rules; one pass per tick. */
 var chkTm=0;
 function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#chkBadge");if(!b)return;
   let is=[];try{is=ruleIssues(F.rules,{maxRules:MAX_RULES});}catch(e){console.warn("Rule check badge failed",e);}
+  const dim=new Map(is.filter(x=>x.fix==="move"&&x.a>x.b&&x.b>=0&&F.rules[x.a].action===3).map(x=>[F.rules[x.a].id,F.rules[x.b].id]));
+  if(JSON.stringify([...dim])!==JSON.stringify([...DIM])){DIM=dim;renderRows();}
   const bad=is.some(x=>x.sev==="error");b.hidden=!is.length;if(!is.length){b.textContent="";return;}
   b.className="chkbadge "+(bad?"warn":"info");b.title=bad?"Conflicts found. Open the rule check.":"Notes only, no conflicts. Open the rule check.";
   b.innerHTML=li(bad?"triangle-alert":"info")+"<b>"+is.length+"</b>";},60);}
@@ -863,7 +863,7 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
   const qsGo=k=>{
     if(k.startsWith("view:"))setView(k.slice(5));
     else if(k.startsWith("guide:")){setView("info");const b=$('#p-info [data-gtab="'+k.slice(6)+'"]');if(b)b.click();}
-    else if(k.startsWith("rule:"))jumpToRule(k.slice(5));
+    else if(k.startsWith("rule:"))dcShowRule(F.rules.find(r=>String(r.id)===k.slice(5))?.id);
     else if(k==="check"){setView("edit");ezMode("adv");$("#chkOrder").click();}
     else if(k==="drop")openDropTest();
     else if(k.startsWith("click:")){const id=k.slice(6);if(id.startsWith("bk"))setView("io");else{setView("edit");if(id==="shMake")ezMode("adv");}$("#"+id).click();}
@@ -1014,18 +1014,21 @@ async function shCopyText(txt,ok){
   try{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const done=document.execCommand("copy");ta.remove();if(done){shMsg(ok);return;}}catch(e){}
   const u=$("#shUrl");u.focus();u.select();shMsg(COPY.blocked+" The link is selected: press Ctrl+C.",true);}
 /* what Share sends: in Easy Mode the Easy preview (like Copy filter code), otherwise the active filter. Neither is changed. */
-const shSrc=()=>EZ.m==="easy"&&V.view==="edit"?{preset:"-1",rules:easyGen(EZ.s).rules}:F;
-window.shSync=()=>{const r=$("#shRes");if(r&&!r.hidden&&shLast.src!==encode(shSrc())){r.hidden=true;shMsg("The filter changed. Create a new link to share the latest version.");}};
+let shOwn=false; /* Quick Setup: the own filter was picked for sharing instead of the preview */
+const shSrc=()=>EZ.m==="easy"&&V.view==="edit"&&!shOwn?{preset:"-1",rules:easyGen(EZ.s).rules}:F;
+const shKeyOf=f=>encode(f)+JSON.stringify(f.rules.map(r=>r.name||""));
+window.shSync=()=>{const r=$("#shRes");if(r&&!r.hidden&&shLast.src!==shKeyOf(shSrc())){r.hidden=true;shMsg("The filter changed. Create a new link to share the latest version.");}};
 $("#shClose").onclick=()=>{$("#shPanel").hidden=true;};
 $("#shMake").onclick=()=>{
-  $("#shPanel").hidden=false;shRun();};
+  const go=mine=>{shOwn=mine;$("#shPanel").hidden=false;shRun();};
+  if(EZ.m==="easy"&&V.view==="edit"&&ownFilter())askWhich("share",easyGen(EZ.s).rules,go);else go(false);};
 const shRun=async()=>{
   if(shLast.busy)return;
   const f=shSrc();
   if(!f.rules.length){shMsg("Add at least one rule first.",true);return;}
   const btn=$("#shMake");
   shLast.busy=true;btn.disabled=true;
-  const src=encode(f),rules=await exportGate(f.rules,"share");
+  const src=shKeyOf(f),rules=await exportGate(f.rules,"share");
   if(!rules){shLast.busy=false;btn.disabled=false;shMsg("Not shared. Nothing was changed.");return;}
   const pl=shPayload(rules,f);
   $("#shRes").hidden=true;shMsg("Creating link…");
@@ -1036,6 +1039,7 @@ const shRun=async()=>{
   shLast={code:pl.bofilter,src,url,busy:false};btn.disabled=false;stats.area("share");
   $("#shUrl").value=url;$("#shRes").hidden=false;
   setTimeout(()=>{if(window.shSync)window.shSync();},0); /* the filter may have changed while the link was created */
+  if(EZ.m==="easy"&&V.view==="edit")toast("The link holds "+(shOwn||ezLinked()?"your filter":"the Quick Setup preview")+" ("+rules.length+" rules).");
   shMsg(reused?"This exact filter was shared before. Here is the same link, nothing new was stored.":offline?"The share service could not be reached, so this is an offline link. It works without the service"+(url.length>1800?", but it is long and Discord may cut it.":"."):"Link created.",offline&&url.length>1800);};
 $("#shCopy").onclick=()=>shCopyText($("#shUrl").value,"Link copied.");
 $("#shDisc").onclick=()=>shCopyText("[Oathfilter filter]("+$("#shUrl").value+")","Discord link copied.");
@@ -1177,13 +1181,13 @@ function shPreview(b,views){
     +(b.notes.length?`<p class="shw u-margin-top-8px">${b.notes.map(esc).join(" ")}</p>`:"")
     +`<p class="shw u-margin-top-8px" id="shrNote" role="status">${cur?"Loading it replaces your current filter ("+cur+" rule"+(cur===1?"":"s")+"). "+COPY.undo+" (Editor)":"Your current filter is empty."}</p>`
     +(moduleSaveError(b.f.rules)?`<p class="shw" id="shrLim" style="margin-top:6px;color:var(--hide-fg)" role="status">${esc(moduleSaveError(b.f.rules))}</p>`:"");
-  shrShow({title:b.bz?"Import this build?":"Open this shared filter?",desc:b.bz?"The rules highlight the affixes on the gear of this build. With the hide switch on, other Normal, Magic and Rare gear is hidden too. Nothing changes until you choose.":"Nothing changes until you choose.",body,focus:"shrNo",buttons:[
-    {id:"shrLoad",text:"Replace my filter",cls:"gold",fn:()=>{setFilter(b.f);ezMode("adv");setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
-    {id:"shrIns",text:"Insert into my filter",fn:()=>{const n=$("#shrNote");
-      if(EZ.m==="easy"){n.textContent="Switch to Rule Editor first, then open the link again.";n.style.color="var(--hide-fg)";return;}
+  shrShow({title:b.bz?"Import this build?":b.isModule?"Open this shared module?":"Open this shared filter?",desc:b.bz?"The rules highlight the affixes on the gear of this build. With the hide switch on, other Normal, Magic and Rare gear is hidden too. Nothing changes until you choose.":"Nothing changes until you choose.",body,focus:"shrNo",buttons:[
+    {id:"shrLoad",text:"Replace my filter",cls:b.isModule?"":"gold",fn:()=>{setFilter(b.f);ezMode("adv");setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
+    {id:"shrIns",text:"Insert into my filter",cls:b.isModule?"gold":"",fn:()=>{const n=$("#shrNote");
       const rs=JSON.parse(JSON.stringify(b.f.rules));
       if(F.rules.length+rs.length>MAX_RULES){n.textContent=F.rules.length+" + "+rs.length+" = "+(F.rules.length+rs.length)+" / "+MAX_RULES+". Delete "+(F.rules.length+rs.length-MAX_RULES)+" rule"+(F.rules.length+rs.length-MAX_RULES===1?"":"s")+" first, or use Replace my filter.";n.style.color="var(--hide-fg)";return;}
-      if(mdPlace(rs,b.filterName||"")){setView("edit");shrClose();}}},
+      const was=EZ.m;if(was!=="adv")ezMode("adv");
+      const plan=modulePlan(F.rules,rs);if(mdPlace(plan.rules,b.filterName||"",plan.at)){setView("edit");shrClose();}else ezMode(was);}},
     {id:"shrSave",text:"Save as module",fn:()=>{const r=shLfSave(b),n=$("#shrNote");if(r.err){n.textContent=r.err;n.style.color="var(--hide-fg)";return;}n.style.color="";n.textContent="Saved as “"+r.name+"” as a module. Your current filter is unchanged.";$("#shrSave").disabled=true;}},
     {id:"shrNo",text:"Cancel",fn:shrClose}]});if(moduleSaveError(b.f.rules)){const sv=$("#shrSave");if(sv)sv.disabled=true;}const bm=$("#bzMode"),bh=$("#bzHide");if(bm)bm.onchange=()=>shPreview(bzBuild(b.j,bm.value,bh.checked),views);if(bh)bh.onchange=()=>shPreview(bzBuild(b.j,bm.value,bh.checked),views);}
 function bzEasy(j,mode){
@@ -1218,7 +1222,7 @@ function bzAsk(msg){
   const i=$("#bzIn");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#bzGo").click();};}}
 $("#bzOpen").onclick=()=>bzAsk();
 async function shOpenFromHash(){
-  const m=location.hash.match(/^#(f|s|buildz)=([A-Za-z0-9_-]+)$/);if(!m)return;
+  const m=location.hash.match(/^#(f|s|buildz)=([A-Za-z0-9_-]+)(&m)?$/); /* &m: the link was made from a module */if(!m)return;
   const tok=++shTok,retry=()=>shOpenFromHash();
   shrShow({title:"Opening shared filter…",desc:"",body:"",buttons:[{id:"shrNo",text:"Cancel",fn:shrClose}]});
   let b,views=null;
@@ -1234,7 +1238,7 @@ async function shOpenFromHash(){
       if(j&&j.views!=null&&Number.isFinite(+j.views))views=Math.max(0,Math.round(+j.views));
     }else if(m[1]==="buildz"){try{const j=await bzUnpack(m[2]);if(EZ.m==="easy"){if(tok===shTok)bzEasy(j);return;}b=bzBuild(j);}catch(e){throw {kind:"bad"};}}
     else{try{pl=await shUnpack(m[2]);}catch(e){throw {kind:"bad"};}}
-    if(!b)b=shBuild(pl);
+    if(!b){b=shBuild(pl);b.isModule=!!m[3];}
   }catch(e){
     if(tok!==shTok)return;const k=(e&&shErr[e.kind])?e.kind:"bad";
     shrShow({title:shErr[k][0],desc:shErr[k][1]+(k==="srv"&&e.status?" (HTTP "+e.status+")":""),body:"",buttons:(k==="net"||k==="srv"?[{id:"shrRetry",text:"Try again",cls:"gold",fn:retry}]:[]).concat([{id:"shrNo",text:"Close",fn:shrClose}])});return;}
@@ -1245,17 +1249,19 @@ let icWay="build",icHtml="";
 function icPut(h){const b=$("#icRes");if(b&&h!==icHtml){icHtml=h;b.innerHTML=h;}}
 function icRender(){
   if(!tdUi)return;
-  const easy=$("#icEasy");if(easy)easy.hidden=EZ.m!=="easy";
+  const easy=$("#icEasy");if(easy)easy.hidden=!(EZ.m==="easy"&&!ezLinked());
   const text=($("#dcTxt").value||"").trim(),carry=$("#dcToBuild");let d=null;
   if(text){try{d=dcParse(text);}catch(e){}}
   if(carry)carry.disabled=!specFromShot(d);
   if(icWay==="shot"&&!text){icPut('<p class="hint">Add a screenshot or tooltip text to see the result.</p>');return;}
-  if(!F.rules.length){icPut('<p class="dcnote">Your filter has no rules yet. Add rules in the Editor first.</p>');return;}
+  const sr=simRules(),rules=sr.rules;
+  if(!rules.length){icPut('<p class="dcnote">Your filter has no rules yet. Add rules in the Editor first.</p>');return;}
   try{
     let m;
-    if(icWay==="build"){const c=tdUi.current();m=fromBuild(testDrop(F.rules,c.item),c.warnings);}
-    else m=fromShot(dcCheck(d),F.rules,DC_DET(d));
-    icPut(resultHtml(m,{rules:F.rules,esc,actWord,summary}));
+    if(icWay==="build"){const c=tdUi.current();m=fromBuild(testDrop(rules,c.item),c.warnings);}
+    else m=fromShot(dcCheck(d,rules),rules,DC_DET(d));
+    icPut(resultHtml(m,{rules,esc,actWord,summary}));
+    if(sr.easy&&!ezLinked())$$("#icRes [data-icshow]").forEach(b=>{b.disabled=true;}); /* preview rules are not in the Rule Editor yet */
   }catch(e){icPut('<p class="dcwarn">The text could not be checked.</p>');}
 }
 function icShowWay(w){
@@ -1274,14 +1280,14 @@ function icCarryOver(){
   const f=$("#tdHost select");if(f)f.focus({preventScroll:true});
 }
 function dcRun(){icRender();}
-function dcShowRule(id){
+function dcShowRule(id,flash="flash"){
   if(!F.rules.some(r=>r.id===id))return;
   if(window.dtModal)dtModal(false);
   V.filter="all";V.q="";V.act=false;const q=$("#rq");if(q)q.value="";S.cur=id;S.open=true;revealRule(id);
   ezMode("adv");setView("edit");renderRows();renderEditor();
   requestAnimationFrame(()=>{const el=document.querySelector('.rc[data-rid="'+id+'"]');if(!el)return;
     el.scrollIntoView({block:"center",behavior:(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)?"auto":"smooth"});
-    el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800);});
+    el.classList.remove(flash);void el.offsetWidth;el.classList.add(flash);setTimeout(()=>el.classList.remove(flash),1800);});
 }
 const dcStatus=(m,bad)=>{const e=$("#dcSt");if(e){e.textContent=m;e.style.color=bad?"var(--hide-fg)":"";}};
 const dcProg=v=>{const p=$("#dcPg");if(!p)return;p.hidden=v===null;if(v!==null)p.value=v;};
@@ -1333,7 +1339,21 @@ async function dcFile(file){
 
 let ezT=null,ezAsk=false,ezCode="",wizAsk=false; /* wizAsk: the wizard asked "Replace your rules?" and shows its done card after the answer */
 function ezShowCode(t){ezCode=t;ezPreview();const x=$("#ez-code");if(x){x.focus();x.select();}}
-function ezCopy(){const g=easyGen(EZ.s);copyFilter(g.rules,"-1",false);}
+/* a filter of your own: not empty, not an untouched game preset (such as the start filter) and not what Quick Setup wrote */
+const ownFilter=()=>F.rules.length>0&&!ezLinked()&&!PRESETS.some(p=>ezHashF(p.build())===ezHashF(F));
+/* Quick Setup with an own filter beside it: ask which of the two is meant. pick(true) = the own filter */
+function askWhich(verb,preview,pick){
+  const n=preview.length,m=F.rules.length;
+  shrShow({title:verb==="share"?"Which filter do you want to share?":"Which filter do you want to copy?",desc:"Quick Setup shows a preview. It is not the filter in your Rule Editor.",body:"",focus:"shrPrev",buttons:[
+    {id:"shrPrev",text:"Quick Setup preview ("+n+" rules)",cls:"gold",fn:()=>{shrClose();pick(false);}},
+    {id:"shrOwn",text:"My filter ("+m+" rules)",fn:()=>{shrClose();pick(true);}},
+    {id:"shrNo",text:"Cancel",fn:shrClose}]});
+}
+/* sure: the wizard just made this filter, so there is nothing to ask */
+function ezCopy(sure){
+  const g=easyGen(EZ.s),own=()=>copyFilter(F.rules,F.preset,false,"Copied your filter ("+F.rules.length+" rules)."),prev=()=>copyFilter(g.rules,"-1",false,ezLinked()?"":"Copied the Quick Setup preview ("+g.rules.length+" rules).");
+  if(sure!==true&&ownFilter())askWhich("copy",g.rules,mine=>mine?own():prev());else prev();
+}
 function ezApply(){
   if(hero)hero.collapse();
   const g=easyGen(EZ.s);
@@ -1586,7 +1606,7 @@ function ezTouched(){
     if(b.dataset.ezact){
       const a=b.dataset.ezact;
       if(a==="apply"){if(F.rules.length&&!ezLinked()){ezAsk=true;ezPreview();}else if(ezApply())toast("Quick Setup rules applied. Ctrl+Z undoes it.");}
-      else if(a==="replace"){if(ezApply()){toast("Quick Setup rules applied. Ctrl+Z undoes it.");if(wizAsk){wizAsk=false;ezCopy();if(window.wizFinish)window.wizFinish();}}}
+      else if(a==="replace"){if(ezApply()){toast("Quick Setup rules applied. Ctrl+Z undoes it.");if(wizAsk){wizAsk=false;ezCopy(true);if(window.wizFinish)window.wizFinish();}}}
       else if(a==="cancel"){ezAsk=false;wizAsk=false;ezPreview();}
       else if(a==="keep"){EZ.h="";ezSave();ezAsk=false;wizAsk=false;ezMode("adv");}
       else if(a==="adv")ezMode("adv");
@@ -1634,7 +1654,7 @@ function ezTouched(){
     onOpen:()=>{EZ.w=1;ezSave();},
     onSkip:()=>{EZ.w=0;ezSave();ezPreview();},
     /* a filter of your own (not an untouched game preset such as the start filter, not the last Easy Mode output) is never replaced without asking, even when Easy Mode was never applied (audit E-01) */
-    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&String(F.preset)==="-1"&&!ezLinked()){ezAsk=true;wizAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Quick Setup rules applied. Ctrl+Z undoes it.");else{ezPreview();ok=false;}if(copy)ezCopy();return ok&&copy;},
+    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&String(F.preset)==="-1"&&!ezLinked()){ezAsk=true;wizAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Quick Setup rules applied. Ctrl+Z undoes it.");else{ezPreview();ok=false;}if(copy)ezCopy(true);return ok&&copy;},
     onDrop:()=>dtModal(true),onAdv:()=>ezMode("adv"),onShare:()=>{$("#shMake").click();const p=$("#shPanel");if(p&&p.scrollIntoView)p.scrollIntoView({block:"nearest",behavior:"smooth"});}});
   window.wizRules=(n,b,t)=>{if(wiz)wiz.rules(n,b,t);};
   window.wizFinish=()=>{if(wiz)wiz.finish();};

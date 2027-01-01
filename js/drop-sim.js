@@ -92,8 +92,10 @@ function genItem(f){
   const x=Math.random()*100;
   if(!cl&&!f.real&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:/ Gem$/.test(mn)?"gem":"never hidden"};}
   const rar=f.forceRar?f.forceRar:cl?(cl.rar==="I"?"M":cl.rar):idolDrop?"M":f.real?(f.lvl?(Math.random()<DROPS.red?"U":rarPick(f.lvl)):(x<70?"N":x<95?"M":x<99.5?"R":"U")):(y=>y<44?"N":y<72?"M":y<94?"R":"U")(Math.random()*100); /* own roll: x already decided Misc above (x<10). f.real: the game drop weights 70 / 25 / 4.5 / 0.5 (scaling.json DropRarityWeights); without it the old guess 44 / 28 / 22 / 6 keeps the Drop Test busy */
+  const top=f.lvl||0,fits=x=>!top||x.lvl<=top,reds=rar==="U"?UNIQUES.filter(fits):[]; /* a chosen level caps reds and special bases */
+  if(rar==="U"&&!reds.length&&!cl&&!f.forceRar)return genItem({...f,forceRar:"R"});
   if(rar==="U"){
-    const u=wpick(UNIQUES,redW),b=u.base; /* drop weight from the game files; weight 0 = very rare (estimate: a tenth of the smallest weight above 0, Mathies 24.12.2026) */
+    const u=wpick(reds.length?reds:UNIQUES,redW),b=u.base; /* drop weight from the game files; weight 0 = very rare (estimate: a tenth of the smallest weight above 0, Mathies 24.12.2026) */
     const sk=rollSockets(b,u.lvl);
     return{id:uid(),name:u.name,def:defOf(b.tags),baseId:b.id,redId:u.id,kind:b.kind,sub:b.sub,rar:"U",lvl:u.lvl,mods:[],core:false,sock:sk,sockets4Plus:sk>=4,truesworn:false,runebase:false,grade:0,req:Math.max(1,Math.round(u.lvl*.8)),unsworn:Math.random()<.12,chase:CHASE.has(u.name),label:b.name+" · "+u.stats+(u.flag==="P"?" · primal":u.flag==="S"?" · signature":u.flag==="C"?" · chase":"")};
   }
@@ -104,7 +106,7 @@ function genItem(f){
   if(!cand.length)cand=BASES.filter(b=>b.kind+":"+b.sub===key).slice(0,1);
   const idolPool=f.size?BASES.filter(q=>q.kind==="idol"&&q.tags.includes("Idol"+f.size)):null;
   let b=key.startsWith("idol:")?wpick(idolPool&&idolPool.length?idolPool:BASES.filter(q=>q.kind==="idol"),baseW):wpick(cand,baseW);
-  {const vs=VARIANTS[b.id];if(!f.plain){if(vs&&Math.random()<.08)b=pick(vs);else if(SPECIAL.length&&b.kind!=="idol"&&Math.random()<.02)b=pick(SPECIAL);}} /* f.plain: no Ashen / Gnome / Core variants, no Truesworn, no extra Core-touched. Their real share is not in the game files, the percentages here are guesses */
+  {const vs=VARIANTS[b.id];if(!f.plain){if(vs&&Math.random()<.08){const v=vs.filter(fits);if(v.length)b=pick(v);}else if(SPECIAL.length&&b.kind!=="idol"&&Math.random()<.02){const v=SPECIAL.filter(fits);if(v.length)b=pick(v);}}} /* f.plain: no Ashen / Gnome / Core variants, no Truesworn, no extra Core-touched. Their real share is not in the game files, the percentages here are guesses */
   let mods=[];
   const tp=cl?{top:cl.top==="n"?f.n:cl.top,tiers:cl.tiers,rest:cl.rest}:null;
   const ml=Math.max(lvl,b.lvl),idol=b.kind==="idol",best=!idol&&ml>=LOOT95.from?LOOT95.best*rivenBest(f.rl):1,depth=idol?1:depthMult(f.rl);
