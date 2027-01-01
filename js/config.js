@@ -30,7 +30,7 @@ export const TAG_SHOW_MAX=4;
 /* share links: the share service, name lengths, and the cap for an unpacked offline link (a 200 rule filter with names is about 30 KB) */
 export const SHARE=Object.freeze({url:"https://oathfilter-share.mathiesjng.workers.dev",nameMax:40,byMax:30,maxUnpacked:262144});
 
-/* player account (js/account.js). Shown only on /test/ and localhost until the privacy page and a security check are done.
+/* player account (js/account.js). The privacy page names what it stores.
    dataMax and nameMax are the service's limits. */
 export const ACCOUNT=Object.freeze({on:true,url:"https://oathfilter-account.mathiesjng.workers.dev",dataMax:40000,nameMax:40});
 

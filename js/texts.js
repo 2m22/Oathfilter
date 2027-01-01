@@ -25,7 +25,7 @@ export const LIMIT_TEXTS=Object.freeze({
   /* {n} = rules in the shared filter / pasted code */
   moduleOver:"This filter has {n} rules. A module can hold up to {maxRules}, the game's limit. Use Replace my filter, then remove or merge rules.",
   importOver:"This code has {n} rules. The game only uses the first {maxRules}. Load it, then remove or merge rules before you copy it.",
-  hero:"Runs in your browser. Up to {maxRules} rules. Only a share link sends your filter to a server."
+  hero:"Runs in your browser. Up to {maxRules} rules. Your filter only goes to a server when you share it or save it to your account."
 });
 /* the translated templates (each one is a ui3 key in every lang file) */
 export const UI3_LIMIT_KEYS=Object.freeze([...Object.values(LIMIT_TEXTS.issue),LIMIT_TEXTS.moduleOver,LIMIT_TEXTS.importOver,LIMIT_TEXTS.hero]);

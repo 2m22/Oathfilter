@@ -1738,7 +1738,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 /* ---- player account (js/account.js) ---- */
 { const A=await import("../js/account.js"),E=await import("../js/filter-engine.js");
   const at=(origin,pathname)=>A.accountSite({origin,pathname});
-  eq([at("https://2m22.github.io","/Oathfilter/test/"),at("http://localhost:5500","/index.html"),at("https://2m22.github.io","/Oathfilter/"),at("https://2m22.github.io","/other/test/")].join(),"test,local,,","account: on the test page and localhost only, never on the live page");
+  eq([at("https://2m22.github.io","/Oathfilter/test/"),at("http://localhost:5500","/index.html"),at("https://2m22.github.io","/Oathfilter/"),at("https://2m22.github.io","/other/test/")].join(),"test,local,main,","account: on the live page, the test page and localhost, nowhere else");
   const r=E.newRule();r.name="Mine";const text=A.filterData({preset:"-1",rules:[r]},E.encode),g=A.readFilterData(text,E.decode);
   ok(g&&g.filter.rules.length===1&&g.filter.rules[0].name==="Mine","account: a saved filter comes back with its rule names");
   ok(A.readFilterData("{}",E.decode)===null&&A.readModuleData('{"id":"x"}',E.decode)===null,"account: unreadable account data is refused");

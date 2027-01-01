@@ -658,7 +658,7 @@ async function runHero(){ passBox().name="hero";
   eq((await page.$$eval("#p-start .qtag",b=>b.map(x=>x.textContent))).join("|"),"Recommended|200 Rules|Auto-Setup","their badges, the rule limit from config.js");
   eq((await page.$$("#p-start .quick-card .icon-badge svg,#p-start .quick-card .icon-badge i")).length,3,"each card has its gold icon badge");
   {const w=await page.$$eval("#p-start .quick-card",c=>c.map(x=>Math.round(x.getBoundingClientRect().width)));ok(Math.abs(w[1]-w[2])<=2&&w[0]>w[1],"Quick Filter is the main card, the other two are the same width ("+w.join("/")+")");}
-  ok(/200 rules/.test(await page.textContent("#p-start"))&&/share link/.test(await page.textContent("#p-start")),"value line names the limit and the one thing that leaves the browser");
+  ok(/200 rules/.test(await page.textContent("#p-start"))&&/when you share it or save it to your account/.test(await page.textContent("#p-start")),"value line names the limit and what leaves the browser");
   ok(!/Drop Test/i.test(await page.textContent("#p-start")),"no Drop Test on the Start page");
   /* START structure: hero, how it works, footer bar, Quick Search */
   eq(await page.textContent("#p-start .start-badge"),"Broken Oath Loot Filter Suite","hero badge");

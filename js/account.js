@@ -1,15 +1,18 @@
 /* Player account (Discord sign-in): save filters and modules to an account and load them on another device.
-   Only on the test page and localhost (ACCOUNT.on) and only while the service answers, until the privacy page covers it.
+   Only on the two published pages and localhost (ACCOUNT.on), and only while the service answers.
    Nothing is synced by itself: every write and every load is a click, and replacing anything asks first.
    The service refuses a write whose rev is not the current one, so a newer account copy is never overwritten unseen. */
 import {ACCOUNT,MODULE_MAX,NAME_MAX} from "./config.js";
 
 const KEY="oathfilter-account",PKCE="oathfilter-account-pkce"; /* not in BACKUP_KEYS: a backup file never holds the sign-in */
 
-/* "test" | "local" | "" (off): where the service may send the sign-in back to */
+/* "main" | "test" | "local" | "" (off): where the service may send the sign-in back to */
 export function accountSite(loc){
   if(loc.origin==="http://localhost:5500"&&loc.pathname.replace(/index\.html$/,"")==="/")return "local";
-  if(loc.origin==="https://2m22.github.io"&&loc.pathname.indexOf("/Oathfilter/test/")===0)return "test";
+  if(loc.origin==="https://2m22.github.io"){
+    if(loc.pathname.indexOf("/Oathfilter/test/")===0)return "test";
+    if(loc.pathname.replace(/index\.html$/,"")==="/Oathfilter/")return "main";
+  }
   return "";
 }
 const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -25,7 +28,7 @@ export function readModuleData(data,decode){
   try{const m=JSON.parse(data);if(!m||typeof m.id!=="string"||typeof m.name!=="string"||typeof m.c!=="string")return null;decode(m.c);return m;}catch(e){return null;}
 }
 
-const ERR={401:"You are signed out. Please sign in again.",409:"The account changed in the meantime, or it is full. Nothing was overwritten.",413:"This is too large for the account.",429:"Too many changes today. Try again tomorrow."};
+const ERR={401:"You are signed out. Please sign in again.",409:"The account changed in the meantime, or it is full. Nothing was overwritten.",413:"This is too large for the account.",429:"Too many changes. Please try again later."};
 
 /* ctx: {filter() -> the filter Copy and Share use, encode, decode, load(filter), modules:{all(),put(list)}, refreshModules(), uid(), toast} */
 export function initAccount(ctx,host){
@@ -154,7 +157,7 @@ export function initAccount(ctx,host){
       el("h4",{textContent:"Modules in this browser"}),
       local.length?el("ul",{className:"acc-list"},...local.map(m=>row(m.name,"",btn("Save to account",run(()=>saveModules([m])))))):el("p",{className:"hint",textContent:"No own modules yet."}),
       el("div",{className:"acc-row"},local.length>1&&btn("Save all to account",run(()=>saveModules(ctx.modules.all())),"","accAll")),
-      el("div",{className:"acc-row acc-end"},btn("Sign out",run(signOut),"","accOut"),btn("Delete account",run(deleteAccount),"danger","accDelete")));
+      el("div",{className:"acc-row acc-end"},btn("Sign out",run(signOut),"","accOut"),btn("Sign out everywhere",run(signOutAll),"","accOutAll"),btn("Delete account",run(deleteAccount),"danger","accDelete")));
   }
 
   function open(){
@@ -178,6 +181,9 @@ export function initAccount(ctx,host){
   }
   async function signOut(){
     await call("/logout","POST").catch(()=>{});keep(null);items=[];draw();say("Signed out. Your local filter and modules are unchanged.");
+  }
+  async function signOutAll(){
+    await call("/logout-all","POST");keep(null);items=[];draw();say("Signed out. Your local filter and modules are unchanged.");
   }
   async function deleteAccount(){
     if(!(await ask("Delete your account and everything saved in it? Filters and modules in this browser stay. This can't be undone.",[["Delete account",true,"danger"]])))return;

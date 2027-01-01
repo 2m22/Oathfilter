@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (5)
+
+### Added
+- Accounts: sign in with Discord, save filters and your own modules to your account and load them on another device. Signing in is optional, and nothing is uploaded unless you click Save.
+
 ## 2027-01-01 (4)
 
 ### Changed
