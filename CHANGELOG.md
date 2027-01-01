@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (3)
+
+### Changed
+- The game's ground now sits behind the item labels: in the Rule Editor list and ground preview, in the Drop Tester's ground view and in the Loot preview.
+- Screenshot check: the screenshot is on the left and its text on the right.
+- Loot: the colour dots moved to the right of each row, so the rows are flatter.
+- Rules, drop log entries and cards lift slightly when you point at them. Off if your system asks for reduced motion.
+
 ## 2027-01-01 (2)
 
 ### Added
