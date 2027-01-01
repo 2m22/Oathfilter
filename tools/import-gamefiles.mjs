@@ -13,6 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fmtGame} from "./game-json-format.mjs";
+import {patchNew} from "./patch-new.mjs";
 
 const args=process.argv.slice(2),flag=k=>args.includes(k),opt=k=>{const i=args.indexOf(k);return i>=0?args[i+1]:null;};
 const inArg=args.find((a,i)=>!a.startsWith("--")&&!["--report","--read","--build"].includes(args[i-1]));
@@ -204,6 +205,8 @@ const rep=opt("--report");if(rep)fs.writeFileSync(rep,md);
 
 /* ---- write ---- */
 if(flag("--write")){fs.writeFileSync(OUT,fmtGame(OUTJ));console.error("wrote data/game.json");
+  const PN=new URL("data/patch-new.json",ROOT),pn=patchNew(PREV,OUTJ,fs.existsSync(PN)?JSON.parse(fs.readFileSync(PN,"utf8")):null);
+  if(pn){fs.writeFileSync(PN,JSON.stringify(pn)+"\n");console.error("wrote data/patch-new.json");}
   /* per-tier value ranges for the screenshot checker (js/drop-check.js, TIERR_SRC): every affix of affixes.json, affixes_riven95.json and the switch files, old order first, new ids after it */
   const DCF=new URL("js/drop-check.js",ROOT),src=fs.readFileSync(DCF,"utf8"),a0=src.indexOf("TIERR_SRC=`")+11,a1=src.indexOf("`",a0);
   const nf=v=>String(Math.round(v*100)/100),rng=t=>nf(t.Min)+"-"+nf(t.Max)+(t.Min2!=null?"~"+nf(t.Min2)+"-"+nf(t.Max2):"");

@@ -702,6 +702,7 @@ body.dragging #rows .edwrap{display:none}
 .chk-status{font-weight:700;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:999px;border:1px solid var(--border-strong);white-space:nowrap}
 .chk-status.ok{color:var(--show-fg,#7fd38a)}.chk-status.warn{color:var(--accent-gold)}.chk-status.bad{color:var(--hide-fg)}
 .chk-intro{margin:10px 0}
+.chk-dlg .mdm-note+.chk-list{margin-top:10px}.chk-new{margin-top:14px}.chk-new summary{cursor:pointer;font-weight:700}.chk-new h3{font-size:.85rem;margin:10px 0 2px}
 .chk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .chk-card{border:1px solid var(--border);border-left:3px solid var(--accent-gold);border-radius:10px;padding:10px 12px;background:var(--bg-card)}
 .chk-card.error{border-left-color:var(--hide-fg)}
