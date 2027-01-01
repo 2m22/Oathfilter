@@ -169,7 +169,7 @@ eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(def
 }
 /* ---- Vow effect: HAS A LINE group 27, confirmed in game by importing 1,0,1,0,27,0,0,0,0,255 ---- */
 {
-  eq(T.line.find(o=>o[0]===27)[1],"Vow effect","line group 27 is Vow effect (confirmed in game, 22.11.2026)");eq(LINEMAP.VowEffect98.join(),"27","the Vow effect affix group maps to line group 27");
+  eq(T.line.find(o=>o[0]===27)[1],"Vow effect","line group 27 is Vow effect (confirmed in game, 22.11.2026)");eq(LINEMAP.vow_effect98.join(),"27","the Vow effect affix group maps to line group 27");
   const am={id:"a",name:"t",kind:"amulet",sub:"",rar:"R",lvl:80,def:0,baseId:"jade_amulet",redId:"",sock:0,grade:1,req:60,mods:[{lineLabel:LINEN.vow_effect98,pre:2,tier:1,lines:[27],group:"VowEffect98"}]};
   ok(matches(decode("BOFILTER:1,-1|1,0,4,0,27,3,0,0,0,255").filter.rules[0],am),"HAS A LINE Vow effect matches an amulet with the line");
   ok(matches(decode("BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:a=vow_effect98").filter.rules[0],am),"named line vow_effect98 matches it too");
@@ -2022,6 +2022,12 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   let high=0;for(let i=0;i<20000;i++)if(E.genItem({real:true,lvl:12}).lvl>12)high++;
   eq(high,0,"a drop test at level 12 drops nothing above level 12");
 }
+
+/* every "Has a line" value can be met by some rolled affix (the map once used group names the data no longer has) */
+{ const E=await import("../js/filter-engine.js"),have=new Set(E.AFF.flatMap(a=>E.LINEMAP[a.group]||[]));
+  eq(E.T.line.map(o=>o[0]).filter(v=>v&&!have.has(v)).join(),"","every line value matches at least one affix group");
+  const r=E.newRule({rarity:4,line:1});let hit=0;for(let i=0;i<3000;i++)if(E.matches(r,E.genItem({cls:"raremid",lvl:84})))hit++;
+  ok(hit>0,"a \"Has a line: Life\" rule matches rolled rares in the drop test");}
 
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

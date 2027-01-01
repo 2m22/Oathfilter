@@ -280,6 +280,8 @@ export function modulePlan(existing,incoming,pos,split){
   }
   return {rules,at,tail};
 }
+/* hiding the low end of an item level range first and then showing the good rolls is the normal way to build a filter (the game's Very strict preset does it), so that is no finding */
+const lowEndFirst=(h,s)=>!!h.level&&!(h.m||[]).length&&!h.line&&!h.quality&&!h.count&&!!(s.line||s.quality||s.count);
 function dropCheck(rules,out){
   let drops=null;
   const first=rules.findIndex(r=>r.on&&HIDE_ACT.has(r.action));
@@ -303,7 +305,7 @@ function dropCheck(rules,out){
       let to=ids[ids.length-1];
       for(let k=to+1;k<rules.length;k++)if(rules[k].on&&HIDE_ACT.has(rules[k].action)&&covers(rules[h],rules[k]))to=k;
       out.unshift({kind:"blocks",sev:proven?"error":"warn",a:h,b:to,why:"Rule #"+(h+1)+" takes drops that "+ids.length+" rules below would show"+eg+". Move it down, below rule #"+(to+1)+".",fix:"down"});
-    }else if(pairs.has(h+">"+ids[0])&&!out.some(x=>x.a===ids[0]))out.push({kind:"partial",sev:"warn",a:ids[0],b:h,why:"Rule #"+(h+1)+" above takes drops this rule would show"+eg+". Move this rule above rule #"+(h+1)+" if they should show.",fix:"move"});
+    }else if(pairs.has(h+">"+ids[0])&&!out.some(x=>x.a===ids[0])&&!lowEndFirst(rules[h],rules[ids[0]]))out.push({kind:"partial",sev:"warn",a:ids[0],b:h,why:"Rule #"+(h+1)+" above takes drops this rule would show"+eg+". Move this rule above rule #"+(h+1)+" if they should show.",fix:"move"});
   });
   beamCheck(rules,out,drops);
   /* try the moves that come from the example drops or from a guess before offering them: they have to free drops. A proven shadow or contradiction may move a Hide up on purpose. */
