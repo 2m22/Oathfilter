@@ -1,6 +1,8 @@
 /* Player account (Discord sign-in): save filters and modules to an account and load them on another device.
    Only on the two published pages and localhost (ACCOUNT.on), and only while the service answers.
-   Nothing is synced by itself: every write and every load is a click, and replacing anything asks first.
+   Every write and every load is a click, and replacing anything asks first. The one exception is the opt-in
+   "same filter on every device" switch (ACCOUNT.sync): it saves and loads the current filter by itself,
+   and when both sides changed it asks and keeps the other version as a copy.
    The service refuses a write whose rev is not the current one, so a newer account copy is never overwritten unseen. */
 import {ACCOUNT,MODULE_MAX,NAME_MAX,TEST_SERVICES} from "./config.js";
 
@@ -28,18 +30,34 @@ export function readModuleData(data,decode){
   try{const m=JSON.parse(data);if(!m||typeof m.id!=="string"||typeof m.name!=="string"||typeof m.c!=="string")return null;decode(m.c);return m;}catch(e){return null;}
 }
 
+const SYNC="oathfilter-sync",SYNC_ID="sync",WAIT=20000,GAP=60000;
+/* st: what this browser last synced {rev, hash}; hash: the local filter now; item: the synced filter in the account */
+export function syncStep(st,hash,item){
+  if(!item||item.deleted)return "push";
+  if(st&&st.rev===item.rev)return st.hash===hash?"none":"push";
+  return st&&st.hash===hash?"pull":"both";
+}
+
 const ERR={401:"You are signed out. Please sign in again.",409:"The account changed in the meantime, or it is full. Nothing was overwritten.",413:"This is too large for the account.",429:"Too many changes. Please try again later."};
 
 /* ctx: {filter() -> the filter Copy and Share use, encode, decode, load(filter), modules:{all(),put(list)}, refreshModules(), uid(), toast} */
 export function initAccount(ctx,host){
   const site=accountSite(location);if(!ACCOUNT.on||!site)return;
+  const canSync=ACCOUNT.sync.includes(site);
   /* the one-time code leaves the address bar before anything else reads it */
   const back=location.hash.match(/^#(acct|acct_error)=([A-Za-z0-9_-]+)$/);
   if(back)history.replaceState(null,"",location.pathname+location.search);
 
   let session=null,items=[],busy=false,dlg=null,lastName="My filter";
   try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s.token==="string"&&s.user)session=s;}catch(e){}
-  const keep=s=>{session=s;try{if(s)localStorage.setItem(KEY,JSON.stringify(s));else localStorage.removeItem(KEY);}catch(e){}label();};
+  /* {user, rev, hash} while syncing is on */
+  let st=null,timer=0,pushed=0,chain=Promise.resolve(),failed=false,keepNext=false,history=false;
+  /* read again before every round: another tab may have synced in the meantime */
+  const readSync=()=>{try{const s=JSON.parse(localStorage.getItem(SYNC)||"null");st=s&&typeof s.user==="string"?s:null;}catch(e){}};
+  readSync();
+  const keepSync=s=>{st=s;try{if(s)localStorage.setItem(SYNC,JSON.stringify(s));else localStorage.removeItem(SYNC);}catch(e){}};
+  const syncing=()=>canSync&&!!session&&!!st&&st.user===session.user.id;
+  const keep=s=>{session=s;if(!s)clearTimeout(timer);try{if(s)localStorage.setItem(KEY,JSON.stringify(s));else localStorage.removeItem(KEY);}catch(e){}label();};
 
   async function call(path,method="GET",body){
     let r;
@@ -73,9 +91,10 @@ export function initAccount(ctx,host){
 
   const load=async()=>{items=(await call("/items")).items;};
   const live=kind=>items.filter(x=>x.kind===kind&&!x.deleted);
-  const put=(kind,id,name,data,rev)=>{
+  /* auto: a save nobody clicked; the service keeps fewer older versions of those */
+  const put=(kind,id,name,data,rev,auto)=>{
     if(data.length>ACCOUNT.dataMax)throw Error("“"+name+"” is too large for the account.");
-    return call("/items/"+kind+"/"+id,"PUT",{name:name.slice(0,ACCOUNT.nameMax),data,rev});
+    return call("/items/"+kind+"/"+id,"PUT",{name:name.slice(0,ACCOUNT.nameMax),data,rev,...(auto&&{auto:true})});
   };
 
   async function saveFilter(name){
@@ -134,22 +153,107 @@ export function initAccount(ctx,host){
     if(!ctx.modules.put(list)){say("The browser storage is full. Nothing was changed.",true);return;}
     ctx.refreshModules();draw();say("“"+rec.name+"” is now in your modules.");
   }
+  /* ---- same filter on every device ---- */
+  const done=(rev,hash)=>keepSync({user:session.user.id,rev,hash});
+  /* the version that loses a both-sides change stays in the account as its own filter */
+  const copyOf=data=>put("filter","f"+Date.now().toString(36)+ctx.uid(),"Backup "+day(Date.now()),data,0);
+  async function push(item,data,hash){
+    const r=await put("filter",SYNC_ID,"Current filter",data,item?item.rev:0,!keepNext);
+    pushed=Date.now();keepNext=false;done(r.rev,hash);
+  }
+  async function take(item,data,hash){
+    /* changed while the account copy was on its way: look again instead of replacing it */
+    if(await challengeOf(ctx.snapshot())!==hash){changed();return;}
+    const g=readFilterData(data,ctx.decode);if(!g)throw Error("This filter could not be read.");
+    ctx.apply(g,data);done(item.rev,await challengeOf(ctx.snapshot()));ctx.toast("Filter updated from your account.");
+  }
+  async function step(){
+    readSync();if(!syncing()||ctx.held())return;
+    if(busy){later(3000);return;}
+    await load();
+    const item=items.find(x=>x.kind==="filter"&&x.id===SYNC_ID),data=ctx.snapshot(),hash=await challengeOf(data);
+    let what=syncStep(st,hash,item);
+    if(what==="push"){if(ctx.filter().rules.length){await push(item,data,hash);if(dlg&&dlg.open)await load();}return;} /* an empty filter is never sent on */
+    if(what==="none")return;
+    const theirs=(await call("/items/filter/"+SYNC_ID)).data;
+    if(await challengeOf(theirs)===hash){done(item.rev,hash);return;}
+    /* first time on this device and nothing of its own here: nothing to ask */
+    if(what==="both"&&(!ctx.filter().rules.length||st.rev===undefined&&ctx.disposable()))what="pull";
+    if(what==="pull"){await take(item,theirs,hash);return;}
+    if(busy){later(3000);return;}
+    busy=true;
+    try{
+      if(!dlg||!dlg.open)open();
+      const v=await ask("This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.",[["Use the account filter","account","gold"],["Use this browser's filter","local"]]);
+      if(!v){keepSync(null);draw();say("Syncing is off. Nothing was changed.");return;}
+      if(v==="account"){await copyOf(data);await take(item,theirs,hash);}
+      else{await copyOf(theirs);await push(item,data,hash);}
+      await load();draw();
+    }finally{busy=false;}
+  }
+  const sync=()=>chain=chain.then(step).then(()=>{failed=false;if(dlg&&dlg.open&&!busy&&!bodyEl.querySelector("#accBack"))draw();}).catch(e=>{
+    /* a second device wrote in between: the next round sorts it out */
+    if(e.error==="conflict"){changed();return;}
+    if(dlg&&dlg.open)say(e.message,true);else if(!failed)ctx.toast(e.message,true);
+    failed=true; /* one notice, not one per edit, until it works again */
+  });
+  const later=ms=>{clearTimeout(timer);timer=setTimeout(()=>{timer=0;sync();},ms);};
+  /* after an edit: wait until it is quiet, and send at most one write a minute */
+  function changed(){
+    if(!syncing())return;clearTimeout(timer);
+    timer=setTimeout(async()=>{timer=0;if(syncing()&&await challengeOf(ctx.snapshot())!==st.hash)sync();},Math.max(WAIT,pushed+GAP-Date.now()));
+  }
+  function setSync(on){
+    clearTimeout(timer);keepSync(on?{user:session.user.id}:null);draw();say(on?"":"Syncing is off. The filter stays in your account and in this browser.");
+    if(on)sync();
+  }
+
   async function drop(x){
     if(!(await ask("Delete “"+x.name+"” from your account? The copy in this browser stays.",[["Delete from account",true,"danger"]])))return;
     await call("/items/"+x.kind+"/"+x.id+"?rev="+x.rev,"DELETE");
     await load();draw();say("Deleted from your account.");
   }
 
-  const row=(name,info,...buttons)=>el("li",{},el("span",{className:"acc-what"},mine(name),el("span",{className:"hint",textContent:info})),...buttons);
-  const list=(kind,take,empty)=>{const a=live(kind);return a.length
-    ?el("ul",{className:"acc-list"},...a.map(x=>row(x.name,"saved "+day(x.updated),btn("Load",run(()=>take(x))),btn("Delete",run(()=>drop(x)),"danger"))))
+  /* ---- older versions (kept by the service) ---- */
+  async function showVersions(x){
+    const {versions}=await call("/items/filter/"+x.id+"/versions");
+    bodyEl.replaceChildren(el("h4",{},"Older versions of ",mine(x.name)),
+      versions.length?el("ul",{className:"acc-list"},...versions.map(v=>row(v.name,"saved "+day(v.updated),btn("Load",run(()=>loadVersion(x,v))))))
+        :el("p",{className:"hint",textContent:"No older versions yet. They appear here once the filter was changed and saved again."}),
+      el("div",{className:"acc-row"},btn("Back",()=>{say("");draw();},"","accBack")));
+  }
+  async function loadVersion(x,v){
+    const g=readFilterData((await call("/items/filter/"+x.id+"/versions/"+v.rev)).data,ctx.decode);
+    if(!g){say("This filter could not be read.",true);return;}
+    const n=ctx.filter().rules.length;
+    if(n&&!(await ask("Replace your current filter ("+n+" rules) with the version saved "+day(v.updated)+"? Undo in the Rule Editor brings it back until you reload.",[["Replace filter",true,"danger"]])))return;
+    /* the synced filter: send the present state first, so it is kept as an older version too */
+    if(syncing()&&x.id===SYNC_ID&&n){
+      await load();const item=items.find(y=>y.kind==="filter"&&y.id===SYNC_ID),data=ctx.snapshot(),hash=await challengeOf(data);
+      if(syncStep(st,hash,item)==="push")await push(item,data,hash);
+      keepNext=true;
+    }
+    dlg.close();ctx.load(g);ctx.toast("Loaded an older version of “"+x.name+"”.");
+  }
+  const versionsBtn=x=>history&&btn("Older versions",run(()=>showVersions(x)));
+
+  const row=(name,info,...buttons)=>el("li",{},el("span",{className:"acc-what"},mine(name),el("span",{className:"hint",textContent:info})),...buttons.filter(Boolean));
+  const syncBox=()=>{
+    const item=live("filter").find(x=>x.id===SYNC_ID);
+    const c=el("input",{type:"checkbox",id:"accSync",checked:syncing(),onchange:e=>setSync(e.target.checked)});
+    return el("div",{className:"acc-sync"},el("label",{},c,el("span",{textContent:"Keep my current filter the same on every device"})),
+      el("p",{className:"hint",textContent:"While this is on, your filter is saved to your account by itself shortly after you change it."}),
+      syncing()&&item&&el("div",{className:"acc-row"},el("span",{className:"hint",textContent:"saved "+day(item.updated)}),versionsBtn(item)));
+  };
+  const list=(kind,take,empty)=>{const a=live(kind).filter(x=>!(syncing()&&kind==="filter"&&x.id===SYNC_ID));return a.length
+    ?el("ul",{className:"acc-list"},...a.map(x=>row(x.name,"saved "+day(x.updated),btn("Load",run(()=>take(x))),kind==="filter"&&versionsBtn(x),btn("Delete",run(()=>drop(x)),"danger"))))
     :el("p",{className:"hint",textContent:empty});};
 
   function draw(){
     if(!dlg)return;
     if(!session){
       bodyEl.replaceChildren(
-        el("p",{textContent:"Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save."}),
+        el("p",{textContent:canSync?"Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.":"Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save."}),
         el("div",{className:"acc-row"},btn("Sign in with Discord",run(signIn),"gold","accSignIn")));
       return;
     }
@@ -157,6 +261,7 @@ export function initAccount(ctx,host){
     const local=ctx.modules.all();
     bodyEl.replaceChildren(
       el("p",{className:"hint"},"Signed in as ",mine(session.user.name)),
+      ...(canSync?[syncBox()]:[]),
       el("h4",{textContent:"Filters"}),
       el("div",{className:"acc-row"},name,btn("Save current filter",run(()=>saveFilter(name.value)),"gold","accSave")),
       list("filter",loadFilter,"No saved filters yet."),
@@ -188,14 +293,14 @@ export function initAccount(ctx,host){
     location.href=ACCOUNT.url+"/auth/start?to="+site+"&c="+await challengeOf(v);
   }
   async function signOut(){
-    await call("/logout","POST").catch(()=>{});keep(null);items=[];draw();say("Signed out. Your local filter and modules are unchanged.");
+    await call("/logout","POST").catch(()=>{});keep(null);keepSync(null);items=[];draw();say("Signed out. Your local filter and modules are unchanged.");
   }
   async function signOutAll(){
-    await call("/logout-all","POST");keep(null);items=[];draw();say("Signed out. Your local filter and modules are unchanged.");
+    await call("/logout-all","POST");keep(null);keepSync(null);items=[];draw();say("Signed out. Your local filter and modules are unchanged.");
   }
   async function deleteAccount(){
     if(!(await ask("Delete your account and everything saved in it? Modules you published in the community are removed too. Filters and modules in this browser stay. This can't be undone.",[["Delete account",true,"danger"]])))return;
-    await call("/me","DELETE");keep(null);items=[];draw();say("Your account was deleted.");
+    await call("/me","DELETE");keep(null);keepSync(null);items=[];draw();say("Your account was deleted.");
   }
 
   async function returned(){
@@ -208,9 +313,15 @@ export function initAccount(ctx,host){
   (async()=>{
     /* a service published before /status existed answers it with 401: it is there, so show the button */
     let community=false;
-    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401){const j=await r.json();if(!j.ready)return;community=!!j.community;}}catch(e){return;}
+    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401){const j=await r.json();if(!j.ready)return;community=!!j.community;history=canSync&&!!j.history;}}catch(e){return;}
     if(community&&ctx.community)ctx.community({call,user:()=>session&&session.user,signIn});
     label();host.append(opener);
     if(back)await returned();
+    if(canSync){
+      sync();
+      /* coming back to the tab: fetch what another device saved; leaving it: send a waiting change now */
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden||timer){clearTimeout(timer);timer=0;sync();}});
+    }
   })();
+  return{changed};
 }

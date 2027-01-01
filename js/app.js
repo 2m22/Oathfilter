@@ -649,6 +649,7 @@ async function copyCode(arg,adv,said){
   if(V.view!=="edit")setView("edit");$("#shPanel").hidden=false;const o=$("#out");o.hidden=false;o.textContent=txt;const rg=document.createRange();rg.selectNodeContents($("#out"));const s=getSelection();s.removeAllRanges();s.addRange(rg);toast(COPY.blocked+" The code is selected below: press Ctrl+C.",true);
 }
 const H=[];
+let account; /* set by initAccount below; save() tells it about edits (opt-in sync) */
 
 const packState=f=>JSON.stringify({c:encode(f),n:f.rules.map(r=>r.name||""),e:ezSnap()});
 function unpackState(str){let o=null;try{o=JSON.parse(str);}catch(e){}
@@ -664,7 +665,7 @@ function undo(){
   S.cur=F.rules.length?F.rules[Math.min(at,F.rules.length-1)].id:null;fullRender();toast("Undone.");
 }
 function save(){snap();if(stale)return;try{const c=encode(F);localStorage.setItem("oathfilter4",c);
-    if(F.rules.some(r=>r.name))localStorage.setItem("oathfilter-names",JSON.stringify({c,n:F.rules.map(r=>r.name||"")}));else localStorage.removeItem("oathfilter-names");}catch(e){if(!save.warned){save.warned=1;toast(COPY.storage+" Copy the filter code to keep it.",true);}}}
+    if(F.rules.some(r=>r.name))localStorage.setItem("oathfilter-names",JSON.stringify({c,n:F.rules.map(r=>r.name||"")}));else localStorage.removeItem("oathfilter-names");if(account)account.changed();}catch(e){if(!save.warned){save.warned=1;toast(COPY.storage+" Copy the filter code to keep it.",true);}}}
 
 /* Another tab saved the filter: this tab stops writing until the person decides, so one click here cannot throw that work away */
 let stale=false;
@@ -890,7 +891,9 @@ if(Vue){
   $("#mdOpen").onclick=()=>toast("The module organizer needs the Vue library, which could not be loaded. Check your connection and reload the page.",true);
 }
 $("#mdOpen .mdm-ei").innerHTML=li("layers");
-initAccount({filter:()=>F,own:()=>ownFilter(),preview:()=>EZ.m==="easy"&&V.view==="edit"?{preset:"-1",rules:easyGen(EZ.s).rules}:null,encode,decode,uid,toast,modules:MD,refreshModules:renderMD,
+account=initAccount({snapshot:()=>JSON.stringify({c:encode(F),names:F.rules.map(r=>r.name||""),e:ezSnap()}),
+  apply:(g,data)=>{g.filter.e=JSON.parse(data).e;ezRestore(g.filter);setFilter(g.filter);},
+  disposable:()=>!ownFilter()&&!F.rules.some(r=>r.name),held:()=>stale||inWs(),filter:()=>F,own:()=>ownFilter(),preview:()=>EZ.m==="easy"&&V.view==="edit"?{preset:"-1",rules:easyGen(EZ.s).rules}:null,encode,decode,uid,toast,modules:MD,refreshModules:renderMD,
   load:g=>{setFilter(g.filter);ezMode("adv");setView("edit");},
   community:api=>{openCommunity=initCommunity(api,{modules:MD,refreshModules:renderMD,uid,toast,caution:kinds=>askCaution(kinds)});if(mdUi)mdUi.refresh();}},$("#accHead"));
 /* ---- old local filters: read-only, copied into modules once ---- */

@@ -2687,6 +2687,20 @@
   "Quick Setup shows a preview. Which filter do you want to save?": "Der Schnellstart zeigt eine Vorschau. Welchen Filter willst du speichern?",
   "In game: open the loot filter window (Settings > Loot Filter)": "Im Spiel: das Beutefilter-Fenster öffnen (Settings > Loot Filter)",
   "Have fun with the filter. The filter code is copied: please go in-game and click Paste filter (Settings > Loot Filter).": "Viel Spaß mit dem Filter. Der Filtercode wurde kopiert: Geh bitte ins Spiel und klicke auf „Filter einfügen“ (Settings > Loot Filter).",
-  "Copy the code from the game's loot filter window (Settings > Loot Filter).": "Kopiere den Code aus dem Beutefilter-Fenster des Spiels (Settings > Loot Filter)."
+  "Copy the code from the game's loot filter window (Settings > Loot Filter).": "Kopiere den Code aus dem Beutefilter-Fenster des Spiels (Settings > Loot Filter).",
+  "Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.": "Melde dich an, um Filter und Module in deinem Konto zu speichern und auf einem anderen Gerät zu laden. Die Anmeldung ist freiwillig. Nichts wird hochgeladen, solange du nicht auf Speichern klickst oder den Abgleich einschaltest.",
+  "Keep my current filter the same on every device": "Meinen aktuellen Filter auf jedem Gerät gleich halten",
+  "While this is on, your filter is saved to your account by itself shortly after you change it.": "Solange das an ist, wird dein Filter kurz nach jeder Änderung von selbst in deinem Konto gespeichert.",
+  "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "In diesem Browser und in deinem Konto liegen verschiedene Filter. Welchen möchtest du nutzen? Der andere bleibt als Sicherung in deinem Konto.",
+  "Use the account filter": "Filter aus dem Konto nutzen",
+  "Use this browser's filter": "Filter aus diesem Browser nutzen",
+  "Syncing is off. Nothing was changed.": "Der Abgleich ist aus. Nichts wurde geändert.",
+  "Syncing is off. The filter stays in your account and in this browser.": "Der Abgleich ist aus. Der Filter bleibt in deinem Konto und in diesem Browser.",
+  "Filter updated from your account.": "Filter aus deinem Konto aktualisiert.",
+  "Older versions": "Ältere Fassungen",
+  "Older versions of ": "Ältere Fassungen von ",
+  "No older versions yet. They appear here once the filter was changed and saved again.": "Noch keine älteren Fassungen. Sie erscheinen hier, sobald der Filter geändert und erneut gespeichert wurde.",
+  "Replace your current filter ({n} rules) with the version saved {date}? Undo in the Rule Editor brings it back until you reload.": "Deinen aktuellen Filter ({n} Regeln) durch die Fassung vom {date} ersetzen? Rückgängig im Regel-Editor holt ihn zurück, bis du neu lädst.",
+  "Loaded an older version of “{name}”.": "Ältere Fassung von „{name}“ geladen."
  }
 }

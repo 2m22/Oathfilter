@@ -1394,6 +1394,7 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .acc-body[inert]{opacity:.45}
 .acc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .acc-row .field{flex:1;min-width:140px}
+.acc-sync{margin-top:12px}.acc-sync label{display:flex;gap:8px;align-items:center;cursor:pointer}.acc-sync .hint{margin:4px 0 0}
 .acc-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .acc-list li{display:flex;gap:8px;align-items:center}
 .acc-what{flex:1;min-width:0;display:grid;overflow-wrap:anywhere}
