@@ -56,13 +56,6 @@ export default [{files:["**/*.js","**/*.mjs"],
   rules:{"no-undef":2,"no-dupe-keys":2,"no-dupe-args":2,"no-dupe-else-if":2,"no-duplicate-case":2,"no-const-assign":2,"no-func-assign":2,"no-import-assign":2,
     "no-unreachable":2,"no-self-assign":2,"use-isnan":2,"valid-typeof":2,"no-unused-vars":[1,{args:"none",caughtErrors:"none"}]}}];
 `);
-/* public by design: the Cloudflare Web Analytics beacon token in the page */
-write("gitleaks.toml",`[extend]
-useDefault = true
-[allowlist]
-regexTarget = "line"
-regexes = ['''data-cf-beacon''']
-`);
 write("htmlvalidate.json",JSON.stringify({extends:["html-validate:recommended"],rules:{"no-inline-style":"off","prefer-native-element":"off","no-trailing-whitespace":"off"}}));
 
 /* knip needs a package.json, which the site does not have: it looks at a copy of the code */
@@ -100,7 +93,7 @@ const eslint=async()=>{
 
 const secrets=async()=>{
   if(glError)return add("secrets (gitleaks)","fail","did not run",{out:glError,s:0},[glError]);
-  const base=["--redact","--no-banner","--log-level","warn","-v","-c",path.join(DIR,"gitleaks.toml"),"."];
+  const base=["--redact","--no-banner","--log-level","warn","-v","-c",".gitleaks.toml","."];
   const a=await run(["git",...base],{cmd:gitleaks});          // committed history
   const b=await run(["git","--pre-commit",...base],{cmd:gitleaks}); // changed, not yet committed
   const out=[a.out,b.out].filter(Boolean).join("\n");

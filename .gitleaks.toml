@@ -1,0 +1,7 @@
+# used by tools/qa.mjs and .github/workflows/secrets.yml
+[extend]
+useDefault = true
+[allowlist]
+# public by design: the Cloudflare Web Analytics beacon token in the page
+regexTarget = "line"
+regexes = ['''data-cf-beacon''']
