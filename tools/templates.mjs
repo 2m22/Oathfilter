@@ -1,6 +1,6 @@
 /* The Vue templates of the page. The browser never compiles them (that would need 'unsafe-eval' in the CSP):
    after a change here run  node tools/compile-templates.mjs  and commit js/templates.js with it.
-   moduleView, cautionView: js/module-ui.js. checkView: js/check-ui.js. */
+   moduleView: js/module-ui.js. cautionView: js/caution-ui.js. checkView: js/check-ui.js. */
 
 /* the ground scene: item labels as they would lie there */
 const SCENE=`<div class="lc-scene" aria-hidden="true"><span v-for="(l,i) in X.labels" :key="X.sig+i" class="lc-label" :class="'lc-'+l.kind" :style="{'--c':l.c,animationDelay:i*90+'ms'}">{{ l.text }}</span></div>`;

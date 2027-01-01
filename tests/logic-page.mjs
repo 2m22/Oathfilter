@@ -90,7 +90,7 @@ import {ok,eq,PAGE} from "./lib.mjs";
 
 /* page texts, colours and SEO tags */
 { const rd=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
-  const html=rd("index.html"),app=PAGE,css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js")+rd("js/templates.js"),yml=rd(".github/workflows/publish.yml");
+  const html=rd("index.html"),app=PAGE,css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=["module-ui","module-cards","module-own","module-look","caution-ui","templates"].map(m=>rd("js/"+m+".js")).join("\n"),yml=rd(".github/workflows/publish.yml");
   const sellTexts=[html,app,mui,eng.split("\n").filter(l=>/^\s*sell:/.test(l)).join("\n")].join("\n");
   ok(!/\(unconfirmed\)|Sell behaviour is not confirmed|exact behaviour is not confirmed|known only for gems|How the Sell action behaves/i.test(sellTexts),"no outdated Sell 'unconfirmed' text");
   ok(/Dwarven Runes give no gold/.test(eng)&&/Dwarven Runes give no gold/.test(app)&&/Dwarven Runes give no gold/.test(mui)&&/Dwarven Runes give no gold/.test(html),"Sell texts say that Dwarven Runes give no gold");

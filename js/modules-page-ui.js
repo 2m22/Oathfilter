@@ -1,7 +1,8 @@
 /* Connects the module pages, the workshop, the community modules and the account with the filter. */
 import {fitRules,placeAt} from "./modules.js";
 import {MODULE_MAX,LEGACY_SAVED_MAX} from "./config.js";
-import {mountModuleUi,mountCaution} from "./module-ui.js";
+import {mountModuleUi} from "./module-ui.js";
+import {mountCaution} from "./caution-ui.js";
 import {mountWorkshop} from "./workshop.js";
 import {initAccount} from "./account.js";
 import {initCommunity} from "./community.js";
