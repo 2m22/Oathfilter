@@ -2,6 +2,15 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (11)
+
+### Added
+- The header stays on screen when you scroll (wide screens) and shows "Copy filter code" once the button further up is out of sight.
+
+### Changed
+- Buttons, chips and cards give a little when you click them, and Quick Setup steps slide in.
+- Quick Setup has fewer frames and boxes.
+
 ## 2027-01-01 (10)
 
 ### Added
