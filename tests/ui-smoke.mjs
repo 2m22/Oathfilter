@@ -2,7 +2,7 @@
      node tests/ui-smoke.mjs            (OF_BROWSER=firefox runs it in Firefox; default chromium)
    Needs Playwright (the logic tests in tests/run.mjs do not):  npm i -D playwright && npx playwright install chromium
    Exit code 0 = all checks passed, 1 = a check failed, 2 = Playwright is not installed (nothing was checked).
-   The libraries come from vendor/ (self-hosted). Optional: OF_VUE_FILE=/path/vue.esm-browser.prod.js
+   The libraries come from vendor/ (self-hosted). Optional: OF_VUE_FILE=/path/vue.runtime.esm-browser.prod.js
    use other copies instead. If Playwright is installed outside the project, OF_PLAYWRIGHT=/path/to/playwright/index.js.
    Passes run side by side in separate browsers (OF_SMOKE_JOBS, default 4; 1 = one after another). It runs the main pass, a 420px-wide pass for the top bar and the Organizer modal, and one pass per feature.
    Checked per pass: no script errors, no icon placeholders or empty icons, no leftover text arrows,
@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import {fileURLToPath,pathToFileURL} from "node:url";
+import {withHash} from "../tools/csp-hash.mjs";
 
 const NAME=process.env.OF_BROWSER||"chromium";
 let engine;
@@ -24,7 +25,9 @@ const MIME={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript"
 const server=http.createServer((req,res)=>{
   const p=path.join(ROOT,decodeURIComponent(req.url.split("?")[0]).replace(/\/$/,"/index.html"));
   if(!p.startsWith(ROOT)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){res.writeHead(404);res.end();return;}
-  res.writeHead(200,{"Content-Type":MIME[path.extname(p)]||"application/octet-stream"});fs.createReadStream(p).pipe(res);
+  res.writeHead(200,{"Content-Type":MIME[path.extname(p)]||"application/octet-stream"});
+  if(p===path.join(ROOT,"index.html"))res.end(withHash(fs.readFileSync(p,"utf8"))); /* the script rules of the live page */
+  else fs.createReadStream(p).pipe(res);
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const BASE="http://127.0.0.1:"+server.address().port+"/index.html";
@@ -75,7 +78,7 @@ async function openPage(mode,width=1400,init){
     if(/vendor\/sortable/.test(u))return route.abort(); /* Sortable is not needed for these checks */
     try{
       /* Vue comes from vendor/ (served locally); OF_VUE_FILE can still point at another copy */
-      if(/vue-[\d.]+\.esm-browser/.test(u)){const f=localFile("OF_VUE_FILE");if(f!==null)return route.fulfill({body:f,contentType:"application/javascript"});}
+      if(/vue-[\d.]+\.runtime\.esm-browser/.test(u)){const f=localFile("OF_VUE_FILE");if(f!==null)return route.fulfill({body:f,contentType:"application/javascript"});}
     }catch(e){return route.abort();}
     if(u.startsWith("http://127.0.0.1"))return route.continue();
     return route.abort(); /* fonts and anything else off the local server */
@@ -107,6 +110,17 @@ async function run(name,mode){
   const {browser,page,errors}=await openPage(mode);
   await page.click("[data-view=edit]");await page.waitForTimeout(300);
   await icons(page,"editor, first load");
+  { /* Content-Security-Policy: no text becomes code; the OCR core (WebAssembly in a blob worker) still may run */
+    const r=await page.evaluate(async()=>{const o={};
+      /* in a timer: what Playwright runs itself may use eval */
+      await new Promise(f=>setTimeout(()=>{try{new Function("return 1")();o.fn="ran";}catch(e){o.fn="blocked";}f();}));
+      const s=document.createElement("script");s.textContent="window.__inl=1";document.head.append(s);s.remove();o.inline=window.__inl?"ran":"blocked";
+      const b=document.createElement("b");b.setAttribute("onclick","window.__att=1");b.click();o.attr=window.__att?"ran":"blocked";
+      const u=URL.createObjectURL(new Blob(["WebAssembly.compile(new Uint8Array([0,97,115,109,1,0,0,0])).then(()=>postMessage('ran'),()=>postMessage('blocked'))"]));
+      o.wasm=await new Promise(f=>{const w=new Worker(u);w.onmessage=e=>f(e.data);w.onerror=()=>f("no worker");});
+      return o;});
+    eq(JSON.stringify(r),'{"fn":"blocked","inline":"blocked","attr":"blocked","wasm":"ran"}',"script rules of the live page");
+    for(let i=errors.length;i--;)if(/Content.Security.Policy/i.test(errors[i]))errors.splice(i,1); /* the three blocks above report themselves */}
 
   /* warnings and the Clear filter button where they matter */
   {const sh=await box(page,"#shMake"),cl=await box(page,"#clearF");

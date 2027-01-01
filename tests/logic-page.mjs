@@ -1,4 +1,6 @@
 /* Logic tests: index.html, css and build: page texts, icons, SEO tags, import map, landing page, Guide. */
+import {withHash} from "../tools/csp-hash.mjs";
+import {templatesProblem} from "../tools/compile-templates.mjs";
 import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {EZ_ARCH,DATA_BUILD} from "../js/filter-engine.js";
 import * as CFG from "../js/config.js";
@@ -42,13 +44,16 @@ import {ok,eq} from "./lib.mjs";
     const csp=m?m[1]:"",hosts=[...csp.matchAll(/https:\/\/[^\s;]+/g)].map(x=>x[0]).sort();
     ok(/default-src 'self'/.test(csp)&&/object-src 'none'/.test(csp)&&/base-uri 'self'/.test(csp),"CSP: default-src 'self', no plugins, fixed base");
     ok(html.indexOf("Content-Security-Policy")<html.indexOf("<script"),"the CSP meta comes before the first script");
+    ok(!/'unsafe-eval'/.test(csp),"CSP: no 'unsafe-eval' (Vue templates are compiled beforehand)");
+    { const live=withHash(html),src=/content="[^"]*script-src ([^;"]+)/.exec(live)[1];
+      ok(!src.includes("'unsafe-inline'")&&/'sha256-[\w+/]{43}='/.test(src),"the deploy replaces 'unsafe-inline' for scripts by a hash (tools/csp-hash.mjs)");
+      ok(live.includes("style-src 'self' 'unsafe-inline'"),"csp-hash leaves style-src alone"); }
+    eq(templatesProblem(),"","the compiled Vue templates are up to date");
     ok(!hosts.includes("https://cdn.jsdelivr.net"),"CSP restricts jsDelivr to concrete Tesseract paths, not the whole CDN");
     const wantHosts=[
       "https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/",
-      "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/",
       "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/",
       "https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/",
-      "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/",
       "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/",
       "https://cdn.jsdelivr.net/npm/@tesseract.js-data/",
       "https://oathfilter-share.mathiesjng.workers.dev",
@@ -84,7 +89,7 @@ import {ok,eq} from "./lib.mjs";
 
 /* page texts, colours and SEO tags */
 { const rd=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
-  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js"),yml=rd(".github/workflows/publish.yml");
+  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js")+rd("js/templates.js"),yml=rd(".github/workflows/publish.yml");
   const sellTexts=[html,app,mui,eng.split("\n").filter(l=>/^\s*sell:/.test(l)).join("\n")].join("\n");
   ok(!/\(unconfirmed\)|Sell behaviour is not confirmed|exact behaviour is not confirmed|known only for gems|How the Sell action behaves/i.test(sellTexts),"no outdated Sell 'unconfirmed' text");
   ok(/Dwarven Runes give no gold/.test(eng)&&/Dwarven Runes give no gold/.test(app)&&/Dwarven Runes give no gold/.test(mui)&&/Dwarven Runes give no gold/.test(html),"Sell texts say that Dwarven Runes give no gold");

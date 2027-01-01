@@ -1,0 +1,12 @@
+# Updates of the GitHub Actions in .github/workflows, at most one pull request a month, against test.
+# The libraries in vendor/ have no package file: tools/vendor-check.mjs watches them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: test
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

@@ -18,7 +18,7 @@ import {ok,eq} from "./lib.mjs";
   make("")(err("x",at("js/app.js?v=1:2:3")));make("https://x/error","/Oathfilter/test/")(err("x",O+"/Oathfilter/test/js/app.js:2:3"));
   eq(sent.length,0,"no crash report without a url or from the test site");
   const r=make("https://x/error");
-  r(err("x is null",at("vendor/vue-3.5.46.esm-browser.prod.js:1:9")+"\n"+at("js/app.js?v=ab12:10:5")));r(err("x is null",at("js/app.js?v=ab12:10:5")));
+  r(err("x is null",at("vendor/vue-3.5.46.runtime.esm-browser.prod.js:1:9")+"\n"+at("js/app.js?v=ab12:10:5")));r(err("x is null",at("js/app.js?v=ab12:10:5")));
   eq(JSON.stringify(sent),JSON.stringify([{m:"TypeError: x is null",p:"js/app.js:10:5",v:"abc",b:"Firefox 140, Windows"}]),"a crash is reported once, with the place in our own code");
   r(err("x","at y (chrome-extension://abc/js/app.js:1:1)"));r("Script error.",":0:0");r(err("Failed to fetch",at("js/app.js:1:1")));r(undefined);
   eq(sent.length,1,"extensions, foreign scripts and lost connections are not reported");

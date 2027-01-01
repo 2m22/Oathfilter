@@ -40,6 +40,8 @@ jobs:
             rel=$(git show "$2:CHANGELOG.md" 2>/dev/null | grep -m1 '^## ' | sed 's/^## //' | tr -d '&#/\\' || true)
             sed -i "s#__REL__#$rel#" "$1/index.html"
             printf '{"version":"%s"}\n' "$v" > "$1/version.json"
+            # the script rules of the page: a hash instead of 'unsafe-inline' (each branch brings its own tool, so main changes only with a merge)
+            if [ -f "$1/tools/csp-hash.mjs" ]; then node "$1/tools/csp-hash.mjs" "$1/index.html"; fi
           }
           stamp _site "$MAIN"
           stamp _site/test "$TEST"

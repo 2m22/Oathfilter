@@ -39,7 +39,8 @@ export OF_PLAYWRIGHT=$(npm root -g)/playwright/index.js   # Playwright module
 # optional: OF_VUE_FILE uses another copy of Vue instead of vendor/
 ```
 To update a library: `npm pack <pkg>@<version>`, copy the file named in the table below into `vendor/` under the new versioned name, change the reference in `index.html` / `js/config.js`, run the checks.
-Sources: Vue `dist/vue.esm-browser.prod.js`, Sortable `Sortable.min.js`, tesseract.js `dist/tesseract.min.js`. (tesseract still loads its worker, wasm core and language data from jsDelivr at first OCR use.)
+`node tools/vendor-check.mjs` compares the files with npm and asks for known security holes (weekly on GitHub).
+Sources: Vue `dist/vue.runtime.esm-browser.prod.js` (without the template compiler), Sortable `Sortable.min.js`, tesseract.js `dist/tesseract.min.js`. (tesseract still loads its worker, wasm core and language data from jsDelivr at first OCR use.)
 Run it with `timeout 115` if your shell has a time limit. A single flaky failure under load is possible: run it again before digging.
 
 ## Rules the code must keep
@@ -69,4 +70,6 @@ The report goes to hand as well when a value cannot be right (a negative weight,
 - `node tools/i18n.mjs harvest --lang de` lists visible English text that has no translation yet.
 - `node tools/i18n.mjs unused` lists `ui3` keys whose text is nowhere in `js/`, `index.html` or `data/` (candidates only: text built at runtime from pieces is reported too; check before deleting).
 - `index.html` carries a Content-Security-Policy meta. A new host (script, font, API) must be added there on purpose; `tests/logic-page.mjs` lists the allowed hosts. `tests/ui-smoke.mjs` fails on CSP violations (they appear as console errors).
+- Vue templates live in `tools/templates.mjs`. After a change: `node tools/compile-templates.mjs`, and commit `js/templates.js` with it (also after a Vue update). The browser compiles nothing, so the CSP needs no `'unsafe-eval'`.
+- No inline scripts and no `onclick="…"` in markup: the live page blocks both. The deploy puts the hash of the import map into the CSP (`tools/csp-hash.mjs`).
 - No new static `style="…"` in markup: use a class in `css/theme.css` (the `u-*` utilities at its end are generated from the old inline styles). Inline `style` stays only for dynamic custom properties (`--c`, `--hc`) and properties a script also sets.

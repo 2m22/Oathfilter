@@ -1,0 +1,19 @@
+# Once a week: do the libraries in vendor/ still match their npm packages, and is a security hole known for one of them?
+# Red only then (GitHub mails the owner). A newer version alone is just listed. Never blocks the site.
+name: Library check
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node tools/vendor-check.mjs
