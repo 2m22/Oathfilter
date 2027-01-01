@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (10)
+
+### Added
+- The cards on the Modules page are now translated.
+
+### Fixed
+- Many translations were wrong or inconsistent, for example "Salvage" read as "rescue" or the same feature having several names. All page languages except Thai (which stays English) have been proofread.
+
 ## 2027-01-01 (9)
 
 ### Added
