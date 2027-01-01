@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (24)
+
+### Changed
+- Data is up to date with Broken Oath patch 134. Items and affixes are unchanged, so your filters keep working.
+
+### Fixed
+- Ctrl+Z now also works while a dropdown is selected, for example right after adding a new rule.
+
 ## 2027-01-01 (23)
 
 ### Changed
