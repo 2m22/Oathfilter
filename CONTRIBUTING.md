@@ -15,8 +15,9 @@ node tools/qa.mjs           # --fast skips the browser checks; full report: tool
 ```
 The single checks:
 ```
-node tests/run.mjs          # engine and data logic
-node tests/bz-measure.mjs   # build import measurement over all fixtures (SEED=, N=); run.mjs runs a small seeded version of it
+node tests/run.mjs          # engine and data logic, all topics
+node tests/run.mjs codes    # one or more topics (tests/logic-codes.mjs)
+node tests/bz-measure.mjs   # build import measurement over all fixtures (SEED=, N=); logic-build-measure.mjs runs a small seeded version of it
 node tests/ui-smoke.mjs     # browser smoke tests (Playwright)
 node tests/visual.mjs       # does any view look different from its approved look? (Playwright)
 node tools/i18n.mjs check   # translations: must report 0 errors
@@ -67,5 +68,5 @@ The report goes to hand as well when a value cannot be right (a negative weight,
 - Language files hold one entry per line, so git merges additions from two branches. Never rewrite them by hand onto one line; `node tools/i18n.mjs fmt` restores the layout. A branch made before this layout: take the new files, then `apply` that branch's translations again.
 - `node tools/i18n.mjs harvest --lang de` lists visible English text that has no translation yet.
 - `node tools/i18n.mjs unused` lists `ui3` keys whose text is nowhere in `js/`, `index.html` or `data/` (candidates only: text built at runtime from pieces is reported too; check before deleting).
-- `index.html` carries a Content-Security-Policy meta. A new host (script, font, API) must be added there on purpose; `tests/run.mjs` lists the allowed hosts. `tests/ui-smoke.mjs` fails on CSP violations (they appear as console errors).
+- `index.html` carries a Content-Security-Policy meta. A new host (script, font, API) must be added there on purpose; `tests/logic-page.mjs` lists the allowed hosts. `tests/ui-smoke.mjs` fails on CSP violations (they appear as console errors).
 - No new static `style="…"` in markup: use a class in `css/theme.css` (the `u-*` utilities at its end are generated from the old inline styles). Inline `style` stays only for dynamic custom properties (`--c`, `--hc`) and properties a script also sets.
