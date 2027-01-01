@@ -4,3 +4,4 @@
 A wanted change: `node tests/visual.mjs --accept "why"` adds the line, commit it together with the change. Nothing else to store. Do not edit old lines.
 
 - 2027-01-01 [start, wizard-1, wizard-2, wizard-3, wizard-4, wizard-5, easy, loot, rules, rule-editor, new-rule, drop-test, modules, module-open, import-export, share, account, guide, about, privacy] First approved look
+- 2027-01-01 [account, privacy] Account sync switch and its privacy paragraph, approved by Mathies 01.01.2027

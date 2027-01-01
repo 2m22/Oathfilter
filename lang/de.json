@@ -949,6 +949,7 @@
   "Updating link…": "Link wird aktualisiert…",
   "Which rules hit": "Welche Regeln treffen",
   "White beam + chime": "Weißer Lichtstrahl + Chime",
+  "Your current filter and your modules are kept in this browser as you work. Nothing syncs by itself unless you turn it on in your account. To use them on another device, sign in with Discord and click Save to account.": "Dein aktueller Filter und deine Module werden beim Arbeiten in diesem Browser gespeichert. Nichts synchronisiert sich von selbst, außer du schaltest es in deinem Konto ein. Um sie auf einem anderen Gerät zu nutzen, melde dich mit Discord an und klick auf „Im Konto speichern“.",
   "{free} of {max} free": "{free} von {max} frei",
   "{over} over the limit of {max}": "{over} über dem Limit von {max}",
   "No rules": "Keine Regeln",
@@ -1144,7 +1145,6 @@
   "asks before it replaces anything.": "fragt nach, bevor etwas ersetzt wird.",
   "on the Import filter tab: one file with filter, rule names, Quick Setup choices, modules and lists.": "im Tab „Filter importieren“: eine Datei mit Filter, Regelnamen, Schnellstart-Auswahl, Modulen und Listen.",
   "Moving to another PC": "Umzug auf einen anderen PC",
-  "Your current filter and your modules are kept in this browser as you work. Nothing syncs by itself. To use them on another device, sign in with Discord and click Save to account.": "Dein aktueller Filter und deine Module werden beim Arbeiten in diesem Browser gespeichert. Nichts synchronisiert sich von selbst. Um sie auf einem anderen Gerät zu nutzen, melde dich mit Discord an und klick auf „Im Konto speichern“.",
   "The game code carries no names. If the names matter to you, use Share or a backup.": "Der Spielcode enthält keine Namen. Wenn dir die Namen wichtig sind, nutz „Teilen“ oder eine Sicherung.",
   "Rule names stay here": "Regelnamen bleiben hier",
   "makes a short link to your filter, rule names included. Whoever opens it sees a preview first, then loads it or saves it as a module.": "erstellt einen Kurzlink zu deinem Filter, inklusive Regelnamen. Wer ihn öffnet, sieht zuerst eine Vorschau und lädt ihn dann oder speichert ihn als Modul.",
@@ -1493,7 +1493,6 @@
   "Save current filter": "Aktuellen Filter speichern",
   "Filter name": "Filtername",
   "Filters": "Filter",
-  "Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save.": "Melde dich an, um Filter und Module in deinem Konto zu speichern und auf einem anderen Gerät zu laden. Die Anmeldung ist freiwillig. Nichts wird hochgeladen, solange du nicht auf Speichern klickst.",
   "Account": "Konto",
   "Signed in as": "Angemeldet als",
   "Signed in as {name}": "Angemeldet als {name}",
@@ -2698,9 +2697,9 @@
   "Syncing is off. The filter stays in your account and in this browser.": "Der Abgleich ist aus. Der Filter bleibt in deinem Konto und in diesem Browser.",
   "Filter updated from your account.": "Filter aus deinem Konto aktualisiert.",
   "Older versions": "Ältere Fassungen",
-  "Older versions of ": "Ältere Fassungen von ",
   "No older versions yet. They appear here once the filter was changed and saved again.": "Noch keine älteren Fassungen. Sie erscheinen hier, sobald der Filter geändert und erneut gespeichert wurde.",
   "Replace your current filter ({n} rules) with the version saved {date}? Undo in the Rule Editor brings it back until you reload.": "Deinen aktuellen Filter ({n} Regeln) durch die Fassung vom {date} ersetzen? Rückgängig im Regel-Editor holt ihn zurück, bis du neu lädst.",
-  "Loaded an older version of “{name}”.": "Ältere Fassung von „{name}“ geladen."
+  "Loaded an older version of “{name}”.": "Ältere Fassung von „{name}“ geladen.",
+  "Older versions of": "Ältere Fassungen von"
  }
 }

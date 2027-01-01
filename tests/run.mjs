@@ -1872,7 +1872,7 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   const it=(rev,deleted)=>({rev,deleted:!!deleted});
   eq([A.syncStep({},"h"),A.syncStep({rev:2,hash:"h"},"h",it(3,1)),A.syncStep({rev:2,hash:"h"},"h",it(2)),A.syncStep({rev:2,hash:"h"},"x",it(2)),A.syncStep({rev:2,hash:"h"},"h",it(3)),A.syncStep({rev:2,hash:"h"},"x",it(3)),A.syncStep({},"h",it(1))].join(),
     "push,push,none,push,pull,both,both","account sync: only an unchanged local filter is replaced without asking");
-  ok(!CFG.ACCOUNT.sync.includes("main")||/sync/i.test(readFileSync(new URL("../privacy.html",import.meta.url),"utf8")),"account sync: on the live page only once the privacy page names it");
+  ok(/automatic sync/.test(readFileSync(new URL("../privacy.html",import.meta.url),"utf8")),"account sync: the privacy page names it");
   ok(!(await import("../js/backup.js")).BACKUP_KEYS.some(k=>k.startsWith("oathfilter-account")||k==="oathfilter-sync"),"account: the sign-in is not in backup files"); }
 
 /* ---- feedback (js/feedback.js) ---- */

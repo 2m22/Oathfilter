@@ -38,8 +38,7 @@ export const SHARE=Object.freeze({url:service("oathfilter-share"),nameMax:40,byM
 
 /* player account (js/account.js). The privacy page names what it stores.
    dataMax and nameMax are the service's limits. */
-/* sync: where the opt-in "same filter on every device" switch is offered. Add "main" only once the privacy page names it. */
-export const ACCOUNT=Object.freeze({on:true,sync:Object.freeze(["test","local"]),url:service("oathfilter-account"),dataMax:40000,nameMax:40});
+export const ACCOUNT=Object.freeze({on:true,url:service("oathfilter-account"),dataMax:40000,nameMax:40});
 
 /* feedback form: its own service (mail only) and the limits it enforces. on:true shows the footer button. */
 export const FEEDBACK=Object.freeze({on:true,url:service("oathfilterfeedback"),

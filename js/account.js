@@ -1,7 +1,7 @@
 /* Player account (Discord sign-in): save filters and modules to an account and load them on another device.
    Only on the two published pages and localhost (ACCOUNT.on), and only while the service answers.
    Every write and every load is a click, and replacing anything asks first. The one exception is the opt-in
-   "same filter on every device" switch (ACCOUNT.sync): it saves and loads the current filter by itself,
+   "same filter on every device" switch: it saves and loads the current filter by itself,
    and when both sides changed it asks and keeps the other version as a copy.
    The service refuses a write whose rev is not the current one, so a newer account copy is never overwritten unseen. */
 import {ACCOUNT,MODULE_MAX,NAME_MAX,TEST_SERVICES} from "./config.js";
@@ -43,7 +43,6 @@ const ERR={401:"You are signed out. Please sign in again.",409:"The account chan
 /* ctx: {filter() -> the filter Copy and Share use, encode, decode, load(filter), modules:{all(),put(list)}, refreshModules(), uid(), toast} */
 export function initAccount(ctx,host){
   const site=accountSite(location);if(!ACCOUNT.on||!site)return;
-  const canSync=ACCOUNT.sync.includes(site);
   /* the one-time code leaves the address bar before anything else reads it */
   const back=location.hash.match(/^#(acct|acct_error)=([A-Za-z0-9_-]+)$/);
   if(back)history.replaceState(null,"",location.pathname+location.search);
@@ -56,7 +55,7 @@ export function initAccount(ctx,host){
   const readSync=()=>{try{const s=JSON.parse(localStorage.getItem(SYNC)||"null");st=s&&typeof s.user==="string"?s:null;}catch(e){}};
   readSync();
   const keepSync=s=>{st=s;try{if(s)localStorage.setItem(SYNC,JSON.stringify(s));else localStorage.removeItem(SYNC);}catch(e){}};
-  const syncing=()=>canSync&&!!session&&!!st&&st.user===session.user.id;
+  const syncing=()=>!!session&&!!st&&st.user===session.user.id;
   const keep=s=>{session=s;if(!s)clearTimeout(timer);try{if(s)localStorage.setItem(KEY,JSON.stringify(s));else localStorage.removeItem(KEY);}catch(e){}label();};
 
   async function call(path,method="GET",body){
@@ -253,7 +252,7 @@ export function initAccount(ctx,host){
     if(!dlg)return;
     if(!session){
       bodyEl.replaceChildren(
-        el("p",{textContent:canSync?"Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.":"Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save."}),
+        el("p",{textContent:"Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing."}),
         el("div",{className:"acc-row"},btn("Sign in with Discord",run(signIn),"gold","accSignIn")));
       return;
     }
@@ -261,7 +260,7 @@ export function initAccount(ctx,host){
     const local=ctx.modules.all();
     bodyEl.replaceChildren(
       el("p",{className:"hint"},"Signed in as ",mine(session.user.name)),
-      ...(canSync?[syncBox()]:[]),
+      syncBox(),
       el("h4",{textContent:"Filters"}),
       el("div",{className:"acc-row"},name,btn("Save current filter",run(()=>saveFilter(name.value)),"gold","accSave")),
       list("filter",loadFilter,"No saved filters yet."),
@@ -313,15 +312,13 @@ export function initAccount(ctx,host){
   (async()=>{
     /* a service published before /status existed answers it with 401: it is there, so show the button */
     let community=false;
-    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401){const j=await r.json();if(!j.ready)return;community=!!j.community;history=canSync&&!!j.history;}}catch(e){return;}
+    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401){const j=await r.json();if(!j.ready)return;community=!!j.community;history=!!j.history;}}catch(e){return;}
     if(community&&ctx.community)ctx.community({call,user:()=>session&&session.user,signIn});
     label();host.append(opener);
     if(back)await returned();
-    if(canSync){
-      sync();
-      /* coming back to the tab: fetch what another device saved; leaving it: send a waiting change now */
-      document.addEventListener("visibilitychange",()=>{if(!document.hidden||timer){clearTimeout(timer);timer=0;sync();}});
-    }
+    sync();
+    /* coming back to the tab: fetch what another device saved; leaving it: send a waiting change now */
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden||timer){clearTimeout(timer);timer=0;sync();}});
   })();
   return{changed};
 }
