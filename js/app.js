@@ -15,6 +15,7 @@ import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountWorkshop} from "./workshop.js";
 import {initAccount} from "./account.js";
+import {initCommunity} from "./community.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountLoot} from "./loot-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
@@ -792,11 +793,12 @@ async function mdShare(x){
     try{const url=shBase()+"#f="+await shPost(pl);shCache.put(key,url);return {url:url+"&m",offline:false};}catch(e){const url=shBase()+"#s="+await shPack(pl)+"&m";return {url,offline:true};}}
   catch(e){return null;}
 }
+let openCommunity=null;
 if(Vue){
   mdUi=mountModuleUi(Vue,{F:()=>F,curId:()=>S.cur,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",insert:(rs,pos,name,tail)=>mdPlace(rs,name,pos,tail),tx:s=>tx(s),
     undo,go:v=>setView(v),toRules:()=>ezMode("adv"),describe:r=>mdDescribe(r).title,caution:kinds=>askCaution(kinds),icon:n=>li(n),opener:()=>$("#mdOpen"),
     replace:(rs,name)=>{setFilter({preset:"-1",rules:fitRules(rs).rules});toast("Started from “"+name+"” ("+rs.length+" rule"+(rs.length===1?"":"s")+"). "+COPY.undo);},
-    toast,share:mdShare,workshop:id=>{setView("modules");wsShow(id);},hasDraft:()=>!!wsUi&&wsUi.hasDraft(),store:MD,storageMsg:COPY.storage,copyBlocked:COPY.blocked+" Select the text and press Ctrl+C."},$("#mdHost"));
+    toast,share:mdShare,community:()=>openCommunity,workshop:id=>{setView("modules");wsShow(id);},hasDraft:()=>!!wsUi&&wsUi.hasDraft(),store:MD,storageMsg:COPY.storage,copyBlocked:COPY.blocked+" Select the text and press Ctrl+C."},$("#mdHost"));
   wsUi=mountWorkshop({store:MD,filter:()=>F.rules,describe:r=>mdDescribe(r).title,paintEditor:()=>renderEditor(),share:mdShare,editor:$("#editor"),home:$("#edWrap"),
     changedList:()=>{if(!wsUi.active()){$("#mdPage").hidden=false;renderEditor();}renderMD();},storageMsg:COPY.storage,copyBlocked:COPY.blocked+" Select the text and press Ctrl+C."},$("#wsPage"));
   showCaution=mountCaution(Vue,$("#cautionHost"));
@@ -808,7 +810,8 @@ if(Vue){
 }
 $("#mdOpen .mdm-ei").innerHTML=li("layers");
 initAccount({filter:()=>EZ.m==="easy"?{preset:"-1",rules:easyGen(EZ.s).rules}:F,encode,decode,uid,toast,modules:MD,refreshModules:renderMD,
-  load:g=>{setFilter(g.filter);ezMode("adv");setView("edit");}},$("#accHead"));
+  load:g=>{setFilter(g.filter);ezMode("adv");setView("edit");},
+  community:api=>{openCommunity=initCommunity(api,{modules:MD,refreshModules:renderMD,uid,toast,caution:kinds=>askCaution(kinds)});if(mdUi)mdUi.refresh();}},$("#accHead"));
 /* ---- old local filters: read-only, copied into modules once ---- */
 const LF={key:"oathfilter-saved",max:LEGACY_SAVED_MAX,
   all(){try{const a=JSON.parse(localStorage.getItem(this.key)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.c==="string"):[];}catch(e){return [];}},
