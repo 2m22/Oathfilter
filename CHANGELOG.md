@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (26)
+
+### Fixed
+- Build import and Rule Check know the new names of more affixes that patch 132 renamed.
+
 ## 2027-01-01 (25)
 
 ### Added
