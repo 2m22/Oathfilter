@@ -2,6 +2,12 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (38)
+
+### Fixed
+- Community modules: if a rule name looks like a link, the page now tells you which one before sending. Before, submitting failed with "That did not work (400)".
+- Quick Setup, Look step: "Bases & keeps" is only offered when it changes something in your filter. Otherwise it is listed under "Not in this filter", where you can add a highlight rule. Your filter and its colours stay the same.
+
 ## 2027-01-01 (37)
 
 ### Added
