@@ -3,6 +3,12 @@
    (filter-engine.js and modules.js re-export the old names, so existing imports keep working).
    Texts that name a limit build it from these values; translated texts in lang/*.json still carry the numbers. */
 
+/* ---- services: the test page can use its own copies (own databases), so trying things there never touches real data ---- */
+/* true once the "-test" workers are published (repo oathfilter-admin, push to its test branch) */
+export const OWN_TEST_SERVICES=false;
+export const TEST_SERVICES=OWN_TEST_SERVICES&&typeof location!=="undefined"&&location.pathname.startsWith("/Oathfilter/test/");
+const service=n=>"https://"+n+(TEST_SERVICES?"-test":"")+".mathiesjng.workers.dev";
+
 /* ---- game: confirmed in game or in the game's own files ---- */
 /* rules per filter: the game cuts a pasted filter silently after this rule (in game, 25.11.2026) */
 export const MAX_RULES=200;
@@ -28,19 +34,19 @@ export const LEGACY_SAVED_MAX=50;
 /* condition tags shown on a rule row before "+N more" */
 export const TAG_SHOW_MAX=4;
 /* share links: the share service, name lengths, and the cap for an unpacked offline link (a 200 rule filter with names is about 30 KB) */
-export const SHARE=Object.freeze({url:"https://oathfilter-share.mathiesjng.workers.dev",nameMax:40,byMax:30,maxUnpacked:262144});
+export const SHARE=Object.freeze({url:service("oathfilter-share"),nameMax:40,byMax:30,maxUnpacked:262144});
 
 /* player account (js/account.js). The privacy page names what it stores.
    dataMax and nameMax are the service's limits. */
-export const ACCOUNT=Object.freeze({on:true,url:"https://oathfilter-account.mathiesjng.workers.dev",dataMax:40000,nameMax:40});
+export const ACCOUNT=Object.freeze({on:true,url:service("oathfilter-account"),dataMax:40000,nameMax:40});
 
 /* feedback form: its own service (mail only) and the limits it enforces. on:true shows the footer button. */
-export const FEEDBACK=Object.freeze({on:true,url:"https://oathfilterfeedback.mathiesjng.workers.dev",
+export const FEEDBACK=Object.freeze({on:true,url:service("oathfilterfeedback"),
   path:"/feedback",textMax:4000,imageMax:122880,imageWidth:1280,queueMax:5,queueBytes:600000});
 
 /* anonymous usage counters (js/stats.js). Empty url = off: set it to the oathfilter-public worker (".../count")
    only once the privacy page names these counters. */
-export const STATS=Object.freeze({url:"https://oathfilter-public.mathiesjng.workers.dev/count"});
+export const STATS=Object.freeze({url:service("oathfilter-public")+"/count"});
 
 /* ---- libraries loaded only when needed ---- */
 export const CDN=Object.freeze({tesseract:"vendor/tesseract-5.1.1.min.js"});

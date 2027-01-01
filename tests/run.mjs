@@ -1426,9 +1426,13 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
       "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/",
       "https://cdn.jsdelivr.net/npm/@tesseract.js-data/",
       "https://oathfilter-share.mathiesjng.workers.dev",
+      "https://oathfilter-share-test.mathiesjng.workers.dev",
       "https://oathfilterfeedback.mathiesjng.workers.dev",
+      "https://oathfilterfeedback-test.mathiesjng.workers.dev",
       "https://oathfilter-public.mathiesjng.workers.dev",
+      "https://oathfilter-public-test.mathiesjng.workers.dev",
       "https://oathfilter-account.mathiesjng.workers.dev",
+      "https://oathfilter-account-test.mathiesjng.workers.dev",
       "https://static.cloudflareinsights.com",
       "https://cloudflareinsights.com"
     ].sort();

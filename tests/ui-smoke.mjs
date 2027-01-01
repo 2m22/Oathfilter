@@ -1,5 +1,5 @@
 /* Browser smoke check for the collapsible UI and the icons.
-     node tests/ui-smoke.mjs
+     node tests/ui-smoke.mjs            (OF_BROWSER=firefox runs it in Firefox; default chromium)
    Needs Playwright (the logic tests in tests/run.mjs do not):  npm i -D playwright && npx playwright install chromium
    Exit code 0 = all checks passed, 1 = a check failed, 2 = Playwright is not installed (nothing was checked).
    The libraries come from vendor/ (self-hosted). Optional: OF_VUE_FILE=/path/vue.esm-browser.prod.js
@@ -14,8 +14,9 @@ import path from "node:path";
 import zlib from "node:zlib";
 import {fileURLToPath,pathToFileURL} from "node:url";
 
-let chromium;
-try{const m=await import(process.env.OF_PLAYWRIGHT?pathToFileURL(process.env.OF_PLAYWRIGHT).href:"playwright");chromium=m.chromium||m.default.chromium;}
+const NAME=process.env.OF_BROWSER||"chromium";
+let engine;
+try{const m=await import(process.env.OF_PLAYWRIGHT?pathToFileURL(process.env.OF_PLAYWRIGHT).href:"playwright");engine=m[NAME]||m.default[NAME];}
 catch(e){console.error("SKIPPED: Playwright is not installed (npm i -D playwright && npx playwright install chromium).");process.exit(2);}
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
@@ -62,7 +63,7 @@ async function icons(page,label){
 /* every browser a pass opens; closed at the end even when a pass crashed */
 const BROWSERS=new Set();
 async function openPage(mode,width=1400,init){
-  const browser=await chromium.launch();BROWSERS.add(browser);
+  const browser=await engine.launch();BROWSERS.add(browser);
   const page=await (await browser.newContext({viewport:{width,height:width<600?860:1000}})).newPage();
   const errors=[];
   page.on("pageerror",e=>errors.push(String(e).slice(0,160)));

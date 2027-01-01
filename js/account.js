@@ -2,9 +2,9 @@
    Only on the two published pages and localhost (ACCOUNT.on), and only while the service answers.
    Nothing is synced by itself: every write and every load is a click, and replacing anything asks first.
    The service refuses a write whose rev is not the current one, so a newer account copy is never overwritten unseen. */
-import {ACCOUNT,MODULE_MAX,NAME_MAX} from "./config.js";
+import {ACCOUNT,MODULE_MAX,NAME_MAX,TEST_SERVICES} from "./config.js";
 
-const KEY="oathfilter-account",PKCE="oathfilter-account-pkce"; /* not in BACKUP_KEYS: a backup file never holds the sign-in */
+const KEY=TEST_SERVICES?"oathfilter-account-test":"oathfilter-account",PKCE="oathfilter-account-pkce"; /* not in BACKUP_KEYS: a backup file never holds the sign-in. Own key for the test services: both pages share one storage. */
 
 /* "main" | "test" | "local" | "" (off): where the service may send the sign-in back to */
 export function accountSite(loc){

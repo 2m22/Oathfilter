@@ -1,0 +1,33 @@
+# The browser test (tests/ui-smoke.mjs) in Chromium and Firefox. Called by other workflows:
+#   jobs: { smoke: { uses: ./.github/workflows/browser-test.yml, with: { ref: test } } }   (ref is optional)
+name: Browser test
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/ui-smoke.mjs
+        env:
+          OF_BROWSER: ${{ matrix.browser }}
+          OF_SMOKE_JOBS: 2

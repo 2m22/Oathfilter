@@ -23,8 +23,11 @@ jobs:
       - run: node tests/run.mjs
       # test may lag behind in other languages; nothing untranslated goes to main
       - run: node tools/i18n.mjs check ${{ github.ref == 'refs/heads/main' && '--strict' || '' }}
+  # the browser test in both engines, before anything is published
+  smoke:
+    uses: ./.github/workflows/browser-test.yml
   build:
-    needs: check
+    needs: [check, smoke]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -78,3 +81,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # after the deploy: the live pages answer and carry the build that was just made
+  live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Live check
+        env:
+          BASE: https://2m22.github.io/Oathfilter
+        run: |
+          set -e
+          check() { # $1 = path, $2 = ref
+            want=$(git rev-parse --short=10 "$2")
+            for i in $(seq 1 12); do
+              got=$(curl -fsS "$BASE$1version.json?t=$i$RANDOM" || true)
+              if [ "$got" = "{\"version\":\"$want\"}" ]; then curl -fsS "$BASE$1" -o /dev/null; echo "ok $1 $want"; return 0; fi
+              sleep 15
+            done
+            echo "::error::$BASE$1 does not show build $want (got: $got)"; return 1
+          }
+          check / origin/main
+          check /test/ origin/test
