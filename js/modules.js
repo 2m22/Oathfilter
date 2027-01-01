@@ -11,8 +11,9 @@ const ANY_NOT=[14,17,33];
 const anyHits=t=>!ANY_NOT.includes(t);
 /* true when every item that passes rule b's MORE options also passes rule a's (so a's options cannot exclude anything b would take) */
 export function moreImplies(a,b){
+  if(mval(a,"rt")||mval(b,"rt"))return false; /* runes match only a rule with a rune tier, so even a rule without options does not catch them */
   if(!a.m.length)return true;
-  if(hasRaw(a)||hasRaw(b)||mval(a,"rt")||mval(b,"rt"))return false;
+  if(hasRaw(a)||hasRaw(b))return false;
   const N=(r,k)=>+mval(r,k)||0;
   const ta=N(a,"t"),na=N(a,"n"),tb=N(b,"t"),nb=N(b,"n");
   const A=mlist(a,"a"),B=mlist(b,"a"),need=Math.max(1,na);
@@ -65,8 +66,8 @@ const typeHits=(a,b)=>a.type===0?anyHits(b.type):b.type===0?anyHits(a.type):a.ty
 const typeHolds=(a,b)=>(a.type===0&&anyHits(b.type))||a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type);
 /* Hide rules never apply to uniques (the game keeps them), so the rarity of a Hide is read without U */
 const hideRar=r=>(RAR[r.rarity]||"").replace("U","");
-/* true when the Show rule b is a kind of item that Hide rules can reach (not gems, not red-only rules: uniques are never hidden) */
-const showReach=b=>b.type!==17&&!(mlist(b,"rn").length&&mval(b,"nr")!=="1")&&!!hideRar(b);
+/* true when the Show rule b is a kind of item that Hide rules can reach (not gems, not Runes of Reid, not red-only rules: uniques are never hidden) */
+const showReach=b=>b.type!==17&&!mval(b,"rt")&&!(mlist(b,"rn").length&&mval(b,"nr")!=="1")&&!!hideRar(b);
 /* hide a and show b (both plain) catch some of the same items, but a does not catch all of b: a hides only part of what b shows.
    A Show with a line, quality, count or MORE option is left out: hiding the low end first and then showing the good items is the normal way to build a filter (the game's own Very strict preset does it). */
 export function partialOverlap(a,b){

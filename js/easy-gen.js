@@ -3,6 +3,7 @@
 import {LVSTEPS,MAXL,NAME_MAX} from "./config.js";
 import {AFF,DATA,LINEN,RIVEN_IDS,idolLineId} from "./catalog.js";
 import {EZ_ARCH,EZ_DATA,LV_STEPS,bzEzRules,bzSane,ezThr} from "./easy-core.js";
+import {OLD_ID} from "./patch-check.js";
 import {gaRules} from "./presets.js";
 import {sectionKind} from "./section-kind.js";
 import {CLR,COLOURS,EASY_PACK_LIMIT,mset,msetList,msetRng,newRule} from "./rule-format.js";
@@ -21,7 +22,7 @@ const EZ_RL=[["0","Any"]].concat(LVSTEPS.filter(v=>v<=84).map(v=>[String(v),Stri
 const EZ_KEEP=[["1","Best tier only"],["2","Best 2 tiers"],["3","Best 3 tiers"]]; /* how many of the tiers that can drop at that level a rule keeps */
 const EZ_LINEIDS=new Set(DATA.lines.map(x=>x[1]));
 /* a saved choice can name an id that now shares its text with another line: take the id the line list uses */
-const EZ_ROW=new Map(DATA.lines.map(x=>[x[0],x[1]])),ezRow=id=>EZ_ROW.get(LINEN[id])||id;
+const EZ_ROW=new Map(DATA.lines.map(x=>[x[0],x[1]])),ezRow=id=>EZ_ROW.get(LINEN[id]||LINEN[OLD_ID[id]])||id;
 const EZ_GEARTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")!==0).map(k=>LINEN[k])); /* line texts that exist on gear: a line only Idols have (damage with Traps, for example) never matches in a gear rule */
 const EZ_IDOLTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")===0).map(k=>LINEN[k]));
 /* T0 (Riven) lines, one per distinct text; the resistance lines are the ones Uber Strict does not keep by default (Mathies, 03.12.2026) */

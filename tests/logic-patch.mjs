@@ -19,6 +19,7 @@ import {ok,eq} from "./lib.mjs";
   eq(c.words["affixes/life_big"],"+# to maximum Life","API import: a new affix takes the text of the same kind of line");eq(c.unclear.join(),"brand_new","API import: a new kind of line is reported, not guessed");
   { const a=api();delete a.uniques.uniques[0].Mods[0].Line;let stop=false;try{convert(a,game);}catch{stop=true;}ok(stop,"API import: a changed file format stops the import"); }
   { const a=api();a.affixes.affixes[3].Id="x`;alert(1)//";let stop=false;try{convert(a,game);}catch{stop=true;}ok(stop,"API import: an id that is not a plain word stops the import"); }
+  for(const[f,k]of[["item_bases","Level"],["uniques","Level"],["uniques","DropWeight"]]){const a=api(),l=a[f].bases||a[f].uniques;l[0][k]=70;convert(a,game);l[0][k]="<img src=x>";let stop=false;try{convert(a,game);}catch{stop=true;}ok(stop,"API import: "+f+" "+k+" that is not a number stops the import"); }
   const g2={source:{build:2},data:{bases:[["b1","Renamed Dagger"]],reds:[["r1","Old Red"],["r9","New Red"]],lid:{life:"x",extra:"y"}},uniques:[],affixes:[]},g1={...game,source:{build:1},uniques:[],affixes:[]};
   const d=P.compare(g1,g2),why=P.reasons(d,g1,{"lang/de.json":"Known Dagger"});
   ok(why.some(x=>/new affix extra/.test(x))&&why.some(x=>/affix id gone: cold/.test(x))&&why.some(x=>/Known Dagger -> Renamed Dagger/.test(x)),"patch update: new, lost and renamed entries need a look by hand");

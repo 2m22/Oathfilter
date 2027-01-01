@@ -5,6 +5,7 @@ import {BUILD_RULES,EZ_TMAX,MAXL,NAME_MAX} from "./config.js";
 import {AFF,BASE_BY_ID,DATA,LINEN,LINE_IDS,REDN,idolLineId} from "./catalog.js";
 import {tierLvl} from "./drop-sim.js";
 import {CLR,clip,mset,msetList,newRule} from "./rule-format.js";
+import {OLD_ID} from "./patch-check.js";
 /* g: gear lines (type 0). Idol rules use the gear lines whose text also exists on Idols, plus the Idol-only lines in "idol". */
 /* Groups, chip layout, More chips and presets live in data/easy-mode.json (editable on GitHub). Ids the game data does not know are dropped with a console warning, so a typo cannot break the page. */
 const EZ_DATA=EZ_JSON;
@@ -53,10 +54,11 @@ const BZ_TN={0:"Any gear",1:"Weapons",5:"Helms",6:"Body armour",7:"Gloves",8:"Bo
 const BZ_FILL=/\b(strength|dexterity|intelligence|attributes?|resistances?|regenerat)/i; /* filler: attributes, resistances, regeneration are on almost every Rare, so they never count as build lines (the max resistances have their own rule) */
 const bzLab=raw=>LINEN[raw]||LINEN[String(raw).replace(/^riven95_/,"")];
 const BZ_TYPES=new Set(BZ_ORDER.concat([0]));
+/* a build saved before a patch keeps its lines: renamed ids are read as the id the game uses now */
 function bzSane(o){
   if(!o||typeof o!=="object"||!Array.isArray(o.g))return null;
   const str=v=>typeof v==="string"?v.slice(0,64):"",n=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(+v)||lo));
-  const g=o.g.slice(0,16).filter(x=>Array.isArray(x)&&BZ_TYPES.has(+x[0])&&Array.isArray(x[1])).map(x=>[+x[0],x[1].slice(0,24).filter(l=>Array.isArray(l)&&typeof l[0]==="string"&&l[0]).map(l=>[str(l[0]),n(l[1],1,8),n(l[2],1,99)])]).filter(x=>x[1].length);
+  const g=o.g.slice(0,16).filter(x=>Array.isArray(x)&&BZ_TYPES.has(+x[0])&&Array.isArray(x[1])).map(x=>[+x[0],x[1].slice(0,24).filter(l=>Array.isArray(l)&&typeof l[0]==="string"&&l[0]).map(l=>[str(OLD_ID[l[0]])||str(l[0]),n(l[1],1,8),n(l[2],1,99)])]).filter(x=>x[1].length);
   const u=Array.isArray(o.u)?o.u.slice(0,24).filter(x=>typeof x==="string"&&x).map(str):[];
   const b=Array.isArray(o.b)?o.b.slice(0,16).filter(x=>Array.isArray(x)&&BZ_TYPES.has(+x[0])&&Array.isArray(x[1])).map(x=>[+x[0],x[1].slice(0,12).filter(i=>typeof i==="string"&&i).map(str)]):[];
   if(!g.length&&!u.length&&!b.length)return null;

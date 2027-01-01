@@ -34,6 +34,7 @@ export function convert(api,game){
   /* ids and names end up on the page, and nobody reads them before they reach test */
   bases.concat(reds,all,riven).forEach(x=>need(/^\w+$/.test(x.Id),"odd id "+JSON.stringify(x.Id)));
   bases.concat(reds).forEach(x=>need(!/[<>`]/.test(x.Name),"odd name "+JSON.stringify(x.Name)));
+  bases.concat(reds).forEach(x=>["Level","DropWeight"].forEach(k=>need(x[k]===undefined||x[k]===null||Number.isFinite(x[k])&&x[k]>=0,x.Id+": "+k+" is not a number: "+JSON.stringify(x[k]))));
   const gear=all.filter(a=>!/^riven95_/.test(a.Id));
   gear.concat(riven).forEach(a=>need(a.Id&&a.Line&&Array.isArray(a.Tiers)&&a.Tiers.length&&Array.isArray(a.BaseTags)&&Array.isArray(a.ExcludeTags),"affix "+(a.Id||"?")+" lacks Line, Tiers or tags"));
   /* a new affix takes the text of known affixes with the very same kind of line, if they all agree */
