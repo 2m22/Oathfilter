@@ -2,6 +2,17 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (25)
+
+### Added
+- Share links show a preview in Discord. Under "Name or update this link" you can name a shared filter and put a newer version behind the same link.
+- Account: turn on "Keep my current filter the same on every device" and your filter follows you. It is off until you turn it on. If two devices changed it, you choose, and the other version is kept as a backup.
+- Account: "Older versions" brings back up to 10 earlier versions of a saved filter.
+
+### Fixed
+- Build import now reads ids written with capital letters and no longer turns worn Idols into rules for any gear.
+- Share links open even when the daily limit for new links is reached.
+
 ## 2027-01-01 (24)
 
 ### Changed
