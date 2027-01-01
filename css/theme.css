@@ -1256,6 +1256,8 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .sech.grph .secn{margin-left:0}
 .sech.grph .action-badge{margin-left:auto}
 .sech.grph[aria-expanded="true"]{border-color:var(--border-strong)}
+.sech.grph .nb{min-width:52px;text-align:left}
+.sech.grph .rg{margin:0 -2px 0 -8px}
 #rows .rc{scroll-margin-top:calc(90px - var(--hdr))}
 /* Look: switch for all highlights, groups not in the filter */
 .ezlkall{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}

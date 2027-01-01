@@ -267,7 +267,7 @@ const secHTML=(s,shut,free,shown)=>`<button type="button" class="sech" data-sec=
 /* split rules (n/m) as one row that opens; a group with a warning starts open */
 const grpOpen=g=>{const v=S.grp.get(g.key);return v!==undefined?v:F.rules.slice(g.from,g.to+1).some((r,i)=>shadowOf(g.from+i)>=0);};
 const grpHTML=(g,open,hidden)=>{const l=F.rules.slice(g.from,g.to+1),r=l[0],ks=ruleLists(r),k=ks.length===1?ks[0].k:"",n=k?new Set(l.flatMap(x=>mlist(x,k))).size:0,AC=["hide","show","highlight","beam","sell","salvage"][r.action]||"show";
-  return `<button type="button" class="sech grph" data-grp="${esc(g.key)}" data-first="${r.id}" aria-expanded="${open}" ${hidden?"hidden":""}>${li("chevron-right")}<span class="nb">#${g.from+1}–#${g.to+1}</span><b>${esc(g.name)}</b><span class="secn">${n?n+" "+({b:"bases",rn:"reds"}[k]||"affixes")+" in "+l.length+" rules":l.length+" rules"}</span><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${isHl(r.action)?`<span class="color-dot" style="background:${colOf(r.colour)[2]}"></span>`:""}</button>`;};
+  return `<button type="button" class="sech grph" data-grp="${esc(g.key)}" data-first="${r.id}" aria-expanded="${open}" ${hidden?"hidden":""}>${li("chevron-right")}<span class="nb">#${g.from+1}–#${g.to+1}</span>${groundHTML(r)}<b>${esc(g.name)}</b><span class="secn">${n?n+" "+({b:"bases",rn:"reds"}[k]||"affixes")+" in "+l.length+" rules":l.length+" rules"}</span><span class="action-badge action-badge--${r.on?AC:"off"}">${r.on?actWord(r.action):"Off"}</span>${isHl(r.action)?`<span class="color-dot" style="background:${colOf(r.colour)[2]}"></span>`:""}</button>`;};
 let SECS=[];
 function renderRowsRaw(){
   if(window.hideRuleTip)window.hideRuleTip();
