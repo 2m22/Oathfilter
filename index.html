@@ -202,7 +202,7 @@
     <ol class="gsnav"><li><button type="button" data-gstep="0" aria-current="step"><i aria-hidden="true">1</i><span>Choose a mode</span></button></li><li><button type="button" data-gstep="1"><i aria-hidden="true">2</i><span>Set it up</span></button></li><li><button type="button" data-gstep="2"><i aria-hidden="true">3</i><span>Test it</span></button></li><li><button type="button" data-gstep="3"><i aria-hidden="true">4</i><span>Copy it</span></button></li></ol>
     <div class="gstep" data-gsp="0">
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Three ways in</h3><ul><li><b>Quick Setup</b> builds a whole filter from a few picks.</li><li><b>Loot</b> goes item group by item group: colour, beam or hide.</li><li><b>Rule Editor</b> starts from a game preset and lets you edit every single rule.</li></ul></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Ways in</h3><ul><li><b>Quick Setup</b> builds a whole filter from a few picks.</li><li><b>Loot</b> goes item group by item group: colour, beam or hide.</li><li><b>Rule Editor</b> starts from a game preset and lets you edit every single rule.</li><li><b>Import Build</b> turns the gear of a pasted build into highlight rules.</li></ul></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>“I just want to play”</h3><p>Take Quick Setup, pick Endgame, tick your damage type. Done, you have a filter.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Not sure yet?</h3><p>Start with Quick Setup. You can apply the result to the Rule Editor later and keep tweaking there.</p></article>
    </div>
@@ -265,15 +265,15 @@
    </div>
    <h3 class="gsec">Find problems before the game does</h3>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Check rules</h3><p>Lists shadowed rules, same conditions with opposite results, rules that can never match, duplicates and the {maxRules}-rule limit. Each comes with “Jump to rule” and a one-click fix you can undo.</p></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>Live warning</h3><p>The rule list says “Overridden by rule N” or “Redundant: rule N does the same” when it is sure a rule above takes the items first. “Check rule order” also runs sample items through and lists rules that never decide anything.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Check rules</h3><p>Lists shadowed rules, same conditions with opposite results, rules that can never match, duplicates and the {maxRules}-rule limit. Each comes with “Jump to rule” and a one-click fix you can undo. It also flags rules that still name affixes, bases or uniques a patch removed, and lists what is new in the latest patch.</p></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>Live warning</h3><p>The rule list says “Overridden by rule N” or “Redundant: rule N does the same” when it is sure a rule above takes the items first. “Check rules” also runs sample items through and lists rules that never decide anything.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Don’t start from nothing</h3><p>Load the Tidy or Strict preset and change only what you need.</p></article>
    </div>
  </div>
  <div class="gpanel" role="tabpanel" id="g-more" aria-labelledby="gt-more" data-gpanel="more" tabindex="0" hidden>
    <header class="ghead"><h2>More conditions</h2><p>What a rule can look at, and how picky you can get.</p></header>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Everything must fit</h3><p>All you set on one rule has to be true at the same time. MORE options count on top.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Everything must fit</h3><p>All you set on one rule has to be true at the same time, including everything you add with “Add a condition”.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>Life or resistance?</h3><p>One rule looks at one affix group. Want life <i>or</i> resistance highlighted? Make two rules.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Start broad</h3><p>Add one condition, test, then add the next. Easier than guessing why nothing lights up.</p></article>
    </div>
@@ -286,8 +286,8 @@
      <tr><th scope="row">Roll quality</th><td>Any roll, good roll (T1 or T2) or top roll (T1). See Real vs. guessed.</td></tr>
      <tr><th scope="row">Affixes needed</th><td>How many matching affixes the item needs: 1+, 2+ or 3+.</td></tr>
     </tbody></table>
-   <h3 class="gsec">More conditions</h3>
-   <table class="gtable"><caption class="sr">MORE options</caption><thead><tr><th scope="col">MORE field</th><th scope="col">What it does</th></tr></thead><tbody>
+   <h3 class="gsec">Extra conditions (“Add a condition”)</h3>
+   <table class="gtable"><caption class="sr">MORE options</caption><thead><tr><th scope="col">Condition</th><th scope="col">What it does</th></tr></thead><tbody>
      <tr><th scope="row">Tier</th><td>A tier, and how many affixes of that tier or better the item needs.</td></tr>
      <tr><th scope="row">Sockets and levels</th><td>Sockets, item level and required level, as from–to ranges.</td></tr>
      <tr><th scope="row">Grade</th><td>Base grade (50+, 70+, Truesworn) and top grade.</td></tr>
@@ -304,6 +304,7 @@
      <tr><th scope="row">Highlight</th><td>The item name is drawn in your colour.</td></tr>
      <tr><th scope="row">Highlight + beam</th><td>Colour plus a light beam on the ground.</td></tr>
      <tr><th scope="row">Sell</th><td><span data-copy="sell"></span></td></tr>
+     <tr><th scope="row">Salvage</th><td>Comes from game exports. What exactly it salvages is not confirmed. The Drop Tester counts it as Sell.</td></tr>
     </tbody></table>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Colours and sounds</h3><ul><li><b>Colours:</b> Ember, Jade, Frost, Bone, Gold, Blood, Ash, White.</li><li><b>Sounds:</b> Auto (game default), Silent, Chime, Soft, Jewel, Wind.</li></ul></article>
@@ -326,9 +327,9 @@
    </div>
    <h3 class="gsec">Saving</h3>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Automatic</h3><p>Your current filter is kept in this browser as you work. Modules live in this browser only.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Automatic</h3><p>Your current filter and your modules are kept in this browser as you work. Nothing syncs by itself. To use them on another device, sign in with Discord and click Save to account.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>Moving to another PC</h3><p><b>Download backup</b> on the Paste Filter tab: one file with filter, rule names, Quick Setup choices, modules and lists. <b>Restore Backup</b> asks before it replaces anything.</p></article>
-    <article class="gc t-c"><span class="glab">Tip</span><h3>Reuse your work</h3><p>Save a few rules as a module and drop them into other filters. Save the whole filter as a module and “Replace filter” gets you back to that base.</p></article>
+    <article class="gc t-c"><span class="glab">Tip</span><h3>Reuse your work</h3><p>Open the Modules tab for ready-made rule packs. “Build a module” lets you make or edit your own without touching your filter. “Save rules as module” lets you tick the rules you want. Save the whole filter as a module and “Replace filter” gets you back to that base.</p></article>
    </div>
  </div>
  <div class="gpanel" role="tabpanel" id="g-drop" aria-labelledby="gt-drop" data-gpanel="drop" tabindex="0" hidden>
@@ -353,7 +354,7 @@
    <h3 class="gsec">Reading the result</h3>
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Counters and bar</h3><p>How many samples are shown, highlighted, hidden or sold. Hidden and sold ones stay in the log with a dashed border.</p></article>
-    <article class="gc t-b"><span class="glab">Example</span><h3>Ground view and log</h3><p>The ground view shows what you would see in the game. Each log entry names the rule, or says that none matched.</p></article>
+    <article class="gc t-b"><span class="glab">Example</span><h3>Ground view and log</h3><p>The ground view shows what you would see in the game. Click a drop to see which rule caught it and change what that rule does. The change applies to every item the rule catches; Ctrl+Z takes it back.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Where samples come from</h3><p>Real bases, affixes and uniques from Broken Oath data (patch 132). How rarity, line counts and tiers combine is assumed. From item level 84, 30 % of gear lines roll T1: measured in game logs, not a known rule.</p></article>
    </div>
  </div>
@@ -405,9 +406,9 @@
   <section class="plate aproj" aria-labelledby="h-ab"><h2 id="h-ab" class="coltitle">About Oathfilter</h2>
     <p class="callout">A free, unofficial fan tool for Broken Oath. It has no connection to Crater Studios. A fan project, not official data.</p>
     <dl class="afacts">
-     <div><dt>In your browser</dt><dd>Your filter runs locally in your browser. Data only leaves your device when you actively use Share or submit the Feedback form.</dd></div>
+     <div><dt>In your browser</dt><dd>Your filter runs locally in your browser. It only leaves your device when you use Share, save to your account or send Feedback. The live page also counts anonymous usage (copies, strictness, areas, language) without cookies.</dd></div>
      <div><dt>Screenshots</dt><dd>Drop screenshots are processed locally in your browser and are only sent if you choose to attach one to the feedback form.</dd></div>
-     <div><dt>What is sent</dt><dd>When you use “Share”, the filter or module you share, with its rule names, goes to the Oathfilter share server to make the link. When you submit the Feedback form, your message, technical context and any ticked picture are sent. The screenshot reader downloads some files from a public CDN (jsDelivr) on first use.</dd></div>
+     <div><dt>What is sent</dt><dd>When you use “Share”, the filter or module you share, with its rule names, goes to the Oathfilter share server to make the link. When you sign in with Discord and click Save, that filter or module is stored with your account. When you submit the Feedback form, your message, technical context and any ticked picture are sent. The screenshot reader downloads some files from a public CDN (jsDelivr) on first use.</dd></div>
      <div><dt>Data version</dt><dd>Broken Oath data, patch 132.</dd></div>
      <div><dt>Source</dt><dd>GPL-3.0 on <a href="https://github.com/2m22/Oathfilter" target="_blank" rel="noopener noreferrer">GitHub</a>.</dd></div>
      <div><dt>Credits</dt><dd><a href="https://builder.lilshrimper.dev/lootfilter/" target="_blank" rel="noopener noreferrer">Lilshrimper</a> and Crater Studios.</dd></div>
