@@ -2,6 +2,17 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (37)
+
+### Added
+- Page languages other than English: about 200 more Uniques and 140 more bases per language now show their name from the game instead of the English one.
+
+### Changed
+- A few item names in other languages follow the current wording of the game.
+
+### Fixed
+- The screenshot check recognises Uniques and bases by their name in your language. Before, about half of the Uniques were missed.
+
 ## 2027-01-01 (36)
 
 ### Changed
