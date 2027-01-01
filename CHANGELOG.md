@@ -11,6 +11,17 @@ All notable changes for players. Newest first.
 - Buttons, chips and cards give a little when you click them, and Quick Setup steps slide in.
 - Quick Setup has fewer frames and boxes.
 
+## 2027-01-01 (11)
+
+### Added
+- Module workshop: on the Modules page, press "Build a module" to build your own module or edit a saved one, with the same rule panel as in the Rule Editor. A card shows the result while you build, and your filter is not touched.
+
+### Changed
+- "Save rules as module": tick the rules you want instead of typing rule numbers.
+
+### Fixed
+- Your own modules keep their rule names when you add them to your filter.
+
 ## 2027-01-01 (10)
 
 ### Added
