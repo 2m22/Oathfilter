@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (28)
+
+### Changed
+- The page starts faster.
+
+### Fixed
+- Account sync: turning it off or signing out during a save now keeps it off, and an edit made at the same moment, or in a second tab, is never replaced.
+
 ## 2027-01-01 (27)
 
 ### Fixed
