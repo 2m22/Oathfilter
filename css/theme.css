@@ -1425,3 +1425,23 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 #rows .rc:not(.open):hover,.drop:hover,.hcard:hover,.ezcard:hover{box-shadow:0 6px 16px rgba(0,0,0,.4)}
 }
 @media (prefers-reduced-motion:reduce){.lc:hover,.lc:focus-within,.quick-card:hover,.wiz .choice-card:hover,.wiz .ezstrict button.choice-card:hover,#ezBox .ezrows>.ezg:hover,#ezBox .ez3:not(.ezpm)>.ezc3:hover{transform:none}}
+
+
+/* player account dialog (js/account.js) */
+#accHead:empty{display:none}
+#accOpen{white-space:nowrap}
+.acc{width:min(560px,94vw);max-height:86vh;overflow:auto;padding:18px 20px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-card);color:var(--text-main)}
+.acc::backdrop{background:rgb(0 0 0 / .65)}
+.acc-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.acc h3,.acc h4{margin:0;font-family:var(--font-display,inherit)}
+.acc h4{margin:18px 0 6px}
+.acc-msg:empty{display:none}
+.acc-ask{margin:10px 0;padding:10px 12px;border:1px solid var(--accent-gold);border-radius:8px}
+.acc-ask p{margin:0 0 8px}
+.acc-body[inert]{opacity:.45}
+.acc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.acc-row .field{flex:1;min-width:140px}
+.acc-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.acc-list li{display:flex;gap:8px;align-items:center}
+.acc-what{flex:1;min-width:0;display:grid;overflow-wrap:anywhere}
+.acc-end{justify-content:space-between;margin-top:20px}

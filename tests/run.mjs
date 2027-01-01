@@ -1365,10 +1365,11 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
       "https://oathfilter-share.mathiesjng.workers.dev",
       "https://oathfilterfeedback.mathiesjng.workers.dev",
       "https://oathfilter-public.mathiesjng.workers.dev",
+      "https://oathfilter-account.mathiesjng.workers.dev",
       "https://static.cloudflareinsights.com",
       "https://cloudflareinsights.com"
     ].sort();
-    eq(hosts.join(" "),wantHosts.join(" "),"CSP names only the Tesseract jsDelivr paths, the share, feedback and counter services");
+    eq(hosts.join(" "),wantHosts.join(" "),"CSP names only the Tesseract jsDelivr paths, the share, feedback, counter and account services");
     ok(csp.includes(new URL(CFG.SHARE.url).origin),"the share service host in the CSP matches config.js");
     ok(csp.includes(new URL(CFG.FEEDBACK.url).origin),"the feedback service host in the CSP matches config.js"); }
   /* Sortable and Lucide do not block parsing; the module script still runs after them */
@@ -1710,6 +1711,15 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     const shown=[...two,...D.DC_DET(Object.assign({},d,{rar:null,kind:null,ilvl:null,req:40,grade:90,mods:[]})),"Reading the text… 40%","Uniques and Reds are never hidden."];
     eq(shown.filter(t=>I.lookup(t)===t).join(" | "),"","checker notes, chips and status texts have a German translation"); }
   FE.F.rules=keep; }
+
+/* ---- player account (js/account.js) ---- */
+{ const A=await import("../js/account.js"),E=await import("../js/filter-engine.js");
+  const at=(origin,pathname)=>A.accountSite({origin,pathname});
+  eq([at("https://2m22.github.io","/Oathfilter/test/"),at("http://localhost:5500","/index.html"),at("https://2m22.github.io","/Oathfilter/"),at("https://2m22.github.io","/other/test/")].join(),"test,local,,","account: on the test page and localhost only, never on the live page");
+  const r=E.newRule();r.name="Mine";const text=A.filterData({preset:"-1",rules:[r]},E.encode),g=A.readFilterData(text,E.decode);
+  ok(g&&g.filter.rules.length===1&&g.filter.rules[0].name==="Mine","account: a saved filter comes back with its rule names");
+  ok(A.readFilterData("{}",E.decode)===null&&A.readModuleData('{"id":"x"}',E.decode)===null,"account: unreadable account data is refused");
+  ok(!(await import("../js/backup.js")).BACKUP_KEYS.some(k=>k.startsWith("oathfilter-account")),"account: the sign-in is not in backup files"); }
 
 /* ---- feedback (js/feedback.js) ---- */
 { const F=await import("../js/feedback.js");

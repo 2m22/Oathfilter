@@ -12,6 +12,7 @@ import {mountTestDrop} from "./testdrop-ui.js";
 import {fromBuild,fromShot,resultHtml,specFromShot} from "./item-result.js";
 import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
+import {initAccount} from "./account.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountLoot} from "./loot-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
@@ -777,6 +778,8 @@ if(Vue){
   $("#mdOpen").onclick=()=>toast("The module organizer needs the Vue library, which could not be loaded. Check your connection and reload the page.",true);
 }
 $("#mdOpen .mdm-ei").innerHTML=li("layers");
+initAccount({filter:()=>shSrc(),encode,decode,uid,toast,modules:MD,refreshModules:renderMD,
+  load:g=>{setFilter(g.filter);ezMode("adv");setView("edit");}},$("#accHead"));
 /* ---- old local filters: read-only, copied into modules once ---- */
 const LF={key:"oathfilter-saved",max:LEGACY_SAVED_MAX,
   all(){try{const a=JSON.parse(localStorage.getItem(this.key)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.c==="string"):[];}catch(e){return [];}},
