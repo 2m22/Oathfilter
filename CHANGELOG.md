@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (22)
+
+### Added
+- Drop Tester: "Open a map" rolls as many drops as one real map and shows the beams, also on average per map.
+
+### Changed
+- Drop Tester: drop shares updated from newer game logs (a few more Idols and Rare gear, fewer Dwarven Runes).
+
 ## 2027-01-01 (21)
 
 ### Added
