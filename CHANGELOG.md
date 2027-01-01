@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (13)
+
+### Fixed
+- "Save current filter" could store the Quick Setup preview in your account instead of your own filter. It now saves your filter, asks in Quick Setup which one you mean, and shows the number of rules saved.
+
 ## 2027-01-01 (12)
 
 ### Added
