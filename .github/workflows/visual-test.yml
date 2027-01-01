@@ -15,11 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 0 # the approved looks are older commits
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm i --no-save --no-package-lock playwright@1.63.0
@@ -29,7 +29,7 @@ jobs:
           OF_VISUAL_JOBS: 2
       # before / after / diff pictures of the changed views
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: visual-check
           path: tools/.qa/visual

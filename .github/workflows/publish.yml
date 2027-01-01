@@ -13,7 +13,7 @@ jobs:
       main: ${{ steps.site.outputs.main }}
       test: ${{ steps.site.outputs.test }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Build site (main at /, test at /test/)
@@ -56,8 +56,8 @@ jobs:
             fi
           done
           ls -R _site | head -30
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
   # Separate job, as in GitHub's own Pages template: the deploy step reads the artifact list of the run, and in the same job as the upload it found 0 artifacts right after a successful upload.
@@ -69,13 +69,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
   # after the deploy: the live pages answer and carry the build that was just made
   live:
     needs: [build, deploy]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Live check
