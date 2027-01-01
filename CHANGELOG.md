@@ -2,6 +2,16 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (4)
+
+### Changed
+- Rule check: it now tries example drops and tells you when a Hide or Sell rule takes away items that a rule below would show, with an example item.
+- Drop Tester: drops now follow the game files and logs much closer. Rune sockets only on items that can have them (four at most), weapons are one slot among many, Idols drop far more often and always Magic, Dwarven Runes from Rupture Level 100, Reds about 1 in 100. Some rates are still estimates.
+
+### Fixed
+- Rule check: a Hide rule placed too high now gets one message with a button that moves it down, instead of many.
+- Rule check: it no longer offers to remove a rule when that would change how your loot looks.
+
 ## 2027-01-01 (3)
 
 ### Changed
