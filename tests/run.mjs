@@ -1332,6 +1332,25 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(sets.every(s=>G.ruleIssues(s).length===0),"game presets and Easy Mode presets: no issues");
   const allMods=BUILTIN.flatMap(b=>builtinRules(b).rules),iss=G.ruleIssues(allMods),items=[];for(let i=0;i<3000;i++)items.push(genItem(i%3?{}:{real:1}));
   ok(iss.filter(i=>["shadow","duplicate","contradiction"].includes(i.kind)).every(i=>items.every(it=>!matches(allMods[i.a],it)||matches(allMods[i.b],it))),"every reported cover holds on 3000 sample items"); }
+/* ---- patch check: removed affixes, bases and reds in own rules (patch-check.js, ruleIssues kind "gone") ---- */
+{ const G=await import("../js/ergo.js"),PC=await import("../js/patch-check.js"),{patchNew}=await import("../tools/patch-new.mjs"),{BUILTIN,builtinRules}=await import("../js/modules.js");
+  const R=t=>decode("BOFILTER:1,-1|"+t).filter.rules,run=t=>G.ruleIssues(R(t)).filter(x=>x.kind==="gone").map(x=>x.sev+":"+x.fix).join();
+  eq(run("1,0,0,0,0,1,0,0,0,255,3:a=armour_local"),"error:","only removed affixes: the rule never matches, no fix button");
+  eq(run("1,0,0,0,0,1,0,0,0,255,3:a=armour_local+Life"),"warn:","one affix left: a note");
+  eq(run("1,0,0,0,0,1,0,0,0,255,3:a=armour_local+life;all=1"),"error:","All of them with a removed affix never matches");
+  eq(run("1,0,0,0,0,1,0,0,0,255,3:b=nope"),"error:","only unknown bases");
+  eq(run("1,0,0,0,0,1,0,0,0,255,3:b=nope;nb=1"),"warn:","unknown id in a none-of list");
+  eq(run("1,0,5,0,0,1,0,0,0,255,3:rn=kingbreaker_primal"),"error:","only removed reds");
+  eq(run("0,0,0,0,0,1,0,0,0,255,3:a=armour_local"),"","rules that are off are ignored");
+  eq(run("1,0,0,0,0,1,0,0,0,255,3:a=Life+Mana;b=Bow_1"),"","capital ids are known");
+  ok(PC.goneIn(R("1,0,0,0,0,1,0,0,0,255,3:a=attack_speed_local")[0]).names[0].includes("→"),"a renamed affix names its new line");
+  ok(BUILTIN.every(m=>builtinRules(m).rules.every(r=>!PC.goneIn(r))),"no built-in module names a removed id");
+  const g=(b,lines)=>({source:{build:b},data:{lid:Object.fromEntries(lines),bases:[],reds:[]}});
+  const pn=patchNew(g(1,[["x","X"],["y","Y"]]),g(2,[["y","Y"],["z","Z"],["x2","X"]]),null);
+  eq(JSON.stringify([pn.added.lines,pn.gone]),JSON.stringify([["Z"],{x:"X"}]),"patchNew: new names and removed ids");
+  eq(patchNew(g(2,[["y","Y"]]),g(3,[["y","Y"]]),pn),null,"patchNew: nothing changed");
+}
+
 /* ---- 7C: rule budget breakdown (ergo.js ruleBudgetBreakdown / budgetText): groups always add up to the total ---- */
 { const E=await import("../js/ergo.js");
   const bd=rs=>E.ruleBudgetBreakdown(rs),g=b=>Object.fromEntries(b.groups.map(x=>[x.k,x.n])),sum=b=>b.groups.reduce((t,x)=>t+x.n,0);

@@ -1,6 +1,7 @@
 /* Rule list ergonomics. Pure logic on top of the engine, no DOM:
    virtual sections (a view on the flat rule array, no extra rules), style themes (look of existing highlight rules)
    and "Test a drop" (which rule catches a hand-picked item, and why the others do not). */
+import {goneIn} from "./patch-check.js";
 import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,RAR,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
 import {sectionKind} from "./section-kind.js";
 import {covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
@@ -198,6 +199,11 @@ export function ruleIssues(rules,{maxRules=200}={}){
   const out=[],on=rules.map(r=>!!r.on);
   rules.forEach((r,i)=>{
     if(!on[i])return;
+    /* 0: lists that name affixes, bases or reds the game data no longer has (patch-check.js). No fix button: the player decides. */
+    const gone=goneIn(r);
+    if(gone){const list=gone.names.slice(0,4).join(", ")+(gone.names.length>4?", …":"");
+      out.push({kind:"gone",sev:gone.dead?"error":"warn",a:i,b:-1,why:gone.dead?"It never matches, because the game no longer has: "+list:"It still lists entries the game no longer has: "+list,fix:""});
+      if(gone.dead)return;}
     /* 3: conditions that cannot be met inside one rule */
     const reds=mlist(r,"rn"),bases=mlist(r,"b");
     if(r.type===17&&r.rarity!==0){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"Gems are only handled with Any rarity, so this rule never matches.",fix:"off"});return;}

@@ -6,10 +6,9 @@ import {easyGen} from "./easy-gen.js";
 import {EZ_PRESETS,ezPreset} from "./easy-state.js";
 import {clip} from "./rule-format.js";
 import {typeMatch} from "./rule-match.js";
+import {OLD_ID} from "./patch-check.js";
 function bzType(id){const b=BASE_BY_ID[id];if(!b)return 0;const t=BZ_ORDER.find(x=>typeMatch(x,b));return t||0;}
 const BZ_MODES=[["leveling","Leveling"],["endgame","Endgame"],["uber","Uber Strict"]];
-/* line ids of the game files before patch 132 (older builder exports) -> the id the game uses now */
-const OLD_ID={armour_local:"flat_armour",armour_local_small:"flat_armour",evasion_local:"flat_evasion",evasion_local_small:"flat_evasion",attack_speed_local:"attack_speed",crit_local:"crit_global",riven95_crit_local:"riven95_crit_global",ring_attack_speed:"attack_speed",ring_cast_speed:"cast_speed",gloves_cast_speed:"cast_speed",ring_mana_leech:"mana_leech",riven95_skill_level_bow:"riven95_skill_level"};
 function bzParse(bd){
   const notes=[],skip=new Set(),g=new Map(),u=new Set(),b=new Map();let items=0;
   const list=bd&&Array.isArray(bd.items)?bd.items:[];
