@@ -11,16 +11,24 @@ A fan project for Broken Oath, not official data. Site texts are English; the ga
 ## Checks before every push
 One command runs them all (plus lint, secret scan, dead-code and HTML hints) and prints a short summary:
 ```
-node tools/qa.mjs           # --fast skips the browser test; full report: tools/.qa/report.md
+node tools/qa.mjs           # --fast skips the browser checks; full report: tools/.qa/report.md
 ```
 The single checks:
 ```
 node tests/run.mjs          # engine and data logic
 node tests/bz-measure.mjs   # build import measurement over all fixtures (SEED=, N=); run.mjs runs a small seeded version of it
 node tests/ui-smoke.mjs     # browser smoke tests (Playwright)
+node tests/visual.mjs       # does any view look different from its approved look? (Playwright)
 node tools/i18n.mjs check   # translations: must report 0 errors
 ```
-CI runs only the logic tests and the translation check, so run the rest yourself.
+CI runs the logic tests, the translation check, the browser test and the visual check before every deploy; the rest only runs here.
+
+### When the visual check reports a change
+It compares every view with its approved look and stops the deploy on a difference. Before / after / diff pictures: `tools/.qa/visual/index.html`, in CI the artifact `visual-check`.
+- Not wanted: fix the code.
+- Wanted: `node tests/visual.mjs --accept "why"` and commit the new line in `tests/visual-approved.md` together with the change. No pictures are stored.
+- Before a merge, `git diff origin/main test -- tests/visual-approved.md` lists every approved change of the look that goes live.
+- A new view gets one line in `VIEWS` in `tests/visual.mjs`.
 
 Optional: `node tools/sim-bench.mjs` (drop benchmark: how many drops a filter shows or highlights; options in the file header, e.g. `--n 100000 --workers 4`).
 

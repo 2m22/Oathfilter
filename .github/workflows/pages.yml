@@ -27,9 +27,12 @@ jobs:
   # the browser test in both engines, before anything is published
   smoke:
     uses: ./.github/workflows/browser-test.yml
+  # no view may look different from its approved look (tests/visual-approved.md)
+  visual:
+    uses: ./.github/workflows/visual-test.yml
   # one publish at a time, main and test share one site
   publish:
-    needs: [check, smoke]
+    needs: [check, smoke, visual]
     concurrency:
       group: pages-publish
       queue: max

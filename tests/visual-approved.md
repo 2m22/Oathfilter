@@ -1,0 +1,6 @@
+# Approved looks
+
+`node tests/visual.mjs` stops a deploy when a view looks different from its approved look. The approved look of a view is the commit that last names it here.
+A wanted change: `node tests/visual.mjs --accept "why"` adds the line, commit it together with the change. Nothing else to store. Do not edit old lines.
+
+- 2027-01-01 [start, wizard-1, wizard-2, wizard-3, wizard-4, wizard-5, easy, loot, rules, rule-editor, new-rule, drop-test, modules, module-open, import-export, share, account, guide, about, privacy] First approved look

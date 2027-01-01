@@ -1,0 +1,38 @@
+# The visual check (tests/visual.mjs): stops a deploy when a view looks different from its approved look.
+# Called by other workflows:  jobs: { visual: { uses: ./.github/workflows/visual-test.yml } }   (ref is optional)
+name: Visual check
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0 # the approved looks are older commits
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/visual.mjs
+        env:
+          OF_VISUAL_JOBS: 2
+      # before / after / diff pictures of the changed views
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check
+          path: tools/.qa/visual
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

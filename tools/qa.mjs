@@ -1,6 +1,6 @@
 // All checks in one run: node tools/qa.mjs [--fast]
 // Prints one line per check plus the findings of failed ones; full output in tools/.qa/report.md.
-// "fail" = must be fixed (exit 1). "note" = hints, never blocks. --fast skips the browser smoke test.
+// "fail" = must be fixed (exit 1). "note" = hints, never blocks. --fast skips the two browser checks.
 // The tools are installed on first use into tools/.qa/ (not committed).
 import {execFileSync,spawn} from "node:child_process";
 import crypto from "node:crypto";
@@ -116,7 +116,7 @@ await Promise.all([
 ]);
 
 /* last and alone: the browser test is sensitive to a busy machine */
-if(process.argv.includes("--fast"))add("browser smoke","skip","--fast",{out:"",s:0});
+if(process.argv.includes("--fast"))for(const n of ["browser smoke","visual check"])add(n,"skip","--fast",{out:"",s:0});
 else{
   let env;
   if(!process.env.OF_PLAYWRIGHT){
@@ -125,6 +125,8 @@ else{
   const r=await run(["tests/ui-smoke.mjs"],{env});
   const l=lines(r.out);
   add("browser smoke",r.code===0?"ok":r.code===2?"skip":"fail",l.filter(x=>/passed|SKIPPED/.test(x)).pop()||l.pop()||"",r,r.code===1?l.filter(x=>/FAIL|Error/.test(x)).slice(0,15):[]);
+  const v=await run(["tests/visual.mjs"],{env}),vl=lines(v.out);
+  add("visual check",v.code===0?"ok":v.code===2?"skip":"fail",vl.filter(x=>/passed|SKIPPED/.test(x)).pop()||vl.pop()||"",v,v.code===1?vl.filter(x=>/^(CHANGED|BROKEN|Pictures)|Error/.test(x)):[]);
 }
 
 /* ---- report ---- */
