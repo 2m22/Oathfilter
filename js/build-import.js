@@ -8,17 +8,21 @@ import {clip} from "./rule-format.js";
 import {typeMatch} from "./rule-match.js";
 import {OLD_ID} from "./patch-check.js";
 function bzType(id){const b=BASE_BY_ID[id];if(!b)return 0;const t=BZ_ORDER.find(x=>typeMatch(x,b));return t||0;}
+/* The worn items of a build. All our ids are lower case, the public API writes some with capitals (Life, Scythe_3).
+   It also lists worn Idols and Dwarven Runes: their lines would end up in "Any gear" rules, so only Unique ones are kept. */
+const bzLow=v=>typeof v==="string"?v.toLowerCase():"";
+function bzItems(bd){return(bd&&Array.isArray(bd.items)?bd.items:[]).filter(it=>it&&typeof it==="object").map(it=>({base:bzLow(it.base),unique:bzLow(it.unique),rarity:it.rarity,
+  affixes:(Array.isArray(it.affixes)?it.affixes:[]).slice(0,12).map(a=>({id:bzLow(a&&a.id),tier:a&&a.tier}))}))
+  .filter(it=>it.unique||!/^(idol|rune)$/.test((BASE_BY_ID[it.base]||{}).kind)).slice(0,40);}
 const BZ_MODES=[["leveling","Leveling"],["endgame","Endgame"],["uber","Uber Strict"]];
 function bzParse(bd){
-  const notes=[],skip=new Set(),g=new Map(),u=new Set(),b=new Map();let items=0;
-  const list=bd&&Array.isArray(bd.items)?bd.items:[];
-  list.slice(0,40).forEach(it=>{
-    if(!it||typeof it!=="object")return;items++;
-    const un=typeof it.unique==="string"?it.unique:"";
+  const notes=[],skip=new Set(),g=new Map(),u=new Set(),b=new Map();const list=bzItems(bd),items=list.length;
+  list.forEach(it=>{
+    const un=it.unique;
     if(un){if(REDN[un])u.add(un);else skip.add(un);return;}
-    const t=bzType(String(it.base||"")),af=Array.isArray(it.affixes)?it.affixes.slice(0,12):[];
+    const t=bzType(it.base);
     if(BASE_BY_ID[it.base]&&!/^(normal|magic)$/i.test(String(it.rarity))){if(!b.has(t))b.set(t,new Set());b.get(t).add(it.base);}
-    af.forEach(a=>{const raw0=a&&typeof a.id==="string"?a.id:"",raw=OLD_ID[raw0]||raw0;if(!bzLab(raw)){if(raw)skip.add(raw);return;}
+    it.affixes.forEach(a=>{const raw=OLD_ID[a.id]||a.id;if(!bzLab(raw)){if(raw)skip.add(raw);return;}
       const nr=raw.replace(/^riven95_/,""),id=LINEN[nr]?nr:raw,tr=Math.max(1,Math.min(8,Math.round(+a.tier)||1)),l=bzLab(id);
       if(!g.has(t))g.set(t,new Map());const m=g.get(t),o=m.get(l)||[id,9,0];o[1]=Math.min(o[1],tr);o[2]++;m.set(l,o);});});
   if(skip.size)notes.push("Left out, not known here ("+skip.size+"): "+[...skip].slice(0,6).join(", ")+(skip.size>6?", …":"")+".");
@@ -39,10 +43,9 @@ function bzRules(bd,o){
    A line counts only when at most 3 pills hold its text (generic lines such as added physical damage say little), weighted by its tier (T1 1, T2 0.8, T3 0.5, worse 0.25).
    A pill needs at least 2 such lines on at least 2 gear pieces and a score of at least half the best pill. Attributes, resistances and regeneration never count, Resists is never suggested. Best 4. */
 function bzPicks(bd){
-  const lines=new Map(),worn=new Set();
-  (bd&&Array.isArray(bd.items)?bd.items:[]).slice(0,40).forEach(it=>{if(it&&typeof it==="object")worn.add(bzType(String(it.base||"")));});
-  (bd&&Array.isArray(bd.items)?bd.items:[]).slice(0,40).forEach((it,ix)=>{if(!it||typeof it!=="object"||typeof it.unique==="string"&&it.unique)return;
-    (Array.isArray(it.affixes)?it.affixes:[]).slice(0,12).forEach(a=>{const l=bzLab(a&&typeof a.id==="string"?a.id:"");if(!l||BZ_FILL.test(l))return;
+  const lines=new Map(),list=bzItems(bd),worn=new Set(list.map(it=>bzType(it.base)));
+  list.forEach((it,ix)=>{if(it.unique)return;
+    it.affixes.forEach(a=>{const l=bzLab(a.id);if(!l||BZ_FILL.test(l))return;
       const tr=Math.max(1,Math.min(8,Math.round(+a.tier)||1)),w=tr===1?1:tr===2?.8:tr===3?.5:.25,o=lines.get(l)||{w:0,on:new Set()};o.w+=w;o.on.add(ix);lines.set(l,o);});});
   /* spawn weight per line (the lowest of its affixes, Idol lines left out): a pill counts as rare when the average weight of its matched lines is under 50 (Mathies, 31.12.2026, #33) */
   const lw=new Map();AFF.forEach(x=>{const t=LINEN[x.id];if(!t||/^idol/i.test(x.id)||typeof x.w!=="number")return;lw.set(t,Math.min(lw.has(t)?lw.get(t):Infinity,x.w));});

@@ -1141,6 +1141,11 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const ab=[it("iron_ring",[["attack_added_phys",1],["attack_speed",1]]),it("agate_amulet",[["attack_added_phys",1],["crit_global",1]])];
   ok(!bzPicks({items:ab}).some(x=>x.k==="bow")&&bzPicks({items:ab.concat([it("bow_9",[["phys_inc_local",1],["attack_speed",1]])])}).some(x=>x.k==="bow"),"build import (Easy): Bow only when the build wears a bow or a quiver");
   ok(bzPicks({items:[]}).length===0&&bzPicks(null).length===0,"build import (Easy): an empty build picks nothing"); }
+  /* the public API writes some ids with capitals (Life, Scythe_3) and lists worn Idols and Dwarven Runes too */
+  for(const f of readdirSync(new URL("./fixtures/builds/",import.meta.url))){const fx=JSON.parse(readFileSync(new URL("./fixtures/builds/"+f,import.meta.url))),up=s=>typeof s==="string"?s[0].toUpperCase()+s.slice(1):s;
+    const api={...fx,items:fx.items.map(i=>({...i,base:up(i.base),unique:up(i.unique),affixes:(i.affixes||[]).map(a=>({...a,id:up(a.id)}))})).concat(["idol_pebble","dwarven_rune"].map(base=>({base,rarity:"Rare",affixes:[{id:"Mana",tier:1},{id:"attack_speed",tier:1}]})))};
+    const low=JSON.parse(JSON.stringify(fx).toLowerCase());
+    ok(JSON.stringify(bzParse(api).bld?.g)===JSON.stringify(bzParse(low).bld?.g)&&JSON.stringify(bzParse(api).bld?.u)===JSON.stringify(bzParse(low).bld?.u)&&JSON.stringify(bzParse(api).bld?.b)===JSON.stringify(bzParse(low).bld?.b)&&JSON.stringify(bzPicks(api))===JSON.stringify(bzPicks(low)),"build import: API spelling, Idols and Runes change nothing ("+f+")");}
 /* Leveling: the catch-all hides start late, Endgame hides from item level 1 */
 {
   const lv=easyGen(ezPreset("leveling",{arch:{fire:1}})).rules,en=easyGen(ezPreset("endgame",{arch:{fire:1}})).rules;
