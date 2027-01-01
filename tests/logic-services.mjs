@@ -91,7 +91,7 @@ import {ok,eq} from "./lib.mjs";
   ok(g&&g.filter.rules.length===1&&g.filter.rules[0].name==="Mine","account: a saved filter comes back with its rule names");
   ok(A.readFilterData("{}",E.decode)===null&&A.readModuleData('{"id":"x"}',E.decode)===null,"account: unreadable account data is refused");
   const it=(rev,deleted)=>({rev,deleted:!!deleted});
-  eq([A.syncStep({},"h"),A.syncStep({rev:2,hash:"h"},"h",it(3,1)),A.syncStep({rev:2,hash:"h"},"h",it(2)),A.syncStep({rev:2,hash:"h"},"x",it(2)),A.syncStep({rev:2,hash:"h"},"h",it(3)),A.syncStep({rev:2,hash:"h"},"x",it(3)),A.syncStep({},"h",it(1))].join(),
+  eq([A.syncStep({},false),A.syncStep({rev:2},true,it(3,1)),A.syncStep({rev:2},true,it(2)),A.syncStep({rev:2},false,it(2)),A.syncStep({rev:2},true,it(3)),A.syncStep({rev:2},false,it(3)),A.syncStep({},false,it(1))].join(),
     "push,push,none,push,pull,both,both","account sync: only an unchanged local filter is replaced without asking");
   ok(/automatic sync/.test(readFileSync(new URL("../privacy.html",import.meta.url),"utf8")),"account sync: the privacy page names it");
   ok(!(await import("../js/backup.js")).BACKUP_KEYS.some(k=>k.startsWith("oathfilter-account")||k==="oathfilter-sync"),"account: the sign-in is not in backup files"); }

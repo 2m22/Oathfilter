@@ -5,8 +5,9 @@ import {ACCOUNT} from "./config.js";
 const KEY=ACCOUNT.key; /* not in BACKUP_KEYS: a backup file never holds the sign-in. Own key for the test services: both pages share one storage. */
 const ERR={401:"You are signed out. Please sign in again.",409:"The account changed in the meantime, or it is full. Nothing was overwritten.",413:"This is too large for the account.",429:"Too many changes. Please try again later."};
 
-/* everything the account code takes from the browser; the tests pass their own. storage is a function: reading localStorage can throw. */
-export const BROWSER={storage:()=>localStorage,fetch:(...a)=>fetch(...a),now:()=>Date.now(),setTimer:(f,ms)=>setTimeout(f,ms),clearTimer:t=>clearTimeout(t)};
+/* everything the account code takes from the browser; the tests pass their own. storage is a function: reading localStorage can throw.
+   limit: a request without an answer ends after this time (the database is sometimes slow, so not shorter). */
+export const BROWSER={storage:()=>localStorage,fetch:(...a)=>fetch(...a),limit:()=>AbortSignal.timeout?.(20000),now:()=>Date.now(),setTimer:(f,ms)=>setTimeout(f,ms),clearTimer:t=>clearTimeout(t)};
 
 /* onSession() runs after every sign-in and sign-out.
    -> session {token,user} | null, items (the list without the saved texts), busy (one action at a time, the sync included) */
@@ -17,11 +18,13 @@ export function createStore(onSession,env=BROWSER){
   function keep(s){acc.session=s;try{if(s)env.storage().setItem(KEY,JSON.stringify(s));else env.storage().removeItem(KEY);}catch(e){}onSession();}
 
   async function call(path,method="GET",body){
+    const away=()=>Error("The account service can't be reached. Your local filter and modules are unchanged.");
     let r;
-    try{r=await env.fetch(ACCOUNT.url+path,{method,cache:"no-store",body:body&&JSON.stringify(body),headers:{...(acc.session&&{Authorization:"Bearer "+acc.session.token}),...(body&&{"Content-Type":"application/json"})}});}
-    catch(e){throw Error("The account service can't be reached. Your local filter and modules are unchanged.");}
+    /* no cache option: the answers are no-store anyway, and with it the browser asks for permission (OPTIONS) before every single request */
+    try{r=await env.fetch(ACCOUNT.url+path,{method,signal:env.limit(),body:body&&JSON.stringify(body),headers:{...(acc.session&&{Authorization:"Bearer "+acc.session.token}),...(body&&{"Content-Type":"application/json"})}});}
+    catch(e){throw away();}
     if(r.status===401)keep(null);
-    const j=await r.json().catch(()=>({}));
+    const j=await r.json().catch(()=>{if(r.ok)throw away();return{};}); /* cut off, or not our service */
     if(!r.ok)throw Object.assign(Error(ERR[r.status]||"That did not work ("+r.status+"). Nothing was changed."),{status:r.status,error:j.error});
     return j;
   }

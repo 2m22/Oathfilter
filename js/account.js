@@ -8,7 +8,7 @@
    account-data.js: pure helpers. */
 import {ACCOUNT,MODULE_MAX,NAME_MAX} from "./config.js";
 import {accountSite,b64,challengeOf,day,filterData,readFilterData,readModuleData} from "./account-data.js";
-import {createStore} from "./account-store.js";
+import {BROWSER,createStore} from "./account-store.js";
 import {createSync,SYNC_ID} from "./account-sync.js";
 import {createView} from "./account-view.js";
 
@@ -126,7 +126,7 @@ export function initAccount(ctx,host){
   (async()=>{
     /* a service published before /status existed answers it with 401: it is there, so show the button */
     let community=false;
-    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401){const j=await r.json();if(!j.ready)return;community=!!j.community;acc.history=!!j.history;}}catch(e){return;}
+    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store",signal:BROWSER.limit()});if(r.status!==401){const j=await r.json();if(!j.ready)return;community=!!j.community;acc.history=!!j.history;}}catch(e){if(back)ctx.toast("Sign-in did not finish. Please try again.",true);return;}
     if(community&&ctx.community)ctx.community({call:acc.call,user:()=>acc.session&&acc.session.user,signIn});
     view.label();host.append(view.opener);
     if(back)await returned();

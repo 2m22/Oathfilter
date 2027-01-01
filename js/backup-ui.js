@@ -35,7 +35,7 @@ async function bkRestore(file){
   if(!b.ok){toast(BK_WHY[b.why],true);return;}
   shrShow({title:"Restore this backup?",desc:"It replaces the filter, modules and lists in this browser.",
     body:`<p class="shw">Rules: ${b.rules} · Modules: ${b.modules}${b.saved?" · "+esc(b.saved.slice(0,10)):""}</p>`+bkNotes(b).map(n=>`<p class="shw bk-note">${esc(n)}</p>`).join(""),focus:"bkNo",
-    buttons:[{id:"bkYes",text:"Restore Backup",cls:"gold",fn:()=>{if(applyBackup(localStorage,b.data))location.reload();else{shrClose();toast("The backup could not be restored. Nothing was changed.",true);}}},
+    buttons:[{id:"bkYes",text:"Restore Backup",cls:"gold",fn:()=>{let done=false;try{done=applyBackup(localStorage,b.data);}catch(e){} /* blocked site data */if(done)location.reload();else{shrClose();toast("The backup could not be restored. Nothing was changed.",true);}}},
       {id:"bkNow",text:"Download current state first",fn:bkDownload},{id:"bkNo",text:"Cancel",fn:shrClose}]});
 }
 

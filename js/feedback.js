@@ -119,7 +119,8 @@ const TPL=`<div class="mdm fb-dlg" role="dialog" aria-modal="true" aria-labelled
 </div>`;
 
 export function mountFeedback(ctx,host,opener){
-  const url=FEEDBACK.url+FEEDBACK.path,store=window.localStorage,fetchFn=(u,o)=>window.fetch(u,o);
+  const url=FEEDBACK.url+FEEDBACK.path,fetchFn=(u,o)=>window.fetch(u,o);
+  let store=null;try{store=window.localStorage;}catch(e){} /* blocked site data: the form works, only waiting messages are not kept */
   host.className="mdm-back";host.hidden=true;host.innerHTML=TPL;
   const q=s=>host.querySelector(s),cat=q("#fbCat"),msg=q("#fbMsg"),btn=q("#fbSend");
   const pics={snapshot:null,ocr:null},turn={snapshot:0,ocr:0};let from=null,busy=false,filled="",auto=false;

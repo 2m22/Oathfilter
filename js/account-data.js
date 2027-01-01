@@ -24,11 +24,20 @@ export function readModuleData(data,decode){
   try{const m=JSON.parse(data);if(!m||typeof m.id!=="string"||typeof m.name!=="string"||typeof m.c!=="string")return null;decode(m.c);return m;}catch(e){return null;}
 }
 
-/* st: what this browser last synced {rev, hash}; hash: the local filter now; item: the synced filter in the account */
-export function syncStep(st,hash,item){
+/* What the sync compares: a hash of the rules, and the Quick Setup settings as text. The settings stay readable, because every version of
+   the page may write them differently: recipe() brings both sides to the form of this version, so a page update is never taken for an edit. */
+export async function markOf(data){const {e,...filter}=JSON.parse(data);return{hash:await challengeOf(JSON.stringify(filter)),e:e?JSON.stringify(e):""};}
+/* st without e was written before 01.01.2027: its hash covers the whole text */
+export async function sameAs(st,data,recipe){
+  if(!st||!st.hash)return false;
+  if(typeof st.e!=="string")return st.hash===await challengeOf(data);
+  const m=await markOf(data);return st.hash===m.hash&&recipe(st.e)===recipe(m.e);
+}
+/* st: what this browser last synced {rev, hash, e}; same: the local filter is still that one; item: the synced filter in the account */
+export function syncStep(st,same,item){
   if(!item||item.deleted)return "push";
-  if(st&&st.rev===item.rev)return st.hash===hash?"none":"push";
-  return st&&st.hash===hash?"pull":"both";
+  if(st&&st.rev===item.rev)return same?"none":"push";
+  return same?"pull":"both";
 }
 
 /* a date as the account window shows it */

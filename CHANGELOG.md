@@ -2,6 +2,16 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (34)
+
+### Fixed
+- The page works when the browser blocks site data. Before, no button did anything.
+- When the browser cannot save your filter, a notice with a copy button stays on screen until saving works again. Before, a short message was easy to miss and later changes were lost.
+- Your language stays chosen when its file could not be loaded once.
+- Same filter on every device: an update of the page no longer leads to the question which filter to keep.
+- Two open tabs: Quick Setup choices made in one tab are no longer overwritten by the other.
+- The account window no longer gets stuck when the account service does not answer.
+
 ## 2027-01-01 (33)
 
 ### Changed

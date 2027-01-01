@@ -6,7 +6,7 @@ import {mountCaution} from "./caution-ui.js";
 import {mountWorkshop} from "./workshop.js";
 import {initAccount} from "./account.js";
 import {initCommunity} from "./community.js";
-import {COPY,EZ,F,MAX_RULES,decode,easyGen,encode,ezRestore,ezSnap,uid} from "./filter-engine.js";
+import {COPY,EZ,F,MAX_RULES,decode,easyGen,encode,ezRestore,ezSane,ezSnap,uid} from "./filter-engine.js";
 import {tx,S,wsUi,setWorkshop,inWs,Vue,watchEffect,V} from "./page-state.js";
 import {li,$,toast} from "./dom.js";
 import {setCaution,askCaution} from "./rule-actions-ui.js";
@@ -63,6 +63,7 @@ if(Vue){
 }
 $("#mdOpen .mdm-ei").innerHTML=li("layers");
 account=initAccount({snapshot:()=>JSON.stringify({c:encode(F),names:F.rules.map(r=>r.name||""),e:ezSnap()}),
+  recipe:t=>{try{const e=JSON.parse(t);return JSON.stringify([ezSane(e.s),e.h||""]);}catch(x){return "";}},
   apply:(g,data)=>{g.filter.e=JSON.parse(data).e;ezRestore(g.filter);setFilter(g.filter);},
   disposable:()=>!ownFilter()&&!F.rules.some(r=>r.name),held:()=>stale||inWs(),filter:()=>F,own:()=>ownFilter(),preview:()=>EZ.m==="easy"&&V.view==="edit"?{preset:"-1",rules:easyGen(EZ.s).rules}:null,encode,decode,uid,toast,modules:MD,refreshModules:renderMD,
   load:g=>{setFilter(g.filter);ezMode("adv");setView("edit");},

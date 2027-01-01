@@ -1,6 +1,7 @@
 /* Logic tests: the "same filter on every device" sync of the player account, several devices against one account.
    The rule behind all of it: no filter disappears without the player having chosen so. SEED= and N= for a longer random run. */
 import {device,namesIn,realService,service,settle} from "./account-lib.mjs";
+import {BROWSER,createStore} from "../js/account-store.js";
 import {ok,eq} from "./lib.mjs";
 
 const MIN=60000;
@@ -32,6 +33,28 @@ for(const [answer,mine,kept] of [["account","A","B"],["local","B","A"]]){
 { const s=await start(),a=device(s,"p",{names:["A"]}),b=device(s,"p",{names:["B"]});await a.on();await b.on();
   eq([b.names,b.state(),await held(s)].join(),"B,,A","sync: Cancel changes nothing and turns syncing off");
   const c=device(s,"p",{names:["Preset"],disposable:true});await c.on();eq([c.names,c.asked.length].join(),"A,0","sync: an untouched preset is not worth a question"); }
+
+/* ---- a page update that adds a Quick Setup setting is not an edit ---- */
+const older=x=>x&&{a:x.a},newer=x=>x&&{a:x.a,added:x.added||0};
+for(const legacy of [false,true]){
+  const s=await start(),opt={recipe:{a:1}},a=device(s,"p",{names:["A"],...opt}),b=device(s,"p",opt);a.sane=b.sane=older;await a.on();await b.on();
+  const how=legacy?" (synced before this check existed)":"";
+  if(legacy){for(const d of [a,b]){const {createHash}=await import("node:crypto");d.store.set("oathfilter-sync",JSON.stringify({user:"p",rev:1,hash:createHash("sha256").update(d.snapshot()).digest("base64url")}));await d.look();}}
+  a.sane=b.sane=newer;const rev=(await s.filters("p"))[0].rev;await a.look();await b.look();
+  eq((await s.filters("p"))[0].rev,rev,"sync: the update alone writes nothing"+how);
+  a.edit("A2");await a.pass(2*MIN);await b.look();
+  eq([b.names,b.asked.length].join(),"A2,0","sync: after the update an untouched device takes the edit without asking"+how);
+  b.recipe={a:2};b.sync.changed();await b.pass(2*MIN);await a.look();
+  eq([a.recipe.a,a.asked.length].join(),"2,0","sync: changed Quick Setup settings still arrive"+how); }
+
+/* ---- a service that never answers, a browser without room ---- */
+{ const {a}=await pair();a.edit("A1");a.hang=true;await a.pass(2*MIN);
+  ok(a.toasts.some(t=>/can't be reached/.test(t)),"account: a request without an answer ends with a message");
+  a.hang=false;await a.pass(2*MIN);await a.look();eq(a.asked.length+"|"+(a.acc.busy),"0|false","account: and the next round works again"); }
+{ const {s,a}=await pair();a.full=true;a.edit("A1");await a.pass(2*MIN);a.edit("A2");await a.pass(2*MIN);
+  eq([await held(s),a.asked.length].join(),"A2,0","sync: a full browser storage raises no question, the account gets every edit"); }
+{ const html=createStore(()=>{},{...BROWSER,storage:()=>({getItem:()=>null}),limit:()=>undefined,fetch:async()=>({ok:true,status:200,json:async()=>{throw SyntaxError("<");}})});
+  eq(await html.load().catch(e=>/can't be reached/.test(e.message)),true,"account: an answer that is not ours is an outage, not a script error"); }
 
 /* ---- changed on two devices ---- */
 for(const answer of ["account","local"]){

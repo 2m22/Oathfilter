@@ -63,13 +63,13 @@ const namesOf=f=>f.rules.map(r=>r.name).join("+");
 export const namesIn=data=>{const o=JSON.parse(data);return o.names.join("+");};
 
 /* ---- a device. tab: another device whose storage it shares (a second tab of the same browser) ---- */
-export function device(srv,token,{names=[],tab=null,disposable=false}={}){
+export function device(srv,token,{names=[],tab=null,disposable=false,recipe=null}={}){
   const store=tab?tab.store:new Map(),timers=new Map();let now=0,nextTimer=1,F=filterOf(...names),uid=0;
-  const d={store,asked:[],toasts:[],said:"",answer:null,online:true,held:false,disposable,windowOpen:false,wait:null,loseAnswer:false,seen:new Set(),onApply:null,
+  const d={store,asked:[],toasts:[],said:"",answer:null,online:true,hang:false,full:false,recipe,sane:x=>x,held:false,disposable,windowOpen:false,wait:null,loseAnswer:false,seen:new Set(),onApply:null,
     get names(){return namesOf(F);}};
   const env={
-    storage:()=>({getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)}),
-    fetch:(url,o)=>counted(async()=>{
+    storage:()=>({getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>{if(d.full)throw Error("QuotaExceededError");store.set(k,String(v));},removeItem:k=>store.delete(k)}),
+    fetch:(url,o)=>d.hang?new Promise((_,no)=>o.signal?.addEventListener("abort",()=>no(Error("timeout")))):counted(async()=>{
       const path=url.slice(ACCOUNT.url.length),body=o.body&&JSON.parse(o.body);
       if(d.wait)await d.wait(path,o.method,body,"before");
       if(!d.online)throw TypeError("offline");
@@ -77,10 +77,11 @@ export function device(srv,token,{names=[],tab=null,disposable=false}={}){
       if(d.wait)await d.wait(path,o.method,body,"after");
       if(d.loseAnswer&&o.method==="PUT"){d.loseAnswer=false;throw TypeError("connection lost");}
       return r;}),
+    limit:()=>{const c=new AbortController();timers.set(nextTimer++,{at:now+20000,f:()=>c.abort()});return c.signal;},
     now:()=>now,setTimer:(f,ms)=>{timers.set(nextTimer,{at:now+ms,f});return nextTimer++;},clearTimer:t=>timers.delete(t)};
-  const snapshot=()=>JSON.stringify({c:encode(F),names:F.rules.map(r=>r.name),e:null});
-  const ctx={filter:()=>F,snapshot,decode,encode,held:()=>d.held,disposable:()=>d.disposable,uid:()=>"u"+token+(uid++),
-    apply:(g)=>{if(d.onApply)d.onApply(snapshot());F=g.filter;d.seen.add(snapshot());sync.changed();},
+  const snapshot=()=>JSON.stringify({c:encode(F),names:F.rules.map(r=>r.name),e:d.recipe&&d.sane(d.recipe)});
+  const ctx={filter:()=>F,snapshot,recipe:t=>t?JSON.stringify(d.sane(JSON.parse(t))):"",decode,encode,held:()=>d.held,disposable:()=>d.disposable,uid:()=>"u"+token+(uid++),
+    apply:(g,data)=>{if(d.onApply)d.onApply(snapshot());F=g.filter;d.recipe=JSON.parse(data).e;d.seen.add(snapshot());sync.changed();},
     toast:(t,bad)=>d.toasts.push((bad?"! ":"")+t)};
   const view={ask:async text=>{d.asked.push(text);d.windowOpen=true;return typeof d.answer==="function"?d.answer():d.answer;},
     say:t=>{d.said=t;},draw(){},refresh(){},open(){d.windowOpen=true;},isOpen:()=>d.windowOpen};
