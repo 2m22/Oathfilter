@@ -12,7 +12,7 @@ function wizMount(h){
   ctl.before(bar);
   const live=ctl.querySelector(".ezlive");if(live)ctl.insertBefore(nav,live);else ctl.after(nav);
   const card=document.createElement("section");card.id="wizDone";card.className="wizdonecard l2-panel";card.hidden=true;
-  card.innerHTML=`<span class="wizdoneic" aria-hidden="true">✓</span><h3 class="wizdonet">All set, your filter is ready</h3><p class="wizdonep">Have fun with the filter. The filter code is copied: please go in-game and click Paste Filter.</p><p class="wizdoneu">Ctrl+Z brings your previous rules back.</p>
+  card.innerHTML=`<span class="wizdoneic" aria-hidden="true">✓</span><h3 class="wizdonet">All set, your filter is ready</h3><p class="wizdonep">Have fun with the filter. The filter code is copied: please go in-game and click Paste filter (Settings > Loot Filter).</p><p class="wizdoneu">Ctrl+Z brings your previous rules back.</p>
     <div class="wiznav"><button type="button" class="btn gold" data-wiz="cockpit">Fine-tune in Quick Setup</button><button type="button" class="btn" data-wiz="share">Share</button><button type="button" class="btn" data-wiz="adv">Rule Editor</button><button type="button" class="linkbtn" data-wiz="replay">↺ Replay Setup Wizard</button></div>`;
   ctl.after(card);
   const replay=document.createElement("button");replay.type="button";replay.className="linkbtn wizreplay";replay.id="wizReplay";replay.dataset.wiz="replay";replay.textContent="↺ Replay Setup Wizard";

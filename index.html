@@ -168,14 +168,14 @@
 <div class="panel" id="p-modules" role="tabpanel" aria-labelledby="t-modules" hidden><div id="mdPage"></div><div id="wsPage" hidden></div></div>
 
 <div class="panel" id="p-io" role="tabpanel" aria-labelledby="t-io" hidden><div class="iowrap">
-  <ol class="iosteps"><li><b>1</b><span>In game: open the loot filter window</span></li><li><b>2</b><span>Copy your filter code</span></li><li><b>3</b><span>Paste it here and load it</span></li></ol>
+  <ol class="iosteps"><li><b>1</b><span>In game: open the loot filter window (Settings &gt; Loot Filter)</span></li><li><b>2</b><span>Copy your filter code</span></li><li><b>3</b><span>Paste it here and load it</span></li></ol>
   <div class="iohero" aria-hidden="true"><span class="ezlbl rare">Rare Ruby Ring</span><span class="ezlbl core">Core-touched Relic</span><span class="ezlbl">Grand Idol</span></div>
   <section class="plate iomain" aria-labelledby="h-imp"><h2 id="h-imp" class="coltitle">Import filter</h2>
     <p class="iosub">Bring your in-game filter over.</p>
     <label class="lab" for="codeIn">Paste a BOFILTER code</label><textarea id="codeIn" class="field u-min-height-200px" placeholder="BOFILTER:1,..."></textarea>
     <p class="hint" id="impLim" role="status" hidden style="margin:8px 0 0;color:var(--hide-fg)"></p>
     <div class="u-margin-top-12px"><button type="button" class="btn gold" id="load">Load Filter</button></div><div class="sub u-margin-top-10px" id="loadConf" hidden><p class="hint u-margin-0-0-8px" id="loadConfT"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn danger" id="loadYes">Replace my filter</button><button type="button" class="btn" id="loadNo">Cancel</button></div></div><div class="toast" id="loadMsg" role="status"></div>
-    <p class="hint u-margin-8px-0-0">Copy the code from the game's loot filter window.</p></section>
+    <p class="hint u-margin-8px-0-0">Copy the code from the game's loot filter window (Settings &gt; Loot Filter).</p></section>
   <section class="plate ioback" aria-labelledby="h-bk"><h2 id="h-bk" class="coltitle">Backup</h2>
     <p class="hint u-margin-0-0-8px">One file with your filter, rule names, Quick Setup choices, modules and lists. It stays on your computer.</p>
     <div class="bk-acts"><button type="button" class="btn gold" id="bkSave">Download backup</button><button type="button" class="btn" id="bkLoad">Restore Backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></section>
@@ -226,7 +226,7 @@
     </div>
     <div class="gstep" data-gsp="3" hidden>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>One button</h3><p>Press <b>Copy filter code</b> in the top bar, then paste the code into the game’s loot filter window.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>One button</h3><p>Press <b>Copy filter code</b> in the top bar, then open <b>Settings &gt; Loot Filter</b> in the game and click <b>Paste filter</b>.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>What gets copied</h3><p>In Quick Setup you copy the Quick Setup preview. Otherwise you copy your active filter.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Last check</h3><p>Look at the filter in the game once. That is the only test that counts.</p></article>
    </div>
@@ -314,7 +314,7 @@
  <div class="gpanel" role="tabpanel" id="g-io" aria-labelledby="gt-io" data-gpanel="io" tabindex="0" hidden>
    <header class="ghead"><h2>Import filter, export &amp; saving</h2><p>Getting codes in and out, and not losing your work.</p></header>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Import filter</h3><p>Copy the code in the game’s loot filter window (it looks like <code>BOFILTER:1,…</code>) and paste it in the Import filter tab.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Import filter</h3><p>In the game, open <b>Settings &gt; Loot Filter</b>, click <b>Copy filter</b> (the code looks like <code>BOFILTER:1,…</code>) and paste it in the Import filter tab.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>A friend’s filter</h3><p>Paste their code, press <b>Load Filter</b>, confirm that it replaces yours. Changed your mind later? Back up first.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Nothing gets lost in translation</h3><p><span data-copy="unknown"></span> MORE options sit behind the ten numbers of a rule as <code>,3:key=value;key=value</code>, and you can edit them here.</p></article>
    </div>
