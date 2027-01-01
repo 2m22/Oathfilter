@@ -4,4 +4,5 @@ useDefault = true
 [allowlist]
 # public by design: the Cloudflare Web Analytics beacon token in the page
 regexTarget = "line"
-regexes = ['''data-cf-beacon''']
+# and item names in lang/id.json and lang/ms.json: "Api" is the word for fire there (letters only, a key has digits)
+regexes = ['''data-cf-beacon''', '''"[a-z0-9_]+": "[\p{L}' -]*\bApi\b[\p{L}' -]*"''']
