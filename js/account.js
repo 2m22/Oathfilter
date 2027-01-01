@@ -102,7 +102,7 @@ export function initAccount(ctx,host){
     if(text&&!(await ask(text,[[over.length?"Replace and save":"Save",true,over.length?"danger":"gold"]])))return;
     let n=0;
     try{for(const m of list){await put("module",m.id,m.name,JSON.stringify(m),at.has(m.id)?at.get(m.id).rev:0);n++;}}
-    catch(e){await load().catch(()=>{});draw();throw Error(e.message+" Saved "+n+" of "+list.length+".");}
+    catch(e){await load().catch(()=>{});draw();throw list.length>1?Error("Only "+n+" of "+list.length+" modules were saved. Please try again."):e;}
     await load();draw();say(n===1?"Saved “"+list[0].name+"” to your account.":"Saved "+n+" modules to your account.");
   }
   async function loadModule(x){
