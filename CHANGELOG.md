@@ -2,6 +2,18 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (15)
+
+### Added
+- A new Start page: sample drops lie on the ground and react when you pick Leveling, Endgame or Uber Strict.
+- Item pictures from the game on the Start page and in the Drop Tester.
+
+### Changed
+- Dropped items now look more like in the game, with its label colours, label font and light beams. Some colours are close estimates.
+
+### Fixed
+- Quick Search opens Quick Setup again.
+
 ## 2027-01-01 (14)
 
 ### Fixed
