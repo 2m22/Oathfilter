@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (7)
+
+### Added
+- Drop Tester: click a dropped item, on the ground or in the drop log, to see which rule decided. Change it right there to Show, Highlight, Beam or Hide and pick the colour. This changes the rule for every item it catches; Ctrl+Z takes it back.
+
+### Changed
+- Drop Tester ground view: hidden, sold and salvaged items now stay on the ground, faded and struck through. "All visible items" is now "All items".
+
 ## 2027-01-01 (6)
 
 ### Fixed
