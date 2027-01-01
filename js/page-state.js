@@ -1,9 +1,10 @@
 /* Shared state of the page: S (editor), V and ui (views, kept in step with the page by initPageState), the translator, and the rule being edited.
    A leaf: it imports no other page part, so every part can use it. */
 import {createI18n} from "./i18n.js";
-import {F,LX,MAX_RULES} from "./filter-engine.js";
+import {F,LX,MAX_RULES,ezUseStorage} from "./filter-engine.js";
 import {$,$$} from "./dom.js";
 
+try{ezUseStorage(localStorage);}catch(e){} /* blocked storage: Quick Setup works, nothing is remembered */
 const I18N=createI18n(()=>LX.ui3);
 const tx=(s,v)=>I18N.tx(s,v);
 const S={hlOnly:false,open:false,pal:null,shut:new Set(),looks:new Map(),grp:new Map(),fresh:null,cur:null,items:[],tab:"code"};

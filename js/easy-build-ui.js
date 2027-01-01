@@ -2,7 +2,8 @@
 import {EZ_MORE} from "./intro.js";
 import {SECTION_NAMES} from "./ergo.js";
 import {EZ_T0,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_ARCH,EZ_GRP,LINEN,EZ_PRESETS,EZ_PRE_IDS,cleanLineText} from "./filter-engine.js";
-import {li,$,esc} from "./dom.js";
+import {li,$} from "./dom.js";
+import {esc} from "./texts.js";
 import {hb} from "./page-prep.js";
 
 /* ---- controls ---- */

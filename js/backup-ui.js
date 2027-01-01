@@ -1,7 +1,8 @@
 /* Backup and restore (Import tab). */
 import {makeBackup,readBackup,applyBackup,backupName,unknownIdRules,BACKUP_MAX_BYTES} from "./backup.js";
 import {BASE_BY_ID,BASEN,LINEN,MAX_RULES,DATA_BUILD,REDN,decode,mlist} from "./filter-engine.js";
-import {$,esc,toast} from "./dom.js";
+import {$,toast} from "./dom.js";
+import {esc} from "./texts.js";
 import {save} from "./history.js";
 import {shrShow,shrClose} from "./dialog-ui.js";
 

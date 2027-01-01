@@ -6,6 +6,7 @@ import {AFF,BASEN,BASES,BASE_BY_ID,DATA,DC_REV,F,LANG,LEVEL,LINEMAP,LINEN,LINE_I
 import TIER_RANGES from "../data/tier-ranges.json" with {type:"json"};
 /* ---- drop screenshot checker (Drop Test tab): text parser, top-to-bottom rule check ---- */
 const DC_RAR={normal:"N",magic:"M",rare:"R",unique:"U",red:"U"};
+/** @type {[RegExp,string,string][]} */
 const DC_KW=[[/\b(?:rings?)\b/i,"ring",""],[/\bamulets?\b/i,"amulet",""],[/\bbelts?\b/i,"belt",""],[/\b(?:gloves|gauntlets|mitts)\b/i,"gloves",""],[/\b(?:boots|greaves|sandals|shoes)\b/i,"boots",""],[/\b(?:helm|helmet|circlet|crown|cap|hood|diadem)\b/i,"helm",""],[/\b(?:shield|ward|buckler|aegis)\b/i,"shield",""],[/\btomes?\b/i,"tome",""],[/\b(?:vest|robe|cuirass|plate|jerkin|vestment|hauberk|garb|coat|brigandine)\b/i,"chest",""],[/\bbows?\b/i,"weapon","bow"],[/\bwands?\b/i,"weapon","wand"],[/\bstaff|staves\b/i,"weapon","staff"],[/\bscythes?\b/i,"weapon","scythe"],[/\bdaggers?\b/i,"weapon","dagger"],[/\bclaws?\b/i,"weapon","claw"]];
 const dcNorm=s=>String(s||"").replace(/[‘’´`]/g,"'").replace(/[×]/g,"x").replace(/\s+/g," ").trim().toLowerCase();
 let DC_LR=null;
@@ -131,9 +132,9 @@ function dcParse(text){
   m=raw.match(/(?:loot\s*filter\s*)?\brule\s*(?:#|no\.?|number)?\s*(\d{1,3})\b\s*(?::\s*([^\n]+))?/i);
   if(m){d.ruleNo=+m[1];d.ruleName=(m[2]||"").trim();}
   /* base / unique names: longest name that appears in the text (includes Ashen, Core-Touched and Gnome-made bases) */
-  let best=null;Object.values(BASE_BY_ID).forEach(b=>{if(b.kind==="rune")return;const n=dcNorm(b.name);if(n.length>=4&&all.includes(n)&&(!best||n.length>dcNorm(best.name).length))best=b;});
+  let best=/** @type {any} */(null);Object.values(BASE_BY_ID).forEach(b=>{if(b.kind==="rune")return;const n=dcNorm(b.name);if(n.length>=4&&all.includes(n)&&(!best||n.length>dcNorm(best.name).length))best=b;});
   if(best){d.baseId=best.id;d.baseName=best.name;d.def=defOf(best.tags);if(best.variant==="ct")d.core=true;if(!d.kind||d.kind!=="idol"){d.kind=best.kind;d.sub=best.sub||"";}}
-  let ub=null;UNIQUES.forEach(u=>{const n=dcNorm(u.name);if(n.length>=4&&all.includes(n)&&(!ub||n.length>dcNorm(ub.name).length))ub=u;});
+  let ub=/** @type {any} */(null);UNIQUES.forEach(u=>{const n=dcNorm(u.name);if(n.length>=4&&all.includes(n)&&(!ub||n.length>dcNorm(ub.name).length))ub=u;});
   if(ub&&(!d.rar||d.rar==="U")){d.redName=ub.name;d.redId=ub.id||(DATA.reds.find(x=>x[1]===ub.name)||[])[0]||"";d.rar="U";if(!d.baseId){d.baseId=ub.base.id;d.baseName=ub.base.name;d.def=defOf(ub.base.tags);if(ub.base.variant==="ct")d.core=true;}if(!d.kind){d.kind=ub.base.kind;d.sub=ub.base.sub||"";}}
   if(!d.kind&&!d.rune&&!d.gem)for(const k of DC_KW)if(k[0].test(raw)){d.kind=k[1];d.sub=k[2];break;}
   /* lines and tiers. The game puts "T3 [7-8]" right of the affix text or on the next line (uniques: only "[160-190]").

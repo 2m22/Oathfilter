@@ -8,7 +8,7 @@
 /* services the test page replaces by their "-test" copy (repo oathfilter-admin, test branch). Not in the list: feedback, so no message
    gets lost, and the account, until the test copy has its own Discord sign-in */
 const TEST_COPIES=["oathfilter-share","oathfilter-public"];
-const onTest=n=>TEST_COPIES.includes(n)&&typeof location!=="undefined"&&location.pathname.startsWith("/Oathfilter/test/");
+const onTest=n=>TEST_COPIES.includes(n)&&/** @type {any} */(globalThis).location?.pathname.startsWith("/Oathfilter/test/"); /* the only look at the page; Node has no location */
 const service=n=>"https://"+n+(onTest(n)?"-test":"")+".mathiesjng.workers.dev";
 
 /* ---- game: confirmed in game or in the game's own files ---- */

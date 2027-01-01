@@ -1,5 +1,6 @@
 /* The prompt for a new version of the page and the list of what is new. */
-import {$,esc} from "./dom.js";
+import {$} from "./dom.js";
+import {esc} from "./texts.js";
 import {save} from "./history.js";
 
 /* update check: the build step writes the commit id into <meta name="of-build"> and into version.json next to this page */

@@ -1,6 +1,7 @@
 /* Pick lists of the rule editor: bases, affixes, reds, saved lists. */
 import {redInType,baseInType,baseLines,lineFit,MAXL,AFF,ALPHA,BASED,BASEN,BASES,COND_LINE,DATA,LANG,LINED,LINEN,LINE_HAY,LINE_IDS,LX,REDD,REDN,SPECIAL,UNIQUES,VAR_IDS,dl,mlist,mval} from "./filter-engine.js";
-import {li,$,esc} from "./dom.js";
+import {li,$} from "./dom.js";
+import {esc} from "./texts.js";
 import {S,curRule} from "./page-state.js";
 
 const msel=(id,key,val,opts)=>{const has=opts.some(o=>String(o[0])===String(val));return `<div class="selwrap${val===""||String(val)==="0"?"":" chg"}"><select id="${id}" ${key}>${opts.map(o=>`<option value="${o[0]}" ${String(o[0])===String(val)?"selected":""}>${esc(o[1])}</option>`).join("")}${has?"":`<option value="${esc(val)}" selected>value ${esc(val)}</option>`}</select></div>`;};

@@ -1,6 +1,7 @@
 /* Game presets: the dropdown and its question before it replaces a filter. */
 import {ALPHA,COPY,F,PRESETS} from "./filter-engine.js";
-import {$,esc,toast} from "./dom.js";
+import {$,toast} from "./dom.js";
+import {esc} from "./texts.js";
 import {setFilter} from "./page-flow.js";
 import {ruleBody} from "./rule-text.js";
 

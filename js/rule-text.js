@@ -1,7 +1,7 @@
 /* A rule in words: summary, badges, conditions, lists. Pure text from a rule, no page access. */
 import {ruleLists} from "./ergo.js";
 import {ALPHA,BASED,BASEN,LINED,LINEN,REDD,REDN,encode,hasRaw,mlist,mrng,mval,nameOf,rngText} from "./filter-engine.js";
-import {esc} from "./dom.js";
+import {esc} from "./texts.js";
 
 function moreParts(r,noLists){
   const o=[],t=+mval(r,"t")||0,n=+mval(r,"n")||0,s=+mval(r,"s")||0,g=+mval(r,"g")||0,gx=+mval(r,"gx")||0,rd=+mval(r,"r")||0,u=+mval(r,"u")||0,rt=+mval(r,"rt")||0;

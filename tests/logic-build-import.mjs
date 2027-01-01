@@ -103,13 +103,11 @@ import {ok,eq} from "./lib.mjs";
     const low=JSON.parse(JSON.stringify(fx).toLowerCase());
     ok(JSON.stringify(bzParse(api).bld?.g)===JSON.stringify(bzParse(low).bld?.g)&&JSON.stringify(bzParse(api).bld?.u)===JSON.stringify(bzParse(low).bld?.u)&&JSON.stringify(bzParse(api).bld?.b)===JSON.stringify(bzParse(low).bld?.b)&&JSON.stringify(bzPicks(api))===JSON.stringify(bzPicks(low)),"build import: API spelling, Idols and Runes change nothing ("+f+")");}
 
-/* a saved imported build must not break the page start (ezLoad ran before BZ_TYPES existed) */
+/* a saved imported build must not break the page start; the page hands its storage to the engine (ezUseStorage) */
 {
-  const had=globalThis.localStorage;
-  globalThis.localStorage={getItem:()=>JSON.stringify({s:{bld:{n:"x",ou:1,g:[[10,[["life",1,3]]]],u:[],b:[]}},h:"",m:"adv",r:0}),setItem(){}};
+  const saved={getItem:()=>JSON.stringify({s:{bld:{n:"x",ou:1,g:[[10,[["life",1,3]]]],u:[],b:[]}},h:"",m:"adv",r:0}),setItem(){}};
   let err="",m=null;
-  try{m=await import("../js/filter-engine.js?saved-build");}catch(e){err=e.message;}
-  if(had===undefined)delete globalThis.localStorage;else globalThis.localStorage=had;
+  try{m=await import("../js/filter-engine.js?saved-build");m.ezUseStorage(saved);}catch(e){err=e.message;}
   eq(err,"","module loads with a saved imported build");
   ok(m&&m.EZ.s.bld&&m.EZ.s.bld.g.length===1,"the saved build is restored on load");
 }

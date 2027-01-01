@@ -1,7 +1,8 @@
 /* Language of the page. */
 import {LANGS,LX,cleanLineText,setLangId,setDcRev} from "./filter-engine.js";
 import {I18N} from "./page-state.js";
-import {$,esc,toast} from "./dom.js";
+import {$,toast} from "./dom.js";
+import {esc} from "./texts.js";
 import {fullRender} from "./page-flow.js";
 
 async function setLang(code,quiet){

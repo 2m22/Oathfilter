@@ -161,7 +161,9 @@ function easyGen(s,pack,merge){
     if(!s.lv)return[{lv:0,n:"",parts:ezChunks(ids.map(x=>x.id)).map(p=>({p,t:0}))}];
     const open=ids.filter(x=>x.c.every(v=>v===99)),rest=ids.filter(x=>!open.includes(x)),out=ezStages(rest,1);
     if(open.length)out.push({lv:0,n:"",parts:ezChunks(open.map(x=>x.id)).map(p=>({p,t:0}))});return out;};
+  /** @type {{a:{n:string,col:number,k?:string},ids:any[],stages:any[]}[]} */
   let idolA=act.map(a=>{const ids=idolIds(a);return{a,ids,stages:idolSt(ids)};}).filter(x=>x.ids.length);
+  /** @type {{a:{n:string,col:number,k?:string},parts:any[]}[]} */
   let gearP=gearA;
   /* too many rules: one shared list for all picks (up to 12 lines per rule across picks, one colour). The caller falls back to this only when the normal build is over the limit. */
   if(pack){

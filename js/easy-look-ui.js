@@ -1,6 +1,7 @@
 /* Quick Setup: colours and looks. */
 import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_EXKEYS,COLOURS,EZ,EZ_ARCH,colOf,easyGen,ezSane} from "./filter-engine.js";
-import {li,$,esc} from "./dom.js";
+import {li,$} from "./dom.js";
+import {esc} from "./texts.js";
 import {EZ_COLNAMES} from "./easy-build-ui.js";
 import {ezTouched} from "./easy-ui.js";
 

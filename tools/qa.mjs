@@ -16,7 +16,7 @@ process.chdir(ROOT);
 fs.mkdirSync(DIR,{recursive:true});
 
 /* ---- setup (pinned versions) ---- */
-const PKGS={eslint:"10.17.0",globals:"17.15.1",knip:"6.59.0","html-validate":"11.30.0"};
+const PKGS={eslint:"10.17.0",globals:"17.15.1",knip:"6.59.0","html-validate":"11.30.0",typescript:"5.9.3"};
 const GL={ver:"8.24.3",
   "linux-x64":["linux_x64.tar.gz","9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c"],
   "win32-x64":["windows_x64.zip","3f1a35578631dbfe633cc5b49e6c906e55ff14a4bfd7336a10fb27fe33b6dcd2"],
@@ -110,6 +110,7 @@ await Promise.all([
   check("logic tests",["tests/run.mjs"],/passed/),
   check("translations",["tools/i18n.mjs","check"],/^ui3:/),
   eslint(),
+  check("types (tsc)",[path.join(DIR,"node_modules","typescript","bin","tsc"),"-p","tools/tsconfig.logic.json"],/^$/),
   secrets(),
   note("dead code (knip)",[bin("knip"),"--no-progress"],o=>lines(o).filter(x=>/^\S.*\(\d+\)$/.test(x)).join(", ")||"did not run",{cwd:KN}),
   note("html (html-validate)",[bin("html-validate"),"-c",path.join(DIR,"htmlvalidate.json"),"index.html","privacy.html"],o=>(/\d+ problems?[^\n]*/.exec(o)||["findings"])[0])

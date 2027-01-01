@@ -44,3 +44,5 @@ export function fillPage(root,vars){
     const c=el.getAttribute(a);if(has(c)){const x=fill(c,v);if(x!==c){el.setAttribute(a,x);n++;}}}));
   return n;
 }
+/* text that goes into HTML */
+export const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

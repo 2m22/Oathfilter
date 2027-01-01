@@ -18,7 +18,7 @@ function affixPool(t){
   const add=(text,id,pre,g)=>{const x=m.get(text)||{id:PICK.get(text)||id,text,pre:0,g:new Set()};x.pre|=pre;if(g)x.g.add(g);m.set(text,x);};
   if(t===33)Object.keys(LINEN).filter(id=>id.startsWith("drune_")).forEach(id=>add(LINEN[id],id,RUNE_PRE.has(id)?1:2));
   else if(t===14){
-    IDOL.groups.forEach(([n,ps,sizes])=>[...sizes].forEach(s=>{const id=idolLineId(n+"_"+s);if(LINEN[id])add(LINEN[id],id,ps==="P"?1:2,"smlx".indexOf(s)+1);}));
+    /** @type {any[][]} */(IDOL.groups).forEach(([n,ps,sizes])=>[...sizes].forEach(s=>{const id=idolLineId(n+"_"+s);if(LINEN[id])add(LINEN[id],id,ps==="P"?1:2,"smlx".indexOf(s)+1);}));
     AFF.forEach(a=>{if(a.id.startsWith("idol_grand_")&&LINEN[a.id])add(LINEN[a.id],a.id,a.type==="P"?1:2,"Grand");});
     AFF.forEach(a=>{if(a.id.startsWith("idol_engine_")&&LINEN[a.id])add(LINEN[a.id],a.id,1,4);}); /* only on the X-Large Idol */
   }else if(t!==17&&t!==4){

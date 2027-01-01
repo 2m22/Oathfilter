@@ -50,7 +50,7 @@ Object.entries(G.dropWeights).forEach(([id,w])=>{if(BASE_BY_ID[id])BASE_BY_ID[id
 /* Ashen and Core Touched variants (id, name, base, level) are never picked as a base of their own: a normal drop sometimes becomes one.
    Special bases (Gnome-made jewellery) drop rarely. Loose bases (Dwarven Rune) are known by id but never drop as gear. */
 const VARIANTS={},VAR_IDS=[],SPECIAL=[];
-G.variants.forEach(p=>{const par=BASE_BY_ID[p[2]];if(!par)return;const ash=p[0].startsWith("ash_"),v={id:p[0],name:p[1],kind:par.kind,sub:par.sub,lvl:+p[3],tags:par.tags.concat([ash?"Ashen":"CoreTouched"]),variant:ash?"ash":"ct"};BASE_BY_ID[v.id]=v;VAR_IDS.push(v.id);(VARIANTS[p[2]]=VARIANTS[p[2]]||[]).push(v);});
+/** @type {any[][]} */(G.variants).forEach(p=>{const par=BASE_BY_ID[p[2]];if(!par)return;const ash=p[0].startsWith("ash_"),v={id:p[0],name:p[1],kind:par.kind,sub:par.sub,lvl:+p[3],tags:par.tags.concat([ash?"Ashen":"CoreTouched"]),variant:ash?"ash":"ct"};BASE_BY_ID[v.id]=v;VAR_IDS.push(v.id);(VARIANTS[p[2]]=VARIANTS[p[2]]||[]).push(v);});
 G.special.forEach(p=>{const b={id:p[0],name:p[1],kind:p[2],sub:"",lvl:+p[3],tags:["Jewellery",p[2]==="ring"?"Ring":p[2]==="amulet"?"Amulet":"Belt"],variant:"special"};BASE_BY_ID[b.id]=b;SPECIAL.push(b);});
 G.looseBases.forEach(b=>{BASE_BY_ID[b.id]={id:b.id,name:b.name,kind:b.kind,sub:b.sub,lvl:b.lvl,tags:b.tags.slice()};});
 /* categories a drop can fall into, one pick per category before the base is chosen */
@@ -60,23 +60,26 @@ const CHASE=new Set(G.chase);
 
 /* ---- affixes, tier weights and Idols ---- */
 /* gear affixes: id, P or S, group, BaseTags, ExcludeTags, weight, tiers, top ilvl, lowest ilvl, item level per tier */
+/** tw: tier weights, mx: highest item level a tier still drops at
+    @typedef {{id:string,type:string,group:string,tags:string[],ex:string[],w:number,n:number,hi:number,lo:number,lv:number[]|null,tw?:number[]|null,mx?:any}} Affix */
+/** @type {Affix[]} */
 const AFF=G.affixes.map(a=>({id:a.id,type:a.type,group:a.group,tags:a.tags.slice(),ex:a.ex.slice(),w:a.w,n:a.n,hi:a.hi,lo:a.lo,lv:a.lv?a.lv.slice():null}));
 /* tier weights per affix (Items/affixes.json Tiers[].Weight): T1 first, the same order as the item levels. Idol lines (not listed) use the default scheme. */
 const TIERW=new Map(Object.entries(G.tierWeights).map(([k,v])=>[k,v.slice()]));
-AFF.forEach(a=>{a.tw=TIERW.get(a.id)||null;a.mx=(G.tierMax||{})[a.id]||null;}); /* a.mx: highest item level a tier still drops at */
+AFF.forEach(a=>{a.tw=TIERW.get(a.id)||null;a.mx=(G.tierMax||{})[a.id]||null;});
 const TIERDEPTH=G.tierDepth||[];
 /* idol affixes: group, P or S, sizes (s,m,l,x = Idol1-4), tiers; "x" suffixes also fit grand idols. IDOL_LV: item level per tier where it differs. */
 const IDOL_G=G.idol.groups.map(p=>p.join("|")).join(";");
 const IDOL_LV=Object.fromEntries(Object.entries(G.idol.lv).map(([k,v])=>[k,v.join(";")]));
-G.idol.groups.forEach(p=>{const n=+p[3];p[2].split("").forEach(sz=>{
+/** @type {any[][]} */(G.idol.groups).forEach(p=>{const n=+p[3];p[2].split("").forEach(sz=>{
   const tag="Idol"+({s:1,m:2,l:3,x:4})[sz];const tiers=(sz==="s"&&n===3)?3:n;
   const tg=[tag];if(sz==="x"&&(p.length>4?p[4]===1:p[1]==="S"&&!/Total|TotemLife|ManaLeech|Minion(Life|Speed)|Channel|Slam|Bow/.test(p[0])))tg.push("IdolGrand"); /* p[4]: 1 when the game lists the X-Large line for Grand idols (BaseTags IdolGrand), written by the importer since patch 132 */
   const lvs=IDOL_LV[p[0]+"_"+sz],lv=lvs?lvs.split(";").map(Number):null;
   AFF.push({id:p[0]+"_"+sz,type:p[1],group:p[0],tags:tg,ex:[],w:100,n:lv?lv.length:tiers,hi:lv?lv[0]:84,lo:lv?lv[lv.length-1]:(tiers===3?56:20),lv});});});
 /* Engine prefixes (Idol4, one tier): id, weight */
-(G.idol.engine||[]).forEach(p=>AFF.push({id:p[0],type:"P",group:"IdolEngine",tags:["Idol4"],ex:[],w:+p[1],n:1,hi:84,lo:84,lv:[84]}));
+/** @type {any[][]} */(G.idol.engine||[]).forEach(p=>AFF.push({id:p[0],type:"P",group:"IdolEngine",tags:["Idol4"],ex:[],w:+p[1],n:1,hi:84,lo:84,lv:[84]}));
 /* fixed grand idol prefixes (group IdolGrand): name, weight, tiers, top ilvl, lowest ilvl */
-G.idol.grand.forEach(p=>{AFF.push({id:"idol_grand_"+p[0],type:"P",group:"IdolGrand",tags:["IdolGrand"],ex:[],w:+p[1],n:+p[2],hi:+p[3],lo:+p[4],lv:p[5]?p[5].slice():+p[2]===1?[+p[3]]:[+p[3],+p[4]]});}); /* p[5]: all tier item levels, written when a Grand line has more than two tiers (patch 132) */
+/** @type {any[][]} */(G.idol.grand).forEach(p=>{AFF.push({id:"idol_grand_"+p[0],type:"P",group:"IdolGrand",tags:["IdolGrand"],ex:[],w:+p[1],n:+p[2],hi:+p[3],lo:+p[4],lv:p[5]?p[5].slice():+p[2]===1?[+p[3]]:[+p[3],+p[4]]});}); /* p[5]: all tier item levels, written when a Grand line has more than two tiers (patch 132) */
 const IDOL={groups:G.idol.groups,lv:IDOL_LV,grand:G.idol.grand};
 /* The affix table names Idol size tiers IdolFireRes_s; the game and the line list name the same affix idol_fire_res_s. A few differ in the middle (IdolTotemSpeed_m = idol_ballista_speed_m, IdolFire_m = idol_fire_damage_m). Returns the line id (or the input when it is not an Idol size tier). */
 const idolLineId=id=>{if(!/^Idol[A-Z]/.test(id))return id;const k=id.replace(/([a-z0-9])([A-Z])/g,"$1_$2").toLowerCase();return[k,k.replace(/^idol_totem_/,"idol_ballista_"),k.replace(/^idol_(\w+?)_([smlx])$/,"idol_$1_damage_$2")].find(c=>c in LINEN)||id;};

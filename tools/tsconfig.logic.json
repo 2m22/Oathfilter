@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true, "strict": false, "skipLibCheck": true,
+    "target": "es2022", "module": "esnext", "moduleResolution": "bundler", "resolveJsonModule": true,
+    "lib": ["es2022"], "types": []
+  },
+  "files": [
+    "types/logic.d.ts",
+    "../js/filter-engine.js", "../js/modules.js", "../js/ergo.js", "../js/rule-probe.js", "../js/section-kind.js",
+    "../js/patch-check.js", "../js/loot.js", "../js/affix-pool.js", "../js/item-result.js", "../js/rule-text.js", "../js/rule-look.js", "../js/drop-check.js"
+  ]
+}

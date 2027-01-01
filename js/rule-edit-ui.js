@@ -1,6 +1,7 @@
 /* The editor of one rule: its fields and conditions. */
 import {COLOURS,COPY,F,LVSTEPS,MAX_RULES,NAME_MAX,T,hasRaw,mlist,mrng,mset,msetList,msetRng,mval} from "./filter-engine.js";
-import {li,$,$$,esc} from "./dom.js";
+import {li,$,$$} from "./dom.js";
+import {esc} from "./texts.js";
 import {hb} from "./page-prep.js";
 import {S,inWs,curRule} from "./page-state.js";
 import {actWord,condParts} from "./rule-text.js";

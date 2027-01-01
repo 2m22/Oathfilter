@@ -1,6 +1,6 @@
 /* Hover card of a rule in the list. */
 import {BASED,F,LINED,REDD,colOf,hasRaw,mval} from "./filter-engine.js";
-import {esc} from "./dom.js";
+import {esc} from "./texts.js";
 import {actWord,isHl,tipList,condParts} from "./rule-text.js";
 import {lootHTML} from "./rule-look.js";
 

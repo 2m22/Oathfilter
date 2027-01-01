@@ -1,7 +1,7 @@
 /* A rule as it looks on the ground: example item, label, beam. Returns HTML text, no page access. */
 import {BASE_BY_ID,baseInType,lineFit,BASED,BASES,REDD,UNIQUES,colOf,mlist,mval} from "./filter-engine.js";
 import {artOf,glyphOf,lookVars} from "./item-art.js";
-import {esc} from "./dom.js";
+import {esc} from "./texts.js";
 import {isHl,isGone} from "./rule-text.js";
 
 /* the example item a rule is drawn with (rows, ground preview, hover card): taken from the rule's reds, bases or item type, and steady for the same conditions */

@@ -151,8 +151,8 @@ import {ok,eq,PAGE} from "./lib.mjs";
   const de=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3;
   S.SCENE_KEYS.forEach(k=>ok(!!de[k],"German translates: "+k));
 }
-{ /* audit SEC-02: esc() from js/app.js escapes single quotes too (evaluated from its source line) */
-  const line=PAGE.split("\n").find(l=>l.startsWith("const esc=")),esc=new Function(line+";return esc;")();
+{ /* audit SEC-02: esc() from js/texts.js escapes single quotes too */
+  const {esc}=await import("../js/texts.js");
   eq(esc("'\"><img onerror=x>&"),"&#39;&quot;&gt;&lt;img onerror=x&gt;&amp;","esc() escapes & < > \" and '"); }
 { /* issue #5: Cinzel 700 comes as latin and latin-ext (unicode-range), so Czech, Hungarian, Polish, Romanian and Turkish headings stay in Cinzel */
   const css=readFileSync(new URL("../css/fonts.css",import.meta.url),"utf8"),faces=[...css.matchAll(/@font-face\{font-family:"Cinzel"[^}]*?font-weight:700[^}]*?unicode-range:([^;}]+)/g)].map(m=>m[1]);

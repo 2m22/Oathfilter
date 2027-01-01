@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   check:
-    # audit Q-02: logic tests and the translation check (both need only Node); a failing check stops the deploy
+    # audit Q-02: logic tests, type check and translation check; a failing check stops the deploy
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: 22
       - run: node tests/run.mjs
+      # types of the filter logic, and that it never touches the page (only a check, nothing is built)
+      - run: npx --yes -p typescript@5.9.3 tsc -p tools/tsconfig.logic.json
       # test may lag behind in other languages; nothing untranslated goes to main
       - run: node tools/i18n.mjs check ${{ github.ref == 'refs/heads/main' && '--strict' || '' }}
   # the browser test in both engines, before anything is published

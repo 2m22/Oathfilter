@@ -1,4 +1,5 @@
-/* Oathfilter filter engine. The code lives in topic modules; this file re-exports their API under the old names, so every import keeps working:
+/* Oathfilter filter engine: the filter logic without the page, shared by the page, the tests and the tools. It must not touch the page or the
+   browser; the type check (tools/tsconfig.logic.json) fails if it does. The code lives in topic modules; this file re-exports their API under the old names, so every import keeps working:
    display-lang.js (game texts in the chosen language), rule-format.js (BOFILTER format), rule-match.js (matching),
    drop-sim.js (sample drops), presets.js (presets, limits), easy-gen.js / easy-state.js (Easy Mode), build-import.js (simulator builds),
    catalog.js (game data). */
@@ -14,6 +15,6 @@ export {LANGS,LX,DC_REV,LANG,dl,BASED,REDD,LINED,dItemName,setLangId,setDcRev} f
 export {GA_COLOUR,gaRules,isGaRule,rulesIssues,USER_CODE,GAME_PRESETS,PRESETS,F,rngText,setF} from "./presets.js";
 export {SIM,simRules,evaluate,REV,evalC,bumpRev} from "./rule-eval.js";
 export {rnd,pick,wpick,MISC,tierLvl,tierPick,rollMods,CLASSES,genItem,t0Chance} from "./drop-sim.js";
-export {ezHash,ezHashF,ezLoad,EZ,ezSave,ezSnap,ezRestore,ezLinked,EZ_PRESETS,EZ_PRE_IDS,ezPreset,EZ_OWNED,ezOwnedChanged,ezBadge} from "./easy-state.js";
-/* the live Easy Mode state (EZ) loads once all engine modules exist */
+export {ezHash,ezHashF,ezUseStorage,EZ,ezSave,ezSnap,ezRestore,ezLinked,EZ_PRESETS,EZ_PRE_IDS,ezPreset,EZ_OWNED,ezOwnedChanged,ezBadge} from "./easy-state.js";
+/* the live Easy Mode state (EZ) starts once all engine modules exist; the page then loads the saved one (ezUseStorage) */
 initEz();
