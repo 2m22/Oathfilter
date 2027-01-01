@@ -209,7 +209,7 @@ function easyGen(s,pack,merge){
   if(!idolTop&&(idolWhite||s.idol==="none"||szOn))mk({type:14,rarity:0,action:1},"Keep other T1 Idols",r=>{mset(r,"t","1");shp(r);}); /* the T1 Idols the rule above leaves out (low-value lines) stay shown, as before: only the highlight is gone */
   if(idolWhite&&s.st)mk({type:14,rarity:0,action:1},"Red Idols",r=>{mset(r,"r","1");shp(r);}); /* red Idols are not caught by "Other idols" (01.01.2027); a chosen Idol shape still counts for them */
   if(s.idol==="none"){mk({type:14,action:0},"Idols");if(act.some(a=>!a.ids.length))notes.push("Idol-only picks do nothing while all Idols are hidden.");}
-  else if(idolWhite)mk({type:14,action:0},"Other idols");
+  else if(idolWhite&&s.st)mk({type:14,action:0},"Other idols"); /* 01.01.2027 (Mathies): Leveling shows the other Idols */
   else if(s.idol==="match"&&s.st>=1&&rarHide&&!lvBase){const w=s.hn&&s.hm?"Normal and magic":s.hn?"Normal":"Magic";mk({type:14,rarity:s.hn&&s.hm?3:s.hn?1:2,action:0},"Hide "+w+" Idols");} /* Endgame and Uber Strict (04.12.2026, Mathies): Idols that no rule above shows or highlights lose their Normal and Magic copies, like gear; Rare Idols stay shown. Rarity on an Idol hide is already used by the Leveling base; not yet tested in game for Magic */
   if(s.idol!=="none"&&szOn)mk({type:14,action:0},"Hide other Idol shapes",r=>msetList(r,"b",szOut)); /* the shapes the user did not choose */
   else if(s.idol==="all"&&!s.hl&&idolA.length)notes.push("Idols stay shown and Highlight is off, so Idol picks change nothing. Turn Highlight on or use Match my picks.");
