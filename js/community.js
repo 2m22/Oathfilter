@@ -10,7 +10,7 @@ const STATE={pending:"Waiting for review",live:"Published",rejected:"Rejected",o
 /* api: {call(path,method,body), user() -> {name}|null, signIn()}
    ctx: {modules:{all(),put(list)}, refreshModules(), uid(), toast, caution(kinds) -> Promise<bool>} */
 export function initCommunity(api,ctx){
-  let dlg=null,msgEl,bodyEl,list=[],mine=[],author="",busy=false;
+  let dlg=null,msgEl,bodyEl,list=[],mine=[],busy=false;
   const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(Boolean));return e;};
   const btn=(text,fn,cls="")=>el("button",{type:"button",className:"btn"+(cls?" "+cls:""),textContent:text,onclick:fn});
   const theirs=(text,cls="acc-name")=>{const e=el("span",{className:cls,textContent:text});e.setAttribute("data-noi18n","");return e;};
@@ -37,10 +37,9 @@ export function initCommunity(api,ctx){
     ctx.refreshModules();draw();say("“"+rec.name+"” is now in your modules.");
   }
   async function submit(m){
-    const name=author.trim().slice(0,30),tags=cleanTags(m.tags);
-    if(!name){say("Choose an author name first.",true);return;}
-    if(hasLink(name,m.name,m.desc,tags.join(" "))){say("Links are not allowed in names, descriptions or tags.",true);return;}
-    try{await api.call("/community/submit","POST",{local:m.id,author:name,module:{name:m.name,desc:m.desc||"",cat:m.cat||"",tags,c:m.c,n:m.n||[]}});}
+    const tags=cleanTags(m.tags);
+    if(hasLink(m.name,m.desc,tags.join(" "))){say("Links are not allowed in names, descriptions or tags.",true);return;}
+    try{await api.call("/community/submit","POST",{local:m.id,module:{name:m.name,desc:m.desc||"",cat:m.cat||"",tags,c:m.c,n:m.n||[]}});}
     catch(e){
       if(e.status===403)throw Error("Submitting is not available for this account.");
       if(e.status===409)throw Error("You reached the limit: 3 modules waiting for review, 10 published.");
@@ -70,9 +69,8 @@ export function initCommunity(api,ctx){
     const parts=[el("h4",{textContent:"Published modules"}),cards.length?el("ul",{className:"acc-list"},...cards):el("p",{className:"hint",textContent:"No community modules yet."}),el("h4",{textContent:"Submit your module"})];
     if(!user)parts.push(el("p",{className:"hint",textContent:"Sign in with Discord to submit or report modules."}),el("div",{className:"acc-row"},btn("Sign in with Discord",run(api.signIn),"gold")));
     else{
-      if(!author)author=String(user.name||"").slice(0,30);
-      const name=el("input",{className:"field",type:"text",maxLength:30,value:author,oninput:e=>{author=e.target.value;}});name.setAttribute("aria-label","Author name");
-      parts.push(el("div",{className:"acc-row"},el("span",{textContent:"Author name"}),name),
+      /* the service takes the name from the account, so nobody can publish under an invented one */
+      parts.push(el("p",{className:"hint",id:"comAuthor"},el("span",{textContent:"Your Discord name is shown publicly with the module:"})," ",theirs(String(user.name||""))),
         local.length?el("ul",{className:"acc-list"},...local.map(m=>el("li",{},el("span",{className:"acc-what"},theirs(m.name)),btn("Submit to Community",run(()=>submit(m))))))
           :el("p",{className:"hint",textContent:"No own modules yet."}));
       if(mine.length)parts.push(el("h4",{textContent:"My submissions"}),el("ul",{className:"acc-list"},...mine.map(x=>{
