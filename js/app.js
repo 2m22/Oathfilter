@@ -216,8 +216,8 @@ function sampleName(r){const it=sampleItem(r);if(it.redId)return REDD[it.redId]|
 const isGone=r=>r.action===0||r.action===4||r.action===5;
 /* the label as the game draws it: filter colour for a highlight, else the rarity look (js/item-art.js) */
 const lootLabel=r=>`<span class="rgl glbl g-${glyphOf(sampleItem(r))}" style="${lookVars(sampleItem(r).rar,isHl(r.action)?r.colour:null)}" data-noi18n>${esc(sampleName(r))}</span>`;
-/* beam, item picture and label on the ground */
-function lootHTML(r){const art=artOf(sampleItem(r));return `${r.action===3?`<i class="rgbeam" style="--c:${colOf(r.colour)[2]}"></i>`:""}${art?`<img class="rgart" src="${art}" alt="" width="40" height="40" loading="lazy">`:""}${lootLabel(r)}`;}
+/* beam and label on the ground (no item picture in the Rule Editor, Mathies 01.01.2027) */
+const lootHTML=r=>`${r.action===3?`<i class="rgbeam" style="--c:${colOf(r.colour)[2]}"></i>`:""}${lootLabel(r)}`;
 function labelHTML(r){
   if(r.action===0)return`<span class="hint"><i>Hidden: no label on the ground</i></span>`;
   if(r.action===4)return`<span class="hint"><i>Sold: no label on the ground</i></span>`;
