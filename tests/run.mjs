@@ -1498,6 +1498,19 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   I.HERO_KEYS.forEach(k=>ok(!!de[k],"German translates: "+k));
 }
 
+/* ---- START loot scene: the sample drops against the three strictness presets (js/start-scene.js) ---- */
+{ const S=await import("../js/start-scene.js"),E=await import("../js/filter-engine.js");
+  const D=JSON.parse(readFileSync(new URL("../data/start-drops.json",import.meta.url),"utf8")).drops,V=S.sceneVerdicts();
+  eq(Object.keys(V).join(),"leveling,endgame,uber","one verdict list per strictness");
+  const shown=id=>V[id].drops.filter(o=>o.v>0&&o.v<4).length;
+  ok(shown("leveling")>shown("endgame")&&shown("endgame")>shown("uber")&&shown("uber")>0,"each stricter preset shows fewer sample drops ("+["leveling","endgame","uber"].map(shown).join("/")+")");
+  ok(["endgame","uber"].every(id=>V[id].drops.some(o=>o.v===3)),"Endgame and Uber Strict have a beam in the scene");
+  ok(D.every((d,i)=>d.item.rar!=="U"||Object.keys(V).every(id=>V[id].drops[i].v>0)),"uniques are never hidden in the scene");
+  ok(D.every(d=>d.x>=0&&d.x<=100&&d.y>=0&&d.y<=100&&E.dItemName(d.item)),"every sample drop has a place and a name");
+  const de=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3;
+  S.SCENE_KEYS.forEach(k=>ok(!!de[k],"German translates: "+k));
+}
+
 /* ---- rule list ergonomics: virtual sections, style themes, Test a drop (js/ergo.js) ---- */
 { const E=await import("../js/ergo.js");
   const game=n=>decode(GAME_PRESETS[n][1]).filter.rules;
