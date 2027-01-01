@@ -69,10 +69,11 @@ const shRun=async own=>{
   shLast.busy=true;btns.forEach(b=>{b.disabled=true;});
   const src=shKeyOf(f),rules=await exportGate(f.rules,"share");
   if(!rules)return end("Not shared. Nothing was changed.");
-  const name=own?shClean($("#shName").value,SHARE.nameMax):"",pl=Object.assign(shPayload(rules,f),{filterName:name}),k=await shKey(pl);
+  const name=own?shClean($("#shName").value,SHARE.nameMax):"",pl=Object.assign(shPayload(rules,f),{filterName:name}),k=await shKey(pl),long=pl.bofilter.length>SHARE.codeMax;
   const show=(url,id)=>{shLast.src=src;$("#shUrl").value=url;$("#shRes").hidden=false;shPick(id);
     setTimeout(()=>{if(window.shSync)window.shSync();},0);}; /* the filter may have changed while the link was created */
   if(own){
+    if(long)return end("This filter is too long for a short link, so the link still shows the older version.",true);
     shMsg("Updating link…");
     try{await shPost(pl,own);}
     catch(e){return end(e.status===403?"This link can no longer be updated. Press Share to create a new one.":e.status===429?"Too many changes in a short time. Try again in 10 minutes.":"The link could not be updated. It still shows the older version. Try again later.",true);}
@@ -83,12 +84,13 @@ const shRun=async own=>{
   let msg="Link created.",bad=false;
   if(old){show(shUrl(old.id),old.id);msg="This exact filter was shared before. Here is the same link, nothing new was stored.";}
   else try{
+    if(long)throw new Error("too long");
     const r=await shPost(pl,{});
     if(r.key)shLive.put({id:r.id,key:r.key,name,k});
     show(r.key?shUrl(r.id):shBase()+"#f="+r.id,r.id);
   }catch(e){
     let url;try{url=shBase()+"#s="+await shPack(pl);}catch(e2){return end("The link could not be created. Copy the game code instead.",true);}
-    bad=url.length>1800;msg="The share service could not be reached, so this is an offline link. It works without the service"+(bad?", but it is long and Discord may cut it.":".");show(url,"");}
+    bad=long||url.length>1800;msg=long?"This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.":"The share service could not be reached, so this is an offline link. It works without the service"+(bad?", but it is long and Discord may cut it.":".");show(url,"");}
   end(msg,bad);
   if(EZ.m==="easy"&&V.view==="edit")toast("The link holds "+(shOwn||ezLinked()?"your filter":"the Quick Setup preview")+" ("+rules.length+" rules).");};
 

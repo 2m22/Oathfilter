@@ -139,6 +139,11 @@ async function runEditor(){
   await page.click(sum);await page.waitForTimeout(150);
   await page.click('#rows .pickb');await page.waitForTimeout(200); /* the reload closed the editor */
 
+  /* "+ Roll quality": the focus goes to the choice, not to the "?" before it (its help opens on focus) */
+  if(await page.$('#editor [data-cadd="quality"]')){await addCond(page,"quality");await page.waitForTimeout(200);
+   eq(await page.evaluate(()=>{const a=document.activeElement;return !!a.closest('#editor [data-cond="quality"]')+":"+a.classList.contains("hlp")+":"+document.querySelectorAll('.hlp[aria-expanded="true"]').length;}),"true:false:0","+ Roll quality does not open the help");
+   await page.click('#editor [data-cdel="quality"]');await page.waitForTimeout(100);}
+  else ok(false,"+ Roll quality is offered");
   /* conditions: only used or added ones show; removing one brings its "+" button back */
   {const had=await page.$$eval("#editor [data-cond]",c=>c.map(x=>x.dataset.cond));
    const k=(await page.$("#editor [data-cadd=s]"))?"s":"u";await addCond(page,k);

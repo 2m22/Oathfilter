@@ -120,6 +120,18 @@ async function runOfflineLinks(){
   /* a second link pasted into the open page */
   await e.page.evaluate(h=>{location.hash=h;},"#s="+plain({v:1,c:CODE,n:[]}));await e.title("Open this shared filter?");await e.end();
 }
+/* the service takes codes up to SHARE.codeMax: a longer filter gets an offline link that says why, and the service is not asked */
+async function runLongShare(){
+  passBox().name="share link, very long filter";
+  const rule="|1,0,4,0,0,2,0,0,0,255,3:a=life+fire_res+cold_res+cast_speed+life_pct_ng+phys_inc_local;n=2;t=1;na=minion_life+minion_dmg;i=1-100",own="BOFILTER:1,-1"+rule.repeat(190);let posts=0;
+  const e=await enter("",{own,reply:{"oathfilter-share":m=>{if(m==="POST")posts++;return null;}}});
+  await e.page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0);
+  await e.page.click("#t-edit");await e.page.click("#shMake");
+  await e.page.waitForFunction(()=>document.querySelector("#shUrl").value,null,{timeout:8000}).catch(()=>{});
+  ok(/#s=/.test(await e.page.inputValue("#shUrl")),"a very long filter gets an offline link");
+  ok(/too long for a short link/.test(await e.page.textContent("#shMsg")),"the message names the length, not the service");
+  eq(posts,0,"the service is not asked");await e.end();
+}
 async function runImportEntry(){
   const bd={v:1,name:"Linked build",level:90,items:[{slot:"MainHand",rarity:"Rare",base:"bow_9",item_level:84,affixes:[{id:"phys_inc_local",tier:1}]}]};
   passBox().name="build link, advanced";
@@ -133,4 +145,4 @@ async function runImportEntry(){
   await e.page.click("#t-io");await e.page.fill("#codeIn",CODE);await e.page.click("#load");await e.page.waitForTimeout(300);if(await e.page.isVisible("#loadYes"))await e.page.click("#loadYes");await e.page.waitForTimeout(300);
   eq(await e.rules(),2,"the pasted filter is loaded");await e.end();
 }
-export const PASSES=[["sign-in return",runSignInReturn],["share link",runShareLink],["slow share service",runSlowService,15],["offline links",runOfflineLinks],["import entry",runImportEntry]];
+export const PASSES=[["sign-in return",runSignInReturn],["share link",runShareLink],["slow share service",runSlowService,15],["offline links",runOfflineLinks],["very long share link",runLongShare],["import entry",runImportEntry]];

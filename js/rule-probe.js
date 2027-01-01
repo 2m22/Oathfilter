@@ -1,6 +1,6 @@
 /* Rule check, second pass: try it instead of proving it. Builds example drops from the Show rules themselves (the items each one asks for), runs them through matches() and looks at which rule decides.
    An example found is a real hit under the page's model; finding none proves nothing. Pure logic, no DOM, no random numbers. */
-import {BASES,LINEMAP,LEVEL,RAR,matches,mlist,mrng,mval,typeMatch,LINEN} from "./filter-engine.js";
+import {BASES,LINEMAP,LEVEL,RAR,matcher,mlist,mrng,mval,typeMatch,LINEN} from "./filter-engine.js";
 
 const HIDE=new Set([0,4,5]);
 const PER_RULE=8;   /* bases tried per rule */
@@ -26,7 +26,7 @@ function wishes(rules){
 }
 
 function examples(r,make,lines,w){
-  const out=[];
+  const out=[],hit=matcher(r);
   if(r.type===17)return out; /* gems: no base to build from */
   const named=mlist(r,"a"),bl=mlist(r,"b"),nb=mval(r,"nb")==="1",rn=mlist(r,"rn");
   if(rn.length&&mval(r,"nr")!=="1")return out; /* named reds are uniques: never hidden */
@@ -60,7 +60,7 @@ function examples(r,make,lines,w){
       if(rar==="U")continue; /* uniques are never hidden */
       for(const set of (rar==="N"?[[]]:sets))for(const lvl of levels)for(const f of ["",...w.flags]){
         const it=make({base:b.id,rar,lvl,lines:set.map(a=>({id:a.id,tier})),sockets:f==="sockets"?Math.max(4,sock):sock,truesworn:r.type===16||f==="truesworn",core:r.type===13||f==="core",runebase:r.type===4||f==="runebase"});
-        if(it&&matches(r,it))out.push(it);
+        if(it&&hit(it))out.push(it);
       }
     }
   }
@@ -78,7 +78,8 @@ export function probeDrops(rules,make,lines){
     if(!ex){ex=examples(r,make,lines,w);if(CACHE.size>2000)CACHE.clear();CACHE.set(k,ex);}
     items.push(...spread(ex,each));
   }
-  return items.map(it=>({it,m:on.filter(r=>matches(r,it))}));
+  const tests=on.map(matcher);
+  return items.map(it=>({it,m:on.filter((r,i)=>tests[i](it))}));
 }
 /* for an order of those rules: which Hide / Sell rule takes drops away from which Show rule below it.
    Returns [{h, s, it}] (rule objects and one example drop), at most one entry per pair. */

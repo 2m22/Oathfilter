@@ -33,6 +33,7 @@ import {ok,eq,PAGE} from "./lib.mjs";
   ok(/<script type="module" src="js\/app\.js\?v=__BUILD__"><\/script>/.test(html),"the entry script carries ?v=__BUILD__");
   ok(html.indexOf('type="importmap"')<html.indexOf('type="module"'),"the import map comes before the first module script");
   ok(Object.values(im).filter(v=>/\.js(\?|$)/.test(v)).every(v=>html.includes('<link rel="modulepreload" href="'+v+'">')),"every module in the import map is preloaded (node tools/importmap.mjs)");
+  for(const f of ["fonts","theme"])ok(html.includes('<link rel="stylesheet" href="css/'+f+'.css?v=__BUILD__">'),"css/"+f+".css carries ?v=__BUILD__: Update now must not keep the old styles");
   /* the deploy stamps every __BUILD__, not only the first one on a line */
   ok(/sed -i "s\/__BUILD__\/\$v\/g"/.test(yml),"the deploy replaces every __BUILD__ (sed /g)");
   /* CDN versions are fixed, no open major tags */

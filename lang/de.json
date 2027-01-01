@@ -943,6 +943,8 @@
   "Rules with no hit in these drops": "Regeln ohne Treffer bei diesen Drops",
   "Shown in the Discord preview": "Erscheint in der Discord-Vorschau",
   "The link could not be updated. It still shows the older version. Try again later.": "Der Link konnte nicht aktualisiert werden. Er zeigt weiter die ältere Fassung. Versuche es später noch einmal.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Dieser Filter ist zu lang für einen kurzen Link, daher zeigt der Link weiter die ältere Fassung.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Dieser Filter ist zu lang für einen kurzen Link, daher ist dies ein Offline-Link. Er funktioniert genauso, aber Discord kürzt ihn möglicherweise.",
   "This link can no longer be updated. Press Share to create a new one.": "Dieser Link lässt sich nicht mehr aktualisieren. Drücke „Teilen“, um einen neuen zu erstellen.",
   "Too many changes in a short time. Try again in 10 minutes.": "Zu viele Änderungen in kurzer Zeit. Versuche es in 10 Minuten noch einmal.",
   "Update link": "Link aktualisieren",

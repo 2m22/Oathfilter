@@ -959,6 +959,8 @@
   "Syncing is off. The filter stays in your account and in this browser.": "Synkroniseringen är av. Filtret finns kvar på ditt konto och i den här webbläsaren.",
   "The link could not be updated. It still shows the older version. Try again later.": "Länken kunde inte uppdateras. Den visar fortfarande den äldre versionen. Försök igen senare.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Den här webbläsaren och ditt konto har olika filter. Vilket vill du använda? Det andra sparas på ditt konto som säkerhetskopia.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Det här filtret är för långt för en kort länk, så länken visar fortfarande den äldre versionen.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Det här filtret är för långt för en kort länk, så detta är en offlinelänk. Den fungerar likadant, men Discord kan kapa den.",
   "This link can no longer be updated. Press Share to create a new one.": "Länken kan inte längre uppdateras. Tryck på Dela för att skapa en ny.",
   "Too many changes in a short time. Try again in 10 minutes.": "För många ändringar på kort tid. Försök igen om 10 minuter.",
   "Update link": "Uppdatera länken",

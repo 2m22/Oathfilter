@@ -52,7 +52,7 @@ document.addEventListener("click",e=>{
   if(t.id==="dupRule"&&r){if(F.rules.length<MAX_RULES){F.preset="-1";const c=JSON.parse(JSON.stringify(r));c.id=uid();F.rules.splice(F.rules.indexOf(r)+1,0,c);S.cur=c.id;S.open=true;revealRule(c.id);fullRender();toast("Rule duplicated.");}return;}
   if(t.id==="delRule"&&r){F.preset="-1";const i=F.rules.indexOf(r);F.rules.splice(i,1);const n=F.rules[Math.min(i,F.rules.length-1)];S.cur=n?n.id:null;S.open=false;fullRender();toast("Rule removed. "+COPY.undo);return;}
   if(!r)return;
-  if(d.cadd){S.added.add(r.id+":"+d.cadd);renderEditor();const f=$('#editor [data-cond="'+d.cadd+'"]')?.querySelector("select,input,button");if(f)f.focus({preventScroll:true});return;}
+  if(d.cadd){S.added.add(r.id+":"+d.cadd);renderEditor();const f=$('#editor [data-cond="'+d.cadd+'"]')?.querySelector("select,input,button:not(.hlp)");if(f)f.focus({preventScroll:true});return;} /* not the "?": its help opens on focus */
   if(d.cdel){const c=CONDS.find(x=>x.k===d.cdel),used=c.used(r);S.added.delete(r.id+":"+c.k);if(used){c.clr(r);fixAn(r);touch();}renderEditor();return;}
   if(d.mv){const i=F.rules.indexOf(r),j=i+ +d.mv;if(j>=0&&j<F.rules.length){F.preset="-1";F.rules.splice(i,1);F.rules.splice(j,0,r);revealRule(r.id);touch();renderEditor();const b=$('#editor [data-mv="'+d.mv+'"]');if(b&&!b.disabled)b.focus({preventScroll:true});}return;}
   if(d.plsave){const k=d.plsave,ids=mlist(r,k);if(!ids.length)return;const n=(prompt("Name for this list",PK[k].title+" list")||"").trim();if(!n)return;const o=PL.load();(o[k]=o[k]||[]).push({n:clip(n,40),ids:ids.slice()});PL.save(o);renderEditor();toast("List saved in this browser.");return;}

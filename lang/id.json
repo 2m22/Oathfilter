@@ -934,6 +934,8 @@
   "Syncing is off. The filter stays in your account and in this browser.": "Sinkronisasi mati. Filter tetap ada di akun Anda dan di browser ini.",
   "The link could not be updated. It still shows the older version. Try again later.": "Tautan tidak dapat diperbarui. Tautan masih menampilkan versi lama. Coba lagi nanti.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Browser ini dan akun Anda berisi filter yang berbeda. Mana yang ingin Anda pakai? Yang lain disimpan di akun Anda sebagai cadangan.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Filter ini terlalu panjang untuk tautan pendek, jadi tautan masih menampilkan versi lama.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Filter ini terlalu panjang untuk tautan pendek, jadi ini tautan offline. Fungsinya sama, tetapi Discord mungkin memotongnya.",
   "This link can no longer be updated. Press Share to create a new one.": "Tautan ini tidak dapat diperbarui lagi. Tekan Bagikan untuk membuat yang baru.",
   "Too many changes in a short time. Try again in 10 minutes.": "Terlalu banyak perubahan dalam waktu singkat. Coba lagi dalam 10 menit.",
   "Update link": "Perbarui tautan",

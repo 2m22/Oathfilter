@@ -942,6 +942,8 @@
   "Syncing is off. The filter stays in your account and in this browser.": "Đồng bộ đã tắt. Bộ lọc vẫn ở trong tài khoản và trong trình duyệt này.",
   "The link could not be updated. It still shows the older version. Try again later.": "Không thể cập nhật liên kết. Liên kết vẫn hiển thị phiên bản cũ. Hãy thử lại sau.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Trình duyệt này và tài khoản của bạn có bộ lọc khác nhau. Bạn muốn dùng cái nào? Cái còn lại được giữ trong tài khoản làm bản sao lưu.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Bộ lọc này quá dài cho liên kết ngắn nên liên kết vẫn hiển thị phiên bản cũ.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Bộ lọc này quá dài cho liên kết ngắn nên đây là liên kết ngoại tuyến. Liên kết hoạt động như bình thường, nhưng Discord có thể cắt bớt.",
   "This link can no longer be updated. Press Share to create a new one.": "Không thể cập nhật liên kết này nữa. Nhấn Chia sẻ để tạo liên kết mới.",
   "Too many changes in a short time. Try again in 10 minutes.": "Quá nhiều thay đổi trong thời gian ngắn. Hãy thử lại sau 10 phút.",
   "Update link": "Cập nhật liên kết",

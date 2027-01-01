@@ -130,18 +130,22 @@ export function restoreLooks(rules,map){
 
 /* ---- test a drop ---- */
 /* the affixes that can roll on a base, same tag rule as the random drops */
-export function linesForBase(baseId){
-  const b=BASE_BY_ID[baseId];if(!b)return[];
-  return AFF.filter(a=>!/_pen95_/.test(a.id)&&a.tags.some(t=>b.tags.includes(t))&&!a.ex.some(t=>b.tags.includes(t)))
+const LB_CACHE=new Map();
+/* the catalog never changes while the page is open, so this is built once per base; callers get their own array (the item builder sorts it) */
+function baseAffixes(baseId){
+  let r=LB_CACHE.get(baseId);if(r)return r;
+  const b=BASE_BY_ID[baseId],list=!b?[]:AFF.filter(a=>!/_pen95_/.test(a.id)&&a.tags.some(t=>b.tags.includes(t))&&!a.ex.some(t=>b.tags.includes(t)))
     .map(a=>({id:a.id,label:LINEN[a.id]||LINEN[idolLineId(a.id)]||a.id,pre:a.type==="P"?1:2,tiers:a.n,group:a.group,minLevel:k=>tierLvl(a,k)}));
+  r={list,byId:new Map(list.map(a=>[a.id,a]))};LB_CACHE.set(baseId,r);return r;
 }
+export const linesForBase=baseId=>baseAffixes(baseId).list.slice();
 export const redsForBase=baseId=>UNIQUES.filter(u=>u.base&&u.base.id===baseId).map(u=>({id:u.id,name:u.name}));
 /* spec: {base, rar:"N"|"M"|"R"|"U", lvl, lines:[{id,tier}], sockets, truesworn, core, runebase, red} */
 export function testItem(s){
   const b=BASE_BY_ID[s.base];if(!b)return null;
-  const rar=s.rar||"R",lvl=Math.max(1,Math.min(100,Math.round(+s.lvl)||1)),avail=linesForBase(b.id),mods=[];
+  const rar=s.rar||"R",lvl=Math.max(1,Math.min(100,Math.round(+s.lvl)||1)),avail=baseAffixes(b.id).byId,mods=[];
   if(rar==="M"||rar==="R")(s.lines||[]).forEach(p=>{
-    const a=avail.find(x=>x.id===p.id);if(!a)return;
+    const a=avail.get(p.id);if(!a)return;
     /* tier 0 = a Riven T0 line: rare gear only; it counts as T1 as well */
     const t0=p.tier!==undefined&&+p.tier===0&&rar==="R"&&b.kind!=="idol"&&RIVEN_IDS.includes(a.id);
     mods.push({id:a.id,pre:a.pre,lineLabel:a.label,group:a.group,tier:Math.max(1,Math.min(a.tiers,+p.tier||1)),tiers:a.tiers,lines:LINEMAP[a.group]||[],...(t0?{t0:true}:{})});

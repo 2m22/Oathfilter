@@ -955,6 +955,8 @@
   "Syncing is off. The filter stays in your account and in this browser.": "La sincronización está desactivada. El filtro queda en tu cuenta y en este navegador.",
   "The link could not be updated. It still shows the older version. Try again later.": "No se pudo actualizar el enlace. Sigue mostrando la versión anterior. Inténtalo más tarde.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Este navegador y tu cuenta tienen filtros distintos. ¿Cuál quieres usar? El otro se conserva en tu cuenta como copia de seguridad.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Este filtro es demasiado largo para un enlace corto, así que el enlace sigue mostrando la versión anterior.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Este filtro es demasiado largo para un enlace corto, así que este es un enlace sin conexión. Funciona igual, pero Discord podría cortarlo.",
   "This link can no longer be updated. Press Share to create a new one.": "Este enlace ya no se puede actualizar. Presiona Compartir para crear uno nuevo.",
   "Too many changes in a short time. Try again in 10 minutes.": "Demasiados cambios en poco tiempo. Inténtalo de nuevo en 10 minutos.",
   "Update link": "Actualizar enlace",

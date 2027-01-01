@@ -962,6 +962,8 @@
   "Syncing is off. The filter stays in your account and in this browser.": "Синхронізацію вимкнено. Фільтр залишається в акаунті та в цьому браузері.",
   "The link could not be updated. It still shows the older version. Try again later.": "Не вдалося оновити посилання. Воно досі показує старішу версію. Спробуйте пізніше.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "У цьому браузері та у вашому акаунті різні фільтри. Який використовувати? Інший залишиться в акаунті як резервна копія.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Цей фільтр задовгий для короткого посилання, тому посилання досі показує старішу версію.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Цей фільтр задовгий для короткого посилання, тому це офлайн-посилання. Воно працює так само, але Discord може його обрізати.",
   "This link can no longer be updated. Press Share to create a new one.": "Це посилання більше не можна оновити. Натисніть «Поділитися», щоб створити нове.",
   "Too many changes in a short time. Try again in 10 minutes.": "Забагато змін за короткий час. Спробуйте ще раз через 10 хвилин.",
   "Update link": "Оновити посилання",

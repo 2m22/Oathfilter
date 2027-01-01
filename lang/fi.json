@@ -957,6 +957,8 @@
   "Syncing is off. The filter stays in your account and in this browser.": "Synkronointi on pois päältä. Suodatin jää tilillesi ja tähän selaimeen.",
   "The link could not be updated. It still shows the older version. Try again later.": "Linkkiä ei voitu päivittää. Se näyttää yhä vanhemman version. Yritä myöhemmin uudelleen.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Tässä selaimessa ja tililläsi on eri suodattimet. Kumpaa haluat käyttää? Toinen säilyy tililläsi varmuuskopiona.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Tämä suodatin on liian pitkä lyhyeen linkkiin, joten linkki näyttää yhä vanhemman version.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Tämä suodatin on liian pitkä lyhyeen linkkiin, joten tämä on offline-linkki. Se toimii samalla tavalla, mutta Discord voi katkaista sen.",
   "This link can no longer be updated. Press Share to create a new one.": "Tätä linkkiä ei voi enää päivittää. Luo uusi painamalla Jaa.",
   "Too many changes in a short time. Try again in 10 minutes.": "Liian monta muutosta lyhyessä ajassa. Yritä uudelleen 10 minuutin kuluttua.",
   "Update link": "Päivitä linkki",

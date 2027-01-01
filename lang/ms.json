@@ -943,6 +943,8 @@
   "Syncing is off. The filter stays in your account and in this browser.": "Penyegerakan dimatikan. Penapis kekal dalam akaun anda dan dalam pelayar ini.",
   "The link could not be updated. It still shows the older version. Try again later.": "Pautan tidak dapat dikemas kini. Ia masih memaparkan versi lama. Cuba lagi kemudian.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Pelayar ini dan akaun anda mempunyai penapis yang berbeza. Yang mana anda mahu guna? Yang satu lagi disimpan dalam akaun anda sebagai sandaran.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Penapis ini terlalu panjang untuk pautan pendek, jadi pautan masih memaparkan versi lama.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Penapis ini terlalu panjang untuk pautan pendek, jadi ini pautan luar talian. Ia berfungsi sama, tetapi Discord mungkin memotongnya.",
   "This link can no longer be updated. Press Share to create a new one.": "Pautan ini tidak boleh dikemas kini lagi. Tekan Kongsi untuk mencipta yang baharu.",
   "Too many changes in a short time. Try again in 10 minutes.": "Terlalu banyak perubahan dalam masa yang singkat. Cuba lagi dalam 10 minit.",
   "Update link": "Kemas kini pautan",

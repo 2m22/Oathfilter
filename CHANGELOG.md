@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (30)
+
+### Fixed
+- Large filters no longer freeze the page for a moment after loading and after every change. The Rule Check finds the same things, only much faster.
+- "Update now" always loads the new look together with the new page.
+- Rule Editor: adding "Roll quality" no longer opens the help.
+- Share: a filter that is too long for a short link now says so, instead of saying that the link service could not be reached.
+
 ## 2027-01-01 (29)
 
 ### Fixed
