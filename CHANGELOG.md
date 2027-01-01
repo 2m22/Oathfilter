@@ -2,6 +2,15 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (9)
+
+### Added
+- Rule check: tells you which rules still name affixes, bases or uniques that a patch removed. It changes nothing on its own.
+- Rule check: a "New in patch 132" list with the new affixes, bases and uniques.
+
+### Fixed
+- One shield affix was listed as "undefined.undefined". It is now called "X% increased Damage of this Weapon" (wording from the game files, not seen in game).
+
 ## 2027-01-01 (8)
 
 ### Changed
