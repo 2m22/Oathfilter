@@ -2,6 +2,19 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (21)
+
+### Added
+- Drop Tester: Drop 1000 rolls a thousand samples at once.
+- Drop Tester: "Which rules hit" shows how often each rule decided, and which rules had no hit.
+- Drop Tester: Leveling, Endgame and Uber Strict buttons. The tester follows your Quick Setup strictness until you pick one.
+
+### Changed
+- The sample counters now keep up to 1000 drops instead of 60.
+
+### Fixed
+- Dwarven Runes in the Drop Tester now have affixes, so rules for them can match.
+
 ## 2027-01-01 (20)
 
 ### Added
