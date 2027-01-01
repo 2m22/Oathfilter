@@ -776,7 +776,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&e.target.matches&&e.target.matches("input[data-pk]")&&e.target.value){const k=e.target.dataset.pk;S.pk[k]="";e.target.value="";renderPickList(k);e.preventDefault();return;}
   if(e.key==="Escape"&&S.pal){const id=S.pal;S.pal=null;renderRows();const b=document.querySelector('#rows [data-qcol="'+id+'"]');if(b)b.focus();return;}
   if(e.key==="Escape"&&V.q){V.q="";$("#rq").value="";renderRows();return;}
-  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"&&V.view==="edit"&&!e.target.matches("textarea,select,[contenteditable],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button])")){e.preventDefault();undo();return;}
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"&&V.view==="edit"&&!e.target.matches("textarea,[contenteditable],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button])")){e.preventDefault();undo();return;}
   if(!e.target.matches("#nav button")||!/^Arrow(Left|Right)$/.test(e.key))return;
   const bs=$$("#nav button"),i=bs.indexOf(e.target),n=bs[(i+(e.key==="ArrowRight"?1:bs.length-1))%bs.length];setView(n.dataset.view);n.focus();e.preventDefault();
 });

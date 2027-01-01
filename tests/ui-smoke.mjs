@@ -955,6 +955,7 @@ async function runRules(mode){
    const after=await codes();
    ok(after!==before&&after.split("|").length===before.split("|").length,"a section colour changes the look, not the number of rules");
    eq(await page.$eval('#secCols select[data-seccol="'+sec+'"]',e=>e.value),"3","the section select shows the chosen colour");
+   await page.focus('#secCols select[data-seccol="'+sec+'"]'); /* undo must also work while a dropdown holds the focus */
    await page.keyboard.press("Control+z");await page.waitForTimeout(250);
    eq(await codes(),before,"Ctrl+Z undoes the section colour");}
   /* Test a drop */
