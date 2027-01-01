@@ -1,6 +1,6 @@
 /* Drop simulation: tier levels and weights, mod rolls, sample drops (genItem).
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
-import {AFF,BASES,BASE_BY_ID,CATKEYS,CHASE,LINEN,SPECIAL,UNIQUES,VARIANTS,idolLineId,RIVEN_IDS} from "./catalog.js";
+import {AFF,BASES,BASE_BY_ID,CATKEYS,CHASE,LINEN,SPECIAL,TIERDEPTH,UNIQUES,VARIANTS,idolLineId,RIVEN_IDS} from "./catalog.js";
 import {uid} from "./rule-format.js";
 import {LINEMAP,defOf} from "./rule-match.js";
 /* sample drops: real names, levels, tags and affix groups come from the game catalog (js/catalog.js, data/game.json from the local game files).
@@ -20,26 +20,28 @@ const rareLines=il=>{if(il<LOOT95.from)return 3+rnd(3);const x=Math.random();ret
 /* Riven T0, from the game log (07.12.2026): a rolled T1 line is lifted to T0, 1.2 % at Rupture Level 120 up to 4.0 % at 200, past 200 1 % more (relative, compounding) per level. Only lines with a Riven row. The straight line between 120 and 200 and "T0 counts as T1" are assumed. Below 120 nothing is known, so nothing is lifted there. */
 const RIVEN_SET=new Set(RIVEN_IDS);
 const t0Chance=rl=>!rl||rl<120?0:rl<=200?.012+(rl-120)/80*.028:.04*Math.pow(1.01,rl-200);
-/* Measured, not a known game rule: the log counters at Rupture Level 180-200 put roughly 27 to over 50 % of all drop lines on T1, far above what the tier weights give (about 7 %). The mechanic behind it is unknown. From item level 84 a gear line is T1 with this share (cautious end, decided 07.12.2026); the other tiers keep their weights among themselves. */
-const T1_SHARE={from:84,share:.30};
+/* Good tiers at depth. TierByDepth (affixes.json Drop): a tier k steps above T5 weighs x mult^k, k at most 3, mult by Rupture Level, straight line in between. The game log adds "best tier up to x2.00" from RL 85 to 200 (RivenRoll92, on top of Loot95's x1.8; straight line assumed). Together they give 12 % best tier at RL 200, the log measured 13 %. */
+function depthMult(rl){const p=TIERDEPTH;if(!rl||!p.length||rl<=p[0][0])return 1;
+  for(let i=1;i<p.length;i++)if(rl<=p[i][0])return p[i-1][1]+(p[i][1]-p[i-1][1])*(rl-p[i-1][0])/(p[i][0]-p[i-1][0]);
+  return p[p.length-1][1];}
+const rivenBest=rl=>!rl||rl<=85?1:1+Math.min(1,(rl-85)/115);
 /* tier choice for one affix; mode: any (by the game tier weights, T1 is the rarest), t1, t2 (T1-T2), bad (the two lowest tiers) */
-function tierPick(a,lvl,mode,best,share){
-  const ok=[];for(let t=1;t<=a.n;t++)if(tierLvl(a,t)<=lvl)ok.push(t);
+function tierPick(a,lvl,mode,best,depth){
+  const ok=[];for(let t=1;t<=a.n;t++)if(tierLvl(a,t)<=lvl&&!(a.mx&&lvl>a.mx[t-1]))ok.push(t);
   if(!ok.length)ok.push(a.n);
   let c=ok;
-  if(mode==="t1")c=ok.filter(t=>t===1);else if(mode==="t2")c=ok.filter(t=>t<=2);else if(mode==="bad")c=ok.filter(t=>t>=a.n-1);
+  if(mode==="t1")c=ok.filter(t=>t===1);else if(mode==="t2")c=ok.filter(t=>t<=2);else if(mode==="bad")c=ok.slice(-2);
   if(mode&&mode!=="any")return c.length?c[rnd(c.length)]:(mode==="bad"?a.n:ok[0]);
-  if(share&&ok.length>1&&ok[0]===1)return Math.random()<share?1:wpick(ok.slice(1),t=>tierW(a,t));
-  return wpick(ok,t=>tierW(a,t)*(t===1&&best||1));
+  return wpick(ok,t=>tierW(a,t)*(t===1&&best||1)*(depth>1?Math.pow(depth,Math.max(0,Math.min(3,5-t))):1));
 }
 /* tp: {top:n lines forced to tiers[T1 or T1-T2], rest:mode for every other line} */
-function rollMods(tags,lvl,want,maxEach,tp,best,share){
+function rollMods(tags,lvl,want,maxEach,tp,best,depth){
   tp=tp||{};
   const pool=AFF.filter(a=>!/_pen95_/.test(a.id)&&a.tags.some(t=>tags.includes(t))&&!a.ex.some(t=>tags.includes(t))&&a.lo<=lvl); /* pen95 lines are loaded only while a game switch is on (bPen95): Easy Mode knows their tiers, but they do not drop in the test */
   const mods=[],used=new Set();let p=0,s=0;
   const add=(a,mode)=>{
     used.add(a.group);a.type==="P"?p++:s++;
-    const tier=tierPick(a,lvl,mode,best,share);
+    const tier=tierPick(a,lvl,mode,best,depth);
     mods.push({id:a.id,pre:a.type==="P"?1:2,lineLabel:LINEN[a.id]||LINEN[idolLineId(a.id)]||"",group:a.group,tier,tiers:a.n,lines:LINEMAP[a.group]||[]});
   };
   const full=a=>used.has(a.group)||(a.type==="P"?p>=maxEach:s>=maxEach);
@@ -71,10 +73,11 @@ function rarPick(ml){const x=Math.random();return x<DROPS.normal||(ml<DROPS.rare
 const SLOTW={weapon:12,helm:10,chest:10,gloves:10,boots:10,belt:7,amulet:6,ring:10,shield:2,tome:2,quiver:1};
 const slotKey=()=>{const kind=wpick(Object.keys(SLOTW),k=>SLOTW[k]);return pick(CATKEYS.filter(k=>k.startsWith(kind+":")));};
 const baseW=b=>b.w||1; /* item_bases.json DropWeight (weapons and Idols carry one) */
-/* rune sockets: Items/runes.json Rules (SocketFromML, SocketChance, SocketWeights, MaxSockets); kinds without a MaxSockets row get none (matches every log line) */
-const SOCK={from:15,chance:.45,weights:[20,34,34,12],max:{chest:4,helm:3,shield:3,tome:3},twoHand:new Set(["bow","sword2h","axe2h","mace2h","staff","scythe","dual","macesh"])};
-function rollSockets(b,il){const max=b.kind==="weapon"?(SOCK.twoHand.has(b.sub)?4:3):SOCK.max[b.kind]||0;
-  return!max||il<SOCK.from||Math.random()>=SOCK.chance?0:1+wpick([...Array(max).keys()],i=>SOCK.weights[i]);}
+/* rune sockets: Items/runes.json Rules (SocketFromML, SocketChance, SocketWeights, MaxSockets); kinds without a MaxSockets row get none. That chance holds for white items. Game logs (1,518 gear drops): Magic never has a socket, a Rare about 2 % of the time and then exactly one (about 5 % of the socketable ones). */
+const SOCK={from:15,chance:.45,rare:.05,weights:[20,34,34,12],max:{chest:4,helm:3,shield:3,tome:3},twoHand:new Set(["bow","sword2h","axe2h","mace2h","staff","scythe","dual","macesh"])};
+function rollSockets(b,il,rar){const max=b.kind==="weapon"?(SOCK.twoHand.has(b.sub)?4:3):SOCK.max[b.kind]||0;
+  if(!max||il<SOCK.from||rar==="M"||Math.random()>=(rar==="R"?SOCK.rare:SOCK.chance))return 0;
+  return rar==="R"?1:1+wpick([...Array(max).keys()],i=>SOCK.weights[i]);}
 function genItem(f){
   f=f||{};let cl=f.cls?CLASSES[f.cls]:null;
   /* a real drop at a level first picks what kind of thing falls */
@@ -104,13 +107,13 @@ function genItem(f){
   {const vs=VARIANTS[b.id];if(!f.plain){if(vs&&Math.random()<.08)b=pick(vs);else if(SPECIAL.length&&b.kind!=="idol"&&Math.random()<.02)b=pick(SPECIAL);}} /* f.plain: no Ashen / Gnome / Core variants, no Truesworn, no extra Core-touched. Their real share is not in the game files, the percentages here are guesses */
   let mods=[];
   const tp=cl?{top:cl.top==="n"?f.n:cl.top,tiers:cl.tiers,rest:cl.rest}:null;
-  const ml=Math.max(lvl,b.lvl),idol=b.kind==="idol",best=!idol&&ml>=LOOT95.from?LOOT95.best:1,share=!idol&&ml>=T1_SHARE.from?T1_SHARE.share:0;
-  if(rar==="M")mods=rollMods(b.tags,ml,1+rnd(2),1,tp,best,share);
-  if(rar==="R")mods=rollMods(b.tags,ml,Math.min(6,Math.max(idol?3+rnd(3):rareLines(ml),tp&&tp.top||0)),3,tp,best,share);
+  const ml=Math.max(lvl,b.lvl),idol=b.kind==="idol",best=!idol&&ml>=LOOT95.from?LOOT95.best*rivenBest(f.rl):1,depth=idol?1:depthMult(f.rl);
+  if(rar==="M")mods=rollMods(b.tags,ml,1+rnd(2),1,tp,best,depth);
+  if(rar==="R")mods=rollMods(b.tags,ml,Math.min(6,Math.max(idol?3+rnd(3):rareLines(ml),tp&&tp.top||0)),3,tp,best,depth);
   const t0=idol?0:t0Chance(f.rl);if(t0)mods.forEach(m=>{if(m.tier===1&&RIVEN_SET.has(m.id)&&Math.random()<t0)m.t0=true;}); /* tier stays 1: a T0 line counts as T1 or better (assumed) */
   const nm={N:"Normal",M:"Magic",R:"Rare"}[rar];
-  const tw=!f.plain&&!idol&&Math.random()<.05,il=Math.max(lvl,b.lvl),sock=rollSockets(b,il);
-  return{id:uid(),name:nm+" "+b.name,def:defOf(b.tags),baseId:b.id,kind:b.kind,sub:b.sub,rar,lvl:il,mods,core:b.variant==="ct"||(!f.plain&&Math.random()<.04),cls:cl?(cl.rar==='I'?'Idol size '+f.size:cl.label+(cl.top==='n'?' '+mods.filter(m=>m.tier===1).length+'×T1'+(mods.filter(m=>m.tier===1).length<f.n?' (asked '+f.n+')':''):'')):'',sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90+rnd(11):1+rnd(89),req:Math.max(1,Math.round(il*.8)),unsworn:rar==="R"&&Math.random()<.12,runebase:!f.plain&&rar==="N"&&Math.random()<.2,label:""}; /* 20 % of Normal items are Rune bases: a guess, the real share is not in the game files */
+  const tw=!f.plain&&!idol&&Math.random()<.05,il=Math.max(lvl,b.lvl),sock=rollSockets(b,il,rar);
+  return{id:uid(),name:nm+" "+b.name,def:defOf(b.tags),baseId:b.id,kind:b.kind,sub:b.sub,rar,lvl:il,mods,core:b.variant==="ct"||(!f.plain&&Math.random()<.04),cls:cl?(cl.rar==='I'?'Idol size '+f.size:cl.label+(cl.top==='n'?' '+mods.filter(m=>m.tier===1).length+'×T1'+(mods.filter(m=>m.tier===1).length<f.n?' (asked '+f.n+')':''):'')):'',sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90+rnd(11):1+rnd(89),req:Math.max(1,Math.round(il*.8)),unsworn:rar==="R"&&Math.random()<.12,runebase:rar==="N"&&sock>0,label:""}; /* Rune base = a white item with sockets (assumed: the game files do not define the filter type) */
 }
 
 export {rnd,pick,wpick,MISC,tierLvl,TIERW_DEF,tierW,tierPick,rollMods,CLASSES,genItem,t0Chance};

@@ -2,7 +2,7 @@
    node tools/sim-bench.mjs [--n 1000000] [--seed 7] [--ilvl 70-84] [--workers 8]
         [--modes endgame,uber] [--picks "none;fire;fire+life"] [--code "BOFILTER:..."] [--vals tk=1,rl=84] [--legacy] [--specials] [--names]
    Items come from genItem({real:true}): what falls and how rare from the game logs of patch 132 (js/drop-sim.js, DROPS: Idols, Dwarven Runes, Reds, gear 70 / 20 / 10), slots by scaling.json SlotWeights, rune sockets from runes.json, affix tiers by the
-   game tier weights (T1 250, T2 450, T3 700, the rest 1000, only tiers that fit the item level; from level 10 T1 is 1.8 times as heavy and Rare gear has 4 / 5 / 6 lines). NOT from the game files, so only guesses:
+   game tier weights (T1 250, T2 450, T3 700, the rest 1000, only tiers that fit the item level (and not past their highest item level); from level 10 T1 is 1.8 times as heavy and Rare gear has 4 / 5 / 6 lines). NOT from the game files, so only guesses:
    the item level spread (--ilvl, uniform). The share of Ashen, Gnome-made,
    Core-touched and Truesworn bases is not in the files either (Ashen, Core and Gnome bases have drop weight 0): without --specials the items are plain bases, so the
    table shows what the filter does with ordinary Rares. With --specials the old guesses (8 % variants, 2 % special, 4 % Core, 5 % Truesworn) are added.

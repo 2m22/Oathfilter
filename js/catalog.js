@@ -63,7 +63,8 @@ const CHASE=new Set(G.chase);
 const AFF=G.affixes.map(a=>({id:a.id,type:a.type,group:a.group,tags:a.tags.slice(),ex:a.ex.slice(),w:a.w,n:a.n,hi:a.hi,lo:a.lo,lv:a.lv?a.lv.slice():null}));
 /* tier weights per affix (Items/affixes.json Tiers[].Weight): T1 first, the same order as the item levels. Idol lines (not listed) use the default scheme. */
 const TIERW=new Map(Object.entries(G.tierWeights).map(([k,v])=>[k,v.slice()]));
-AFF.forEach(a=>{a.tw=TIERW.get(a.id)||null;});
+AFF.forEach(a=>{a.tw=TIERW.get(a.id)||null;a.mx=(G.tierMax||{})[a.id]||null;}); /* a.mx: highest item level a tier still drops at */
+const TIERDEPTH=G.tierDepth||[];
 /* idol affixes: group, P or S, sizes (s,m,l,x = Idol1-4), tiers; "x" suffixes also fit grand idols. IDOL_LV: item level per tier where it differs. */
 const IDOL_G=G.idol.groups.map(p=>p.join("|")).join(";");
 const IDOL_LV=Object.fromEntries(Object.entries(G.idol.lv).map(([k,v])=>[k,v.join(";")]));
@@ -95,4 +96,4 @@ const GAME_SOURCE=G.source;
 
 export {DATA,RAW_LINE,COND_LINE,cleanLineText,COLL,sortKey,byText,LINE_IDS,LINE_HAY,BASEN,REDN,LINEN,RED_IDS,REDLAB,PRIMAL_IDS,PRIMAL,redIdOf,
   ARM,ARM_N,ARM_L,BASES,BASE_BY_ID,addBase,VARIANTS,VAR_IDS,SPECIAL,CATKEYS,CHASE,
-  AFF,TIERW,IDOL_G,IDOL_LV,IDOL,idolLineId,UNIQUES,UNIQUE_BY_ID,RIVEN_IDS,GA_GM,GA_ASH,GA_IDS,GA,GAME_SOURCE};
+  AFF,TIERW,TIERDEPTH,IDOL_G,IDOL_LV,IDOL,idolLineId,UNIQUES,UNIQUE_BY_ID,RIVEN_IDS,GA_GM,GA_ASH,GA_IDS,GA,GAME_SOURCE};

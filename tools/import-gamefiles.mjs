@@ -34,7 +34,7 @@ const FILES=["item_bases.json","uniques.json","affixes.json","affixes_riven95.js
 /* NewMeta has no affixes_pen95.json (its lines moved into affixes.json); an empty list stands in for it */
 const rd=f=>{const p=path.join(DIR,f+(NEWMETA?".nm":""));if(!fs.existsSync(p)){if(NEWMETA&&f==="affixes_pen95.json")return{affixes:[]};throw new Error("missing game file: "+p);}return JSON.parse(fs.readFileSync(p,"utf8"));};
 const WORDS=(()=>{if(!NEWMETA)return{};const p=path.join(path.dirname(DIR),"Texts","line_words.en.json.nm");return fs.existsSync(p)?JSON.parse(fs.readFileSync(p,"utf8")).Words||{}:{};})();
-const F={bases:rd("item_bases.json").bases,uniques:rd("uniques.json").uniques,affixes:rd("affixes.json").affixes,
+const F={drop:rd("affixes.json").Drop,bases:rd("item_bases.json").bases,uniques:rd("uniques.json").uniques,affixes:rd("affixes.json").affixes,
   riven:rd("affixes_riven95.json").affixes,pen:rd("affixes_pen95.json").affixes,vow:rd("affixes_vowfx98.json").affixes,text:rd("stat_text.json").texts};
 const PREV=JSON.parse(fs.readFileSync(OUT,"utf8"));
 
@@ -127,6 +127,9 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
   /* tier weights: every affix that has them, gear and Idol (ids as in the line list) */
   const idolG=F.affixes.filter(a=>/^idol_grand_/.test(a.Id)),tw=new Map(gear.concat(idolG).map(a=>[a.Id,a.Tiers.map(t=>t.Weight)]));
   next.tierWeights={};keepOrder(Object.keys(PREV.tierWeights),[...tw.keys()]).filter(id=>tw.has(id)&&(id in PREV.tierWeights||!/^idol_/.test(id))).forEach(id=>{next.tierWeights[id]=tw.get(id);});
+  /* tiers that stop dropping above an item level (ILvlMax below 999), and how much heavier good tiers get with depth (affixes.json Drop.TierByDepth) */
+  next.tierMax={};gear.forEach(a=>{const mx=a.Tiers.map(t=>t.ILvlMax===undefined?999:t.ILvlMax);if(mx.some(v=>v<999))next.tierMax[a.Id]=mx;});
+  { const d=(J=>J&&J.TierByDepth)(F.drop);next.tierDepth=d?Object.entries(d).filter(([k])=>k.startsWith("RL ")).map(([k,v])=>[+k.slice(3),v]):PREV.tierDepth||[]; }
   next.condLines=keepOrder(PREV.condLines,F.pen.concat(F.vow).map(a=>a.Id)); }
 
 /* Idol affixes: groups (P/S, sizes s m l x, tiers), item levels per tier, grand prefixes */
@@ -151,7 +154,7 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
 /* source block */
 const rel=f=>"Items/"+f;
 next.source={...PREV.source,build:+(opt("--build")||PREV.source.build),read:opt("--read")||PREV.source.read,files:FILES.map(f=>NEWMETA?"NewMeta/"+rel(f)+".nm":rel(f))};
-const ORDER=["_doc","source","data","rivenLines","switchLines","baseGroups","armour","dropWeights","variants","special","looseBases","uniques","chase","primal","affixes","tierWeights","idol","condLines"];
+const ORDER=["_doc","source","data","rivenLines","switchLines","baseGroups","armour","dropWeights","variants","special","looseBases","uniques","chase","primal","affixes","tierWeights","tierMax","tierDepth","idol","condLines"];
 const OUTJ={};ORDER.forEach(k=>{OUTJ[k]=next[k];});
 
 /* ---- counts as js/catalog.js builds them ---- */
