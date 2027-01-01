@@ -45,11 +45,13 @@ export function moreImplies(a,b){
 const NEWKEYS=["d","k","na","nb","nr","an"];
 export function covers(a,b){
   if(!a.on||!b.on)return false;
+  /* cheap checks first: this runs for every pair of rules */
+  if(!((a.line===0||a.line===b.line)&&a.quality<=b.quality&&a.count<=b.count))return false;
+  if(!((a.type===0&&anyHits(b.type))||a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type)))return false;
   if(NEWKEYS.some(k=>mval(a,k)!==""))return false;if((mval(b,"nb")==="1"&&mlist(a,"b").length)||(mval(b,"nr")==="1"&&mlist(a,"rn").length))return false;if(!moreImplies(a,b))return false;
   const ra=RAR[a.rarity],rb=RAR[b.rarity];if(!ra||!rb||![...rb].every(c=>ra.includes(c)))return false;
-  if(!((a.type===0&&anyHits(b.type))||a.type===b.type||(TYPE_KIDS[a.type]||[]).includes(b.type)))return false;
-  const la=LEVEL[a.level],lb=LEVEL[b.level];if(!la||!lb||la[0]>lb[0]||la[1]<lb[1])return false;
-  return (a.line===0||a.line===b.line)&&a.quality<=b.quality&&a.count<=b.count;
+  const la=LEVEL[a.level],lb=LEVEL[b.level];
+  return !!la&&!!lb&&la[0]<=lb[0]&&la[1]>=lb[1];
 }
 
 /* ---------- conflict hints for the rule check (ergo.js): notes only, never a proof that a rule is dead ---------- */

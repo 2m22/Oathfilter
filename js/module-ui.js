@@ -152,7 +152,6 @@ const TPL=`
 export function mountModuleUi(Vue,ctx,el){
   const {createApp,ref,reactive,computed,watch,nextTick,onMounted,onUpdated}=Vue;
   let vmRef=null;
-  const swapIcons=()=>{try{if(window.lucide&&document.querySelector("[data-mdui] i[data-lucide]"))window.lucide.createIcons();}catch(e){}};
   const app=createApp({
     template:TPL,
     setup(){
@@ -161,9 +160,8 @@ export function mountModuleUi(Vue,ctx,el){
       const picks=reactive({}),undoSig=ref("");
       const form=reactive({name:"",sel:[],desc:"",cat:"",tags:"",over:""});
       let opener=null,cardOpener=null;
-      onMounted(swapIcons);
       /* a button that is replaced while it has the focus would leave the overlay without keyboard control: give the focus back */
-      onUpdated(()=>{swapIcons();if((open.value||sel.value)&&!dlgKind.value&&document.activeElement===document.body){const t=sel.value?drawer.value:dlg.value;if(t)t.focus({preventScroll:true});}});
+      onUpdated(()=>{if((open.value||sel.value)&&!dlgKind.value&&document.activeElement===document.body){const t=sel.value?drawer.value:dlg.value;if(t)t.focus({preventScroll:true});}});
       const say=(m,b)=>{msg.value=m;bad.value=!!b;};
       const icon=name=>ctx.icon?ctx.icon(name):"";
       const rulesNow=()=>ctx.F().rules;

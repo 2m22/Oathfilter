@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Content-Security-Policy (audit SEC-01, step 3; hardened in #8). Scripts: this site and jsDelivr only for the Tesseract OCR worker/core paths. 'unsafe-inline' in script-src stays only for the importmap script until the deploy workflow stamps its SHA-256 hash; style-src keeps 'unsafe-inline' for the Tailwind browser build. -->
+<!-- Content-Security-Policy (audit SEC-01, step 3; hardened in #8). Scripts: this site and jsDelivr only for the Tesseract OCR worker/core paths. 'unsafe-inline' in script-src stays only for the importmap script until the deploy workflow stamps its SHA-256 hash; style-src keeps 'unsafe-inline' for the inline style attributes. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://oathfilter-share.mathiesjng.workers.dev https://oathfilterfeedback.mathiesjng.workers.dev https://oathfilter-public.mathiesjng.workers.dev https://oathfilter-account.mathiesjng.workers.dev https://cloudflareinsights.com https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- the deploy workflow stamps the build id and the newest changelog heading into these two meta tags -->
 <meta name="of-build" content="__BUILD__">
@@ -16,31 +16,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/theme.css">
-<!-- Tailwind CSS (v4 browser build, self-hosted in vendor/). Only the utilities are generated: no preflight reset, so the existing component styles in css/theme.css are not touched. Tokens = the colours of the existing :root variables. -->
-<script src="vendor/tailwindcss-browser-4.3.5.js"></script>
-<style type="text/tailwindcss">
-@theme {
-  --spacing:.25rem;--breakpoint-sm:40rem;--breakpoint-md:48rem;--breakpoint-lg:64rem;--breakpoint-xl:80rem;
-  --text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;
-  --radius-md:.375rem;--radius-lg:.5rem;--radius-xl:.75rem;
-  --color-page:#0f1217;--color-panel:#161b22;--color-card:#1c222b;--color-card-hover:#222934;--color-subtle:#12161c;
-  --color-line:#2b3340;--color-line-strong:#3d4859;
-  --color-ink:#e6edf3;--color-ink-muted:#9aa7b8;--color-ink-dim:#96a4b5;
-  --color-gold:#e5a93c;--color-gold-soft:rgb(229 169 60 / .14);
-  --color-beam:#fbbf24;--color-hl:#29d8ff;--color-sell:#a78bfa;--color-hide:#f87171;--color-show:#4ade80;--color-warn:#f59e0b;
-  --font-display:"Cinzel",Georgia,serif;
-  --font-ui:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-}
-@tailwind utilities;
-/* The Play CDN always injects Tailwind's preflight reset into @layer base. The existing component styles were written without it, so roll the base layer back to the browser defaults (utilities live in a higher layer and are not affected). */
-@layer base{
-  *,::before,::after,::backdrop,::file-selector-button,
-  :is(html,body,h1,h2,h3,h4,h5,h6,hr,abbr,b,strong,code,kbd,samp,pre,small,sub,sup,table,button,input,select,optgroup,textarea,a,img,svg,video,canvas,audio,iframe,embed,object,ol,ul,menu,p,blockquote,dl,dd,figure,fieldset,legend,summary,progress,dialog,label,option,span,div,li){all:revert-layer}
-}
-</style>
 <!-- defer: they no longer block the page from being parsed; deferred scripts still run in this order before the module script below -->
 <script defer src="vendor/sortable-1.15.7.min.js"></script>
-<script defer src="vendor/lucide-1.77.0.min.js"></script>
 <!-- one import map: Vue (fixed version) and every own module / data file with ?v=__BUILD__ (the deploy writes the build id, so a new release is never served from an old cache). tests/run.mjs checks that every relative import is listed here. -->
 <script type="importmap">{"imports":{"vue":"./vendor/vue-3.5.46.esm-browser.prod.js","./js/config.js":"./js/config.js?v=__BUILD__","./js/stats.js":"./js/stats.js?v=__BUILD__","./js/affix-pool.js":"./js/affix-pool.js?v=__BUILD__","./js/loot.js":"./js/loot.js?v=__BUILD__","./js/loot-ui.js":"./js/loot-ui.js?v=__BUILD__","./js/section-kind.js":"./js/section-kind.js?v=__BUILD__","./js/backup.js":"./js/backup.js?v=__BUILD__","./js/account.js":"./js/account.js?v=__BUILD__","./js/feedback.js":"./js/feedback.js?v=__BUILD__","./js/item-result.js":"./js/item-result.js?v=__BUILD__","./js/snapshot.js":"./js/snapshot.js?v=__BUILD__","./js/texts.js":"./js/texts.js?v=__BUILD__","./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__","./js/modules.js":"./js/modules.js?v=__BUILD__","./js/i18n.js":"./js/i18n.js?v=__BUILD__","./js/intro.js":"./js/intro.js?v=__BUILD__","./js/start-scene.js":"./js/start-scene.js?v=__BUILD__","./js/item-art.js":"./js/item-art.js?v=__BUILD__","./data/item-icons.json":"./data/item-icons.json?v=__BUILD__","./js/ergo.js":"./js/ergo.js?v=__BUILD__","./js/patch-check.js":"./js/patch-check.js?v=__BUILD__","./data/patch-new.json":"./data/patch-new.json?v=__BUILD__","./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__","./js/wizard.js":"./js/wizard.js?v=__BUILD__","./js/module-ui.js":"./js/module-ui.js?v=__BUILD__","./js/workshop.js":"./js/workshop.js?v=__BUILD__","./js/community.js":"./js/community.js?v=__BUILD__","./data/easy-mode.json":"./data/easy-mode.json?v=__BUILD__","./data/start-drops.json":"./data/start-drops.json?v=__BUILD__","./js/catalog.js":"./js/catalog.js?v=__BUILD__","./js/quick-search.js":"./js/quick-search.js?v=__BUILD__","./js/check-ui.js":"./js/check-ui.js?v=__BUILD__","./js/rule-probe.js":"./js/rule-probe.js?v=__BUILD__","./js/drop-check.js":"./js/drop-check.js?v=__BUILD__","./js/drop-edit.js":"./js/drop-edit.js?v=__BUILD__","./js/display-lang.js":"./js/display-lang.js?v=__BUILD__","./js/rule-format.js":"./js/rule-format.js?v=__BUILD__","./js/rule-match.js":"./js/rule-match.js?v=__BUILD__","./js/rule-eval.js":"./js/rule-eval.js?v=__BUILD__","./js/drop-sim.js":"./js/drop-sim.js?v=__BUILD__","./js/presets.js":"./js/presets.js?v=__BUILD__","./js/easy-core.js":"./js/easy-core.js?v=__BUILD__","./js/easy-gen.js":"./js/easy-gen.js?v=__BUILD__","./js/easy-state.js":"./js/easy-state.js?v=__BUILD__","./js/build-import.js":"./js/build-import.js?v=__BUILD__","./data/game.json":"./data/game.json?v=__BUILD__"}}</script>
 </head>

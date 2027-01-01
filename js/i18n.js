@@ -12,8 +12,15 @@ export function createI18n(getDict){
       return{re,names,to:d[k]};});
     return tmpl;
   };
+  /* each text is looked up once per language; most misses would otherwise try every template */
+  const NONE={};let memo=new Map(),memoFor=null;
   const lookup=key=>{
-    const d=getDict()||{};if(!key)return key;
+    const d=getDict()||NONE;if(!key)return key;
+    if(memoFor!==d||memo.size>5000){memo=new Map();memoFor=d;}
+    let v=memo.get(key);if(v===undefined){v=find(d,key);memo.set(key,v);}
+    return v;
+  };
+  const find=(d,key)=>{
     if(Object.prototype.hasOwnProperty.call(d,key))return d[key];
     for(const t of templates(d)){const m=key.match(t.re);if(m)return t.to.replace(/\{(\w+)\}/g,(x,n)=>{const i=t.names.indexOf(n);return i>=0?m[i+1]:x;});}
     return key;

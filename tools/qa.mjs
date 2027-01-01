@@ -52,7 +52,7 @@ if(!fs.existsSync(gitleaks)){
 /* ---- tool configs ---- */
 write("eslint.config.mjs",`import g from "globals";
 export default [{files:["**/*.js","**/*.mjs"],
-  languageOptions:{sourceType:"module",ecmaVersion:"latest",globals:{...g.browser,...g.node,Vue:"readonly",lucide:"readonly",Sortable:"readonly",Tesseract:"readonly"}},
+  languageOptions:{sourceType:"module",ecmaVersion:"latest",globals:{...g.browser,...g.node,Vue:"readonly",Sortable:"readonly",Tesseract:"readonly"}},
   rules:{"no-undef":2,"no-dupe-keys":2,"no-dupe-args":2,"no-dupe-else-if":2,"no-duplicate-case":2,"no-const-assign":2,"no-func-assign":2,"no-import-assign":2,
     "no-unreachable":2,"no-self-assign":2,"use-isnan":2,"valid-typeof":2,"no-unused-vars":[1,{args:"none",caughtErrors:"none"}]}}];
 `);

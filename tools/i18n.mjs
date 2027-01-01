@@ -120,8 +120,7 @@ async function harvest(code){
   const browser=await chromium.launch(),page=await browser.newPage();
   const local=n=>process.env[n]&&fs.existsSync(process.env[n])?fs.readFileSync(process.env[n],"utf8"):null;
   await page.route(/cdn\.jsdelivr\.net\/npm\/vue@/,async r=>{const b=local("OF_VUE_FILE");b!==null?r.fulfill({body:b,contentType:"text/javascript"}):r.continue();});
-  await page.route(/cdn\.jsdelivr\.net\/npm\/lucide@/,async r=>{const b=local("OF_LUCIDE_FILE");b!==null?r.fulfill({body:b,contentType:"text/javascript"}):r.continue();});
-  await page.route(/(tailwindcss|sortablejs|fonts\.googleapis|fonts\.gstatic)/,r=>r.fulfill({body:"",contentType:"text/plain"}));
+  await page.route(/(sortablejs|fonts\.googleapis|fonts\.gstatic)/,r=>r.fulfill({body:"",contentType:"text/plain"}));
   await page.addInitScript(c=>{try{localStorage.setItem("oathfilter-lang",c);}catch(e){}},code);
   await page.goto("http://127.0.0.1:"+server.address().port+"/index.html");await page.waitForTimeout(1200);
   const seen=new Set();
