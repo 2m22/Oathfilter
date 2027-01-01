@@ -834,7 +834,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(lvR.length<=25&&rulesIssues(lvR).length===0,"Leveling base: "+lvR.length+" rules, no rule issues, at least 175 of 200 free");
     const ln=rn("leveling");ok(ln.includes("Hide Normal gear (ilvl 10+)")&&ln.includes("Hide Magic gear (ilvl 20+)")&&ln.includes("Hide Normal Idols"),"Leveling base: Normal gear from item level 10, Magic gear from 20 and Normal Idols are hidden");
     L.seed(11);const c={low:[0,0],rare:[0,0],idolKeep:[0,0],idolN:[0,0]},keepN=/^(Rune bases|Core-touched|Truesworn)/;
-    for(let i=0;i<8000;i++){const lv=1+Math.floor(Math.random()*99),it=G({real:true,lvl:lv});if(it.kind==="misc"||it.rar==="U")continue;const r=L.first(lvR,it),shown=!r||(r.action!==0&&r.action!==4);
+    for(let i=0;i<8000;i++){const lv=1+Math.floor(Math.random()*99);let it=G({real:true,lvl:lv});if(it.kind==="idol"&&i%2)it={...it,rar:"N",mods:[]}; /* real Idols drop Magic; half are turned Normal to check the rule */if(it.kind==="misc"||it.rar==="U")continue;const r=L.first(lvR,it),shown=!r||(r.action!==0&&r.action!==4);
       if(it.kind==="idol"){if(it.rar==="N"){c.idolN[1]++;if(shown&&!keepN.test(r.name))c.idolN[0]++;}else{c.idolKeep[1]++;if(shown)c.idolKeep[0]++;}continue;}
       if(it.rar==="R"){c.rare[1]++;if(shown)c.rare[0]++;}else if(it.rar==="N"&&lv<10||it.rar==="M"&&lv<20){c.low[1]++;if(shown)c.low[0]++;}}
     ok(c.rare[1]>0&&c.rare[0]===c.rare[1],"Leveling base: every Rare is shown");
@@ -1155,7 +1155,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 /* ---- game catalog: data/game.json (tools/import-gamefiles.mjs) -> js/catalog.js; filter-engine.js re-exports it ---- */
 { const C=await import("../js/catalog.js"),E=await import("../js/filter-engine.js"),{fmtGame}=await import("../tools/game-json-format.mjs");
   const txt=readFileSync(new URL("../data/game.json",import.meta.url),"utf8"),g=JSON.parse(txt);
-  eq(Object.keys(g).join(),"_doc,source,data,rivenLines,switchLines,baseGroups,armour,variants,special,looseBases,uniques,chase,primal,affixes,tierWeights,idol,condLines","game.json: the known sections in importer order");
+  eq(Object.keys(g).join(),"_doc,source,data,rivenLines,switchLines,baseGroups,armour,dropWeights,variants,special,looseBases,uniques,chase,primal,affixes,tierWeights,idol,condLines","game.json: the known sections in importer order");
   ok(fmtGame(g)===txt,"game.json keeps the importer layout (run the importer instead of editing by hand)");
   ok(g.source&&g.source.build===CFG.DATA_BUILD.build&&g.source.read===CFG.DATA_BUILD.read,"game.json source matches DATA_BUILD (build "+CFG.DATA_BUILD.build+", read "+CFG.DATA_BUILD.read+")");
   ok(/not official/i.test(g.source.note||""),"game.json source says it is not official data");
@@ -1617,7 +1617,17 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const tw=a.tw,tws=tw.reduce((x,y)=>x+y,0);ok(Math.abs(t1()-tw[0]/tws)<.004,"drop sim: tier weights unchanged without the best-tier bonus");
   ok(Math.abs(t1(1.8)-1.8*tw[0]/(tws+.8*tw[0]))<.004,"drop sim: best tier is 1.8 times as heavy");
   let r=0,n=0;for(let i=0;i<N;i++){const it=genItem({real:true,lvl:84,plain:true});if(it.rar==="R")r++;n++;}
-  ok(Math.abs(r/n-.58)<.02,"drop sim: thinned drop mix at level 84 is about 58 % Rare"); }
+  ok(Math.abs(r/n-.54)<.02,"drop sim: at level 84 about 54 % of all drops are Rare gear (Idols 22 %, then 70 % Rare gear, 1 % Reds)"); }
+/* what falls and with how many sockets (patch 132 logs and game files) */
+{ const N=40000,o=[];for(let i=0;i<N;i++)o.push(genItem({real:true,lvl:84,rl:150}));
+  const part=f=>o.filter(f).length/N;
+  const max=i=>i.kind==="chest"||i.kind==="weapon"&&["bow","sword2h","axe2h","mace2h","staff","scythe","dual","macesh"].includes(i.sub)?4:["weapon","helm","shield","tome"].includes(i.kind)?3:0;
+  ok(o.every(i=>i.sock<=max(i)),"drop sim: sockets stay within MaxSockets per slot, none on gloves, boots, jewellery, quivers or Idols");
+  ok(o.some(i=>i.sock===4)&&o.filter(i=>i.kind==="boots").length>0,"drop sim: four sockets and boots both occur");
+  ok(o.filter(i=>i.kind==="idol"&&i.rar!=="U").every(i=>i.rar==="M"),"drop sim: Idols drop Magic");
+  ok(Math.abs(part(i=>i.kind==="idol")-.22)<.02&&Math.abs(part(i=>i.kind==="rune")-.08)<.01,"drop sim: about 22 % Idols and 8 % Dwarven Runes");
+  ok(part(i=>i.kind==="weapon")<.15,"drop sim: weapons are one slot among many");
+  ok([...Array(4000)].every(()=>(i=>i.kind!=="rune"||i.rar==="U")(genItem({real:true,lvl:84,rl:50}))),"drop sim: no Dwarven Runes below Rupture Level 100"); }
 /* Riven T0 in the drop sim (game log 07.12.2026) */
 { ok(t0Chance(119)===0&&Math.abs(t0Chance(120)-.012)<1e-9&&Math.abs(t0Chance(200)-.04)<1e-9,"drop sim: T0 chance 1.2 % at 120, 4 % at 200, none below 120");
   ok(Math.abs(t0Chance(300)-.108)<.001,"drop sim: T0 chance about 10.8 % at 300");
@@ -1823,11 +1833,11 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(r0.R/N>=0.025&&r0.R/N<=0.07,"drop-sim: real:true Rare share near 4.5% (got "+pct(r0.R,N)+")");
     ok(r0.U/N>=0.001&&r0.U/N<=0.015,"drop-sim: real:true Unique share near 0.5% (got "+pct(r0.U,N)+")");
 
-    /* 3. Realistic weights with level genItem({real:true, lvl:84}): rarPick + RARITY_ML + LOOT95 */
+    /* 3. Realistic weights with level genItem({real:true, lvl:84}): rarPick + DROPS */
     const N84=15000,r84=countRar(N84,{real:true,lvl:84});
     eq(r84.X,0,"drop-sim: real:true lvl:84 drops no Misc");
     eq(r84.N+r84.M+r84.R+r84.U,N84,"drop-sim: real:true lvl:84 sums to N across N,M,R,U");
-    ok(r84.R>r84.M&&r84.M>r84.N&&r84.N>r84.U,"drop-sim: real:true lvl:84 order Rare > Magic > Normal > Unique ("+r84.R+"/"+r84.M+"/"+r84.N+"/"+r84.U+")");
+    ok(r84.R>r84.M&&r84.M>r84.N&&r84.N>r84.U,"drop-sim: real:true lvl:84 order Rare > Magic (with Idols) > Normal > Unique ("+r84.R+"/"+r84.M+"/"+r84.N+"/"+r84.U+")");
     ok(r84.U>0,"drop-sim: real:true lvl:84 drops at least one Unique (got "+r84.U+")");
 
     /* 4. Unique drop weight 0 = ultra rare, not never (RED_W0 = min(w>0)/10) */
