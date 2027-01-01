@@ -323,7 +323,7 @@ async function run(name,mode){
   ok(!/\d+ \/ 200/.test(await page.$eval("#ezDetS",e=>e.textContent)),"the collapsed details do not repeat it");
 
   /* Share in Easy Mode uses the Easy preview and leaves the active filter alone */
-  { await page.route("**/oathfilter-share.mathiesjng.workers.dev/**",r=>r.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:'{"id":"smoke123"}'}));
+  { await page.route("**/oathfilter-share.mathiesjng.workers.dev/**",r=>r.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({id:"smoke123",key:r.request().method()==="POST"?"k".repeat(40):undefined})}));
     await page.click('#ezCtl [data-ez="pre,endgame"]');await page.waitForTimeout(500);
     await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(200);
     await page.click("#clearF");await page.waitForTimeout(200); /* own filter: empty, so not linked to Easy Mode */
@@ -336,9 +336,16 @@ async function run(name,mode){
     const body=await sent;await page.waitForTimeout(500);
     ok(!!body&&body.bofilter.split("|").length>1,"Share in Easy Mode sends the Easy preview rules");
     ok(await active()===before,"Share in Easy Mode does not change the active filter");
-    ok(await page.isVisible("#shRes")&&/#f=smoke123$/.test(await page.inputValue("#shUrl")),"the share link is shown");
+    ok(await page.isVisible("#shRes")&&/workers\.dev\/v\/smoke123$/.test(await page.inputValue("#shUrl")),"the share link is shown");
+    ok(body&&body.filterName===""&&body.live===true&&!(await page.isVisible("#shName")),"one click makes the link; name and update stay folded");
     await page.click('#ezCtl [data-ez="pre,uber"]');await page.waitForTimeout(500);
     ok(!(await page.isVisible("#shRes")),"changing the Easy preview hides the outdated link");
+    const upd=page.waitForRequest(q=>q.method()==="PUT"&&/\/s\/smoke123$/.test(q.url()),{timeout:5000}).then(q=>JSON.parse(q.postData())).catch(()=>null);
+    await page.click("#shMake");if(await page.isVisible("#gateGo"))await page.click("#gateGo");await page.waitForTimeout(500);
+    await page.click("#shMore summary");await page.fill("#shName","My uber");
+    await page.click("#shGo");if(await page.isVisible("#gateGo"))await page.click("#gateGo");
+    const ub=await upd;await page.waitForTimeout(500);
+    ok(!!ub&&ub.key==="k".repeat(40)&&ub.filterName==="My uber"&&ub.bofilter!==body.bofilter&&/Link updated/.test(await page.textContent("#shMsg"))&&/\/v\/smoke123$/.test(await page.inputValue("#shUrl")),"Update link sends name and filter behind the same address");
     await page.$eval("#shPanel",e=>{e.hidden=true;});
     await page.click('#ezCtl [data-ez="pre,leveling"]');await page.waitForTimeout(400);
     await page.click('#ezBox [data-ezact="apply"]');await page.waitForTimeout(300); /* fill the active filter again for the checks below */

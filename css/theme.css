@@ -307,6 +307,7 @@ ul.pl b{color:var(--accent-gold)}ul.pl a,.site-footer a{color:var(--accent-gold)
 .ezbar .seg button{padding:0 clamp(12px,3vw,20px)}
 #copyAdv.over,#copyTop.over{box-shadow:0 0 0 2px var(--hide-fg)}
 .simnote{margin:0 0 10px;overflow-wrap:anywhere}.simnote.easysim{color:var(--accent-gold)}
+.shform{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.shform>div{flex:1 1 220px;min-width:0}
 #shPanel{min-width:0;max-width:100%}#shPanel .shres input,#shPanel .field{min-width:0;max-width:100%;box-sizing:border-box}
 #shMsg{overflow-wrap:anywhere}#shPanel .out{white-space:pre-wrap;overflow-wrap:anywhere}
 

@@ -59,7 +59,7 @@ document.querySelectorAll("details.fold[data-fold]").forEach(d=>{const k=d.datas
 document.querySelectorAll("details.fold[data-fold]>summary,details.ezdet>summary").forEach(sm=>{if(!sm.querySelector(".fold-chev"))sm.insertAdjacentHTML("beforeend",li("chevron-right","fold-chev"));});
 /* mechanics the page writes but nobody has tested in the game yet (audit D-02); also listed in the Guide under Real vs. guessed */
 const EZ_UNTESTED={endgame:"The Rare rule that needs 2 or more top-roll lines is not tested in the game yet.",uber:"Tier 6 together with named lines is not tested in the game yet."};
-const HELP={roll:["Roll quality","Good roll: the affix rolled in one of its two best tiers (T1 or T2), for solid upgrades. Top roll: only its best tier (T1), for Uber Strict farming. Any roll: every tier. This reading comes from the game's own texts and is not measured in the game. More in the Guide, topic Real vs. guessed."],seccol:["Colour by section","Picks one highlight colour for all rules of a section, for example all Idols. Beam and sound stay as they are, and the choice also recolours T1 Idols. Original look brings the old colours back (until the page is reloaded or another filter is loaded). Ctrl+Z takes it back."],"modules": ["Modules", "A module is a group of rules. Ready-made ones sit on cards: pick one, choose its options and press Add. It lands in the right place by itself (highlights on top, hiding rules at the bottom), and Undo takes it back. You can also save one rule, several rules or your whole filter as your own module, kept in this browser. Replace filter starts a new filter from one of your modules. Share makes a link, and whoever opens it can use the rules in their own filter. If adding would go over 200 rules, it is blocked. Clearing the site data deletes your own modules. For another device, save it to your account (Sign in with Discord) or use Backup on the Import filter tab."], "ezMode": ["Quick Setup", "Builds the whole filter from a few choices. The result is a normal game filter code. Your choices stay in this browser. Use Rule Editor to edit single rules."], "ezPre": ["Filter strictness", "Leveling: hides Normal and Magic gear from item level 20 (with no picks and no build: Normal gear from item level 10, plus Normal Idols); Rares are not hidden by rarity. Endgame: hides Normal and Magic gear and Rares under item level 75, and keeps Rares with 2 or more top-roll lines, and limits your picks to the tiers that drop at Rupture Level 75 (best 2). Uber Strict: hides every Rare except those with a Riven Line, hides Truesworn bases, and limits picks to the best tier at Rupture Level 84. Change any switch below and the label turns to Custom."], "ezLook": ["Look", "Last step: the colour and the display of each group. Show keeps the item plain, Highlight colours its label, Highlight + beam adds the light beam. The sample label shows the result. Under Your picks, each build pick (for example Minions) can get its own colour and display, and a pick beats its group. The round arrow brings back what the generator does. Only highlight rules change, Hide and Sell stay as they are. Your choices stay in this browser."], "ezWant": ["Build focus", "Each pick keeps gear with its affixes and the matching Idols. A damage type or ailment narrows Attacks and Spells: with Spells + Cold, only Cold spell affixes stay. With picks, gear without a picked affix is hidden. Idols without a picked affix are hidden too, except in Leveling."], "copyAdv": ["Copy filter code", "Copies the code for the game's loot filter window. In Quick Setup it copies the Quick Setup preview, otherwise your active filter. Nothing changes until you paste it in the game."], "share": ["Share", "Makes a link to your active filter with its rule names. In Quick Setup it shares the Quick Setup preview; your active filter stays unchanged. The game code never contains names."], "order": ["Rule order", "The game checks rules from top to bottom and the first match decides. Drag rules, or use Alt+Shift+Up/Down, to reorder. Check rules runs sample items through your filter."], "hide": ["Hide", "Hide never works on uniques, runes, the Cube, gems, currency, gold and flasks. The Drop Tester marks them SHOW*."], "sell": ["Sell", "Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. The Drop Tester counts it as Sell."], "more": ["More conditions", "Extra conditions from the game's MORE window. All of them must fit together with the options above. Up to 12 named affixes, 12 bases and 12 reds per rule (plus 6 not-these affixes)."], "dcOcr": ["Screenshot reader", "Drop screenshots are processed locally in your browser and are only sent if you choose to attach one to the feedback form. The first scan downloads the text reader (tesseract.js, about 10 MB) from a public CDN."], "dcTier": ["Tier marker", "The bar “│” separates the item text from its tier marker, for example “… Life │ T2 [21-28]”."], "dcSell": ["Sold samples", "Samples caught by a Sell rule. In the game they are hidden like with Hide, and gear is turned into gold. Dwarven Runes give no gold."]};
+const HELP={roll:["Roll quality","Good roll: the affix rolled in one of its two best tiers (T1 or T2), for solid upgrades. Top roll: only its best tier (T1), for Uber Strict farming. Any roll: every tier. This reading comes from the game's own texts and is not measured in the game. More in the Guide, topic Real vs. guessed."],seccol:["Colour by section","Picks one highlight colour for all rules of a section, for example all Idols. Beam and sound stay as they are, and the choice also recolours T1 Idols. Original look brings the old colours back (until the page is reloaded or another filter is loaded). Ctrl+Z takes it back."],"modules": ["Modules", "A module is a group of rules. Ready-made ones sit on cards: pick one, choose its options and press Add. It lands in the right place by itself (highlights on top, hiding rules at the bottom), and Undo takes it back. You can also save one rule, several rules or your whole filter as your own module, kept in this browser. Replace filter starts a new filter from one of your modules. Share makes a link, and whoever opens it can use the rules in their own filter. If adding would go over 200 rules, it is blocked. Clearing the site data deletes your own modules. For another device, save it to your account (Sign in with Discord) or use Backup on the Import filter tab."], "ezMode": ["Quick Setup", "Builds the whole filter from a few choices. The result is a normal game filter code. Your choices stay in this browser. Use Rule Editor to edit single rules."], "ezPre": ["Filter strictness", "Leveling: hides Normal and Magic gear from item level 20 (with no picks and no build: Normal gear from item level 10, plus Normal Idols); Rares are not hidden by rarity. Endgame: hides Normal and Magic gear and Rares under item level 75, and keeps Rares with 2 or more top-roll lines, and limits your picks to the tiers that drop at Rupture Level 75 (best 2). Uber Strict: hides every Rare except those with a Riven Line, hides Truesworn bases, and limits picks to the best tier at Rupture Level 84. Change any switch below and the label turns to Custom."], "ezLook": ["Look", "Last step: the colour and the display of each group. Show keeps the item plain, Highlight colours its label, Highlight + beam adds the light beam. The sample label shows the result. Under Your picks, each build pick (for example Minions) can get its own colour and display, and a pick beats its group. The round arrow brings back what the generator does. Only highlight rules change, Hide and Sell stay as they are. Your choices stay in this browser."], "ezWant": ["Build focus", "Each pick keeps gear with its affixes and the matching Idols. A damage type or ailment narrows Attacks and Spells: with Spells + Cold, only Cold spell affixes stay. With picks, gear without a picked affix is hidden. Idols without a picked affix are hidden too, except in Leveling."], "copyAdv": ["Copy filter code", "Copies the code for the game's loot filter window. In Quick Setup it copies the Quick Setup preview, otherwise your active filter. Nothing changes until you paste it in the game."], "share": ["Share", "Makes a link to your active filter with its rule names. Under “Name or update this link” you can name it for the Discord preview, or put a newer version behind the same link. In Quick Setup it shares the Quick Setup preview; your active filter stays unchanged. The game code never contains names."], "order": ["Rule order", "The game checks rules from top to bottom and the first match decides. Drag rules, or use Alt+Shift+Up/Down, to reorder. Check rules runs sample items through your filter."], "hide": ["Hide", "Hide never works on uniques, runes, the Cube, gems, currency, gold and flasks. The Drop Tester marks them SHOW*."], "sell": ["Sell", "Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. The Drop Tester counts it as Sell."], "more": ["More conditions", "Extra conditions from the game's MORE window. All of them must fit together with the options above. Up to 12 named affixes, 12 bases and 12 reds per rule (plus 6 not-these affixes)."], "dcOcr": ["Screenshot reader", "Drop screenshots are processed locally in your browser and are only sent if you choose to attach one to the feedback form. The first scan downloads the text reader (tesseract.js, about 10 MB) from a public CDN."], "dcTier": ["Tier marker", "The bar “│” separates the item text from its tier marker, for example “… Life │ T2 [21-28]”."], "dcSell": ["Sold samples", "Samples caught by a Sell rule. In the game they are hidden like with Hide, and gear is turned into gold. Dwarven Runes give no gold."]};
 const hb=k=>`<button type="button" class="hlp" data-help="${k}" aria-label="Help: ${HELP[k][0]}" aria-expanded="false">?</button>`;
 (function(){
   const pop=document.createElement("div");pop.id="hlpPop";pop.setAttribute("role","tooltip");pop.hidden=true;document.body.appendChild(pop);
@@ -871,7 +871,7 @@ async function mdShare(x){
   const pl={bofilter:x.c,ruleNames:(x.n||[]).map(v=>clip(v||"",NAME_MAX))};
   try{const key=await shKey(pl),old=shCache.get(key,shBase());
     if(old)return {url:old+"&m",offline:old.indexOf("#s=")>0};
-    try{const url=shBase()+"#f="+await shPost(pl);shCache.put(key,url);return {url:url+"&m",offline:false};}catch(e){const url=shBase()+"#s="+await shPack(pl)+"&m";return {url,offline:true};}}
+    try{const url=shBase()+"#f="+(await shPost(pl)).id;shCache.put(key,url);return {url:url+"&m",offline:false};}catch(e){const url=shBase()+"#s="+await shPack(pl)+"&m";return {url,offline:true};}}
   catch(e){return null;}
 }
 let openCommunity=null;
@@ -1076,16 +1076,27 @@ async function shUnpack(str){
   const o=JSON.parse(t);return{bofilter:o.c,filterName:o.f,authorName:o.a,ruleNames:o.n,sv:o.sv,d:o.d,pm:o.pm};}
 /* offline links also carry: the data build, a hash of the compiled code (a drift check only), and when rules were merged the code of your filter before the merge, plus the Easy Mode state (preset, build buttons, toggles). The share service stores only the code and the rule names. */
 function shPayload(rules,f){f=f||F;rules=rules||f.rules;return{bofilter:encode({preset:f.preset,rules}),ruleNames:rules.map(r=>clip(r.name||"",NAME_MAX)),pre:rules!==f.rules?encode(f):"",e:f!==F?{s:EZ.s,h:ezHashF(f)}:EZ.m==="easy"&&ezLinked()?ezSnap():null};}
-async function shPost(pl){
+/* own: {} = a new link this browser can update later, {id,key} = a new version behind that link, nothing = a fixed copy (modules). Returns {id,key}. */
+async function shPost(pl,own){
   const nm={};(pl.ruleNames||[]).forEach((x,i)=>{if(x)nm[i]=x;}); /* the service stores rule names as an object keyed by rule position */
-  const body=JSON.stringify({bofilter:pl.bofilter,ruleNames:nm});let r;
+  const body=JSON.stringify(Object.assign({bofilter:pl.bofilter,ruleNames:nm},own?{filterName:pl.filterName||""}:{},own?(own.id?{key:own.key}:{live:true}):{}));let r;
+  if(own&&own.id){
+    r=await shFetch(SHARE.url+"/s/"+own.id,{method:"PUT",headers:{"Content-Type":"application/json"},body});
+    if(!r.ok)throw Object.assign(new Error("HTTP "+r.status),{status:r.status});
+    return own;}
   try{r=await shFetch(SHARE.url+"/s",{method:"POST",headers:{"Content-Type":"application/json"},body});}
   catch(e){if(e&&e.name==="AbortError")throw e;r=await shFetch(SHARE.url+"/s",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body});} /* second try without a preflight */
   if(!r.ok)throw new Error("HTTP "+r.status);
   const j=await r.json(),id=j&&(j.id||(j.data&&j.data.id));
   if(typeof id!=="string"||!SH_ID.test(id))throw new Error("no id");
-  return id;}
-let shLast={code:"",url:"",busy:false};
+  return {id,key:typeof j.key==="string"?j.key:""};}
+let shLast={src:"",busy:false};
+/* links made in this browser with their edit key: only this list can change them. Not part of a backup, because backups get passed on. */
+const shLive={key:"oathfilter-share-live",
+  all(){try{const o=JSON.parse(localStorage.getItem(this.key)||"[]");return Array.isArray(o)?o.filter(x=>x&&/^[a-z0-9]{4,12}$/.test(x.id)&&typeof x.key==="string"&&typeof x.name==="string"):[];}catch(e){return [];}},
+  put(x){try{localStorage.setItem(this.key,JSON.stringify([x].concat(this.all().filter(y=>y.id!==x.id)).slice(0,50)));return true;}catch(e){return false;}}};
+/* the preview page of the service: chats read the name there, people are sent on to #f=<id> */
+const shUrl=id=>SHARE.url+"/v/"+id+(location.pathname.indexOf("/Oathfilter/test/")===0?"?test":"");
 /* same filter + same rule names = same link: remembered in this browser (newest 30), so repeated clicks do not create new entries on the service */
 const shCache={key:"oathfilter-share-cache",
   all(){try{const o=JSON.parse(localStorage.getItem(this.key)||"[]");return Array.isArray(o)?o.filter(x=>x&&typeof x.k==="string"&&typeof x.u==="string"):[];}catch(e){return [];}},
@@ -1107,25 +1118,46 @@ $("#shClose").onclick=()=>{$("#shPanel").hidden=true;};
 $("#shMake").onclick=()=>{
   const go=mine=>{shOwn=mine;$("#shPanel").hidden=false;shRun();};
   if(EZ.m==="easy"&&V.view==="edit"&&(ownFilter()||ezOutdated()))askWhich("share",easyGen(EZ.s).rules,go);else go(false);};
-const shRun=async()=>{
+/* the small "Name or update" part: this link first, then older links of this browser */
+function shPick(id){
+  const own=shLive.all(),x=own.find(y=>y.id===id);
+  $("#shMore").hidden=!x;if(!x)return;
+  $("#shPick").innerHTML=own.map(y=>`<option value="${y.id}" data-noi18n>${esc((y.name?y.name+" · ":"")+y.id)}</option>`).join("");
+  $("#shPick").value=id;$("#shPickF").hidden=own.length<2;$("#shName").value=x.name;}
+$("#shPick").onchange=e=>shPick(e.target.value);
+$("#shName").onkeydown=e=>{if(e.key==="Enter")$("#shGo").click();};
+$("#shGo").onclick=()=>{const x=shLive.all().find(y=>y.id===$("#shPick").value);if(x)shRun(x);};
+/* own: put the filter behind this link of yours; without it a new link is made (or the one this exact filter already has) */
+const shRun=async own=>{
   if(shLast.busy)return;
   const f=shSrc();
   if(!f.rules.length){shMsg("Add at least one rule first.",true);return;}
-  const btn=$("#shMake");
-  shLast.busy=true;btn.disabled=true;
+  const btns=[$("#shMake"),$("#shGo")],end=(m,bad)=>{shLast.busy=false;btns.forEach(b=>{b.disabled=false;});shMsg(m,bad);};
+  shLast.busy=true;btns.forEach(b=>{b.disabled=true;});
   const src=shKeyOf(f),rules=await exportGate(f.rules,"share");
-  if(!rules){shLast.busy=false;btn.disabled=false;shMsg("Not shared. Nothing was changed.");return;}
-  const pl=shPayload(rules,f);
-  $("#shRes").hidden=true;shMsg("Creating link…");
-  let url="",offline=false,reused=false;const key=await shKey(pl),old=shCache.get(key,shBase());
-  if(old){url=old;reused=true;}
-  else try{url=shBase()+"#f="+await shPost(pl);shCache.put(key,url);}
-  catch(e){try{url=shBase()+"#s="+await shPack(pl);offline=true;}catch(e2){shLast.busy=false;btn.disabled=false;shMsg("The link could not be created. Copy the game code instead.",true);return;}}
-  shLast={code:pl.bofilter,src,url,busy:false};btn.disabled=false;stats.area("share");
-  $("#shUrl").value=url;$("#shRes").hidden=false;
-  setTimeout(()=>{if(window.shSync)window.shSync();},0); /* the filter may have changed while the link was created */
-  if(EZ.m==="easy"&&V.view==="edit")toast("The link holds "+(shOwn||ezLinked()?"your filter":"the Quick Setup preview")+" ("+rules.length+" rules).");
-  shMsg(reused?"This exact filter was shared before. Here is the same link, nothing new was stored.":offline?"The share service could not be reached, so this is an offline link. It works without the service"+(url.length>1800?", but it is long and Discord may cut it.":"."):"Link created.",offline&&url.length>1800);};
+  if(!rules)return end("Not shared. Nothing was changed.");
+  const name=own?shClean($("#shName").value,SHARE.nameMax):"",pl=Object.assign(shPayload(rules,f),{filterName:name}),k=await shKey(pl);
+  const show=(url,id)=>{shLast.src=src;$("#shUrl").value=url;$("#shRes").hidden=false;shPick(id);
+    setTimeout(()=>{if(window.shSync)window.shSync();},0);}; /* the filter may have changed while the link was created */
+  if(own){
+    shMsg("Updating link…");
+    try{await shPost(pl,own);}
+    catch(e){return end(e.status===403?"This link can no longer be updated. Press Share to create a new one.":e.status===429?"Too many changes in a short time. Try again in 10 minutes.":"The link could not be updated. It still shows the older version. Try again later.",true);}
+    shLive.put({id:own.id,key:own.key,name,k});show(shUrl(own.id),own.id);
+    return end("Link updated. Everyone who opens it now sees this version.");}
+  const old=shLive.all().find(y=>y.k===k);
+  $("#shRes").hidden=true;shMsg("Creating link…");stats.area("share");
+  let msg="Link created.",bad=false;
+  if(old){show(shUrl(old.id),old.id);msg="This exact filter was shared before. Here is the same link, nothing new was stored.";}
+  else try{
+    const r=await shPost(pl,{});
+    if(r.key)shLive.put({id:r.id,key:r.key,name,k});
+    show(r.key?shUrl(r.id):shBase()+"#f="+r.id,r.id);
+  }catch(e){
+    let url;try{url=shBase()+"#s="+await shPack(pl);}catch(e2){return end("The link could not be created. Copy the game code instead.",true);}
+    bad=url.length>1800;msg="The share service could not be reached, so this is an offline link. It works without the service"+(bad?", but it is long and Discord may cut it.":".");show(url,"");}
+  end(msg,bad);
+  if(EZ.m==="easy"&&V.view==="edit")toast("The link holds "+(shOwn||ezLinked()?"your filter":"the Quick Setup preview")+" ("+rules.length+" rules).");};
 $("#shCopy").onclick=()=>shCopyText($("#shUrl").value,"Link copied.");
 $("#shDisc").onclick=()=>shCopyText("[Oathfilter filter]("+$("#shUrl").value+")","Discord link copied.");
 $("#shUrl").addEventListener("focus",e=>e.target.select());
