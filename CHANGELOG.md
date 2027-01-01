@@ -2,10 +2,15 @@
 
 All notable changes for players. Newest first.
 
-## 2027-01-01 (26)
+## 2027-01-01 (27)
 
 ### Fixed
 - Build import and Rule Check know the new names of more affixes that patch 132 renamed.
+
+## 2027-01-01 (26)
+
+### Fixed
+- Signing in with Discord works again. After the last update the page did not finish loading when you came back from Discord.
 
 ## 2027-01-01 (25)
 

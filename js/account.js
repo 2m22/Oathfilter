@@ -50,7 +50,7 @@ export function initAccount(ctx,host){
   let session=null,items=[],busy=false,dlg=null,lastName="My filter";
   try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s.token==="string"&&s.user)session=s;}catch(e){}
   /* {user, rev, hash} while syncing is on */
-  let st=null,timer=0,pushed=0,chain=Promise.resolve(),failed=false,keepNext=false,history=false;
+  let st=null,timer=0,pushed=0,chain=Promise.resolve(),failed=false,keepNext=false,older=false;
   /* read again before every round: another tab may have synced in the meantime */
   const readSync=()=>{try{const s=JSON.parse(localStorage.getItem(SYNC)||"null");st=s&&typeof s.user==="string"?s:null;}catch(e){}};
   readSync();
@@ -234,7 +234,7 @@ export function initAccount(ctx,host){
     }
     dlg.close();ctx.load(g);ctx.toast("Loaded an older version of “"+x.name+"”.");
   }
-  const versionsBtn=x=>history&&btn("Older versions",run(()=>showVersions(x)));
+  const versionsBtn=x=>older&&btn("Older versions",run(()=>showVersions(x)));
 
   const row=(name,info,...buttons)=>el("li",{},el("span",{className:"acc-what"},mine(name),el("span",{className:"hint",textContent:info})),...buttons.filter(Boolean));
   const syncBox=()=>{
@@ -312,7 +312,7 @@ export function initAccount(ctx,host){
   (async()=>{
     /* a service published before /status existed answers it with 401: it is there, so show the button */
     let community=false;
-    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401){const j=await r.json();if(!j.ready)return;community=!!j.community;history=!!j.history;}}catch(e){return;}
+    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401){const j=await r.json();if(!j.ready)return;community=!!j.community;older=!!j.history;}}catch(e){return;}
     if(community&&ctx.community)ctx.community({call,user:()=>session&&session.user,signIn});
     label();host.append(opener);
     if(back)await returned();
