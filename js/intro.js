@@ -2,41 +2,39 @@
 /* Build focus chips that sit behind "More" (a picked one stays visible) */
 export const EZ_MORE=EZ_DATA.more.slice(); /* from more in data/easy-mode.json */
 
-/* START tab: three equal quick actions [key, icon, title, text, badge] */
+/* START tab: the three ways in [key, icon, title, text] */
 const ENTRIES=[
-  ["easy","sliders-horizontal","Quick Setup","Pick a strictness and a few highlights; the page writes the whole filter.","Recommended"],
-  ["adv","layers","Rule Editor","Every rule by hand, in the game's order, with modules and the rule check.","{maxRules} Rules"],
-  ["build","download","Import Build","Paste a build from the simulator; its gear becomes highlight rules.","Auto-Setup"]
+  ["easy","sliders-horizontal","Quick Setup","Pick a strictness and a few highlights; the page writes the whole filter."],
+  ["adv","layers","Rule Editor","Every rule by hand, in the game's order, with modules and the rule check."],
+  ["build","download","Import Build","Paste a build from the simulator; its gear becomes highlight rules."]
 ];
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
 import {QS_KEYS} from "./quick-search.js";
 import EZ_DATA from "../data/easy-mode.json" with {type:"json"};
-/* START tab texts: hero card, the 3-step workflow and the footer bar */
-const KICKER="Broken Oath Loot Filter Suite",HEAD="Where do you want to jump in?";
-const HOW=["How Oathfilter works","Simple 3-step workflow"];
-const STEPS=[
-  ["Pick Strictness & Highlights","Choose how strict the filter is and tick the affixes and gear you want to see."],
-  ["Tune Economy & Rule Editor","Decide what to sell or hide, keep what matters, then fine-tune single rules in the Rule Editor."],
-  ["Copy & Paste In-Game","Copy the filter code and paste it into the game's loot filter window."]
-];
+import {mountScene,SCENE_KEYS} from "./start-scene.js";
+/* START tab texts below the loot scene: the 3-step line and the resume strip */
+const STEPS=["Pick Strictness & Highlights","Tune Economy & Rule Editor","Copy & Paste In-Game"];
 const RESUME=["Pick up where you left off","Continue","rules"];
-const FOOT=["Ready to build your filter? Jump straight into the editor or inspect the active rules.","Open Quick Setup","Rule Editor"];
+const CTA="Open Quick Setup",CTA_PICKED={leveling:"Start with Leveling →",endgame:"Start with Endgame →",uber:"Start with Uber Strict →"};
 /* the value line, with the rule limit from config.js */
 export const heroValue=()=>fill(LIMIT_TEXTS.hero,LIMITS);
-export const HERO_KEYS=[KICKER,HEAD,LIMIT_TEXTS.hero,...ENTRIES.flatMap(e=>[e[2],e[3],e[4]]),...HOW,...STEPS.flat(),...FOOT,...RESUME,...QS_KEYS,"More ({n})","Less","Skill mechanics","Remove focus tag"];
+export const HERO_KEYS=[LIMIT_TEXTS.hero,...ENTRIES.flatMap(e=>[e[2],e[3]]),...STEPS,...RESUME,...SCENE_KEYS,...Object.values(CTA_PICKED),...QS_KEYS,"More ({n})","Less","Skill mechanics","Remove focus tag"];
 
-/* START tab: hero card (badge, heading, value line, Quick Search, three quick actions), the 3-step workflow and the footer bar.
-   go(key) does the action (easy / adv / build). */
-export function mountStart(host,{li,go}){
+/* START tab: the loot scene (js/start-scene.js), the resume strip, three ways in and the 3-step line.
+   go(key,pre) does the action (easy / adv / build / resume); pre = the strictness picked in the scene, only for easy. */
+export function mountStart(host,{li,go,esc}){
   host.innerHTML=`<section class="start" aria-labelledby="h-start">
-    <div class="start-hero"><span class="start-badge">${KICKER}</span><h2 id="h-start" class="start-title">${HEAD}</h2><p class="start-value">${heroValue()}</p>
-      <div class="qgrid">${ENTRIES.map(([k,ic,t,d,b],i)=>`<button type="button" class="quick-card${i===0?" qmain":""}" data-start="${k}"><span class="icon-badge">${li(ic)}</span><span class="qtxt"><b>${t}</b><small>${d}</small></span>${i===0?`<span class="qcta">${FOOT[1]} →</span>`:""}<span class="qtag">${fill(b,LIMITS)}</span></button>`).join("")}</div></div>
+    <div class="start-stage"></div>
     <div class="start-resume" hidden><span class="sr-ic" aria-hidden="true">${li("rotate-ccw")}</span><span class="sr-t">${RESUME[0]}</span><span class="sr-n"><b class="sr-c">0</b> ${RESUME[2]}</span><button type="button" class="btn" data-start="resume">${RESUME[1]}</button></div>
-    <div class="how" aria-labelledby="h-how"><div class="how-head"><span class="how-kicker">${HOW[0]}</span><h3 id="h-how" class="how-title">${HOW[1]}</h3></div>
-      <ol class="how-grid">${STEPS.map(([t,d],i)=>`<li class="how-card"><span class="how-n" aria-hidden="true">${i+1}</span><span class="qtxt"><b>${t}</b><small>${d}</small></span></li>`).join("")}</ol></div></section>`;
-  host.addEventListener("click",e=>{const b=e.target.closest("button[data-start]");if(b)go(b.dataset.start);});
+    <div class="qgrid">${ENTRIES.map(([k,ic,t,d],i)=>`<button type="button" class="quick-card${i===0?" qmain":""}" data-start="${k}"><span class="icon-badge">${li(ic)}</span><span class="qtxt"><b>${t}</b><small>${fill(d,LIMITS)}</small></span>${i===0?`<span class="qcta">${CTA} →</span>`:""}</button>`).join("")}</div>
+    <ol class="how-line">${STEPS.map((t,i)=>`<li><b aria-hidden="true">${i+1}</b><span>${t}</span></li>`).join("")}</ol>
+    <p class="start-value">${heroValue()}</p></section>`;
+  let picked=null;
+  const cta=host.querySelector(".qcta");
+  const scene=mountScene(host.querySelector(".start-stage"),{esc,onPick:id=>{picked=id;cta.textContent=CTA_PICKED[id]||CTA+" →";}});
+  host.addEventListener("click",e=>{const b=e.target.closest("button[data-start]");if(b)go(b.dataset.start,b.dataset.start==="easy"?picked:null);});
   const rs=host.querySelector(".start-resume"),rc=host.querySelector(".sr-c");
-  return{collapse(){},resume(n){rs.hidden=!(n>0);rc.textContent=n;}};
+  return{collapse(){},resume(n){rs.hidden=!(n>0);rc.textContent=n;scene.names();}};
 }
 /* kept for old imports: the landing hero is now the START tab */
 export const mountHero=mountStart;

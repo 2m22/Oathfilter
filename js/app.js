@@ -1693,9 +1693,10 @@ async function setLang(code,quiet){
   S.cur=F.rules[0]?F.rules[0].id:null;
   tdUi=mountTestDrop($("#tdHost"),{esc,li,onChange:icRender});
   /* START tab: every visit opens on it (a saved filter stays loaded; the Editor is one click away) */
-  hero=mountStart($("#startHost"),{li,go:k=>{
+  hero=mountStart($("#startHost"),{li,esc,go:(k,pre)=>{
     setView("edit");
-    if(k==="easy"){if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
+    /* a strictness picked in the Start scene is set like a click on it in Quick Setup; without a pick the saved settings stay */
+    if(k==="easy"){if(pre&&EZ_PRESETS[pre]){EZ.s=ezPreset(pre,EZ.s);ezTouched();}if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="resume"){window.scrollTo({top:0});}
     else bzAsk();

@@ -1,0 +1,67 @@
+/* START tab: the loot scene. Sample drops from data/start-drops.json lie on the ground; the three strictness cards check them against the real Quick Setup rules, so the scene never promises what the filter would not do. */
+import {COLOURS,dItemName,dl,easyGen,ezDef,ezPreset,EZ_PRESETS,EZ_PRE_IDS,matches,NEVER_HIDDEN} from "./filter-engine.js";
+import DROPS from "../data/start-drops.json" with {type:"json"};
+export const SCENE_KEYS=["See your loot before you play","Pick a strictness. The drops on the ground react.","sample drops shown","beams","Show hidden","Loot preview","No rule matches, the game shows it."];
+const ACT=["Hidden","Shown","Highlighted","Beam","Sold","Salvaged"];
+const RAR={N:"#cfd3da",M:"#7fa8ff",R:"#f2d45c",U:"#ff8a5c",X:"#6fe0c8"};
+
+/* first rule that matches wins; like the Drop Tester, uniques and the like are never hidden */
+export function verdict(rules,it){
+  for(const r of rules){
+    if(!r.on||!matches(r,it))continue;
+    const out=r.action===0||r.action===4||r.action===5;
+    return{v:out&&NEVER_HIDDEN(it)?1:r.action,col:r.colour,rule:r.name};
+  }
+  return{v:1,col:null,rule:""};
+}
+/* every sample drop under every preset: {id:{rules:number, drops:[verdict]}} */
+export function sceneVerdicts(){
+  return Object.fromEntries(EZ_PRE_IDS.map(id=>{const rules=easyGen(ezPreset(id,ezDef())).rules;return[id,{rules:rules.length,drops:DROPS.drops.map(d=>verdict(rules,d.item))}];}));
+}
+
+/* host: empty element. onPick(id): the person chose a strictness. */
+export function mountScene(host,{onPick,esc}){
+  const V=sceneVerdicts();let cur="endgame",hov=-1;
+  host.className="stage";host.setAttribute("role","group");host.setAttribute("aria-label","Loot preview");
+  host.innerHTML=`<div class="st-head"><div><h2 id="h-start" class="st-title">See your loot before you play</h2><p>Pick a strictness. The drops on the ground react.</p></div>
+    <div class="st-stats"><span class="st-chip"><b data-st="show"></b> <span>sample drops shown</span></span><span class="st-chip"><b data-st="beam"></b> <span>beams</span></span><span class="st-chip"><b data-st="rules"></b> <span>rules</span></span><button type="button" class="st-chip st-ghost" aria-pressed="false">Show hidden</button></div></div>
+    <div class="st-drops">${DROPS.drops.map((d,i)=>`<div class="st-it" data-i="${i}" style="left:${d.x}%;top:${d.y}%"><span class="st-beam" aria-hidden="true"></span><button type="button" class="lbl" data-noi18n></button></div>`).join("")}</div>
+    <div class="st-tip" hidden></div>
+    <div class="st-picks" role="group" aria-label="Strictness">${EZ_PRE_IDS.map((id,k)=>`<button type="button" class="st-pick" data-pre="${id}" aria-pressed="false"><span class="st-n"><span>${esc(EZ_PRESETS[id].name)}</span><span class="st-pips" aria-hidden="true">${EZ_PRE_IDS.map((x,j)=>`<i class="${j<=k?"on":""}"></i>`).join("")}</span></span><small>${esc(EZ_PRESETS[id].short)}</small></button>`).join("")}</div>`;
+  const els=[...host.querySelectorAll(".st-it")],tipEl=host.querySelector(".st-tip"),ghost=host.querySelector(".st-ghost");
+  const stat=k=>host.querySelector(`[data-st="${k}"]`);
+  const hex=c=>(COLOURS.find(x=>x[0]===c)||COLOURS[0])[2];
+  function tip(){
+    if(hov<0){tipEl.hidden=true;return;}
+    const it=DROPS.drops[hov].item,o=V[cur].drops[hov],el=els[hov];
+    tipEl.innerHTML=`<b data-noi18n style="color:${el.style.getPropertyValue("--c")}">${esc(dItemName(it))}</b><small>item level ${it.lvl}</small>${it.mods.length?`<ul data-noi18n>${it.mods.map(m=>`<li>T${m.tier} ${esc(dl(m.lineLabel))}</li>`).join("")}</ul>`:""}<div class="st-why"><b>${ACT[o.v]}</b> · <span>${esc(EZ_PRESETS[cur].name)}</span><br>${o.rule?`<span data-noi18n>${esc(o.rule)}</span>`:"<span>No rule matches, the game shows it.</span>"}</div>`;
+    tipEl.hidden=false;
+    const r=el.querySelector(".lbl").getBoundingClientRect(),b=host.getBoundingClientRect();
+    let x=r.right-b.left+14;if(x+tipEl.offsetWidth>b.width-10)x=r.left-b.left-tipEl.offsetWidth-14;
+    tipEl.style.left=Math.max(10,x)+"px";tipEl.style.top=Math.max(10,Math.min(b.height-tipEl.offsetHeight-10,r.top-b.top-30))+"px";
+  }
+  function set(id){
+    cur=id;let show=0,beam=0;
+    V[id].drops.forEach((o,i)=>{const it=DROPS.drops[i].item,el=els[i],c=(o.v===2||o.v===3)&&o.col!==null?hex(o.col):RAR[it.rar]||RAR.N;
+      el.dataset.v=o.v;el.style.setProperty("--c",c);el.querySelector(".lbl").style.setProperty("--c",c);
+      if(o.v>0&&o.v<4)show++;if(o.v===3)beam++;});
+    stat("show").textContent=show+" / "+els.length;stat("beam").textContent=beam;stat("rules").textContent=V[id].rules;
+    host.querySelectorAll(".st-pick").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pre===id?"true":"false"));
+    tip();
+  }
+  /* pointing at a strictness card previews it; a click keeps it */
+  let chosen=cur;
+  host.querySelectorAll(".st-pick").forEach(b=>{b.addEventListener("pointerenter",()=>set(b.dataset.pre));b.addEventListener("pointerleave",()=>set(chosen));});
+  /* item names in the game language; called again after a language change */
+  let named="";
+  function names(){const n=els.map((el,i)=>dItemName(DROPS.drops[i].item));if(n.join("|")===named)return;named=n.join("|");els.forEach((el,i)=>{el.querySelector(".lbl").textContent=n[i];});tip();}
+  host.addEventListener("click",e=>{
+    const b=e.target.closest(".st-pick");
+    if(b){chosen=b.dataset.pre;set(chosen);onPick(chosen);}
+    else if(e.target.closest(".st-ghost"))ghost.setAttribute("aria-pressed",host.classList.toggle("ghosts")?"true":"false");
+  });
+  els.forEach((el,i)=>{const l=el.querySelector(".lbl"),on=()=>{hov=i;tip();},off=()=>{hov=-1;tip();};
+    el.addEventListener("pointerenter",on);el.addEventListener("pointerleave",off);l.addEventListener("focus",on);l.addEventListener("blur",off);});
+  names();set(cur);
+  return{names};
+}

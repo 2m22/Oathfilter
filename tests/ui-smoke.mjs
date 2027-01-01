@@ -744,25 +744,32 @@ async function runHero(){ passBox().name="hero";
   /* START tab: first visit lands here; three equal quick actions; every visit, also with a saved filter, lands here */
   ok(await page.isVisible("#p-start")&&await page.$eval("#t-start",b=>b.getAttribute("aria-selected"))==="true","first visit: the Start tab is open");
   eq((await page.$$eval("#p-start .quick-card b",b=>b.map(x=>x.textContent))).join("|"),"Quick Setup|Rule Editor|Import Build","three quick actions");
-  eq((await page.$$eval("#p-start .qtag",b=>b.map(x=>x.textContent))).join("|"),"Recommended|200 Rules|Auto-Setup","their badges, the rule limit from config.js");
   eq((await page.$$("#p-start .quick-card .icon-badge svg,#p-start .quick-card .icon-badge i")).length,3,"each card has its gold icon badge");
   {const w=await page.$$eval("#p-start .quick-card",c=>c.map(x=>Math.round(x.getBoundingClientRect().width)));ok(Math.abs(w[1]-w[2])<=2&&w[0]>w[1],"Quick Filter is the main card, the other two are the same width ("+w.join("/")+")");}
   ok(/200 rules/.test(await page.textContent("#p-start"))&&/when you share it or save it to your account/.test(await page.textContent("#p-start")),"value line names the limit and what leaves the browser");
   ok(!/Drop Test/i.test(await page.textContent("#p-start")),"no Drop Test on the Start page");
-  /* START structure: hero, how it works, footer bar, Quick Search */
-  eq(await page.textContent("#p-start .start-badge"),"Broken Oath Loot Filter Suite","hero badge");
-  eq(await page.textContent("#h-start"),"Where do you want to jump in?","hero heading");
+  /* START structure: loot scene, three ways in, 3-step line, Quick Search in the header */
+  eq(await page.textContent("#h-start"),"See your loot before you play","scene heading");
   ok(await page.isVisible(".header-right .qsbar-head")&&!(await page.$("#p-start .qsbar-hero")),"Quick Search is the Ctrl+K bar in the header only (no second search on Start)");
   eq(await page.textContent("#p-start .qcta"),"Open Quick Setup \u2192","the main card carries the call to action");
-  eq(await page.textContent("#h-how"),"Simple 3-step workflow","how-it-works title");
-  eq((await page.$$eval("#p-start .how-card .how-n",b=>b.map(x=>x.textContent))).join("|"),"1|2|3","three numbered steps");
-  eq((await page.$$eval("#p-start .how-card b",b=>b.map(x=>x.textContent))).join("|"),"Pick Strictness & Highlights|Tune Economy & Rule Editor|Copy & Paste In-Game","step titles");
-  ok(!(await page.$("#p-start .start-foot")),"no footer bar on Start (the main card has the button)");
+  eq((await page.$$eval("#p-start .how-line span",b=>b.map(x=>x.textContent))).join("|"),"Pick Strictness & Highlights|Tune Economy & Rule Editor|Copy & Paste In-Game","step titles");
   ok(await page.$eval("#p-start .start-resume",e=>e.hidden),"first visit: no 'Pick up where you left off' strip");
   {const p2=await page.context().newPage();await p2.goto(page.url());await p2.waitForTimeout(800);
    const vis=await p2.isVisible("#p-start .start-resume"),txt=vis?await p2.textContent("#p-start .start-resume"):"";
    ok(vis&&/Pick up where you left off/.test(txt)&&/\d+\s*rules/.test(txt),"returning visitor (saved filter): the strip shows the rule count");
    await p2.close();}
+  {const vis=()=>page.$$eval("#p-start .st-it",l=>l.filter(e=>getComputedStyle(e).visibility==="visible").length),stat=()=>page.textContent('#p-start [data-st="show"]');
+   const end=await vis();ok((await stat()).startsWith(end+" / "),"the counter matches the labels on the ground ("+end+")");
+   await page.hover('#p-start .st-pick[data-pre="uber"]');await page.waitForTimeout(300);
+   ok(await vis()<end,"pointing at Uber Strict previews it");
+   await page.mouse.move(2,2);await page.waitForTimeout(300);
+   eq(await vis(),end,"leaving the card goes back to the chosen strictness");
+   await page.click('#p-start .st-pick[data-pre="uber"]');await page.waitForTimeout(300);
+   ok(await vis()<end,"Uber Strict leaves fewer labels than Endgame");
+   eq(await page.textContent("#p-start .qcta"),"Start with Uber Strict \u2192","the main card takes the picked strictness");
+   await page.click("#p-start .st-ghost");await page.waitForTimeout(200);
+   eq(await vis(),await page.$$eval("#p-start .st-it",l=>l.length),"Show hidden brings back every drop");
+   await page.reload();await page.waitForTimeout(900);}
   /* Quick Search: Ctrl+K opens, typing filters, Esc closes, Enter runs */
   await page.keyboard.press("Control+k");await page.waitForTimeout(200);
   ok(await page.isVisible(".qs-box"),"Ctrl+K opens Quick Search");
@@ -787,6 +794,9 @@ async function runHero(){ passBox().name="hero";
   await page.click("#t-start");await page.waitForTimeout(200);
   await page.click('#p-start .qcta');await page.waitForTimeout(300);
   ok(await page.isVisible("#wizBar"),"the Open Quick Filter button also opens the wizard");
+  await page.click('[data-wiz="skip"]');await page.waitForTimeout(200);
+  await page.click("#t-start");await page.waitForTimeout(200);await page.click('#p-start .st-pick[data-pre="leveling"]');await page.click('#p-start .qcta');await page.waitForTimeout(300);
+  eq(await page.evaluate(()=>JSON.parse(localStorage.getItem("oathfilter-easy")).s.pre),"leveling","the strictness picked on Start is set in Quick Setup");
   await page.click('[data-wiz="skip"]');await page.waitForTimeout(200);
   await page.click("#t-start");await page.waitForTimeout(200);await page.click('#p-start .quick-card[data-start="adv"]');await page.waitForTimeout(300);
   ok(await page.isVisible("#edCols")&&!(await page.isVisible("#ezBox")),"Advanced Rule Editor opens the Editor in Advanced Mode");
