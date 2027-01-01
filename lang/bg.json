@@ -954,6 +954,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "Шансът за червен предмет е на карта и идва от файловете на играта. Босове като Pinnacle не се симулират.",
   "The link could not be updated. It still shows the older version. Try again later.": "Линкът не можа да бъде обновен. Все още показва по-старата версия. Опитай отново по-късно.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "В този браузър и в акаунта ти има различни филтри. Кой искаш да използваш? Другият се пази в акаунта ти като резервно копие.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Този филтър е твърде дълъг за кратка връзка, затова връзката все още показва по-старата версия.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Този филтър е твърде дълъг за кратка връзка, затова това е офлайн връзка. Работи по същия начин, но Discord може да я отреже.",
   "This link can no longer be updated. Press Share to create a new one.": "Този линк вече не може да бъде обновен. Натисни „Сподели“, за да създадеш нов.",
   "Too many changes in a short time. Try again in 10 minutes.": "Твърде много промени за кратко време. Опитай отново след 10 минути.",
   "Update link": "Обнови линка",

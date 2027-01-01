@@ -83,7 +83,9 @@ const IDOL_LV=Object.fromEntries(Object.entries(G.idol.lv).map(([k,v])=>[k,v.joi
 /** @type {any[][]} */(G.idol.grand).forEach(p=>{AFF.push({id:"idol_grand_"+p[0],type:"P",group:"IdolGrand",tags:["IdolGrand"],ex:[],w:+p[1],n:+p[2],hi:+p[3],lo:+p[4],lv:p[5]?p[5].slice():+p[2]===1?[+p[3]]:[+p[3],+p[4]]});}); /* p[5]: all tier item levels, written when a Grand line has more than two tiers (patch 132) */
 const IDOL={groups:G.idol.groups,lv:IDOL_LV,grand:G.idol.grand};
 /* The affix table names Idol size tiers IdolFireRes_s; the game and the line list name the same affix idol_fire_res_s. A few differ in the middle (IdolTotemSpeed_m = idol_ballista_speed_m, IdolFire_m = idol_fire_damage_m). Returns the line id (or the input when it is not an Idol size tier). */
-const idolLineId=id=>{if(!/^Idol[A-Z]/.test(id))return id;const k=id.replace(/([a-z0-9])([A-Z])/g,"$1_$2").toLowerCase();return[k,k.replace(/^idol_totem_/,"idol_ballista_"),k.replace(/^idol_(\w+?)_([smlx])$/,"idol_$1_damage_$2")].find(c=>c in LINEN)||id;};
+const IDOL_IDS=new Map(); /* asked thousands of times per click */
+const idolLineId=id=>{let r=IDOL_IDS.get(id);if(r===undefined)IDOL_IDS.set(id,r=findIdolLine(id));return r;};
+const findIdolLine=id=>{if(!/^Idol[A-Z]/.test(id))return id;const k=id.replace(/([a-z0-9])([A-Z])/g,"$1_$2").toLowerCase();return[k,k.replace(/^idol_totem_/,"idol_ballista_"),k.replace(/^idol_(\w+?)_([smlx])$/,"idol_$1_damage_$2")].find(c=>c in LINEN)||id;};
 
 /* ---- reds (uniques) with a drop weight above 0: id, name, base, level, weight, flag (C chase, P primal, S signature), first stat keys.
    Every red has its own id (the same id as in DATA.reds), so nothing links by name. ---- */

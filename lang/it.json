@@ -970,6 +970,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "La probabilità di un rosso vale per mappa e viene dai file di gioco. I boss come i Pinnacle non vengono simulati.",
   "The link could not be updated. It still shows the older version. Try again later.": "Impossibile aggiornare il link. Mostra ancora la versione precedente. Riprova più tardi.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Questo browser e il tuo account contengono filtri diversi. Quale vuoi usare? L'altro resta nel tuo account come copia di sicurezza.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Questo filtro è troppo lungo per un link breve, quindi il link mostra ancora la versione precedente.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Questo filtro è troppo lungo per un link breve, quindi questo è un link offline. Funziona allo stesso modo, ma Discord potrebbe tagliarlo.",
   "This link can no longer be updated. Press Share to create a new one.": "Questo link non può più essere aggiornato. Premi Condividi per crearne uno nuovo.",
   "Too many changes in a short time. Try again in 10 minutes.": "Troppe modifiche in poco tempo. Riprova tra 10 minuti.",
   "Update link": "Aggiorna link",

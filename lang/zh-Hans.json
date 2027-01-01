@@ -973,6 +973,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "红色物品的几率按每张地图计算，数据来自游戏文件。不模拟 Pinnacle 等首领。",
   "The link could not be updated. It still shows the older version. Try again later.": "无法更新链接。它仍显示旧版本。请稍后重试。",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "此浏览器和你的账户中有不同的过滤器。你想使用哪一个？另一个会作为备份保留在你的账户中。",
+  "This filter is too long for a short link, so the link still shows the older version.": "此过滤器太长，无法用于短链接，因此链接仍显示旧版本。",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "此过滤器太长，无法生成短链接，因此这是离线链接。使用效果相同，但 Discord 可能会截断。",
   "This link can no longer be updated. Press Share to create a new one.": "此链接已无法更新。请点击“分享”创建新链接。",
   "Too many changes in a short time. Try again in 10 minutes.": "短时间内更改过多。请在 10 分钟后重试。",
   "Update link": "更新链接",

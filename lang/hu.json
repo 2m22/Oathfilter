@@ -972,6 +972,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "A vörös tárgy esélye térképenként értendő, és a játék fájljaiból származik. Az olyan bossokat, mint a Pinnacle, nem szimuláljuk.",
   "The link could not be updated. It still shows the older version. Try again later.": "A linket nem sikerült frissíteni. Továbbra is a régebbi verziót mutatja. Próbáld újra később.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Ebben a böngészőben és a fiókodban különböző szűrők vannak. Melyiket szeretnéd használni? A másik biztonsági mentésként a fiókodban marad.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Ez a szűrő túl hosszú egy rövid linkhez, ezért a link továbbra is a régebbi verziót mutatja.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Ez a szűrő túl hosszú egy rövid linkhez, ezért ez egy offline link. Ugyanúgy működik, de a Discord levághatja.",
   "This link can no longer be updated. Press Share to create a new one.": "Ez a link már nem frissíthető. Új létrehozásához nyomd meg a Megosztás gombot.",
   "Too many changes in a short time. Try again in 10 minutes.": "Túl sok módosítás rövid idő alatt. Próbáld újra 10 perc múlva.",
   "Update link": "Link frissítése",

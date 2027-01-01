@@ -973,6 +973,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "붉은 아이템 확률은 맵당 적용되며 게임 파일에서 가져왔습니다. Pinnacle 같은 보스는 시뮬레이션하지 않습니다.",
   "The link could not be updated. It still shows the older version. Try again later.": "링크를 업데이트할 수 없습니다. 아직 이전 버전이 표시됩니다. 나중에 다시 시도하세요.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "이 브라우저와 계정에 서로 다른 필터가 있습니다. 어느 것을 사용할까요? 다른 하나는 계정에 백업으로 보관됩니다.",
+  "This filter is too long for a short link, so the link still shows the older version.": "이 필터는 짧은 링크로 만들기에는 너무 길어 링크에는 아직 이전 버전이 표시됩니다.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "이 필터는 짧은 링크로 만들기에는 너무 길어 오프라인 링크로 만들었습니다. 똑같이 작동하지만 Discord에서 잘릴 수 있습니다.",
   "This link can no longer be updated. Press Share to create a new one.": "이 링크는 더 이상 업데이트할 수 없습니다. 공유를 눌러 새 링크를 만드세요.",
   "Too many changes in a short time. Try again in 10 minutes.": "짧은 시간에 변경이 너무 많습니다. 10분 후에 다시 시도하세요.",
   "Update link": "링크 업데이트",

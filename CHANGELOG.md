@@ -2,7 +2,7 @@
 
 All notable changes for players. Newest first.
 
-## 2027-01-01 (30)
+## 2027-01-01 (31)
 
 ### Added
 - Drop Tester: choose a normal map, a Core map or a Gnome Realm, and a hero for the weapons. The Rupture Level slider now goes on into Riven Tiers.
@@ -10,6 +10,14 @@ All notable changes for players. Newest first.
 ### Changed
 - Drop Tester: drops are much closer to the game. Item level follows the Rupture Level (76 at Rupture Level 120, not 84), a normal map drops about 6 items and a Core map about 29, top tier Idol lines are more common in high Riven Tiers, and Reds are rarer. The Guide says which numbers are counted and which are assumed.
 - Endgame without picks now hides Rare gear under item level 70 instead of 75. Before, it hid almost all Rares until Rupture Level 113.
+
+## 2027-01-01 (30)
+
+### Fixed
+- Large filters no longer freeze the page for a moment after loading and after every change. The Rule Check finds the same things, only much faster.
+- "Update now" always loads the new look together with the new page.
+- Rule Editor: adding "Roll quality" no longer opens the help.
+- Share: a filter that is too long for a short link now says so, instead of saying that the link service could not be reached.
 
 ## 2027-01-01 (29)
 

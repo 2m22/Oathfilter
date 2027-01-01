@@ -157,3 +157,11 @@ import {ok,eq} from "./lib.mjs";
     ok(has("leveling",pick,id)&&has("endgame",pick,id),id+" is shown with its pick");ok(!has("uber",pick,id),id+" stays out of Uber Strict"); }
   for(const id of ["chase-beam","chase-gold","chase-p87","red-all"])ok(M.builtinRules(M.BUILTIN.find(m=>m.id===id)).rules.some(r=>r.type===14),id+" has an Idol rule");
   ok(G.ruleIssues(E.decode("BOFILTER:1,-1|1,0,0,0,0,2,0,0,0,255,3:i=80-20").filter.rules).some(x=>x.kind==="dead"),"level 80 up to 20 is reported as never matching"); }
+
+/* speed: the badge runs this check after every edit, so a large filter must not freeze the page (1.3 s before, about 0.1 s now; the limit leaves room for a slow machine) */
+{ const E=await import("../js/filter-engine.js"),G=await import("../js/ergo.js");
+  const big=easyGen(ezPreset("leveling",ezSane({arch:Object.fromEntries(E.EZ_ARCH.map(g=>[g.k,1]))}))).rules,ms=[];
+  ok(big.length>120,"the largest Quick Setup filter has many rules ("+big.length+")");
+  /* another level each time, so no example drop comes from the cache */
+  for(const top of [91,92,93]){const rs=big.concat(decode("BOFILTER:1,-1|1,0,4,0,0,0,0,0,0,255,3:i=1-"+top).filter.rules),t=performance.now();G.ruleIssues(rs);ms.push(performance.now()-t);}
+  ok(Math.min(...ms)<500,"the rule check of "+big.length+" rules stays quick: "+Math.round(Math.min(...ms))+" ms, limit 500 ms"); }

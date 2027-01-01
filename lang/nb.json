@@ -969,6 +969,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "Sjansen for en rød gjenstand gjelder per kart og kommer fra spillfilene. Bosser som Pinnacles simuleres ikke.",
   "The link could not be updated. It still shows the older version. Try again later.": "Lenken kunne ikke oppdateres. Den viser fortsatt den eldre versjonen. Prøv igjen senere.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Denne nettleseren og kontoen din har forskjellige filtre. Hvilket vil du bruke? Det andre beholdes på kontoen din som sikkerhetskopi.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Dette filteret er for langt for en kort lenke, så lenken viser fortsatt den eldre versjonen.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Dette filteret er for langt for en kort lenke, så dette er en frakoblet lenke. Den virker på samme måte, men Discord kan klippe den av.",
   "This link can no longer be updated. Press Share to create a new one.": "Lenken kan ikke lenger oppdateres. Trykk på Del for å lage en ny.",
   "Too many changes in a short time. Try again in 10 minutes.": "For mange endringer på kort tid. Prøv igjen om 10 minutter.",
   "Update link": "Oppdater lenke",

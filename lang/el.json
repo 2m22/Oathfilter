@@ -952,6 +952,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "Η πιθανότητα για κόκκινο αντικείμενο ισχύει ανά χάρτη και προέρχεται από τα αρχεία του παιχνιδιού. Bosses όπως τα Pinnacles δεν προσομοιώνονται.",
   "The link could not be updated. It still shows the older version. Try again later.": "Δεν ήταν δυνατή η ενημέρωση του συνδέσμου. Εξακολουθεί να δείχνει την παλαιότερη έκδοση. Δοκιμάστε ξανά αργότερα.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "Αυτό το πρόγραμμα περιήγησης και ο λογαριασμός σας έχουν διαφορετικά φίλτρα. Ποιο θέλετε να χρησιμοποιήσετε; Το άλλο μένει στον λογαριασμό σας ως αντίγραφο ασφαλείας.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Αυτό το φίλτρο είναι πολύ μεγάλο για σύντομο σύνδεσμο, οπότε ο σύνδεσμος εξακολουθεί να δείχνει την παλαιότερη έκδοση.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Αυτό το φίλτρο είναι πολύ μεγάλο για σύντομο σύνδεσμο, οπότε αυτός είναι σύνδεσμος εκτός σύνδεσης. Λειτουργεί το ίδιο, αλλά το Discord ίσως τον κόψει.",
   "This link can no longer be updated. Press Share to create a new one.": "Αυτός ο σύνδεσμος δεν μπορεί πλέον να ενημερωθεί. Πατήστε «Κοινοποίηση» για να δημιουργήσετε νέο.",
   "Too many changes in a short time. Try again in 10 minutes.": "Πάρα πολλές αλλαγές σε σύντομο χρόνο. Δοκιμάστε ξανά σε 10 λεπτά.",
   "Update link": "Ενημέρωση συνδέσμου",

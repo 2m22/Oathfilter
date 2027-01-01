@@ -53,50 +53,55 @@ function tagLines(tags){const k=tags.join(",");let r=TL_CACHE.get(k);if(!r){r=ne
 function baseLines(ids){const bs=(ids||[]).map(i=>BASE_BY_ID[i]).filter(Boolean);if(!bs.length)return null;const out=new Set();bs.forEach(b=>tagLines(b.tags).forEach(l=>out.add(l)));return out;}
 const defOf=tags=>{const a=tags.includes("Armour"),e=tags.includes("Evasion"),z=tags.includes("EnergyShield");return a&&e?4:a&&z?5:e&&z?6:a?1:e?2:z?3:0;};
 function rollOk(q,m){if(!q)return true;return q===1?m.tier<=2:m.tier<=1;}
-function moreMatch(r,it){
-  const t=+mval(r,"t")||0,n=+mval(r,"n")||0,s=+mval(r,"s")||0,g=+mval(r,"g")||0,gx=+mval(r,"gx")||0,rd=+mval(r,"r")||0,u=+mval(r,"u")||0;
+/* Both tests below read the rule once and return the test for an item: the rule check holds one rule against thousands of items, and reading the options anew each time froze the page. */
+function moreMatcher(r){
+  const num=k=>+mval(r,k)||0,t=num("t"),n=num("n"),s=num("s"),g=num("g"),gx=num("gx"),rd=num("r"),u=num("u"),k=num("k"),dd=num("d"),an=num("an");
   const tierOk=m=>!t||(t===6?!!m.t0:m.tier<=t); /* t=6 is "T0 lines" (Riven T0) */
-  const k=+mval(r,"k")||0,dd=+mval(r,"d")||0;
-  if(dd&&it.def!==dd)return false;
-  const as=mlist(r,"a");
-  /* t and n belong to the named lines when the rule has some (in-game test, Blood Reaver, 25.11.2026): t is checked on the named lines only, and n / Any N count the named lines that reach t (all named lines present when there is no t). Without named lines they run over every line on the item. k=1 only prefix lines, k=2 only suffix lines (confirmed in game). Top roll (quality) stays global: it is checked in matches(). */
-  if(!as.length&&(t||n)){const c=it.mods.filter(m=>tierOk(m)&&(!k||m.pre===k)).length;if(c<Math.max(1,n))return false;}
-  if(s&&it.sock<s)return false;
-  const[il,ih]=mrng(r,"i");if((il&&it.lvl<il)||(ih&&it.lvl>ih))return false;
-  const[ql,qh]=mrng(r,"q");if((ql&&it.req<ql)||(qh&&it.req>qh))return false;
-  if(g&&it.grade<g)return false;if(gx&&it.grade>=gx)return false;
-  if(rd===1&&it.rar!=="U")return false;if(rd===2&&!(it.rar==="U"&&it.chase))return false;
-  if(u===1&&it.unsworn)return false;if(u===2&&!it.unsworn)return false;
-  const bs=mlist(r,"b");if(bs.length&&(mval(r,"nb")==="1"?bs.includes(it.baseId):!bs.includes(it.baseId)))return false;
-  const rs=mlist(r,"rn");if(rs.length&&(mval(r,"nr")==="1"?rs.includes(it.redId):!rs.includes(it.redId)))return false;
-  const hasL=id=>it.mods.some(m=>m.lineLabel&&m.lineLabel===LINEN[id]);
-  if(as.length){
-    const an=+mval(r,"an")||0,lim=t||n; /* k only narrows the lines while t or n is set, as before */
-    const hit=id=>it.mods.some(m=>m.lineLabel&&m.lineLabel===LINEN[id]&&tierOk(m)&&(!lim||!k||m.pre===k));
-    const c=as.filter(hit).length;
-    const ok=mval(r,"all")==="1"?c===as.length:c>=Math.max(1,an,n); /* All: every named line must reach t. Any: at least max(1, n, Any N) named lines do. */
-    if(!ok)return false;
-  }
-  const nas=mlist(r,"na");if(nas.length&&nas.some(hasL))return false; /* "Not these lines": none of them may be on the item */
-   /* named lines: "any of them" by default, "all of them" with all=1 (shown in the game) */
-  return true;
+  const[il,ih]=mrng(r,"i"),[ql,qh]=mrng(r,"q"),bs=mlist(r,"b"),notB=mval(r,"nb")==="1",rs=mlist(r,"rn"),notR=mval(r,"nr")==="1";
+  const as=mlist(r,"a").map(id=>LINEN[id]),nas=mlist(r,"na").map(id=>LINEN[id]),all=mval(r,"all")==="1";
+  const lim=t||n; /* k only narrows the lines while t or n is set, as before */
+  const hasL=(it,l)=>it.mods.some(m=>m.lineLabel&&m.lineLabel===l);
+  const hit=(it,l)=>it.mods.some(m=>m.lineLabel&&m.lineLabel===l&&tierOk(m)&&(!lim||!k||m.pre===k));
+  return it=>{
+    if(dd&&it.def!==dd)return false;
+    /* t and n belong to the named lines when the rule has some (in-game test, Blood Reaver, 25.11.2026): t is checked on the named lines only, and n / Any N count the named lines that reach t (all named lines present when there is no t). Without named lines they run over every line on the item. k=1 only prefix lines, k=2 only suffix lines (confirmed in game). Top roll (quality) stays global: it is checked in matches(). */
+    if(!as.length&&(t||n)){const c=it.mods.filter(m=>tierOk(m)&&(!k||m.pre===k)).length;if(c<Math.max(1,n))return false;}
+    if(s&&it.sock<s)return false;
+    if((il&&it.lvl<il)||(ih&&it.lvl>ih))return false;
+    if((ql&&it.req<ql)||(qh&&it.req>qh))return false;
+    if(g&&it.grade<g)return false;if(gx&&it.grade>=gx)return false;
+    if(rd===1&&it.rar!=="U")return false;if(rd===2&&!(it.rar==="U"&&it.chase))return false;
+    if(u===1&&it.unsworn)return false;if(u===2&&!it.unsworn)return false;
+    if(bs.length&&bs.includes(it.baseId)===notB)return false;
+    if(rs.length&&rs.includes(it.redId)===notR)return false;
+    /* named lines: "any of them" by default, "all of them" with all=1 (shown in the game) */
+    if(as.length){
+      const c=as.filter(l=>hit(it,l)).length;
+      if(!(all?c===as.length:c>=Math.max(1,an,n)))return false; /* All: every named line must reach t. Any: at least max(1, n, Any N) named lines do. */
+    }
+    return !nas.some(l=>hasL(it,l)); /* "Not these lines": none of them may be on the item */
+  };
 }
-function matches(r,it){
-  const rt=+mval(r,"rt")||0;
-  if(it.rune)return !!rt&&it.rtier<=rt;
-  if(rt)return false;
-  if(it.gem)return r.type===17&&r.rarity===0&&r.level===0&&!r.line&&!r.quality&&!r.count&&!r.m.length; /* decided (Mathies, 22.11.2026): Gems are only handled with Rarity Any and no other condition; the game export is 1,17,0,0,0,<action>,... */
-  if(!RAR[r.rarity]||!RAR[r.rarity].includes(it.rar))return false;
-  if(!typeMatch(r.type,it))return false;
-  const lv=LEVEL[r.level]||LEVEL[0];
-  if(it.lvl<lv[0]||it.lvl>lv[1])return false;
-  if(r.line||r.quality||r.count){
-    const n=it.mods.filter(m=>(!r.line||m.lines.includes(r.line))&&rollOk(r.quality,m)).length;
-    if(n<r.count+1)return false;
-  }
-  return moreMatch(r,it);
+const moreMatch=(r,it)=>moreMatcher(r)(it);
+function matcher(r){
+  const rt=+mval(r,"rt")||0,rar=RAR[r.rarity]||"",lv=LEVEL[r.level]||LEVEL[0];
+  let more=null; /* read only when an item gets that far */
+  return it=>{
+    if(it.rune)return !!rt&&it.rtier<=rt;
+    if(rt)return false;
+    if(it.gem)return r.type===17&&r.rarity===0&&r.level===0&&!r.line&&!r.quality&&!r.count&&!r.m.length; /* decided (Mathies, 22.11.2026): Gems are only handled with Rarity Any and no other condition; the game export is 1,17,0,0,0,<action>,... */
+    if(!rar.includes(it.rar))return false;
+    if(!typeMatch(r.type,it))return false;
+    if(it.lvl<lv[0]||it.lvl>lv[1])return false;
+    if(r.line||r.quality||r.count){
+      const n=it.mods.filter(m=>(!r.line||m.lines.includes(r.line))&&rollOk(r.quality,m)).length;
+      if(n<r.count+1)return false;
+    }
+    return (more||(more=moreMatcher(r)))(it);
+  };
 }
+const matches=(r,it)=>matcher(r)(it);
 /* game texts (exe, Patch 87): "Gems show unless a Gems rule hides them", and a gem under a Sell rule is sold on landing (SellGems113). Uniques, runes, currency, gold and flasks are never hidden or sold. Dwarven Runes are not in that list: Hide works on them (in game, 08.12.2026), Sell does not (in game, 25.11.2026). */
 const NEVER_HIDDEN=it=>it.rar==="U"||(it.kind==="misc"&&!it.gem);
 
-export {LINEMAP,LEVEL,RAR,typeMatch,LF_CACHE,lineFit,baseOk,baseInType,RED_BASE,redInType,TL_CACHE,tagLines,baseLines,defOf,rollOk,moreMatch,matches,NEVER_HIDDEN};
+export {LINEMAP,LEVEL,RAR,typeMatch,LF_CACHE,lineFit,baseOk,baseInType,RED_BASE,redInType,TL_CACHE,tagLines,baseLines,defOf,rollOk,moreMatch,matcher,matches,NEVER_HIDDEN};

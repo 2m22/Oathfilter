@@ -973,6 +973,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "赤アイテムの確率はマップごとで、ゲームファイルの値です。Pinnacleなどのボスはシミュレートしません。",
   "The link could not be updated. It still shows the older version. Try again later.": "リンクを更新できませんでした。まだ古いバージョンが表示されます。後でもう一度お試しください。",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "このブラウザとアカウントに異なるフィルターがあります。どちらを使いますか？もう一方はバックアップとしてアカウントに残ります。",
+  "This filter is too long for a short link, so the link still shows the older version.": "このフィルターは短いリンクには長すぎるため、リンクにはまだ古いバージョンが表示されます。",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "このフィルターは短いリンクには長すぎるため、オフラインリンクを作成しました。同じように使えますが、Discordで途切れることがあります。",
   "This link can no longer be updated. Press Share to create a new one.": "このリンクはもう更新できません。「共有」を押して新しいリンクを作成してください。",
   "Too many changes in a short time. Try again in 10 minutes.": "短時間に変更が多すぎます。10 分後にもう一度お試しください。",
   "Update link": "リンクを更新",

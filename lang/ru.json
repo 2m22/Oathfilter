@@ -973,6 +973,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "Шанс красного предмета считается на карту и взят из файлов игры. Боссы вроде Pinnacle не моделируются.",
   "The link could not be updated. It still shows the older version. Try again later.": "Не удалось обновить ссылку. Она по-прежнему показывает старую версию. Повторите попытку позже.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "В этом браузере и в вашем аккаунте разные фильтры. Какой использовать? Другой останется в аккаунте как резервная копия.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Этот фильтр слишком длинный для короткой ссылки, поэтому ссылка по-прежнему показывает старую версию.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Этот фильтр слишком длинный для короткой ссылки, поэтому это офлайн-ссылка. Она работает так же, но Discord может её обрезать.",
   "This link can no longer be updated. Press Share to create a new one.": "Эту ссылку больше нельзя обновить. Нажмите «Поделиться», чтобы создать новую.",
   "Too many changes in a short time. Try again in 10 minutes.": "Слишком много изменений за короткое время. Повторите попытку через 10 минут.",
   "Update link": "Обновить ссылку",

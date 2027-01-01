@@ -35,8 +35,8 @@ export const MODULE_MAX=50;
 export const LEGACY_SAVED_MAX=50;
 /* condition tags shown on a rule row before "+N more" */
 export const TAG_SHOW_MAX=4;
-/* share links: the share service, name lengths, and the cap for an unpacked offline link (a 200 rule filter with names is about 30 KB) */
-export const SHARE=Object.freeze({url:service("oathfilter-share"),keyEnd:onTest("oathfilter-share")?"-test":"",nameMax:40,byMax:30,maxUnpacked:262144});
+/* share links: the share service, name lengths, the longest filter code the service takes (MAX_BOFILTER there), and the cap for an unpacked offline link (a 200 rule filter with names is about 30 KB) */
+export const SHARE=Object.freeze({url:service("oathfilter-share"),keyEnd:onTest("oathfilter-share")?"-test":"",nameMax:40,byMax:30,codeMax:20000,maxUnpacked:262144});
 
 /* player account (js/account.js). The privacy page names what it stores.
    dataMax and nameMax are the service's limits. */

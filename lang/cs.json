@@ -971,6 +971,8 @@
   "The chance of a Red is per map and comes from the game files. Bosses such as Pinnacles are not simulated.": "Šance na rudý předmět platí na mapu a pochází ze souborů hry. Bossové jako Pinnacle se nesimulují.",
   "The link could not be updated. It still shows the older version. Try again later.": "Odkaz se nepodařilo aktualizovat. Stále zobrazuje starší verzi. Zkuste to později.",
   "This browser and your account hold different filters. Which one do you want to use? The other one is kept in your account as a backup.": "V tomto prohlížeči a na vašem účtu jsou různé filtry. Který chcete použít? Ten druhý zůstane na účtu jako záloha.",
+  "This filter is too long for a short link, so the link still shows the older version.": "Tento filtr je na krátký odkaz příliš dlouhý, proto odkaz stále zobrazuje starší verzi.",
+  "This filter is too long for a short link, so this is an offline link. It works the same, but Discord may cut it.": "Tento filtr je na krátký odkaz příliš dlouhý, proto jde o offline odkaz. Funguje stejně, ale Discord jej může oříznout.",
   "This link can no longer be updated. Press Share to create a new one.": "Tento odkaz už nelze aktualizovat. Stisknutím Sdílet vytvořte nový.",
   "Too many changes in a short time. Try again in 10 minutes.": "Příliš mnoho změn v krátké době. Zkuste to znovu za 10 minut.",
   "Update link": "Aktualizovat odkaz",

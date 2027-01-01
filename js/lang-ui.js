@@ -4,11 +4,12 @@ import {I18N} from "./page-state.js";
 import {$,toast} from "./dom.js";
 import {esc} from "./texts.js";
 import {fullRender} from "./page-flow.js";
+import {BUILD} from "./update-ui.js";
 
 async function setLang(code,quiet){
   if(!LANGS.some(x=>x[0]===code))code="en";
   let d={lines:{},bases:{},reds:{}};
-  if(code!=="en"){try{const r=await fetch("lang/"+code+".json");if(!r.ok)throw new Error(r.status);d=await r.json();}catch(e){if(!quiet)toast("Could not load that language. Showing English.",true);code="en";}}
+  if(code!=="en"){try{const r=await fetch("lang/"+code+".json?v="+BUILD);if(!r.ok)throw new Error(r.status);d=await r.json();}catch(e){if(!quiet)toast("Could not load that language. Showing English.",true);code="en";}}
   setLangId(code);LX.ui=d.ui||{};LX.ui2=d.ui2||{};LX.ui3=d.ui3||{};LX.raw=d.lines||{};setDcRev(null);const ll=$("#langLbl");if(ll)ll.textContent=LX.ui.lang||"Language";LX.lines={};Object.keys(d.lines||{}).forEach(k=>{LX.lines[cleanLineText(k)]=cleanLineText(d.lines[k]);});LX.bases=d.bases||{};LX.reds=d.reds||{};
   const sel=$("#langSel");if(sel)sel.value=code;
   try{localStorage.setItem("oathfilter-lang",code);}catch(e){}
