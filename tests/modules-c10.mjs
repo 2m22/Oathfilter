@@ -65,7 +65,7 @@ eq(byId("chase-gold")[0].colour,4,"chase-gold uses Gold colour (4)");
 eq(byId("chase-gold")[0].sound,1,"chase-gold uses Chime sound (1)");
 eq(first(byId("red-all"),redGear({chase:false})),2,"red-all highlights normal red");
 const p87=byId("chase-p87");
-ok(mlist(p87[0],"rn").includes("u200_shard_of_the_fourth_spark")&&mlist(p87[0],"rn").includes("u200_mardoths_last_pebble"),"chase-p87 names both new Chase reds");
+ok(mlist(p87[0],"rn").join()==="u200_shard_of_the_fourth_spark","chase-p87 names the Fourth Spark, not the Last Pebble (no Chase since patch 133)");
 
 /* 5. Caster & affixes modules */
 const cha=byId("caster-hide-attack");

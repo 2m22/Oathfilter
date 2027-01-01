@@ -279,12 +279,12 @@ FAMS.forEach(([f,fn],i)=>add({id:"def-"+f,name:"Defence type: "+fn,cat:"Defence 
   build:()=>[R({type:2,rarity:4,action:2,colour:2},{d:({plate:1,leather:2,silk:3,brigandine:4,chain:5,ritual:6})[f]},fn+" armour")]}));
 /* "Any gear" does not catch Idols in the game, so every reds module carries a second rule for red Idols */
 const chaseReds=(head,more,name)=>[R(head,more,name),R({...head,type:14},more,name+" (Idols)")];
-const CHASE_NEW=["u200_shard_of_the_fourth_spark","u200_mardoths_last_pebble"];
+const CHASE_NEW=["u200_shard_of_the_fourth_spark"];
 add({id:"chase-beam",name:"Chase reds: beam",cat:"Chase",tags:["chase","red","beam"],desc:"Every Chase red gets the beam and a red colour. Uses the game's Chase flag, so new Chase reds are covered without a list.",pos:"top",
   build:()=>chaseReds({rarity:5,action:3,colour:5,sound:1},{r:2},"Chase reds")});
 add({id:"chase-gold",name:"Chase reds: gold beam + chime",cat:"Chase",tags:["chase","red","beam","sound"],desc:"Chase reds with a gold beam and the Chime sound.",pos:"top",
   build:()=>chaseReds({rarity:5,action:3,colour:4,sound:1},{r:2},"Chase reds gold")});
-add({id:"chase-p87",name:"Chase reds: Fourth Spark and Last Pebble",cat:"Chase",tags:["chase","red","new chase","shard of the fourth spark","mardoth's last pebble"],desc:"Shard of the Fourth Spark and Mardoth's Last Pebble, named in the rule, with a white beam and the Jewel sound.",pos:"top",
+add({id:"chase-p87",name:"Chase reds: Fourth Spark",cat:"Chase",tags:["chase","red","new chase","shard of the fourth spark"],desc:"Shard of the Fourth Spark, named in the rule, with a white beam and the Jewel sound.",pos:"top",
   build:()=>chaseReds({rarity:5,action:3,colour:7,sound:3},{rn:CHASE_NEW.filter(id=>REDN[id])},"Newer chase reds")});
 add({id:"red-all",name:"All reds: highlight",cat:"Chase",tags:["red","highlight"],desc:"Highlights every red (named unique) that is not Chase. Put it below the Chase module.",pos:"end",
   build:()=>chaseReds({rarity:5,action:2,colour:5},{r:1},"Reds")});
@@ -335,7 +335,7 @@ const pick=(id,o)=>({rules:bi(id).build(),pos:bi(id).pos,...o});
 const L=(text,rule,kind)=>({text,colour:rule.colour,kind:kind||["hide","show","hl","beam","sell","hide"][rule.action]||"show"});
 const cards=[];
 const card=c=>cards.push(Object.assign({opts:[]},c));
-card({id:"chase",group:"Chase & reds",name:"Chase reds",desc:"The rarest uniques get a beam, so you never miss one.",opts:[["Look",["Red beam","Gold beam + chime","Only Fourth Spark and Last Pebble"]]],
+card({id:"chase",group:"Chase & reds",name:"Chase reds",desc:"The rarest uniques get a beam, so you never miss one.",opts:[["Look",["Red beam","Gold beam + chime","Only Fourth Spark"]]],
   build:o=>pick(["chase-beam","chase-gold","chase-p87"][o[0]]),prev:(o,r)=>[L("Chase unique",r[0])]});
 card({id:"reds",group:"Chase & reds",name:"All other reds",desc:"Highlights every red that is not Chase. Lands below your other highlights.",build:()=>pick("red-all"),prev:(o,r)=>[L("Named unique",r[0])]});
 const AT=["t1","t2","t12"],AS=[null,...SLOTS.map(x=>x[0])],AF=[null,...FAMS.map(x=>x[0])];

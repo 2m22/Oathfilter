@@ -197,14 +197,14 @@ eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(def
   ["BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:s=4;g=70;r=1","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:q=0-75;u=1;rt=2","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:gx=90;i=60-75;s=2"].forEach(c=>eq(encode(decode(c).filter),c,"unverified-position keys round trip: "+c.split(",3:")[1]));
 }
 /* ---- data version ---- */
-eq(DATA_BUILD.build,132,"data build is 132");eq(DATA_BUILD.apiChecked,132,"public API was last checked at build 132");
+eq(DATA_BUILD.build,133,"data build is 133");eq(DATA_BUILD.apiChecked,133,"public API was last checked at build 133");
 { const M=await import("../js/filter-engine.js"),red=id=>(M.DATA.reds.find(x=>x[0]===id)||[])[1];
   eq(M.DATA.reds.length,409,"409 named reds (game files, patch 132)");
   eq(red("sr29_nugiyens_bladebrew"),"Nugiyen's Bladebrew","new red: Bladebrew");
   eq(red("sr29_milky_way_kote"),"Milky Bushido Kote","new red: Kote");
   eq(red("the_kindled_ward"),"The Kindled Ward","new red: Kindled Ward");
   eq(red("signet_of_the_lost_order"),"Signet of the Lost Order","the Signet variants are one red since patch 132");
-  ["Gravesong|scythe_5|74|60|S|","Gravetithe|scythe_6|74|0||","Nugiyen's Bladebrew|oathbound_girdle|78|1820||","Milky Bushido Kote|leather_gloves_7|82|1820||","The Kindled Ward|shield_12|70|1820|S|","Signet of the Lost Order|diamond_ring|68|1820||"].forEach(l=>{const p=l.split("|");ok(UNIQUES.some(u=>u.name===p[0]&&u.base.id===p[1]&&u.lvl===+p[2]&&u.w===+p[3]&&u.flag===p[4]),"drop sample entry: "+l);});
+  ["Gravesong|scythe_5|74|60|S|","Gravetithe|scythe_6|74|0|C|","Nugiyen's Bladebrew|oathbound_girdle|78|1820||","Milky Bushido Kote|leather_gloves_7|82|1820||","The Kindled Ward|shield_12|70|1820|S|","Signet of the Lost Order|diamond_ring|68|1820||"].forEach(l=>{const p=l.split("|");ok(UNIQUES.some(u=>u.name===p[0]&&u.base.id===p[1]&&u.lvl===+p[2]&&u.w===+p[3]&&u.flag===p[4]),"drop sample entry: "+l);});
 }
 /* ---- Easy Mode gems setting ---- */
 {
@@ -383,7 +383,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     const chase=builtinRules(BUILTIN.find(m=>m.id==="chase-beam")).rules,p87=builtinRules(BUILTIN.find(m=>m.id==="chase-p87")).rules;
     const red=(o)=>Object.assign({rar:"U",kind:"amulet",chase:true,redId:"the_first_vow",baseId:"a",mods:[],lvl:80,sock:0,req:0,grade:0},o);
     eq(first(chase,red({})),3,"a Chase red gets the beam");eq(first(chase,red({chase:false})),null,"a normal red is not a Chase red");
-    eq(first(p87,red({redId:"u200_shard_of_the_fourth_spark"})),3,"Shard of the Fourth Spark is a Chase red");eq(first(p87,red({redId:"u200_mardoths_last_pebble"})),3,"Mardoth's Last Pebble is a Chase red");eq(first(p87,red({redId:"the_first_vow"})),null,"the P87 module names only the two new reds");
+    eq(first(p87,red({redId:"u200_shard_of_the_fourth_spark"})),3,"Shard of the Fourth Spark is a Chase red");eq(first(p87,red({redId:"u200_mardoths_last_pebble"})),null,"Mardoth's Last Pebble is no longer named (no Chase since patch 133)");eq(first(p87,red({redId:"the_first_vow"})),null,"the P87 module names only the two new reds");
     const gh=builtinRules(BUILTIN.find(m=>m.id==="gems-hide")).rules,gs=builtinRules(BUILTIN.find(m=>m.id==="gems-sell")).rules,gem={gem:true,rar:"N",kind:"misc",mods:[],lvl:1};
     eq(first(gh,gem),0,"Hide gems hides a gem");eq(first(gs,gem),4,"Sell gems sells a gem");eq(first(gh,it({})),null,"the gem rule does not touch gear");
     const caster=builtinRules(BUILTIN.find(m=>m.id==="caster-hide-attack")).rules;
