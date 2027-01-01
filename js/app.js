@@ -849,7 +849,7 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
 {
   $("#qsHead").outerHTML=searchBar("qsbar-head");
   const startGo=k=>{
-    if(k==="easy"){setView("edit");if(!(window.wizStart&&window.wizStart(pre?2:1)))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
+    if(k==="easy"){setView("edit");if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){setView("edit");ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else{setView("edit");bzAsk();}};
   const PAGES=[["start","Start"],["edit","Editor"],["io","Paste Filter"],["info","Guide"]];
