@@ -759,7 +759,7 @@ function dcRule(r,d){
   if(rt){return{s:"no",why:[],soft:[],miss:["rune tier"]};}
   if(d.gem){return{s:r.type===17&&r.rarity===0&&r.level===0&&!r.line&&!r.quality&&!r.count&&!r.m.length?"yes":"no",why:[],soft:[],miss:["item type"]};}
   need(d.rar===null?null:!!(RAR[r.rarity]&&RAR[r.rarity].includes(d.rar)),"Rarity not detected","rarity");
-  const t=r.type,kinds={5:"helm",6:"chest",7:"gloves",8:"boots",10:"ring",11:"amulet",12:"belt",14:"idol"};
+  const t=r.type;
   if(t===0)need(d.kind==="idol"?false:true,"","item type");
   else if(t===13)need(d.core,"Core-touched not detected","item type");
   else if(t===15)need(d.sock===null?null:d.sock>=4,"Sockets not visible","sockets");

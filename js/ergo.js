@@ -2,7 +2,7 @@
    virtual sections (a view on the flat rule array, no extra rules), style themes (look of existing highlight rules)
    and "Test a drop" (which rule catches a hand-picked item, and why the others do not). */
 import {goneIn} from "./patch-check.js";
-import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,RAR,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mrng,mval,LEVEL,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
+import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,RAR,UNIQUES,CHASE,defOf,idolLineId,matches,mlist,mrng,mval,LEVEL,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
 import {sectionKind} from "./section-kind.js";
 import {autoAt,covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
 import {probeDrops,takenDrops,dropLabel} from "./rule-probe.js";

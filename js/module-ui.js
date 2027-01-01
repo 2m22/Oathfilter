@@ -150,7 +150,7 @@ const TPL=`
 </teleport>`;
 
 export function mountModuleUi(Vue,ctx,el){
-  const {createApp,ref,reactive,computed,watch,nextTick,onMounted,onUpdated}=Vue;
+  const {createApp,ref,reactive,computed,watch,nextTick,onUpdated}=Vue;
   let vmRef=null;
   const app=createApp({
     template:TPL,

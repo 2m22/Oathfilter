@@ -4,7 +4,7 @@
 import {LINEN} from "./catalog.js";
 import {runeMods} from "./drop-sim.js";
 import {MAXL,MAX_RULES} from "./config.js";
-import {CLR,T,mlist,mset,msetList,mval,nameOf,newRule,uid} from "./rule-format.js";
+import {CLR,T,mlist,mset,msetList,nameOf,newRule,uid} from "./rule-format.js";
 export const LOOT_NAME="Loot: ";
 /* key, label, action, colour, tier of a new lane */
 export const LANES=[["beam","Beam",3,4,"1"],["hl","Highlight",2,1,"2"],["show","Show",1,0,""]];

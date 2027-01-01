@@ -4,7 +4,7 @@ import {createI18n} from "./i18n.js";
 import {makeBackup,readBackup,applyBackup,backupName,unknownIdRules,BACKUP_MAX_BYTES} from "./backup.js";
 import {mountFeedback} from "./feedback.js";
 import {pageSnapshot} from "./snapshot.js";
-import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,CDN,FEEDBACK} from "./config.js";
+import {MODULE_MAX,LEGACY_SAVED_MAX,TAG_SHOW_MAX,SHARE,FEEDBACK} from "./config.js";
 import {fillPage} from "./texts.js";
 import {EZ_MORE,mountStart,mountGuideTabs} from "./intro.js";
 import {stats} from "./stats.js";
@@ -20,7 +20,7 @@ import {initCommunity} from "./community.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountLoot} from "./loot-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
-import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_EXKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,clip,DATA_BUILD,REDLAB,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
+import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_EXKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,COLOURS,COND_LINE,COPY,DATA,EZ,EZ_ARCH,EZ_GRP,F,LANG,LANGS,LINED,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,clip,DATA_BUILD,REDLAB,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,simRules,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {artOf,beamOf,glyphOf,lookOf,lookVars} from "./item-art.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 const I18N=createI18n(()=>LX.ui3);
@@ -52,8 +52,6 @@ const FOLD=(()=>{try{const o=JSON.parse(localStorage.getItem("oathfilter-fold")|
     try{localStorage.setItem("oathfilter-theme",on?"neon":"classic");}catch(e){}
   });
 })();
-const foldOpen=(k,title,icon)=>`<details class="fold" data-fold="${k}"${FOLD[k]?"":" open"}><summary>${icon?li(icon):""}<span>${title}</span>${li("chevron-right","fold-chev")}</summary><div class="foldb">`;
-const foldClose="</div></details>";
 /* folds start open; one marked data-fold-shut (the Drop Test) starts closed and remembers "open" instead */
 document.addEventListener("toggle",e=>{const d=e.target,k=d&&d.dataset&&d.dataset.fold;if(!k)return;const shut=d.hasAttribute("data-fold-shut");
   if(d.open){if(shut)FOLD[k]="open";else delete FOLD[k];}else{if(shut)delete FOLD[k];else FOLD[k]=1;}try{localStorage.setItem("oathfilter-fold",JSON.stringify(FOLD));}catch(x){}},true);
@@ -224,7 +222,6 @@ function labelHTML(r){
   if(r.action===5)return`<span class="hint"><i>Salvage: no label on the ground (not confirmed)</i></span>`;
   return `<span class="rg big">${lootHTML(r)}</span>`;
 }
-const SPKI=on=>li(on?"volume-1":"volume");
 /* the rule's drop as it looks on the ground, for its row */
 function groundHTML(r){return `<span class="rg${isGone(r)?" gone":""}" aria-hidden="true">${lootHTML(r)}</span>`;}
 function visibleRules(){const q=V.q.trim().toLowerCase();return F.rules.map((r,i)=>[r,i]).filter(([r])=>{
@@ -1471,7 +1468,6 @@ const EZ_IC={attack:"#cbd5e1",spell:"#a78bfa",minion:"#a3e635",melee:"#fb923c",s
 const idolChip=t=>{t=cleanLineText(t).replace(/\s*\(.*$/,"");return t.length>46?t.slice(0,44)+"…":t;}; /* chip label: the line text without its explanation in brackets */
 const ezBtn=(d,label,ic)=>`<button type="button" class="cb2" data-ez="${d}" aria-pressed="false"${ic&&EZ_IC[ic]?` style="--ic:${EZ_IC[ic]}"`:""}>${ic?ezIco(ic):""}<span>${esc(label)}</span></button>`;
 const iaBtn=x=>ezBtn("ia,"+x.id,idolChip(x.t)).replace("</button>","<i class=\"mbtag\">Matches your picks</i></button>"); /* #6: the tag shows only on chips with .mb */
-const ezSeg=(k,list,lab)=>`<div class="seg" role="group" aria-label="${esc(lab)}">${list.map(([v,l])=>`<button type="button" data-ez="${k},${v}" aria-pressed="false">${esc(l)}</button>`).join("")}</div>`;
 const EZ_ICO={play:'<path d="M5 19 19 5M14 5h5v5M7 17l-3 3"/>',dmg:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 3-6 .5 1.5 1.5 2 2 3 0-3-1-4 0-7z"/>',def:'<path d="M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/>',util:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>'};
 const ezIco=k=>`<svg class="ezico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EZ_ICO[k]||EZ_CI[k]||""}</svg>`;
 const ezChip=k=>{const a=EZ_ARCH.find(x=>x.k===k),io=!(a.ids||[]).length&&(a.idol||[]).length&&!/\(Idols\)/.test(a.n); /* #28: picks without gear lines change Idols only */
@@ -1628,7 +1624,7 @@ function ezLookClick(b){
   EZ.s=ezSane(s);ezTouched();
 }
 function ezSync(){
-  const s=EZ.s,bg=ezBadge(s,ezLinked(),!!EZ.h);
+  const s=EZ.s;
   ezLookSync();
   const pk=EZ_ARCH.filter(a=>s.arch[a.k]).length,pe=$("#ezPicked"),ce=$("#ezCtl .ezclr");
   if(pe)pe.textContent=pk?pk+" picked":"";if(ce)ce.disabled=!pk&&!s.bld;

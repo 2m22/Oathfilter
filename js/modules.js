@@ -253,7 +253,7 @@ export function insertCheck(existing,incoming,pos="end",curId=null){
   const combined=existing.slice(0,at).concat(incoming,existing.slice(at));
   const shadowed=[],shadows=[];
   incoming.forEach((r,i)=>{const idx=at+i;for(let k=0;k<idx;k++)if(covers(combined[k],r)){shadowed.push({rule:i,by:k,byNew:k>=at});break;}});
-  existing.slice(at).forEach((r,j)=>{const idx=at+incoming.length+j;for(let k=at;k<at+incoming.length;k++)if(covers(combined[k],r)){shadows.push({rule:at+j,by:k-at});break;}});
+  existing.slice(at).forEach((r,j)=>{for(let k=at;k<at+incoming.length;k++)if(covers(combined[k],r)){shadows.push({rule:at+j,by:k-at});break;}});
   const issues=incoming.flatMap((r,i)=>ruleIssues(r).map(x=>Object.assign({rule:i},x)));
   return {added:incoming.length,total,max:MAX_RULES,over:total>MAX_RULES,at,shadowed,shadows,issues,sell:sellCaution(incoming)};
 }
