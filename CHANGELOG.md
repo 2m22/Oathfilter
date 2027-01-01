@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (23)
+
+### Changed
+- Quick Setup: Rune bases are now highlighted in the base colour, Riven Lines get a green beam in Leveling, and red Idols are highlighted in red. Generate your filter again to get the colours.
+
 ## 2027-01-01 (22)
 
 ### Added
