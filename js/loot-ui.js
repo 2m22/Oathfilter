@@ -63,6 +63,7 @@ export function mountLoot(host,o){
     const t=st.t;
     if(!drops)return `<p class="hint">Making test drops…</p>`;
     const its=t===17?[{kind:"misc",gem:true,name:"Skill Gem",rar:"X",lvl:1,mods:[],sub:"",sock:0,grade:0,req:1}]:drops.filter(it=>typeMatch(t,it));
+    if(!its.length)return `<p class="hint">No test drops: the game gives this type no drop chance.</p>`;
     const n=[0,0,0],by=new Map(),show=[[],[],[]],lim=[6,3,3];
     its.forEach(it=>{const j=judge(it),k=j.v>1?0:j.v===1?1:2;n[k]++;by.set(j.i,(by.get(j.i)||0)+1);if(show[k].length<lim[k])show[k].push([it,j]);});
     const R=o.rules(),pc=x=>Math.round(x/Math.max(1,its.length)*100)+"%";

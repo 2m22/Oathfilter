@@ -1,7 +1,7 @@
 /* Drop Test: sample drops, map, log, stages, and the same view as a dialog over Quick Setup. */
 import {mountDropEdit} from "./drop-edit.js";
 import {stats} from "./stats.js";
-import {COPY,EZ,F,MAX_RULES,REV,colOf,dItemName,evalC,ezLinked,genItem,ilvlRL,mapMean,mapSizes,mval,simRules} from "./filter-engine.js";
+import {COPY,EZ,F,MAX_RULES,REV,colOf,dItemName,evalC,ezLinked,genItem,mapMean,mapSizes,mval,simRules} from "./filter-engine.js";
 import {artOf,beamOf,glyphOf,lookOf,lookVars} from "./item-art.js";
 import {li,$,$$,toast} from "./dom.js";
 import {esc} from "./texts.js";
@@ -89,7 +89,7 @@ const sp={n:3,sz:1,c:1,lv:0,rl:200,map:"",hero:"",own:false};
 const LOG_SHOWN=60,LOG_KEPT=1000;
 /* item level (0 = follows the Rupture Level) and Rupture Level per stage of the game; the numbers are our choice, not a game rule (RL 40 drops item level 40, RL 120 item level 76, RL 200 item level 84). Until the person picks one, the stage follows the Quick Setup strictness. */
 const STAGES={leveling:{lv:0,rl:40},endgame:{lv:0,rl:120},uber:{lv:0,rl:200}};
-function sliderText(){$("#oN").textContent=sp.n;$("#oI").textContent=sp.sz;$("#oC").textContent=sp.c;$("#oL").textContent=sp.lv||"auto ("+ilvlRL(sp.rl)+")";$("#oR").textContent=sp.rl>200?"RT "+(sp.rl-200):sp.rl;$("#qVal").textContent="Rare valuable "+sp.n+"×T1";$("#qIdol").textContent="Idol size "+sp.sz;
+function sliderText(){$("#oN").textContent=sp.n;$("#oI").textContent=sp.sz;$("#oC").textContent=sp.c;$("#oL").textContent=sp.lv||"auto";$("#oR").textContent=sp.rl>200?"RT "+(sp.rl-200):sp.rl;$("#qVal").textContent="Rare valuable "+sp.n+"×T1";$("#qIdol").textContent="Idol size "+sp.sz;
   $$("#stageSeg button").forEach(b=>{const s=STAGES[b.dataset.stage];b.setAttribute("aria-pressed",s.lv===sp.lv&&s.rl===sp.rl);});
   $$("#mapSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.map===sp.map));}
 function setStage(id){const s=STAGES[id];if(!s)return;sp.lv=s.lv;sp.rl=s.rl;$("#sL").value=s.lv;$("#sR").value=s.rl;sliderText();}
