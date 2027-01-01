@@ -1294,6 +1294,19 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(kinds("|1,5,4,0,0,0,0,0,0,255,3:na=cast_speed|1,6,4,0,0,1,0,0,0,255"),"","na Hide on another item type: nothing to report");
   eq(kinds("|1,0,4,0,0,0,0,0,0,255,3:na=cast_speed|1,0,4,0,0,1,0,0,0,255,3:a=cast_speed"),"","the Show needs a line the Hide excludes: they never meet");
   eq(kinds("|1,0,4,0,0,0,0,0,0,255,3:b=bow_1;nb=1|1,0,4,0,0,1,0,0,0,255,3:b=bow_1"),"","the Show names only bases the Hide leaves out: no note");
+  /* example drops (rule-probe.js): what cannot be proven is tried */
+  const chk=c=>G.ruleIssues(R(c));
+  x=chk("|1,0,4,3,0,0,0,0,0,255|1,0,4,0,0,3,5,0,0,255,3:a=life;t=1");
+  eq(x.map(i=>i.kind+":"+i.a+">"+i.b+":"+i.fix).join(),"partial:1>0:move","a Hide that takes part of a Beam rule is found by trying drops");
+  eq(chk("|1,0,4,0,0,3,5,0,0,255,3:a=life;t=1|1,0,4,3,0,0,0,0,0,255").length,0,"the same rules the right way round are clean");
+  x=chk("|1,0,4,0,0,2,0,0,0,255|1,0,4,0,0,3,5,2,1,255");eq(x.map(i=>i.kind+":"+i.fix).join(),"shadow:move","a Highlight above a Beam: move the Beam up, never remove it");
+  {const base=easyGen(ezPreset("uber",ezSane({arch:{life:1,es:1,attack:1,fire:1,cold:1}}))).rules;
+    const hides=base.filter(r=>r.action===0),last=hides[hides.length-1],top=[last,...base.filter(r=>r!==last)];
+    x=G.ruleIssues(top);eq(x[0].kind+":"+x[0].a+":"+x[0].fix,"blocks:0:down","a catch-all Hide dragged to the top: one card that moves it down");
+    ok(x.every(i=>i.b!==0||i.kind==="blocks"),"no card offers to delete the rules it covers");
+    let cur=top;for(let n=0;n<10;n++){const f=G.ruleIssues(cur).find(i=>i.fix);if(!f)break;cur=G.applyRuleFix(cur,f);}
+    eq(G.ruleIssues(cur).length+":"+cur.length,"0:"+base.length,"the fixes clean it up without losing a rule");
+    const tw=base.findIndex(r=>r.action===0&&r.type===16);if(tw>=0)ok(G.ruleIssues([base[tw],...base.filter((r,i)=>i!==tw)]).length>0,"a Hide for Truesworn bases at the top is noticed");}
   const big=Array.from({length:185},(_,i)=>Object.assign(newRule(),{type:5+(i%8),rarity:4,level:i%8,action:2,on:1}));
   ok(G.ruleIssues(big).some(i=>i.kind==="budget"&&i.sev==="warn"),"185 rules: a budget warning");
   const huge=Array.from({length:201},()=>Object.assign(newRule(),{on:0}));ok(G.ruleIssues(huge).some(i=>i.kind==="budget"&&i.sev==="error"),"201 rules: a budget error");
@@ -1301,7 +1314,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const sets=GAME_PRESETS.map(p=>decode(p[1]).filter.rules).concat(EZ_PRE_IDS.map(id=>easyGen(ezPreset(id,ezSane({}))).rules));
   ok(sets.every(s=>G.ruleIssues(s).length===0),"game presets and Easy Mode presets: no issues");
   const allMods=BUILTIN.flatMap(b=>builtinRules(b).rules),iss=G.ruleIssues(allMods),items=[];for(let i=0;i<3000;i++)items.push(genItem(i%3?{}:{real:1}));
-  ok(iss.filter(i=>i.b>=0).every(i=>items.every(it=>!matches(allMods[i.a],it)||matches(allMods[i.b],it))),"every reported cover holds on 3000 sample items"); }
+  ok(iss.filter(i=>["shadow","duplicate","contradiction"].includes(i.kind)).every(i=>items.every(it=>!matches(allMods[i.a],it)||matches(allMods[i.b],it))),"every reported cover holds on 3000 sample items"); }
 /* ---- 7C: rule budget breakdown (ergo.js ruleBudgetBreakdown / budgetText): groups always add up to the total ---- */
 { const E=await import("../js/ergo.js");
   const bd=rs=>E.ruleBudgetBreakdown(rs),g=b=>Object.fromEntries(b.groups.map(x=>[x.k,x.n])),sum=b=>b.groups.reduce((t,x)=>t+x.n,0);
