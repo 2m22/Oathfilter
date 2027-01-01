@@ -19,6 +19,7 @@ import {mountCheckUi} from "./check-ui.js";
 import {mountLoot} from "./loot-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
 import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_EXKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,clip,DATA_BUILD,REDLAB,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
+import {artOf,beamOf,glyphOf,lookOf,lookVars} from "./item-art.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
 try{performance.mark("of:app");performance.measure("of:modules",{start:0,end:"of:app"});}catch(e){}
@@ -533,8 +534,8 @@ function dropHTML(it,e,anim){
   const fl=fa.length?` · <span class="tf" title="Random test flags. Real drops may differ."><span>test flags:</span> ${fa.map(x=>`<span>${x}</span>`).join(", ")}</span>`:"";
   const WD=["hid it","showed it","highlighted it","highlighted it with a beam","sold it","salvaged it"];
   const rule=e.i>=0?`<span class="rn"><b>Rule #${e.i+1}</b>${(DROPR[e.i].name||"").trim()?` “${esc(DROPR[e.i].name.trim())}”`:""} <span>${e.guard?"matched, but the game never hides this item, so it is shown":WD[DROPR[e.i].action]}</span> · ${summary(DROPR[e.i]).split(" · ").map(x=>`<span>${esc(x)}</span>`).join(" · ")}</span>`:`<span class="rn">No matching rule, so it is shown normally</span>`;
-  return `<li class="drop ${anim?"in":""}" data-r="${it.rar}" data-v="${e.v}" style="--hc:${hc}"><span class="rar"></span>
-   <div style="min-width:0"><button type="button" class="nm" data-drop="${it.id}">${esc(dItemName(it))}</button><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":`<span>item level ${it.lvl}</span> · `}<span>${esc(mods)}</span>${fl}</div>${rule}</div>
+  return `<li class="drop ${anim?"in":""}" data-r="${it.rar}" data-v="${e.v}" style="--hc:${hc};${lookVars(it.rar,isHl(e.v)?e.col:null)}"><span class="rar"></span><span class="art" aria-hidden="true">${artOf(it)?`<img src="${artOf(it)}" alt="" width="44" height="44" loading="lazy">`:""}</span>
+   <div style="min-width:0"><button type="button" class="nm glbl g-${glyphOf(it)}" data-drop="${it.id}">${esc(dItemName(it))}</button><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":`<span>item level ${it.lvl}</span> · `}<span>${esc(mods)}</span>${fl}</div>${rule}</div>
    <span class="vd" title="${e.guard?"never hidden":e.v===4?COPY.sell:e.v===5?COPY.salvage:""}">${e.guard?"SHOW*":["HIDE","SHOW","HIGHLIGHT","HIGHLIGHT + BEAM","SELL","SALVAGE"][e.v]}</span></li>`;
 }
 const sellRel=n=>n>0||DROPR.some(r=>r.on&&(r.action===4||r.action===5));
@@ -552,8 +553,8 @@ function renderDrops(animId){
   ev.forEach(e=>{if(e.v===0)t.hide++;else if(e.v===4||e.v===5)t.sell++;else if(isHl(e.v))t.hl++;else t.show++;});
   $("#drops").innerHTML=S.items.map((it,k)=>dropHTML(it,ev[k],it.id===animId)).join("");
   /* hidden, sold and salvaged drops stay on the ground, faded and struck through, so they can be clicked and changed */
-  const dps=S.items.slice(0,15).map((it,k)=>({it,e:ev[k]})).filter(o=>!S.hlOnly||isHl(o.e.v)).reverse().map(({it,e})=>{const c=colOf(e.col)[2],col=isHl(e.v),off=e.v===0||e.v>3;
-    return `<div class="dp">${e.v===3?`<span class="beam" style="--c:${c}"></span>`:""}<button type="button" class="lbl${off?" off":""}" data-drop="${it.id}" style="--c:${col?c:"#d9d2c0"}">${esc(dItemName(it))}</button></div>`;}).join("");
+  const dps=S.items.slice(0,15).map((it,k)=>({it,e:ev[k]})).filter(o=>!S.hlOnly||isHl(o.e.v)).reverse().map(({it,e})=>{const col=isHl(e.v)?e.col:null,off=e.v===0||e.v>3,beam=e.v===3?lookOf(it.rar,col)[0]:off?"":beamOf(it.rar),art=artOf(it);
+    return `<div class="dp${off?" off":""}" style="${lookVars(it.rar,col)}">${beam?`<span class="beam${e.v===3?"":" own"}" style="--c:${beam}"></span>`:""}${art?`<img class="dp-art" src="${art}" alt="" width="48" height="48">`:""}<button type="button" class="lbl glbl g-${glyphOf(it)}${off?" off":""}" data-drop="${it.id}">${esc(dItemName(it))}</button></div>`;}).join("");
   $("#scene").innerHTML=dps||`<p class="empty">${S.items.length?"No highlights or beams in the latest drops.":"Press “Drop 1”, “Drop 25” or a Quick spawn button."}</p>`;
   $("#sceneNote").hidden=S.items.length<=15;
   $$("#sceneMode button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.sm==="hl")===S.hlOnly));
