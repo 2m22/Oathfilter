@@ -37,7 +37,7 @@ function dropHTML(it,e,anim){
   const WD=["hid it","showed it","highlighted it","highlighted it with a beam","sold it","salvaged it"];
   const rule=e.i>=0?`<span class="rn"><b>Rule #${e.i+1}</b>${(DROPR[e.i].name||"").trim()?` “${esc(DROPR[e.i].name.trim())}”`:""} <span>${e.guard?"matched, but the game never hides this item, so it is shown":WD[DROPR[e.i].action]}</span> · ${summary(DROPR[e.i]).split(" · ").map(x=>`<span>${esc(x)}</span>`).join(" · ")}</span>`:`<span class="rn">No matching rule, so it is shown normally</span>`;
   return `<li class="drop ${anim?"in":""}" data-r="${it.rar}" data-v="${e.v}" style="--hc:${hc};${lookVars(it.rar,isHl(e.v)?e.col:null)}"><span class="rar"></span><span class="art" aria-hidden="true">${artOf(it)?`<img src="${artOf(it)}" alt="" width="44" height="44" loading="lazy">`:""}</span>
-   <div style="min-width:0"><button type="button" class="nm glbl g-${glyphOf(it)}" data-drop="${it.id}">${esc(dItemName(it))}</button><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":`<span>item level ${it.lvl}</span> · `}<span>${esc(mods)}</span>${fl}</div>${rule}</div>
+   <div style="min-width:0"><button type="button" class="nm glbl g-${glyphOf(it)}" data-drop="${it.id}">${esc(dItemName(it))}</button><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":`<span>item level ${+it.lvl}</span> · `}<span>${esc(mods)}</span>${fl}</div>${rule}</div>
    <span class="vd" title="${e.guard?"never hidden":e.v===4?COPY.sell:e.v===5?COPY.salvage:""}">${e.guard?"SHOW*":["HIDE","SHOW","HIGHLIGHT","HIGHLIGHT + BEAM","SELL","SALVAGE"][e.v]}</span></li>`;
 }
 const sellRel=n=>n>0||DROPR.some(r=>r.on&&(r.action===4||r.action===5));

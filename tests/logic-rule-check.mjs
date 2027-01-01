@@ -6,6 +6,9 @@ import {ok,eq} from "./lib.mjs";
 /* ---- 7B: rule check (ergo.js ruleIssues / applyRuleFix): shadowed, contradiction, dead, duplicate, budget ---- */
 { const G=await import("../js/ergo.js"),{BUILTIN,builtinRules}=await import("../js/modules.js");
   const R=c=>decode("BOFILTER:1,-1"+c).filter.rules;
+  /* a Rune of Reid (rt) is caught only by a rule with a rune tier: a plain rule above does not make that rule useless */
+  for(const c of ["|1,0,0,0,0,3,5,0,0,1|1,0,0,0,0,3,5,0,0,1,3:rt=2","|1,0,3,0,0,1,0,0,0,255|1,0,0,0,0,1,0,0,0,255|1,0,0,0,0,3,5,0,0,1,3:rt=2","|1,33,3,0,0,0,0,0,0,255|1,33,4,0,0,0,0,0,0,255|1,33,0,0,0,2,0,0,0,255,3:rt=2"])
+    eq(G.ruleIssues(R(c)).map(i=>i.kind+":"+i.fix).join(),"","a Rune of Reid rule below "+(c.split("|").length-2)+" plain rule(s) is not reported");
   /* #1 sells all Magic gear, #2 shows Magic weapons: #2 never decides */
   let rs=R("|1,0,2,0,0,4,0,0,0,255|1,1,2,0,0,1,0,0,0,255"),x=G.ruleIssues(rs);
   eq(x.map(i=>i.kind+":"+i.a+">"+i.b+":"+i.sev+":"+i.fix).join(),"shadow:1>0:error:move","a broad Sell rule above a narrow Show rule shadows it");

@@ -11,6 +11,9 @@ import {ok,eq} from "./lib.mjs";
     {slot:"Ring1",rarity:"Rare",base:"iron_ring",affixes:[{id:"life_large",tier:3},{id:"attack_added_phys",tier:4},{id:"fire_res",tier:1}]},
     {slot:"Ring2",rarity:"Rare",base:"iron_ring",affixes:[{id:"life_large",tier:1},{id:"es_global",tier:4}]},
     {slot:"Chest",rarity:"Unique",base:"plate_chest_1",unique:"adders_kiss",affixes:[{id:"life_large",tier:1}]}]};
+  { const old=[[18,[["skill_level_bow",1,1],["attack_speed_local",1,1],["crit_local",1,1]]]],now=[[18,[["skill_level",1,1],["attack_speed",1,1],["crit_global",1,1]]]];
+    eq(JSON.stringify(bzSane({g:old}).g),JSON.stringify(now),"a build saved before patch 132 keeps its renamed affixes");eq(bzSane({g:[[18,[["constructor",1,1]]]]}).g[0][1][0][0],"constructor","an odd id stays plain text");
+    for(const md of ["leveling","endgame","uber"])eq(easyGen(ezPreset(md,{arch:{},bld:{g:old}})).notes.filter(x=>/does not know/.test(x)).length,0,md+": nothing of an older build is left out"); }
   const p=bzParse(bd);
   ok(p.items===4&&p.notes.some(x=>x.includes("nope_x")),"build import counts the gear pieces and reports unknown ids");
   ok(bzType("hunters_quiver")===34&&bzType("shield_1")===9&&bzType("plate_chest_1")===6&&bzType("amber_amulet")===11&&bzType("bow_9")===18,"build import maps bases to item types");

@@ -33,7 +33,7 @@ export function mountScene(host,{onPick,esc}){
   function tip(){
     if(hov<0){tipEl.hidden=true;return;}
     const it=DROPS.drops[hov].item,o=V[cur].drops[hov],el=els[hov];
-    tipEl.innerHTML=`<b data-noi18n style="color:${el.style.getPropertyValue("--lt")}">${esc(dItemName(it))}</b><small>item level ${it.lvl}</small>${it.mods.length?`<ul data-noi18n>${it.mods.map(m=>`<li>T${m.tier} ${esc(dl(m.lineLabel))}</li>`).join("")}</ul>`:""}<div class="st-why"><b>${ACT[o.v]}</b> · <span>${esc(EZ_PRESETS[cur].name)}</span><br>${o.rule?`<span data-noi18n>${esc(o.rule)}</span>`:"<span>No rule matches, the game shows it.</span>"}</div>`;
+    tipEl.innerHTML=`<b data-noi18n style="color:${el.style.getPropertyValue("--lt")}">${esc(dItemName(it))}</b><small>item level ${+it.lvl}</small>${it.mods.length?`<ul data-noi18n>${it.mods.map(m=>`<li>T${m.tier} ${esc(dl(m.lineLabel))}</li>`).join("")}</ul>`:""}<div class="st-why"><b>${ACT[o.v]}</b> · <span>${esc(EZ_PRESETS[cur].name)}</span><br>${o.rule?`<span data-noi18n>${esc(o.rule)}</span>`:"<span>No rule matches, the game shows it.</span>"}</div>`;
     tipEl.hidden=false;
     const r=el.querySelector(".lbl").getBoundingClientRect(),b=host.getBoundingClientRect();
     let x=r.right-b.left+14;if(x+tipEl.offsetWidth>b.width-10)x=r.left-b.left-tipEl.offsetWidth-14;
