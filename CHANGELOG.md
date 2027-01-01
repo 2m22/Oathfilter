@@ -2,6 +2,14 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (8)
+
+### Changed
+- Drop Tester: affix tiers now follow the game files. Top tiers are much rarer than before and get more common at higher Rupture Levels. Magic items no longer have rune sockets, Rares only rarely and just one. Rune bases are white items with sockets.
+
+### Fixed
+- Rule check: moving a rule down no longer lets a Hide rule take items that were sold or salvaged before.
+
 ## 2027-01-01 (7)
 
 ### Added
