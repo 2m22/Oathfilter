@@ -48,9 +48,8 @@ export const FEEDBACK=Object.freeze({on:true,url:service("oathfilterfeedback"),
    only once the privacy page names these counters. */
 export const STATS=Object.freeze({url:service("oathfilter-public")+"/count"});
 
-/* crash reports (js/errors.js). Empty url = off: set it to service("oathfilter-public")+"/error"
-   only once the privacy page names these reports. */
-export const ERRORS=Object.freeze({url:""});
+/* crash reports (js/errors.js), named on the privacy page. Empty url = off. */
+export const ERRORS=Object.freeze({url:service("oathfilter-public")+"/error"});
 
 /* ---- libraries loaded only when needed ---- */
 export const CDN=Object.freeze({tesseract:"vendor/tesseract-5.1.1.min.js"});

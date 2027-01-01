@@ -1402,6 +1402,7 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   eq(sent[1].m+" "+sent[1].p,"TypeError: bad \"…\" in BOFILTER… 'foo' js/loot.js:7:8","quoted text and filter codes are removed, Firefox stacks work");
   r("plain",O+"/Oathfilter/js/a.js:1:1");r("more",O+"/Oathfilter/js/b.js:1:1");eq(sent.length,3,"at most three reports per page view");
   eq(browserName("Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36 Edg/140.0"),"Edge 140, Windows","browser name and main version only");
+  eq(CFG.ERRORS.url,new URL(CFG.STATS.url).origin+"/error","crash reports go to the counter service");
   ok(CFG.ERRORS.url===""||/crash report/i.test(readFileSync(new URL("../privacy.html",import.meta.url),"utf8")),"crash reports stay off until the privacy page names them"); }
 /* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
 { const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
