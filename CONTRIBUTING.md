@@ -51,6 +51,10 @@ Run it with `timeout 115` if your shell has a time limit. A single flaky failure
 ## Game data of a new patch
 `.github/workflows/patch-update.yml` looks at the public API every hour. New data goes through `tools/patch-auto.mjs` (API files -> `tools/import-gamefiles.mjs`), the logic tests and the browser test. All green and nothing to decide: it is pushed to `test`. Otherwise `test` stays as it is. Either way branch `patch-auto` holds the result and `patch-report.json` (`status` ready or hand, reasons, CHANGELOG draft); nothing on that branch is edited by hand. `main` is never touched.
 New affix lines always stop for a person: their text and the Quick Setup picks (`EZ_ARCH`) are a decision. To run it by hand: `node tools/patch-auto.mjs --force`, or start the workflow on GitHub. Tests must not write down a patch number, drop weight or exact item count, or every patch stops there.
+The report goes to hand as well when a value cannot be right (a negative weight, a turned range, a double id), and it names the new id of a renamed affix. The API keeps the files of old patches (`static/b<build>/`), so this repo stores no copies.
+
+## Worn gear test
+`.github/workflows/hero-test.yml` runs `tools/hero-test.mjs` every night: it takes the gear of the heroes on the public ladder and compares what the filters of `test` and of `main` do with it. It turns red when more than 2 % of the items are newly hidden or more than 5 % lose their highlight. For a wanted change that is fine: it is quiet again once the change is on `main`. By hand: `node tools/hero-test.mjs`, with `--list` for the items the Leveling filter hides. It prints no hero names and stores nothing.
 
 ## Translations (`lang/*.json`)
 - Page texts are keys in `ui3`: the English text is the key, the value is the translation. Thai (`th`) stays English. About and help texts stay English; the Guide is translated.

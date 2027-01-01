@@ -9,7 +9,7 @@ const SECRET=/^hidden$|^a secret\b/i;
 const need=(ok,msg)=>{if(!ok)throw new Error("API format: "+msg);};
 
 /* the kind of line, without its numbers */
-const sig=l=>JSON.stringify([l.Stat||l.Rule||"",l.Types||[],l.Tags||[],l.When||[],l.Of||"",l.Read||"",l.Pool||"",Object.keys(l).filter(k=>k!=="V").sort()]);
+export const sig=l=>JSON.stringify([l.Stat||l.Rule||"",l.Types||[],l.Tags||[],l.When||[],l.Of||"",l.Read||"",l.Pool||"",Object.keys(l).filter(k=>k!=="V").sort()]);
 
 /* api: {item_bases, uniques, affixes, affixes_riven, stat_text} as fetched; game: data/game.json.
    Returns {files: {name: content}, words, secret: [ids left out], unclear: [new affix ids without a known text], build} */
@@ -43,4 +43,22 @@ export function writeGameFolder(dir,c){
   Object.entries(c.files).forEach(([f,d])=>fs.writeFileSync(path.join(items,f+".nm"),JSON.stringify(d)));
   fs.writeFileSync(path.join(tx,"line_words.en.json.nm"),JSON.stringify({Words:c.words}));
   return items;
+}
+
+/* values no real patch has: a file the API wrote only in part, or with a new meaning, must not reach the page unread */
+export function oddValues(api){
+  const r=[],num=Number.isFinite,add=(id,t)=>r.push("odd value: "+id+" "+t);
+  api.affixes.affixes.concat(api.affixes_riven.affixes).forEach(a=>{
+    if(a.Weight!==undefined&&!(num(a.Weight)&&a.Weight>=0))add(a.Id,"weight "+a.Weight);
+    a.Tiers.forEach((t,i)=>{const n=a.Id+" tier "+(i+1);
+      if(!num(t.Min)||!num(t.Max))add(n,"has no numbers");else if(t.Min>t.Max)add(n,"goes from "+t.Min+" to "+t.Max);
+      if(t.ILvl!==undefined&&!(num(t.ILvl)&&t.ILvl>=0&&t.ILvl<=200))add(n,"item level "+t.ILvl);
+      if(t.Weight!==undefined&&!(num(t.Weight)&&t.Weight>=0))add(n,"weight "+t.Weight);});});
+  for(const l of [api.item_bases.bases,api.uniques.uniques,api.affixes.affixes,api.affixes_riven.affixes]){const seen=new Set();l.forEach(x=>{if(x.Id!=="hidden"&&seen.has(x.Id))add(x.Id,"is listed twice");seen.add(x.Id);});}
+  return r;
+}
+/* affix ids that are gone -> the new id with the very same kind of line and kind of item, when there is exactly one; only a hint for OLD_ID in js/patch-check.js */
+export function renamedAffixes(was,now){
+  const idol=a=>/^idol/.test(a.Id),have=new Set(now.map(a=>a.Id)),had=new Set(was.map(a=>a.Id)),fresh=now.filter(a=>!had.has(a.Id));
+  return was.filter(a=>!have.has(a.Id)&&a.Line).flatMap(a=>{const c=fresh.filter(b=>sig(b.Line)===sig(a.Line)&&idol(a)===idol(b));return c.length===1?[[a.Id,c[0].Id]]:[];});
 }

@@ -1,0 +1,26 @@
+# Would the filters of the test branch hide gear players really wear? Compares test with main on the same items. How: tools/hero-test.mjs
+name: Worn gear test
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hero-test
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: test
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Compare test with main
+        run: |
+          set -o pipefail
+          node tools/hero-test.mjs --base origin/main | tee -a "$GITHUB_STEP_SUMMARY"

@@ -12,7 +12,7 @@ import path from "node:path";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {API_BASE,getCached,checkIndex} from "./api-check.mjs";
-import {API_ITEM_FILES,convert,writeGameFolder} from "./api-to-gamefiles.mjs";
+import {API_ITEM_FILES,convert,oddValues,renamedAffixes,writeGameFolder} from "./api-to-gamefiles.mjs";
 
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.join(HERE,"..");
 const rd=f=>fs.readFileSync(path.join(ROOT,f),"utf8"),wr=(f,t)=>fs.writeFileSync(path.join(ROOT,f),t);
@@ -40,10 +40,12 @@ export function compare(a,b){
   return out;
 }
 
-export function reasons(c,a,texts){
+/* moved: [old affix id, new one] pairs from renamedAffixes, a hint for the person who looks */
+export function reasons(c,a,texts,moved=[]){
+  const to=new Map(moved);
   const r=[];
   c.lines.added.forEach(i=>r.push("new affix "+i+": check its text and the Quick Setup picks"));
-  c.lines.gone.forEach(i=>r.push("affix id gone: "+i+" (old filters, Quick Setup, modules)"));
+  c.lines.gone.forEach(i=>r.push("affix id gone: "+i+" (old filters, Quick Setup, modules)"+(to.has(i)?", same kind of line as the new "+to.get(i)+": add the pair to OLD_ID in js/patch-check.js":"")));
   for(const k of ["bases","reds"]){
     if(c[k].gone.length>a.data[k].length*.03)r.push(c[k].gone.length+" "+k+" gone at once: is the API complete?");
     c[k].renamed.forEach(([o,n])=>{const f=Object.keys(texts).filter(t=>texts[t].includes(o));if(f.length)r.push("renamed: "+o+" -> "+n+", old name still in "+f.slice(0,3).join(", ")+(f.length>3?" and "+(f.length-3)+" more":""));});
@@ -91,8 +93,8 @@ export async function main(argv,f=fetch){
     const date=String(index.game_data_updated_at||new Date().toISOString()).slice(0,10);
     if(!/^\d{4}-\d\d-\d\d$/.test(date))throw new Error("API format: game_data_updated_at");
     /* notes the importer already has for the build we are on are old news */
-    let known=[];
-    try{writeGameFolder(path.join(tmp,"old"),convert(await load("static/b"+from+"/"),before));known=notesOf(importer(path.join(tmp,"old")));}
+    let known=[],was=null;
+    try{was=await load("static/b"+from+"/");writeGameFolder(path.join(tmp,"old"),convert(was,before));known=notesOf(importer(path.join(tmp,"old")));}
     catch(e){if(!/HTTP 4/.test(e.message))throw e;console.log("no archive of build "+from+" to compare the notes with: "+e.message);}
     writeGameFolder(path.join(tmp,"new"),c);
     const notes=notesOf(importer(path.join(tmp,"new"),["--write","--build",String(build),"--read",date,"--api"]));
@@ -103,7 +105,7 @@ export async function main(argv,f=fetch){
     if(build===from&&cmp.same&&!moved){WRITTEN.forEach(n=>wr(n,kept[n]));return finish({status:"none",patch:build,from,hash,at:new Date().toISOString()});}
     const texts=Object.fromEntries(["lang","js"].flatMap(d=>fs.readdirSync(path.join(ROOT,d)).filter(n=>/\.(json|js)$/.test(n)).map(n=>[d+"/"+n,rd(d+"/"+n)])).concat([["index.html",rd("index.html")],["data/easy-mode.json",rd("data/easy-mode.json")]]));
     /* an importer note about an affix that "reasons" names already says nothing new */
-    const own=reasons(cmp,before,texts),hand=own.concat(handNotes(notes,known).filter(n=>!/^lines: new (line|picker line)/.test(n)||!cmp.lines.added.length));
+    const own=oddValues(api).slice(0,10).concat(reasons(cmp,before,texts,was?renamedAffixes(was.affixes.affixes,api.affixes.affixes):[])),hand=own.concat(handNotes(notes,known).filter(n=>!/^lines: new (line|picker line)/.test(n)||!cmp.lines.added.length));
     const look=[];
     if(build!==from){
       const diff=(await Promise.all(DROP_FILES.map(async n=>{try{const [a,b]=await Promise.all([get("static/b"+from+"/"+n+".json"),get("game-data/"+n+".json?v="+encodeURIComponent(hash))]);return JSON.stringify(a)===JSON.stringify(b)?"":n;}catch{return n+" (not compared)";}}))).filter(Boolean);

@@ -5,7 +5,10 @@ import {LINEN,BASE_BY_ID,REDN,cleanLineText} from "./catalog.js";
 import {mlist,mval} from "./rule-format.js";
 
 /* line ids of the game files before patch 132 -> the id the game uses now (the build import maps them on its own) */
-export const OLD_ID={armour_local:"flat_armour",armour_local_small:"flat_armour",evasion_local:"flat_evasion",evasion_local_small:"flat_evasion",attack_speed_local:"attack_speed",crit_local:"crit_global",riven95_crit_local:"riven95_crit_global",ring_attack_speed:"attack_speed",ring_cast_speed:"cast_speed",gloves_cast_speed:"cast_speed",ring_mana_leech:"mana_leech",riven95_skill_level_bow:"riven95_skill_level"};
+export const OLD_ID={armour_local:"flat_armour",armour_local_small:"flat_armour",evasion_local:"flat_evasion",evasion_local_small:"flat_evasion",attack_speed_local:"attack_speed",crit_local:"crit_global",riven95_crit_local:"riven95_crit_global",ring_attack_speed:"attack_speed",ring_cast_speed:"cast_speed",gloves_cast_speed:"cast_speed",ring_mana_leech:"mana_leech",riven95_skill_level_bow:"riven95_skill_level",
+  cast_speed_jewel:"cast_speed",es_local_small:"es_local",life_large_evasion_ng:"life_large",minion_dmg_jewel:"minion_dmg",ring_es_leech:"es_leech",ring_life_leech:"life_leech",
+  skill_level_2h:"skill_level",skill_level_bow:"skill_level",riven95_skill_level_2h:"riven95_skill_level",riven95_minion_dmg_jewel:"riven95_minion_dmg",riven95_attack_speed_local:"riven95_attack_speed",
+  riven95_armour_local:"riven95_flat_armour",riven95_armour_local_small:"riven95_flat_armour",riven95_evasion_local:"riven95_flat_evasion",riven95_evasion_local_small:"riven95_flat_evasion",riven95_es_local_small:"riven95_es_local"};
 const KNOWN={a:id=>id in LINEN,na:id=>id in LINEN,b:id=>!!BASE_BY_ID[id],rn:id=>!!REDN[id]};
 /* new lines can carry {n} for a number */
 const text=t=>cleanLineText(t).replace(/\{n\}/g,"N");
