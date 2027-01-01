@@ -5,8 +5,12 @@ import {ok,eq} from "./lib.mjs";
 
 /* ---- screenshot reader, text side (js/drop-check.js): loads without a page, reads tooltip text, checks it against the rules ---- */
 { const D=await import("../js/drop-check.js"),app=readFileSync(new URL("../js/app.js",import.meta.url),"utf8"),dc=readFileSync(new URL("../js/drop-check.js",import.meta.url),"utf8");
-  ok(!/from "\.\/app\.js"/.test(dc)&&!/^(?:document|window)\./m.test(dc),"drop-check.js needs no page at load (no app.js import, no DOM at top level)");
-  ok(/from "\.\/drop-check\.js"/.test(app)&&!/function dcParse\(|const TIERR_SRC=/.test(app),"app.js uses drop-check.js instead of its own copy");
+  ok(!/from "\.\/app\.js"/.test(dc)&&!/\b(?:document|window)\.|\bnew Image\b|Tesseract/.test(dc),"drop-check.js is the plain reader: no page, no OCR library (that is drop-ocr.js)");
+  ok(!/^(?:document|window)\./m.test(readFileSync(new URL("../js/drop-ocr.js",import.meta.url),"utf8")),"drop-ocr.js needs no page at load");
+  { const FE=await import("../js/filter-engine.js"),no=FE.LANGS.map(l=>l[0]).filter(c=>c!=="en"&&!/^[a-z]{3}(_[a-z]+)?$/.test(D.DC_OCR[c]||""));
+    eq(no.join(),"","data/ocr-langs.json has an OCR language for every page language");
+    eq(Object.entries(D.TIER_RANGES).filter(([,v])=>!v.split(";").every(x=>/^[\d.]+-[\d.]+(~[\d.]+-[\d.]+)?$/.test(x))).map(x=>x[0]).join(),"","data/tier-ranges.json: every tier is min-max or min-max~min-max"); }
+  ok(/from "\.\/drop-check\.js"/.test(app)&&!/function dcParse\(|const dcPrep=/.test(app),"app.js uses drop-check.js instead of its own copy");
   const r=D.dcParse("Rare\nAmethyst Ring\nItem Level 82\n+52 to maximum Life [45-59]\n+38% to Fire Resistance\nRequires Level 60");
   eq([r.rar,r.baseId,r.ilvl,r.req].join(),"R,amethyst_ring,82,60","screenshot text: rarity, base, item level, required level");
   eq(r.mods.map(m=>m.label).join("|"),"+X to maximum Life|+X% to Fire Resistance","screenshot text: affix lines");

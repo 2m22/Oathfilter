@@ -212,11 +212,10 @@ const rep=opt("--report");if(rep)fs.writeFileSync(rep,md);
 if(flag("--write")){fs.writeFileSync(OUT,fmtGame(OUTJ));console.error("wrote data/game.json");
   const PN=new URL("data/patch-new.json",ROOT),pn=patchNew(PREV,OUTJ,fs.existsSync(PN)?JSON.parse(fs.readFileSync(PN,"utf8")):null);
   if(pn){fs.writeFileSync(PN,JSON.stringify(pn)+"\n");console.error("wrote data/patch-new.json");}
-  /* per-tier value ranges for the screenshot checker (js/drop-check.js, TIERR_SRC): every affix of affixes.json, affixes_riven95.json and the switch files, old order first, new ids after it */
-  const DCF=new URL("js/drop-check.js",ROOT),src=fs.readFileSync(DCF,"utf8"),a0=src.indexOf("TIERR_SRC=`")+11,a1=src.indexOf("`",a0);
+  /* per-tier value ranges for the screenshot checker (data/tier-ranges.json): every affix of affixes.json, affixes_riven95.json and the switch files, old order first, new ids after it */
+  const TRF=new URL("data/tier-ranges.json",ROOT);
   const nf=v=>String(Math.round(v*100)/100),rng=t=>nf(t.Min)+"-"+nf(t.Max)+(t.Min2!=null?"~"+nf(t.Min2)+"-"+nf(t.Max2):"");
   const all=F.affixes.concat(F.riven,F.pen,F.vow),by=new Map(all.map(x=>[x.Id,x]));
-  const oldIds=src.slice(a0,a1).split("\n").map(l=>l.split("|")[0]).filter(Boolean);
-  const ids=keepOrder(oldIds,all.map(x=>x.Id));
-  fs.writeFileSync(DCF,src.slice(0,a0)+ids.map(id=>id+"|"+by.get(id).Tiers.map(rng).join(";")).join("\n")+src.slice(a1));console.error("wrote js/drop-check.js tier ranges ("+ids.length+" lines)");}
+  const ids=keepOrder(Object.keys(JSON.parse(fs.readFileSync(TRF,"utf8"))),all.map(x=>x.Id));
+  fs.writeFileSync(TRF,"{\n"+ids.map(id=>JSON.stringify(id)+":"+JSON.stringify(by.get(id).Tiers.map(rng).join(";"))).join(",\n")+"\n}\n");console.error("wrote data/tier-ranges.json ("+ids.length+" lines)");}
 process.exitCode=changed.length?1:0;

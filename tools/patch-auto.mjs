@@ -3,7 +3,7 @@
            node tools/patch-auto.mjs --fail "<reason>"   a check after the import failed: the report becomes "hand"
    --last   the report of the previous run: the same data_hash is never worked on twice (--force does it anyway)
    --out    where the new report goes (default tools/.patch/report.json)
-   Writes data/game.json, data/patch-new.json, js/drop-check.js (all through tools/import-gamefiles.mjs), the patch number in js/config.js and index.html, and the report.
+   Writes data/game.json, data/patch-new.json, data/tier-ranges.json (all through tools/import-gamefiles.mjs), the patch number in js/config.js and index.html, and the report.
    Report status:  "none" nothing new (no files written) · "ready" may go to test · "hand" a person has to look first (reasons in "hand")
    Exit code 0 for all three, 1 when the API or the importer failed (nothing is marked as done, the next run tries again). */
 import fs from "node:fs";
@@ -20,7 +20,7 @@ const rd=f=>fs.readFileSync(path.join(ROOT,f),"utf8"),wr=(f,t)=>fs.writeFileSync
 const DROP_FILES=["scaling","quality_stones","core_ruptures","runes"];
 const FILTER_WORDS=/\b(loot ?)?filters?\b|\bsounds?\b|\bcolou?rs?\b|\bhex\b/i;
 
-const WRITTEN=["data/game.json","data/patch-new.json","js/drop-check.js","js/config.js","index.html"];
+const WRITTEN=["data/game.json","data/patch-new.json","data/tier-ranges.json","js/config.js","index.html"];
 
 /* importer notes that are only information: the entry was placed without guessing */
 const FINE=/^bases: new base \S+ \(.*\) placed in |^bases: new variant \S+ -> base (?!\?)\S|^bases: Great Idol \(idol_great\) kept/;
@@ -89,7 +89,7 @@ export async function main(argv,f=fetch){
   const api=await load("game-data/","?v="+encodeURIComponent(hash)),c=convert(api,before);
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"of-patch-"));
   try{
-    const kept=Object.fromEntries(WRITTEN.map(n=>[n,rd(n)])),ranges=()=>new Map((rd("js/drop-check.js").match(/TIERR_SRC=`([^`]*)`/)||["",""])[1].split("\n").map(l=>l.split("|"))),r0=ranges();
+    const kept=Object.fromEntries(WRITTEN.map(n=>[n,rd(n)])),ranges=()=>new Map(Object.entries(JSON.parse(rd("data/tier-ranges.json")))),r0=ranges();
     const date=String(index.game_data_updated_at||new Date().toISOString()).slice(0,10);
     if(!/^\d{4}-\d\d-\d\d$/.test(date))throw new Error("API format: game_data_updated_at");
     /* notes the importer already has for the build we are on are old news */

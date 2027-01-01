@@ -23,7 +23,7 @@ export function convert(api,game){
   const outBases=open(bases,nb),have=new Set(outBases.map(b=>b.Id));
   const outReds=open(reds,nr).filter(u=>{if(have.has(u.BaseId))return true;secret.push(u.Id);return false;}).map(u=>({...u,Mods:(u.Mods||[]).map(m=>{
     need(m.Line&&(m.Line.Stat||m.Line.Rule),u.Id+": a line without Stat or Rule");return{...m,Mod:{Stat:m.Line.Stat||m.Line.Rule,Mode:"New"}};})}));
-  /* ids end up in js/drop-check.js and names on the page, and nobody reads them before they reach test */
+  /* ids and names end up on the page, and nobody reads them before they reach test */
   bases.concat(reds,all,riven).forEach(x=>need(/^\w+$/.test(x.Id),"odd id "+JSON.stringify(x.Id)));
   bases.concat(reds).forEach(x=>need(!/[<>`]/.test(x.Name),"odd name "+JSON.stringify(x.Name)));
   const gear=all.filter(a=>!/^riven95_/.test(a.Id));
