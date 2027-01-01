@@ -1,5 +1,6 @@
 /* Game data importer: local Broken Oath game files -> data/game.json (read by js/catalog.js).
    Usage:  node tools/import-gamefiles.mjs <game folder | BrokenOath/Data | Data/Items> [--write] [--report <file.md>] [--read YYYY-MM-DD] [--build N]
+   --api: the folder was made from the public API (tools/api-to-gamefiles.mjs); only the source label changes.
    Without --write it only compares and prints the diff report; with --write it saves data/game.json (and the report, if asked).
    Reads only these files under Items/: item_bases.json, uniques.json, affixes.json, affixes_riven95.json, affixes_pen95.json,
    affixes_vowfx98.json, stat_text.json. Nothing is fetched from the network or the public API.
@@ -157,6 +158,8 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
 /* source block */
 const rel=f=>"Items/"+f;
 next.source={...PREV.source,build:+(opt("--build")||PREV.source.build),read:opt("--read")||PREV.source.read,files:FILES.map(f=>NEWMETA?"NewMeta/"+rel(f)+".nm":rel(f))};
+next.source.from=flag("--api")?"Broken Oath public API":"local game files (Steam, Broken Oath, BrokenOath/Data)";
+if(flag("--api"))next.source.files=["item_bases.json","uniques.json","affixes.json","affixes_riven.json","stat_text.json"].map(f=>"game-data/"+f);
 const ORDER=["_doc","source","data","rivenLines","switchLines","baseGroups","armour","dropWeights","variants","special","looseBases","uniques","chase","primal","affixes","tierWeights","tierMax","tierDepth","idol","condLines"];
 const OUTJ={};ORDER.forEach(k=>{OUTJ[k]=next[k];});
 

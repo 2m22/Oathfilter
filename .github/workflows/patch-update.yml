@@ -1,0 +1,101 @@
+# New game data: public API -> checks -> test branch. Never touches main. How it decides: tools/patch-auto.mjs, CONTRIBUTING.md "Game data of a new patch".
+name: Patch update
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Work on the current data again
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: patch-update
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      candidate: ${{ steps.save.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: test
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Fetch and import
+        env:
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: |
+          mkdir -p tools/.patch
+          git show origin/patch-auto:patch-report.json > tools/.patch/last.json 2>/dev/null || echo '{}' > tools/.patch/last.json
+          node tools/patch-auto.mjs --last tools/.patch/last.json $FORCE
+      - name: Logic tests
+        run: |
+          [ "$(jq -r .status tools/.patch/report.json)" = none ] && exit 0
+          node tests/run.mjs > tools/.patch/tests.log 2>&1 || node tools/patch-auto.mjs --fail "logic tests: $(grep -m3 '^FAIL' tools/.patch/tests.log | tr '\n' ' ')"
+          node tools/i18n.mjs check > tools/.patch/i18n.log 2>&1 || node tools/patch-auto.mjs --fail "translation check"
+      - name: Save on branch patch-auto
+        id: save
+        run: |
+          R=tools/.patch/report.json
+          # the same data as last time: nothing to save
+          [ "$(jq -r .hash $R)" = "$(jq -r .hash tools/.patch/last.json)" ] && [ -z "${{ inputs.force && 'x' || '' }}" ] && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # one commit with the data (that one goes to test), one on top with the report; "checking" until the browser test is through
+          git add -A
+          git diff --cached --quiet || git commit -qm "Game data updated to patch $(jq -r .patch $R) (public API)"
+          DATA=$(git rev-parse HEAD)
+          STATUS=$(jq -r .status $R)
+          [ "$STATUS" = ready ] && jq '.status="checking"' $R > patch-report.json || cp $R patch-report.json
+          git add patch-report.json && git commit -qm "Patch report"
+          git push -q --force origin HEAD:refs/heads/patch-auto
+          [ "$STATUS" = ready ] && echo "candidate=$DATA" >> "$GITHUB_OUTPUT" || true
+  smoke:
+    needs: data
+    if: needs.data.outputs.candidate != ''
+    uses: ./.github/workflows/browser-test.yml
+    with:
+      ref: ${{ needs.data.outputs.candidate }}
+  publish:
+    needs: [data, smoke]
+    if: always() && needs.data.outputs.candidate != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: patch-auto
+          fetch-depth: 0
+      - name: To test, or back to a person
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATA: ${{ needs.data.outputs.candidate }}
+          SMOKE: ${{ needs.smoke.result }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          say() { jq "$@" patch-report.json > /tmp/r.json && mv /tmp/r.json patch-report.json; }
+          if [ "$SMOKE" != success ]; then
+            say '.status="hand" | .hand+=["browser test failed"]'
+          # no force: when test moved on meanwhile, this push is refused
+          elif git push origin "$DATA:refs/heads/test"; then
+            say '.status="ready"'
+            # a push with this token starts no other workflow
+            gh workflow run pages.yml --ref test
+          else
+            # an empty hash makes the next hourly run start over
+            say '.status="retry" | .hash=""'
+          fi
+          git commit -qam "Patch report: $(jq -r .status patch-report.json)"
+          git push -q origin HEAD:refs/heads/patch-auto

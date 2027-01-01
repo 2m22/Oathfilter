@@ -196,15 +196,38 @@ eq(defOf(["Chest","Armour","EnergyShield"]),5,"defence type Armour + ES");eq(def
   eq(encode(decode(odd).filter),odd,"an unusual key order is kept on import and export");
   ["BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:s=4;g=70;r=1","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:q=0-75;u=1;rt=2","BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255,3:gx=90;i=60-75;s=2"].forEach(c=>eq(encode(decode(c).filter),c,"unverified-position keys round trip: "+c.split(",3:")[1]));
 }
+/* ---- automatic patch update: tools/api-to-gamefiles.mjs, tools/patch-auto.mjs ---- */
+{ const {convert}=await import("../tools/api-to-gamefiles.mjs"),P=await import("../tools/patch-auto.mjs");
+  const game={data:{bases:[["b1","Known Dagger"]],reds:[["r1","Old Red"]],lid:{life:"+# to maximum Life",cold:"#% increased Cold Damage"}}};
+  const aff=(Id,Line)=>({Id,Line,Type:"Prefix",Group:Id,BaseTags:["Ring"],ExcludeTags:[],Weight:1,Tiers:[{ILvl:1,Min:1,Max:2,Weight:1}]});
+  const api=()=>({item_bases:{bases:[{Id:"b1",Name:"a secret Oathword Dagger"},{Id:"b2",Name:"a secret Oathword Bow"},{Id:"b3",Name:"New Ring"}]},
+    uniques:{uniques:[{Id:"r1",Name:"Old Red",BaseId:"b1",Mods:[{Line:{Stat:"life",V:1}},{Line:{Rule:"splash",Args:{}}}]},{Id:"hidden",Name:"hidden",BaseId:"b3",Mods:[]},{Id:"r2",Name:"On a secret base",BaseId:"b2",Mods:[]}]},
+    affixes:{Drop:{},affixes:[aff("life",{Stat:"life"}),aff("cold",{Stat:"damage_inc",Types:["cold"]}),aff("life_big",{Stat:"life"}),aff("brand_new",{Stat:"never_seen"}),aff("riven95_life",{Stat:"life"})]},
+    affixes_riven:{affixes:[aff("riven95_life",{Stat:"life"})]},stat_text:{texts:[{Key:"x",Text:"y"}]}});
+  const c=convert(api(),game);
+  eq(c.files["item_bases.json"].bases.map(b=>b.Id+"="+b.Name).join(),"b1=Known Dagger,b3=New Ring","API import: a secret base keeps the known name, an unknown one stays out");
+  eq(c.files["uniques.json"].uniques.map(u=>u.Id).join(),"r1","API import: hidden reds and reds on a secret base stay out");eq(c.secret.length,3,"API import: what was left out is counted");
+  eq(c.files["uniques.json"].uniques[0].Mods.map(m=>m.Mod.Stat+"."+m.Mod.Mode).join(),"life.New,splash.New","API import: lines get the stat key of the game files");
+  eq(c.files["affixes.json"].affixes.map(a=>a.Id).join(),"life,cold,life_big,brand_new","API import: Riven lines are not taken twice");
+  eq(c.words["affixes/life_big"],"+# to maximum Life","API import: a new affix takes the text of the same kind of line");eq(c.unclear.join(),"brand_new","API import: a new kind of line is reported, not guessed");
+  { const a=api();delete a.uniques.uniques[0].Mods[0].Line;let stop=false;try{convert(a,game);}catch{stop=true;}ok(stop,"API import: a changed file format stops the import"); }
+  { const a=api();a.affixes.affixes[3].Id="x`;alert(1)//";let stop=false;try{convert(a,game);}catch{stop=true;}ok(stop,"API import: an id that is not a plain word stops the import"); }
+  const g2={source:{build:2},data:{bases:[["b1","Renamed Dagger"]],reds:[["r1","Old Red"],["r9","New Red"]],lid:{life:"x",extra:"y"}},uniques:[],affixes:[]},g1={...game,source:{build:1},uniques:[],affixes:[]};
+  const d=P.compare(g1,g2),why=P.reasons(d,g1,{"lang/de.json":"Known Dagger"});
+  ok(why.some(x=>/new affix extra/.test(x))&&why.some(x=>/affix id gone: cold/.test(x))&&why.some(x=>/Known Dagger -> Renamed Dagger/.test(x)),"patch update: new, lost and renamed entries need a look by hand");
+  eq(P.reasons(P.compare(g1,{...g1,data:{...g1.data,reds:g2.data.reds}}),g1,{}).length,0,"patch update: a new red alone needs no hand");
+  eq(P.handNotes(["bases: old note","bases: new base bow_12 (X) placed in weapon/bow","bases: new base zz_1 (Y, Z): not in any group yet","bases: new variant ct_x -> base ?"],["bases: old note"]).length,2,"patch update: known and harmless importer notes do not stop it");
+}
 /* ---- data version ---- */
-eq(DATA_BUILD.build,134,"data build is 134");eq(DATA_BUILD.apiChecked,134,"public API was last checked at build 134");
+/* no patch number, count, weight or flag is written down here: tools/patch-auto.mjs updates the data on its own and these tests decide if it may go to test */
+ok(Number.isInteger(DATA_BUILD.build)&&DATA_BUILD.build>=134&&DATA_BUILD.apiChecked<=DATA_BUILD.build,"data build and API check are plausible");
 { const M=await import("../js/filter-engine.js"),red=id=>(M.DATA.reds.find(x=>x[0]===id)||[])[1];
-  eq(M.DATA.reds.length,409,"409 named reds (game files, patch 132)");
+  ok(M.DATA.reds.length>=380,"named reds are complete (409 in patch 134)");
   eq(red("sr29_nugiyens_bladebrew"),"Nugiyen's Bladebrew","new red: Bladebrew");
   eq(red("sr29_milky_way_kote"),"Milky Bushido Kote","new red: Kote");
   eq(red("the_kindled_ward"),"The Kindled Ward","new red: Kindled Ward");
   eq(red("signet_of_the_lost_order"),"Signet of the Lost Order","the Signet variants are one red since patch 132");
-  ["Gravesong|scythe_5|74|60|S|","Gravetithe|scythe_6|74|0|C|","Nugiyen's Bladebrew|oathbound_girdle|78|1820||","Milky Bushido Kote|leather_gloves_7|82|1820||","The Kindled Ward|shield_12|70|1820|S|","Signet of the Lost Order|diamond_ring|68|1820||"].forEach(l=>{const p=l.split("|");ok(UNIQUES.some(u=>u.name===p[0]&&u.base.id===p[1]&&u.lvl===+p[2]&&u.w===+p[3]&&u.flag===p[4]),"drop sample entry: "+l);});
+  ["Gravesong|scythe_5","Gravetithe|scythe_6","Nugiyen's Bladebrew|oathbound_girdle","Milky Bushido Kote|leather_gloves_7","The Kindled Ward|shield_12","Signet of the Lost Order|diamond_ring"].forEach(l=>{const p=l.split("|");ok(UNIQUES.some(u=>u.name===p[0]&&u.base.id===p[1]),"drop sample entry: "+l);});
 }
 /* ---- one colour per meaning, no highlighted item in yellow (Mathies, 01.01.2027): Ember and Gold look yellow in game ---- */
 { const M=await import("../js/filter-engine.js"),yellow=r=>(r.action===2||r.action===3)&&(r.colour===0||r.colour===4);
@@ -625,15 +648,15 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 
 /* ---- Ashen (any rarity) / Gnome-made (Rare) block, order invariant, Dwarven Rune guards ---- */
 { const L=gaRules();
-  eq(GA_GM.length,6,"6 gm_ base ids");eq(GA_ASH.length,93,"93 ash_ base ids");
-  eq(L.length,9,"the block is 9 rules (1 gm_ + 8 ash_)");
+  const ash=GA_ASH.length,nA=Math.ceil(ash/12);ok(GA_GM.length>=6&&GA_GM.length<=12&&ash>=90,"gm_ and ash_ base ids are complete (6 and 93 in patch 134)");
+  eq(L.length,1+nA,"the block is 1 gm_ rule and one rule per 12 ash_ ids");
   eq(L.filter(r=>mlistT(r,"b").every(i=>i.startsWith("gm_"))).length,1,"1 rule for the gm_ ids");
-  eq(JSON.stringify(L.slice(1).map(r=>mlistT(r,"b").length)),JSON.stringify([12,12,12,12,12,12,12,9]),"ash_ ids: 7 rules of 12 and one of 9");
+  eq(JSON.stringify(L.slice(1).map(r=>mlistT(r,"b").length)),JSON.stringify(Array.from({length:nA},(_,i)=>Math.min(12,ash-12*i))),"ash_ ids: full rules of 12, the rest in the last one");
   ok(L.every(r=>mlistT(r,"b").length<=12),"no rule goes over 12 bases");
-  eq(new Set(L.flatMap(r=>mlistT(r,"b"))).size,99,"all 99 ids appear once");
+  eq(new Set(L.flatMap(r=>mlistT(r,"b"))).size,GA_GM.length+ash,"every id appears once");
   ok(L.every(r=>encode({preset:"-1",rules:[r]}).startsWith("BOFILTER:1,-1|1,0,"+(mlistT(r,"b")[0].startsWith("gm_")?4:0)+",0,0,2,"+GA_COLOUR+",0,0,255,3:b=")),"rules use 1,0,<4 for gm_, 0 = any rarity for ash_>,0,0,2,<colour>,0,0,255,3:b=<ids>");
   ok(L.slice(1).every(r=>r.rarity===0)&&L[0].rarity===4,"Ashen bases are highlighted at any rarity (03.12.2026), Gnome-made stays Rare");
-  ok(L.slice(1).every(r=>/^Ashen bases \d\/8$/.test(r.name)),"Ashen rule names: Ashen bases n/8");
+  ok(L.slice(1).every(r=>new RegExp("^Ashen bases \\d+/"+nA+"$").test(r.name)),"Ashen rule names: Ashen bases n/8");
   ok(L.every(r=>!/[A-Z]/.test(mval(r,"b"))),"base ids are lower case");
   /* the ids really are bases of the local data, not invented */
   const known=new Set(DATA.bases.map(x=>x[0].toLowerCase()));ok([...GA_IDS].every(i=>known.has(i)),"every id is a base id of the data");
@@ -975,7 +998,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
     ok(rulesIssues(e.rules).length===0,"no rule issues, pick set "+i+": "+JSON.stringify(rulesIssues(e.rules)).slice(0,120));});
   console.log("Leveling rule counts: none "+gen({}).rules.length+", 1 pick "+gen({attack:1}).rules.length+", 5 picks "+gen(picks).rules.length+", all picks "+gen(all).rules.length);
   /* the built-in gear affixes: 115 (25 raw drune_* affixes are Dwarven Runes and not in the page data, 8 page-only affixes: vow_effect98, 6 pen95, elemental_pen95_amulet) */
-  eq(AFF.filter(a=>!/^idol/i.test(a.id)).length,139,"the page data holds 139 non-Idol gear affixes (patch 132)");
+  ok(AFF.filter(a=>!/^idol/i.test(a.id)).length>=130,"the page data holds the non-Idol gear affixes (139 in patch 134)");
   ok(AFF.some(a=>a.id==="es_recharge"&&a.lv[0]===84&&a.n===8)&&AFF.find(a=>a.id==="attack_speed").lv[0]===84,"patch 132 data: es_recharge has 8 tiers, top tiers at item level 84");
 }
 
@@ -1173,9 +1196,9 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(g.source&&g.source.build===CFG.DATA_BUILD.build&&g.source.read===CFG.DATA_BUILD.read,"game.json source matches DATA_BUILD (build "+CFG.DATA_BUILD.build+", read "+CFG.DATA_BUILD.read+")");
   ok(/not official/i.test(g.source.note||""),"game.json source says it is not official data");
   /* counts as in DATA_BUILD 98 (playtest files) */
-  eq(C.DATA.bases.length,702,"catalog: 702 base names");eq(C.BASES.length,C.BASES.length,"catalog: 461 droppable bases");eq(Object.keys(C.BASE_BY_ID).length,702,"catalog: every base id is known");
-  eq(C.DATA.reds.length,409,"catalog: 409 reds");eq(C.UNIQUES.length,C.DATA.reds.length,"catalog: every red is in the drop list");eq(C.AFF.length,397,"catalog: 397 affixes");
-  eq(Object.keys(C.DATA.bases.reduce((o,x)=>(o[x[0]]=1,o),{})).length,702,"catalog: base ids are unique");
+  ok(C.DATA.bases.length>=650&&C.BASES.length>=430,"catalog: bases are complete (702 names in patch 134)");eq(Object.keys(C.BASE_BY_ID).length,C.DATA.bases.length,"catalog: every base id is known");
+  eq(C.UNIQUES.length,C.DATA.reds.length,"catalog: every red is in the drop list");ok(C.AFF.length>=370,"catalog: affixes are complete (397 in patch 134)");
+  eq(Object.keys(C.DATA.bases.reduce((o,x)=>(o[x[0]]=1,o),{})).length,C.DATA.bases.length,"catalog: base ids are unique");
   ok(C.DATA.bases.every(x=>C.BASE_BY_ID[x[0]]&&C.BASE_BY_ID[x[0]].name===x[1]),"catalog: every base name belongs to a base with the same name");
   /* reds: every red has its own id; nothing links by name */
   const ids=g.uniques.map(u=>u.id);

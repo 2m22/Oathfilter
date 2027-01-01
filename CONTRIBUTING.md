@@ -40,6 +40,10 @@ Run it with `timeout 115` if your shell has a time limit. A single flaky failure
 - Credit "Data: Broken Oath public API" and "A fan project, not official data" stay on the page.
 - UI: Vue only, no runtime CSS or icon library (both slowed every click). Icons: copy the Lucide shape into `LI` in `js/app.js`; respect `css/theme.css` and `css/fonts.css`.
 
+## Game data of a new patch
+`.github/workflows/patch-update.yml` looks at the public API every hour. New data goes through `tools/patch-auto.mjs` (API files -> `tools/import-gamefiles.mjs`), the logic tests and the browser test. All green and nothing to decide: it is pushed to `test`. Otherwise `test` stays as it is. Either way branch `patch-auto` holds the result and `patch-report.json` (`status` ready or hand, reasons, CHANGELOG draft); nothing on that branch is edited by hand. `main` is never touched.
+New affix lines always stop for a person: their text and the Quick Setup picks (`EZ_ARCH`) are a decision. To run it by hand: `node tools/patch-auto.mjs --force`, or start the workflow on GitHub. Tests must not write down a patch number, drop weight or exact item count, or every patch stops there.
+
 ## Translations (`lang/*.json`)
 - Page texts are keys in `ui3`: the English text is the key, the value is the translation. Thai (`th`) stays English. About and help texts stay English; the Guide is translated.
 - New or changed English text: on `test` add only the German entry (step 1). The other languages are translated in one go before the merge to `main` (steps 2 to 4). Until then the page shows English there. The deploy of `main` runs `check --strict` and stops if anything is missing. Only new and changed keys are translated.
