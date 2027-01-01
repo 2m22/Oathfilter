@@ -38,6 +38,7 @@ function wizMount(h){
   box.addEventListener("click",e=>{
     const b=e.target.closest("[data-wiz]");if(!b)return;
     const[a,v]=b.dataset.wiz.split(",");
+    box.classList.toggle("wizanim",e.detail>0);
     if(a==="go")api.go(+v);else if(a==="next")api.go(step+1);else if(a==="back")api.go(step-1);
     else if(a==="replay"){h.onOpen&&h.onOpen();api.open(1);}
     else if(a==="skip"){api.close();h.onSkip&&h.onSkip();}

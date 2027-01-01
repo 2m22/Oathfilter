@@ -142,7 +142,7 @@ const {reactive,watchEffect}=Vue?{reactive:Vue.reactive,watchEffect:f=>Vue.watch
   :{reactive:o=>new Proxy(o,{set(t,k,v){const ch=t[k]!==v;t[k]=v;if(ch)_fx.forEach(f=>f());return true;}}),watchEffect:f=>{_fx.add(f);f();}};
 const V=reactive({filter:"all",q:"",view:"edit",act:false});
 const ui=reactive({mode:"adv",count:0,max:MAX_RULES});
-watchEffect(()=>{const v=V.view;$$(".panel").forEach(p=>p.hidden=p.id!=="p-"+v);$$("#nav button").forEach(b=>{const on=b.dataset.view===v;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});});
+watchEffect(()=>{const v=V.view;$$(".panel").forEach(p=>p.hidden=p.id!=="p-"+v);queueMicrotask(()=>document.dispatchEvent(new Event("scroll")));$$("#nav button").forEach(b=>{const on=b.dataset.view===v;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});});
 watchEffect(()=>{const f=V.filter;$$("#rfilter button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rf===f));});
 watchEffect(()=>{const a=$("#rfAct");if(a)a.setAttribute("aria-pressed",V.act);});
 watchEffect(()=>{const m=ui.mode;$$("#ezMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ezm===m?"true":"false"));});
@@ -349,6 +349,7 @@ function renderAdvExport(){
   const b=$("#copyAdv");if(!b)return;
   const em=typeof EZ!=="undefined"&&!!EZ&&EZ.m==="easy",n=em?(simRules().n||F.rules.length):F.rules.length,over=n>MAX_RULES;
   b.textContent=over?"Copy filter code ("+n+" / "+MAX_RULES+")":"Copy filter code";b.classList.toggle("over",over);
+  const t=$("#copyTop");if(t){t.textContent=b.textContent;t.classList.toggle("over",over);}
   b.title=over?(em?"The Quick Setup preview has ":"Your active filter has ")+n+" rules, but the game takes "+MAX_RULES+". It will not be copied from Quick Setup.":"Copies your active filter ("+n+" rule"+(n===1?"":"s")+"). In Quick Setup it copies the Quick Setup preview.";
 }
 function renderHead(){presetShow();if(typeof hero!=="undefined"&&hero&&hero.resume)hero.resume(resumable?F.rules.length:0);chkBadge();renderAdvExport();if(typeof renderMD==="function")renderMD();ui.count=F.rules.length;}
@@ -717,6 +718,13 @@ $("#clearF").onclick=()=>{if(!F.rules.length){toast("The filter is already empty
 /* the 200 rule limit is checked only when the filter leaves the page (Copy / Share), never while editing. The game cuts a pasted filter silently at rule 200. */
 async function copyFilter(rules,preset,adv){const out=await exportGate(rules,"copy");if(!out)return;stats.copy(EZ.s.pre&&(EZ.m==="easy"||ezLinked())?EZ.s.pre:"custom");copyCode(encode({preset,rules:out}),adv);}
 $("#copyAdv").onclick=()=>{if(EZ.m==="easy"&&V.view==="edit")ezCopy();else copyFilter(F.rules,F.preset,true);};
+/* header that stays: --hdr is its height (0 while it scrolls away on narrow screens), and once the Copy button of the editor bar is out of sight the header shows its own */
+const hdrH=()=>{const h=$(".site-header");return h&&getComputedStyle(h).position==="sticky"?h.offsetHeight:0;};
+const hdrSync=()=>{const h=hdrH(),c=$("#copyAdv"),on=!!h&&window.scrollY>0&&(c&&c.offsetParent?c.getBoundingClientRect().bottom<h:window.scrollY>120);document.body.classList.toggle("scrolled",on);};
+$("#copyTop").onclick=()=>$("#copyAdv").click();
+new ResizeObserver(()=>{document.documentElement.style.setProperty("--hdr",hdrH()+"px");hdrSync();}).observe($(".site-header"));
+window.addEventListener("scroll",hdrSync,{passive:true});
+document.addEventListener("scroll",hdrSync); /* also sent after a view change */
 /* Sound preview: plays assets/sounds/<name>.ogg (or .mp3 / .wav) for the chosen sound. The game's own audio is not part of this repository; copy the files there to hear them.
    Paths resolve against the page (document.baseURI), so they work on GitHub Pages under /Oathfilter/ and /Oathfilter/test/. A found file is remembered per sound. */
 const SND_FILE={1:"chime",2:"soft",3:"jewel",4:"wind"},SND_EXT=["ogg","mp3","wav"],SND_URL={};
@@ -1689,7 +1697,7 @@ mountGuideTabs($("#p-info"),{go:k=>{if(k==="drop")openDropTest();else if(k==="io
     const g=6;dr.step=dr.rects[dr.from].h+Math.max(0,g);
     dr.s0=sy();dr.on=true;dr.to=dr.from;
     dr.rects.forEach((r,i)=>{r.el.classList.add(i===dr.from?"drag":"shift");});
-    dr.scroll=setInterval(function(){if(!dr||!dr.on)return;const h=window.innerHeight,y=dr.lastY;if(y<70)window.scrollBy(0,-14);else if(y>h-70)window.scrollBy(0,14);place();},40);
+    dr.scroll=setInterval(function(){if(!dr||!dr.on)return;const h=window.innerHeight,y=dr.lastY;if(y<70+hdrH())window.scrollBy(0,-14);else if(y>h-70)window.scrollBy(0,14);place();},40);
   }
   function place(){
     if(!dr||!dr.on)return;

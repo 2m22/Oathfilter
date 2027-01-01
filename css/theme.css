@@ -288,7 +288,7 @@ ul.pl b{color:var(--accent-gold)}ul.pl a,.site-footer a{color:var(--accent-gold)
 .pklist small{color:var(--text-muted);font-weight:400;white-space:nowrap}
 .qm{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:4px;border:1px solid var(--text-muted);border-radius:50%;font-size:10px;line-height:1;color:var(--text-muted);cursor:help}
 /* drop test: controls column left, main area right */
-.dctl{flex:0 0 280px;min-width:260px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;padding:12px}
+.dctl{flex:0 0 280px;min-width:260px;position:sticky;top:calc(var(--hdr) + 8px);max-height:calc(100vh - var(--hdr) - 16px);overflow-y:auto;padding:12px}
 .dctlb{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dctlb .btn{min-height:34px;padding:0 8px;font-size:.8125rem}
 .qsb{display:flex;flex-wrap:wrap;gap:6px}.qsb .btn{min-height:36px;padding:0 10px;font-size:.78rem}
 .qsr{display:grid;gap:4px;margin-top:10px}
@@ -314,7 +314,7 @@ ul.pl b{color:var(--accent-gold)}ul.pl a,.site-footer a{color:var(--accent-gold)
 /* responsive / zoom safety */
 .ezbar .seg{min-width:min(220px,100%)}
 .ezbar .seg button{padding:0 clamp(12px,3vw,20px)}
-#copyAdv.over{box-shadow:0 0 0 2px var(--hide-fg)}
+#copyAdv.over,#copyTop.over{box-shadow:0 0 0 2px var(--hide-fg)}
 .simnote{margin:0 0 10px;overflow-wrap:anywhere}.simnote.easysim{color:var(--accent-gold)}
 #shPanel{min-width:0;max-width:100%}#shPanel .shres input,#shPanel .field{min-width:0;max-width:100%;box-sizing:border-box}
 #shMsg{overflow-wrap:anywhere}#shPanel .out{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -631,7 +631,7 @@ body.dragging #rows .edwrap{display:none}
 .gcard h2,.gcard h3{margin:0 0 4px;font-size:.875rem;font-weight:700;color:var(--text-main)}
 .gcard p{margin:0;font-size:.8125rem;line-height:1.5;color:var(--text-muted)}.gcard p b{color:var(--accent-gold)}
 .gcard.wide{margin:0 0 12px;background:var(--bg-subtle)}
-.gside{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--bd-soft);border-radius:var(--r-card);background:var(--bg-panel)}
+.gside{position:sticky;top:calc(var(--hdr) + 12px);display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--bd-soft);border-radius:var(--r-card);background:var(--bg-panel)}
 .gq{width:100%;height:38px;padding:0 10px;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--bg-subtle)}
 .gq:focus{border-color:var(--accent-gold)}
 .gqn{margin:0;font-size:.75rem;color:var(--text-dim)}
@@ -1230,7 +1230,7 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .sech.grph .secn{margin-left:0}
 .sech.grph .action-badge{margin-left:auto}
 .sech.grph[aria-expanded="true"]{border-color:var(--border-strong)}
-#rows .rc{scroll-margin-top:90px}
+#rows .rc{scroll-margin-top:calc(90px - var(--hdr))}
 /* Look: switch for all highlights, groups not in the filter */
 .ezlkall{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
 .ezlkall .hint{flex:1 1 240px;margin:0}
@@ -1402,7 +1402,7 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .mx-msg{color:var(--text-muted);font-size:.8125rem}
 .mx .bad{color:var(--hide-fg)}.mx .warn{color:var(--warn-fg)}
 .mx-shade{position:fixed;inset:0;z-index:var(--z-9);background:rgba(3,5,9,.6)}
-.mx-drawer{position:fixed;top:0;right:0;bottom:0;z-index:var(--z-9);width:min(440px,100%);overflow:auto;background:var(--bg-panel);border-left:2px solid rgb(var(--k));box-shadow:-20px 0 50px rgba(0,0,0,.6),-4px 0 30px rgba(var(--k),.2);outline:none;animation:lc-slide .25s ease-out}
+.mx-drawer{position:fixed;top:0;right:0;bottom:0;z-index:var(--z-9);width:min(440px,100%);overflow:auto;background:var(--bg-panel);border-left:2px solid rgb(var(--k));box-shadow:-20px 0 50px rgba(0,0,0,.6),-4px 0 30px rgba(var(--k),.2);outline:none;animation:lc-slide .18s ease-out}
 .mx-drawer .lc-scene{min-height:200px}
 .mx-in{display:grid;gap:12px;padding:16px 20px 24px}
 .mx-line{display:flex;align-items:flex-start;gap:10px}.mx-line .lc-name{flex:1}
@@ -1459,3 +1459,50 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .dd-sw,.dd-foot{display:flex;flex-wrap:wrap;gap:8px}
 .dd-sw .swc{cursor:pointer}
 .dd-foot{justify-content:flex-end;margin-top:14px}
+
+/* ---- press feedback: controls give a little under the mouse. The `scale` property composes with the hover lifts. Keyboard activation (focus-visible) stays still. ---- */
+:where(button,summary){transition:scale .1s}
+.cb2,.quick-card,.ezc3,.ezdrop,.ezcard,#ezCtl .cb2,.wiz .ezstrict button.choice-card{transition:transform .12s,box-shadow .12s,border-color .12s,background-color .12s,scale .1s}
+button:not(:disabled):not(:focus-visible):active,summary:not(:focus-visible):active{scale:.97;filter:brightness(.92)}
+.swc:not(:disabled):not(:focus-visible):active,.sw:not(:disabled):not(:focus-visible):active{scale:.93}
+/* wide things move less, or they jump */
+.quick-card:not(:focus-visible):active,.wiz .ezstrict button.choice-card:not(:focus-visible):active{scale:.985}
+.sech:not(:disabled):not(:focus-visible):active,.qs-item:active,#rows .pickb:not(:focus-visible):active,summary:not(:focus-visible):active{scale:1;filter:brightness(1.15)}
+.lc{transition:scale .1s}
+.lc:active:not(:has(.lc-add:active,.lc-done:active)){scale:.985}
+/* a Quick Setup step reached by mouse slides in (set by wizard.js; never for keyboard) */
+@keyframes stepin{from{opacity:0;transform:translateY(8px)}}
+#ezBox.wiz.wizanim #ezCtl>.ezstep{animation:stepin .16s ease-out}
+@media (prefers-reduced-motion:reduce){
+button:not(:disabled):active,summary:active,.lc:active:not(:has(button:active)){scale:1}
+#ezBox.wiz.wizanim #ezCtl>.ezstep{animation:none}
+}
+
+/* ---- header that stays (wide screens only: below 1240px it has two rows and would eat the page) ---- */
+:root{--hdr:0px}
+@media (min-width:1241px){
+.site-header{position:sticky;top:0;z-index:var(--z-3)}
+html{scroll-padding-top:var(--hdr)}
+.header-top{padding-block:8px}
+}
+.hslot{position:relative;display:inline-flex;align-items:center;gap:8px}
+#copyTop{display:none}
+@media (min-width:1241px){
+body.scrolled .hslot>:not(#copyTop){visibility:hidden}
+body.scrolled #copyTop{display:inline-flex;position:absolute;right:0;top:50%;translate:0 -50%;min-height:34px;padding:0 14px;white-space:nowrap}
+}
+
+/* ---- Quick Setup: fewer boxes. Inner frames go, brightness and space separate. Transparent (not removed) borders keep hover and selected frames. ---- */
+#ezBox .wizbar,#ezBox .ezstep,#ezBox.wiz .l2-panel,#ezBox .ezbzline,#ezBox.wiz .wiznav,#ezBox .ezfoot,#ezBox .ezlive,#ezBox .ezdrop,#ezBox .ezu,#ezBox .ezidmore,#ezBox .seg{border-color:transparent}
+#ezBox .wizstep:not(.active){border-color:transparent}
+#ezCtl .cb2:not([aria-pressed="true"]):not(:hover):not(.hit){border-color:transparent;background:#2d3545}
+#ezBox .ezrows>.ezg,#ezBox .ez3:not(.ezpm)>.ezc3,#ezBox .ezpickmore{border-color:transparent;box-shadow:none;background:#222936}
+#ezBox .ezrows>.ezg+.ezg{border-top-color:transparent}
+#ezBox .ezrows .ezgt,#ezBox .ez3:not(.ezpm) .ezc3t{border-bottom-color:transparent}
+.wiz .ezstrict button.choice-card:not([aria-pressed="true"]):not(:hover){border-color:transparent!important;background:#222936}
+.wiz .ezsc{border-bottom-color:transparent}
+#ezBox .ezidols{border-color:transparent;border-left-color:var(--oath-gold,#eab308);box-shadow:none}
+#ezBox .ezidols #ezIA{border-top-color:var(--bd-soft)}
+#ezBox .ezlkrow{border-color:transparent;background:#222936}
+#ezBox .ezlkpv{border-bottom-color:transparent}
+#ezBox .ezlkseg button:not([aria-pressed="true"]):not(:hover){border-color:transparent!important;background:#181d27}
