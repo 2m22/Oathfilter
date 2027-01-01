@@ -1,5 +1,5 @@
 import {mountDropEdit} from "./drop-edit.js";
-import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote,sharedModuleEntry} from "./modules.js";
+import {sellCaution,covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote,sharedModuleEntry} from "./modules.js";
 import {createI18n} from "./i18n.js";
 import {makeBackup,readBackup,applyBackup,backupName,unknownIdRules,BACKUP_MAX_BYTES} from "./backup.js";
 import {mountFeedback} from "./feedback.js";
@@ -15,6 +15,7 @@ import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
 import {mountWorkshop} from "./workshop.js";
 import {initAccount} from "./account.js";
+import {ezFreeze} from "./easy-state.js";
 import {initCommunity} from "./community.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountLoot} from "./loot-ui.js";
@@ -597,12 +598,27 @@ function unpackState(str){let o=null;try{o=JSON.parse(str);}catch(e){}
   return f;}
 function snap(){const c=packState(F);if(H[H.length-1]!==c){H.push(c);if(H.length>60)H.shift();}$("#undo").disabled=H.length<2;}
 function undo(){
+  if(nameT){clearTimeout(nameT);nameT=null;save();} /* a name still being typed is its own step, not part of the one before */
   if(H.length<2)return;clearTimeout(ezT);H.pop();const at=Math.max(0,F.rules.findIndex(r=>r.id===S.cur));
   setF(unpackState(H[H.length-1]));ezRestore(F);F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
   S.cur=F.rules.length?F.rules[Math.min(at,F.rules.length-1)].id:null;fullRender();toast("Undone.");
 }
-function save(){snap();try{const c=encode(F);localStorage.setItem("oathfilter4",c);
+function save(){snap();if(stale)return;try{const c=encode(F);localStorage.setItem("oathfilter4",c);
     if(F.rules.some(r=>r.name))localStorage.setItem("oathfilter-names",JSON.stringify({c,n:F.rules.map(r=>r.name||"")}));else localStorage.removeItem("oathfilter-names");}catch(e){if(!save.warned){save.warned=1;toast(COPY.storage+" Copy the filter code to keep it.",true);}}}
+
+/* Another tab saved the filter: this tab stops writing until the person decides, so one click here cannot throw that work away */
+let stale=false;
+const namesNow=()=>F.rules.some(r=>r.name)?JSON.stringify({c:encode(F),n:F.rules.map(r=>r.name||"")}):null;
+function goStale(){
+  stale=true;ezFreeze(true);
+  const d=document.createElement("div");d.className="stalebar";d.setAttribute("role","alert");
+  d.innerHTML='<span>This filter was changed in another tab. Nothing is saved here until you choose.</span><button type="button" class="btn gold">Reload</button><button type="button" class="btn">Keep this version</button>';
+  const[re,keep]=d.querySelectorAll("button");
+  re.onclick=()=>location.reload();
+  keep.onclick=()=>{d.remove();stale=false;ezFreeze(false);ezSave();save();};
+  document.body.append(d);
+}
+addEventListener("storage",e=>{if(stale)return;if((e.key==="oathfilter4"&&e.newValue!==encode(F))||(e.key==="oathfilter-names"&&e.newValue!==namesNow()))goStale();});
 
 /* ---- orchestration ---- */
 function setFilter(f){if(hero)hero.collapse();setF(f);S.open=false;S.pal=null;S.shut.clear();S.looks.clear();F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}
@@ -724,7 +740,7 @@ document.addEventListener("change",e=>{
 let nameT=null,rowT=null,rqT=null;
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="f-name"){const r=curRule();if(r){r.name=clip(t.value,NAME_MAX);if(inWs()){wsUi.changed();return;}clearTimeout(rowT);rowT=setTimeout(renderRows,150);clearTimeout(nameT);nameT=setTimeout(()=>{save();window.shSync();},500);}return;}
+  if(t.id==="f-name"){const r=curRule();if(r){const linked=!inWs()&&ezLinked();r.name=clip(t.value,NAME_MAX);if(inWs()){wsUi.changed();return;}if(linked){EZ.h+="*";ezSave();} /* own names: Quick Setup asks before it writes over them */clearTimeout(rowT);rowT=setTimeout(renderRows,150);clearTimeout(nameT);nameT=setTimeout(()=>{nameT=null;save();window.shSync();},500);}return;}
   if(t.id==="rq"){V.q=t.value;clearTimeout(rqT);rqT=setTimeout(renderRows,100);return;}
   if(t.dataset.pk){S.pk[t.dataset.pk]=t.value;renderPickList(t.dataset.pk);}
 });
@@ -1028,7 +1044,7 @@ window.shSync=()=>{const r=$("#shRes");if(r&&!r.hidden&&shLast.src!==shKeyOf(shS
 $("#shClose").onclick=()=>{$("#shPanel").hidden=true;};
 $("#shMake").onclick=()=>{
   const go=mine=>{shOwn=mine;$("#shPanel").hidden=false;shRun();};
-  if(EZ.m==="easy"&&V.view==="edit"&&ownFilter())askWhich("share",easyGen(EZ.s).rules,go);else go(false);};
+  if(EZ.m==="easy"&&V.view==="edit"&&(ownFilter()||ezOutdated()))askWhich("share",easyGen(EZ.s).rules,go);else go(false);};
 const shRun=async()=>{
   if(shLast.busy)return;
   const f=shSrc();
@@ -1178,6 +1194,8 @@ function shLfSave(b){
   renderMD();return {name:s.name};}
 /* rule budget line for the wizard and the build import: "Gear 18 · Idols 15 · ... · 150 free" (read-only count of rules that already exist) */
 function budgetLine(rules){const b=ruleBudgetBreakdown(rules,MAX_RULES),t=budgetText(b);return (t||"No rules")+" · "+(b.over?b.over+" over the limit of "+b.max:b.free+" of "+b.max+" free");}
+/* rules from a link can sell items: ask first, like the Modules page does */
+const sharedSellOk=async rules=>{const k=sellCaution(rules);return !k.length||askCaution(k.map(s=>s.kind));};
 function shPreview(b,views){
   const named=b.f.rules.map(r=>r.name).filter(Boolean),cur=F.rules.length;
   const rows=[];if(b.filterName)rows.push(["Filter",b.filterName]);if(b.authorName)rows.push(["Created by",b.authorName]);if(b.bz)rows.push(["Gear pieces",String(b.items)]);rows.push(["Rules",String(b.f.rules.length)]);if(b.f.rules.length)rows.push(["Rule budget",budgetLine(b.f.rules)]);
@@ -1189,10 +1207,11 @@ function shPreview(b,views){
     +`<p class="shw u-margin-top-8px" id="shrNote" role="status">${cur?"Loading it replaces your current filter ("+cur+" rule"+(cur===1?"":"s")+"). "+COPY.undo+" (Editor)":"Your current filter is empty."}</p>`
     +(moduleSaveError(b.f.rules)?`<p class="shw" id="shrLim" style="margin-top:6px;color:var(--hide-fg)" role="status">${esc(moduleSaveError(b.f.rules))}</p>`:"");
   shrShow({title:b.bz?"Import this build?":b.isModule?"Open this shared module?":"Open this shared filter?",desc:b.bz?"The rules highlight the affixes on the gear of this build. With the hide switch on, other Normal, Magic and Rare gear is hidden too. Nothing changes until you choose.":"Nothing changes until you choose.",body,focus:"shrNo",buttons:[
-    {id:"shrLoad",text:"Replace my filter",cls:b.isModule?"":"gold",fn:()=>{setFilter(b.f);ezMode("adv");setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
-    {id:"shrIns",text:"Insert into my filter",cls:b.isModule?"gold":"",fn:()=>{const n=$("#shrNote");
+    {id:"shrLoad",text:"Replace my filter",cls:b.isModule?"":"gold",fn:async()=>{if(!(await sharedSellOk(b.f.rules)))return;setFilter(b.f);ezMode("adv");setView("edit");shrClose();toast((b.bz?"Imported build":"Loaded shared filter")+(b.filterName?" “"+b.filterName+"”":"")+" ("+b.f.rules.length+" rules).");}},
+    {id:"shrIns",text:"Insert into my filter",cls:b.isModule?"gold":"",fn:async()=>{const n=$("#shrNote");
       const rs=JSON.parse(JSON.stringify(b.f.rules));
       if(F.rules.length+rs.length>MAX_RULES){n.textContent=F.rules.length+" + "+rs.length+" = "+(F.rules.length+rs.length)+" / "+MAX_RULES+". Delete "+(F.rules.length+rs.length-MAX_RULES)+" rule"+(F.rules.length+rs.length-MAX_RULES===1?"":"s")+" first, or use Replace my filter.";n.style.color="var(--hide-fg)";return;}
+      if(!(await sharedSellOk(rs)))return;
       const was=EZ.m;if(was!=="adv")ezMode("adv");
       const plan=modulePlan(F.rules,rs);if(mdPlace(plan.rules,b.filterName||"",plan.at)){setView("edit");shrClose();}else ezMode(was);}},
     {id:"shrSave",text:"Save as module",fn:()=>{const r=shLfSave(b),n=$("#shrNote");if(r.err){n.textContent=r.err;n.style.color="var(--hide-fg)";return;}n.style.color="";n.textContent="Saved as “"+r.name+"” as a module. Your current filter is unchanged.";$("#shrSave").disabled=true;}},
@@ -1344,6 +1363,8 @@ async function dcFile(file){
   window.dcParse=dcParse;window.dcCheck=dcCheck;window.dcRun=()=>icShowWay("shot");
 })();
 
+let ezNew=false; /* the filter is still linked, but Quick Setup writes other rules by now (a page update) */
+const ezOutdated=()=>ezNew&&ezLinked();
 let ezT=null,ezAsk=false,ezCode="",wizAsk=false; /* wizAsk: the wizard asked "Replace your rules?" and shows its done card after the answer */
 function ezShowCode(t){ezCode=t;ezPreview();const x=$("#ez-code");if(x){x.focus();x.select();}}
 /* a filter of your own: not empty, not an untouched game preset (such as the start filter) and not what Quick Setup wrote */
@@ -1359,14 +1380,14 @@ function askWhich(verb,preview,pick){
 /* sure: the wizard just made this filter, so there is nothing to ask */
 function ezCopy(sure){
   const g=easyGen(EZ.s),own=()=>copyFilter(F.rules,F.preset,false,"Copied your filter ("+F.rules.length+" rules)."),prev=()=>copyFilter(g.rules,"-1",false,ezLinked()?"":"Copied the Quick Setup preview ("+g.rules.length+" rules).");
-  if(sure!==true&&ownFilter())askWhich("copy",g.rules,mine=>mine?own():prev());else prev();
+  if(sure!==true&&(ownFilter()||ezOutdated()))askWhich("copy",g.rules,mine=>mine?own():prev());else prev();
 }
 function ezApply(){
   if(hero)hero.collapse();
   const g=easyGen(EZ.s);
   if(g.rules.length>MAX_RULES){ezAsk=false;ezPreview(g);toast("Not applied. "+COPY.over(g.rules.length),true);return false;}
   F.preset="-1";F.rules=g.rules;F.rules.forEach(r=>{r.id=uid();});
-  EZ.h=ezHashF(F);ezSave();S.cur=F.rules[0]?F.rules[0].id:null;ezAsk=false;fullRender();return true;
+  EZ.h=ezHashF(F);ezNew=false;ezSave();S.cur=F.rules[0]?F.rules[0].id:null;ezAsk=false;fullRender();return true;
 }
 function ezMode(m,quiet){
   EZ.m=m==="easy"||m==="loot"?m:"adv";
@@ -1585,6 +1606,7 @@ function ezPreview(g){
   let alerts="",msg="",btn="";
   if(over)alerts+=`<div class="ezerr" role="alert"><b>${COPY.over(n)}</b><p class="hint u-margin-6px-0-0">Nothing was applied. Your filter keeps its ${act} rule${act===1?"":"s"}.</p></div>`;
   if(div)alerts+=`<div class="ezbanner" role="alert"><b>Your filter was changed outside Quick Setup.</b><p class="hint u-margin-6px-0-8px">Quick Setup stopped controlling it, so your work is safe. Replace it with the Quick Setup rules (Ctrl+Z brings yours back) or keep it and carry on in Rule Editor.</p><div class="ezrow"><button type="button" class="btn danger" data-ezact="replace"${over?" disabled":""}>Replace with Quick Setup rules</button><button type="button" class="btn" data-ezact="keep">Keep my filter, go to Rule Editor</button></div></div>`;
+  else if(linked&&ezNew&&!over)alerts+=`<div class="ezbanner" role="alert"><b>Quick Setup has newer rules than your filter.</b><p class="hint u-margin-6px-0-8px">Your filter keeps its rules until you apply the new ones. Ctrl+Z brings them back.</p><div class="ezrow"><button type="button" class="btn gold" data-ezact="replace">Apply the new rules</button></div></div>`;
   else if(linked)msg="Applied. Quick Setup controls your filter.";
   else if(ezAsk&&!over)alerts+=`<div class="ezbanner" role="alert"><b>Replace your current ${act} rule${act===1?"":"s"}?</b><p class="hint u-margin-6px-0-8px">Quick Setup builds the whole filter. Ctrl+Z brings your rules back.</p><div class="ezrow"><button type="button" class="btn gold" data-ezact="replace">Replace</button><button type="button" class="btn" data-ezact="cancel">Cancel</button></div></div>`;
   else{msg="Not applied yet.";btn=`<button type="button" class="btn gold" data-ezact="apply"${over?" disabled":""}>${li("check")}Apply to my filter</button>`;}
@@ -1662,7 +1684,7 @@ function ezTouched(){
     onOpen:()=>{EZ.w=1;ezSave();},
     onSkip:()=>{EZ.w=0;ezSave();ezPreview();},
     /* a filter of your own (not an untouched game preset such as the start filter, not the last Easy Mode output) is never replaced without asking, even when Easy Mode was never applied (audit E-01) */
-    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(F.rules.length&&String(F.preset)==="-1"&&!ezLinked()){ezAsk=true;wizAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Quick Setup rules applied. Ctrl+Z undoes it.");else{ezPreview();ok=false;}if(copy)ezCopy(true);return ok&&copy;},
+    onDone:copy=>{EZ.w=0;ezSave();ezMode("easy");let ok=true;if(ownFilter()){ezAsk=true;wizAsk=true;ezPreview();ok=false;}else if(ezApply())toast("Quick Setup rules applied. Ctrl+Z undoes it.");else{ezPreview();ok=false;}if(copy)ezCopy(true);return ok&&copy;},
     onDrop:()=>dtModal(true),onAdv:()=>ezMode("adv"),onShare:()=>{$("#shMake").click();const p=$("#shPanel");if(p&&p.scrollIntoView)p.scrollIntoView({block:"nearest",behavior:"smooth"});}});
   window.wizRules=(n,b,t)=>{if(wiz)wiz.rules(n,b,t);};
   window.wizFinish=()=>{if(wiz)wiz.finish();};
@@ -1699,6 +1721,7 @@ async function setLang(code,quiet){
   setF(start||PRESETS[4].build());F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
   try{const nm=JSON.parse(localStorage.getItem("oathfilter-names")||"null");if(nm&&Array.isArray(nm.n)&&nm.c===localStorage.getItem("oathfilter4"))F.rules.forEach((r,i)=>{r.name=clip(nm.n[i]||"",NAME_MAX);});}catch(e){}
   S.cur=F.rules[0]?F.rules[0].id:null;
+  ezNew=ezLinked()&&ezHashF({preset:"-1",rules:easyGen(EZ.s).rules})!==EZ.h;
   tdUi=mountTestDrop($("#tdHost"),{esc,li,onChange:icRender});
   /* START tab: every visit opens on it (a saved filter stays loaded; the Editor is one click away) */
   hero=mountStart($("#startHost"),{li,esc,go:(k,pre)=>{

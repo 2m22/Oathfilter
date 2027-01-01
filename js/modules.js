@@ -15,10 +15,15 @@ export function moreImplies(a,b){
   if(hasRaw(a)||hasRaw(b)||mval(a,"rt")||mval(b,"rt"))return false;
   const N=(r,k)=>+mval(r,k)||0;
   const ta=N(a,"t"),na=N(a,"n"),tb=N(b,"t"),nb=N(b,"n");
-  if(ta||na){
-    const need=Math.max(1,na);
-    if(ta){if(ta===6||tb===6){if(ta!==tb||Math.max(1,nb)<need)return false;}else if(!(tb&&tb<=ta&&Math.max(1,nb)>=need))return false;} /* t=6 is the "T0 lines" entry, a separate list and no tier number: it only covers (and is only covered by) T0 */
-    else if(!(Math.max(1,nb)>=need||(!b.line&&!b.quality&&b.count+1>=need)))return false; /* any tier: b needs at least as many lines */
+  const A=mlist(a,"a"),B=mlist(b,"a"),need=Math.max(1,na);
+  /* what every item of b surely has: how many of b's named lines (they may share a text, then only one is sure) */
+  const allB=mval(b,"all")==="1",uniqB=new Set(B.map(x=>LINEN[x]||x)).size;
+  const sureB=!B.length?0:uniqB<B.length?1:allB?B.length:Math.max(1,nb,N(b,"an"));
+  if(ta){if(ta===6||tb===6){if(ta!==tb)return false;}else if(!(tb&&tb<=ta))return false;} /* t=6 is the "T0 lines" entry, a separate list and no tier number: it only covers (and is only covered by) T0 */
+  /* t and n without named lines count over every line of the item */
+  if(!A.length&&(ta||na)){
+    const sure=B.length?sureB:(tb||nb)?Math.max(1,nb):0;
+    if(!(sure>=need||(!ta&&!b.line&&!b.quality&&b.count&&b.count+1>=need)))return false;
   }
   if(N(a,"s")&&N(b,"s")<N(a,"s"))return false;
   for(const k of ["i","q"]){
@@ -31,14 +36,13 @@ export function moreImplies(a,b){
   const ra=N(a,"r"),rb=N(b,"r");if(ra===1&&rb<1)return false;if(ra===2&&rb!==2)return false;
   const ua=N(a,"u");if(ua&&N(b,"u")!==ua)return false;
   for(const k of ["b","rn"]){const A=mlist(a,k),B=mlist(b,k);if(A.length&&!(B.length&&B.every(x=>A.includes(x))))return false;}
-  {const A=mlist(a,"a"),B=mlist(b,"a");
-    if(A.length){
-      const allA=mval(a,"all")==="1"||A.length===1,allB=mval(b,"all")==="1"||B.length===1;
-      if(!B.length)return false;
-      if(allA){if(!(allB&&A.every(x=>B.includes(x))))return false;}                 /* a needs every line: b must need at least those */
-      else if(allB){if(!B.some(x=>A.includes(x)))return false;}                     /* a needs one of A: b needs all of B, one of them is in A */
-      else if(!B.every(x=>A.includes(x)))return false;                              /* both "any": every line b accepts must be accepted by a */
-    }}
+  if(A.length){
+    if(!B.length)return false;
+    const every=allB||(B.length===1&&nb<=1);
+    if(mval(a,"all")==="1"||(A.length===1&&need===1)){if(!(every&&A.every(x=>B.includes(x))))return false;}   /* a needs every line: b must need at least those */
+    else if(allB){if(B.filter(x=>A.includes(x)).length<need)return false;}                                   /* b needs all of B: enough of them are in A */
+    else if(!(B.every(x=>A.includes(x))&&sureB>=need))return false;                                          /* both "any": every line b accepts counts for a, and b asks for as many */
+  }
   return true;
 }
 /* Patch 87 keys: a rule that uses d, k, na, nb, nr or an is never reported as covering another rule (not provable here) */

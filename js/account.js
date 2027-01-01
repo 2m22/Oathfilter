@@ -121,7 +121,8 @@ export function initAccount(ctx,host){
     const list=ctx.modules.all(),i=list.findIndex(y=>y.id===m.id);
     let keepBoth=false;
     if(i>=0){
-      if(list[i].c===m.c&&list[i].name===m.name){say("“"+m.name+"” is already in this browser.");return;}
+      const same=x=>JSON.stringify([x.c,x.n||[],x.name,x.desc||"",x.cat||"",x.tags||[]]);
+      if(same(list[i])===same(m)){say("“"+m.name+"” is already in this browser.");return;}
       const v=await ask("“"+list[i].name+"” in this browser differs from the account copy.",[["Replace the local one","replace","danger"],["Keep both","both","gold"]]);
       if(!v)return;keepBoth=v==="both";
     }

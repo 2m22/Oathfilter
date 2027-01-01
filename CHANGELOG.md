@@ -2,6 +2,23 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (17)
+
+### Added
+- If another tab saves your filter, the older tab says so and waits for you instead of overwriting it.
+- Quick Setup tells you when it has newer rules than your filter and lets you apply them.
+
+### Changed
+- Shared links with Sell rules ask for confirmation before they change your filter.
+- After you rename a rule, Quick Setup asks before it writes over your filter.
+
+### Fixed
+- The Module workshop no longer opens or saves an outdated copy of a module.
+- The Setup Wizard no longer replaces an imported filter without asking.
+- Rule Check no longer suggests removing rules that still catch items.
+- Undo right after renaming a rule no longer takes back the change before it.
+- Loading a module from your account also picks up new rule names and descriptions.
+
 ## 2027-01-01 (16)
 
 ### Added

@@ -2050,5 +2050,14 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   for(const p of ["endgame","uber"])ok(first(E.easyGen(E.ezSane(E.ezPreset(p,{arch:{attack:1}}))).rules,it)!==0,"a red Idol stays shown with a pick ("+p+")");
   ok(E.EZ_T0.some(id=>E.LINEN[id]===E.LINEN.life_pct_ng),"the Riven list holds % maximum Life"); }
 
+/* rule check: named lines and "1+ affix" must not claim more coverage than they prove */
+{ const E=await import("../js/filter-engine.js"),M=await import("../js/modules.js");
+  const R=t=>E.decode("BOFILTER:1,-1|"+t).filter.rules[0],no=(a,b,m)=>ok(!M.covers(R(a),R(b)),m),yes=(a,b,m)=>ok(M.covers(R(a),R(b)),m);
+  no("1,0,4,0,0,3,4,0,0,255,3:a=life+fire_res;n=2","1,0,4,0,0,3,4,0,1,255,3:a=life","two of Life/Fire does not cover a plain Life rule");
+  no("1,0,4,0,0,3,4,0,0,255,3:a=life+fire_res;n=2","1,0,4,0,0,3,4,0,0,255,3:a=life+cold_res;all=1;n=2","all=1 ignores n: it does not promise two of Life/Fire");
+  no("1,0,3,0,0,1,0,0,0,255,3:n=1","1,0,3,0,0,1,0,0,0,255","'an affix' does not cover items without one");
+  yes("1,0,4,0,0,3,4,0,0,255,3:a=life+fire_res;n=2","1,0,4,0,0,3,4,0,0,255,3:a=life+fire_res;all=1","two of Life/Fire covers Life and Fire");
+  yes("1,0,4,0,0,3,4,0,0,255,3:a=life+fire_res","1,0,4,0,0,3,4,0,0,255,3:a=life","Life or Fire covers Life"); }
+
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

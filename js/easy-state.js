@@ -9,7 +9,9 @@ function ezHash(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charC
 const ezHashF=f=>ezHash(encode(f).replace(/^BOFILTER:1,[^|]*/,""));
 function ezLoad(){let o=null;try{o=JSON.parse(localStorage.getItem(EZ_KEY)||"null");}catch(e){}
   return{s:ezSane(o&&o.s),h:o&&typeof o.h==="string"?o.h:"",m:o&&(o.m==="easy"||o.m==="loot")?o.m:"adv",r:o&&o.r===1?1:0,w:o&&o.w===1?1:0};}
-function ezSave(){try{localStorage.setItem(EZ_KEY,JSON.stringify({s:EZ.s,h:EZ.h,m:EZ.m,r:EZ.r?1:0,w:EZ.w?1:0}));}catch(e){}}
+let held=false; /* another tab changed the filter: write nothing until the person decided */
+const ezFreeze=v=>{held=v;};
+function ezSave(){if(held)return;try{localStorage.setItem(EZ_KEY,JSON.stringify({s:EZ.s,h:EZ.h,m:EZ.m,r:EZ.r?1:0,w:EZ.w?1:0}));}catch(e){}}
 const ezSnap=()=>EZ?{s:EZ.s,h:EZ.h}:null;
 function ezRestore(f){if(f&&f.e&&f.e.s){EZ.s=ezSane(f.e.s);EZ.h=typeof f.e.h==="string"?f.e.h:"";ezSave();}if(f)delete f.e;}
 const ezLinked=()=>!!EZ.h&&EZ.h===ezHashF(F);
@@ -36,4 +38,4 @@ function ezBadge(s,linked,hasHash){
 let EZ=null;
 function initEz(){EZ=ezLoad();return EZ;}
 
-export {ezHash,ezHashF,ezLoad,ezSave,ezSnap,ezRestore,ezLinked,EZ_PRESETS,EZ_PRE_IDS,EZ_OWNED,ezPreset,ezOwnedChanged,ezBadge,EZ,initEz};
+export {ezHash,ezHashF,ezLoad,ezSave,ezFreeze,ezSnap,ezRestore,ezLinked,EZ_PRESETS,EZ_PRE_IDS,EZ_OWNED,ezPreset,ezOwnedChanged,ezBadge,EZ,initEz};

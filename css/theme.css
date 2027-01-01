@@ -342,6 +342,7 @@ ul.pl b{color:var(--accent-gold)}ul.pl a,.site-footer a{color:var(--accent-gold)
 .ezbrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.ezbrow .btn{margin-left:auto}
 .ezcnt b{font-size:1.1rem;color:var(--accent-gold)}.ezcnt.bad b{color:var(--hide-fg)}.ezmsg{margin:0;flex:1 1 220px}
 .ezbadge{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid var(--accent-gold);color:var(--accent-gold);font-size:.78rem;font-weight:600;white-space:nowrap}.ezbadge.chip{border-style:dashed;opacity:.85}.ezbadge.custom{border-color:var(--hide-fg);color:var(--hide-fg)}
+.stalebar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1000;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 32px);padding:12px 14px;border:1px solid var(--warn-fg);border-radius:10px;background:var(--panel,#17161b);box-shadow:0 8px 30px rgba(0,0,0,.6)}
 .ezfoot .ezerr,.ezfoot .ezbanner{margin:0 0 10px}.ezfoot .sub{margin-top:10px}
 .ezpair{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 @media (max-width:700px){.ezbrow .btn{margin-left:0;flex:1 1 100%}}
@@ -430,7 +431,7 @@ body.mdm-lock{overflow:hidden}
 .mdm-f2{flex:2 1 170px;min-width:0}.mdm-f1{flex:1 1 110px;min-width:0}
 .mdm-mchev{display:inline-flex;color:var(--text-dim);transition:transform .15s}.mdm-more[open] .mdm-mchev{transform:rotate(90deg)}.mdm-more summary:hover .mdm-mchev{color:var(--accent-gold)}
 /* the gap between two rules: invisible until it is the insert point (gold, dashed on hover) or the drop target while dragging (thick gold line) */
-.mdm-caut{position:fixed;inset:0;z-index:var(--z-12);display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
+.mdm-caut{position:fixed;inset:0;z-index:calc(var(--z-13) + 1);display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
 @media (max-width:900px){
   .mdm-back{padding:0}.mdm{height:100%;border-radius:0}
 }
