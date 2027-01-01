@@ -4,10 +4,12 @@
    Texts that name a limit build it from these values; translated texts in lang/*.json still carry the numbers. */
 
 /* ---- services: the test page can use its own copies (own databases), so trying things there never touches real data ---- */
-/* true once the "-test" workers are published (repo oathfilter-admin, push to its test branch) */
-export const OWN_TEST_SERVICES=false;
-export const TEST_SERVICES=OWN_TEST_SERVICES&&typeof location!=="undefined"&&location.pathname.startsWith("/Oathfilter/test/");
-const service=n=>"https://"+n+(TEST_SERVICES?"-test":"")+".mathiesjng.workers.dev";
+/* main and test share one browser storage, so what belongs to a service (links, sign-in) gets its own key there. */
+/* services the test page replaces by their "-test" copy (repo oathfilter-admin, test branch). Not in the list: feedback, so no message
+   gets lost, and the account, until the test copy has its own Discord sign-in */
+const TEST_COPIES=["oathfilter-share","oathfilter-public"];
+const onTest=n=>TEST_COPIES.includes(n)&&typeof location!=="undefined"&&location.pathname.startsWith("/Oathfilter/test/");
+const service=n=>"https://"+n+(onTest(n)?"-test":"")+".mathiesjng.workers.dev";
 
 /* ---- game: confirmed in game or in the game's own files ---- */
 /* rules per filter: the game cuts a pasted filter silently after this rule (in game, 25.11.2026) */
@@ -34,11 +36,11 @@ export const LEGACY_SAVED_MAX=50;
 /* condition tags shown on a rule row before "+N more" */
 export const TAG_SHOW_MAX=4;
 /* share links: the share service, name lengths, and the cap for an unpacked offline link (a 200 rule filter with names is about 30 KB) */
-export const SHARE=Object.freeze({url:service("oathfilter-share"),nameMax:40,byMax:30,maxUnpacked:262144});
+export const SHARE=Object.freeze({url:service("oathfilter-share"),keyEnd:onTest("oathfilter-share")?"-test":"",nameMax:40,byMax:30,maxUnpacked:262144});
 
 /* player account (js/account.js). The privacy page names what it stores.
    dataMax and nameMax are the service's limits. */
-export const ACCOUNT=Object.freeze({on:true,url:service("oathfilter-account"),dataMax:40000,nameMax:40});
+export const ACCOUNT=Object.freeze({on:true,key:"oathfilter-account"+(onTest("oathfilter-account")?"-test":""),url:service("oathfilter-account"),dataMax:40000,nameMax:40});
 
 /* feedback form: its own service (mail only) and the limits it enforces. on:true shows the footer button. */
 export const FEEDBACK=Object.freeze({on:true,url:service("oathfilterfeedback"),

@@ -1095,13 +1095,13 @@ async function shPost(pl,own){
   return {id,key:typeof j.key==="string"?j.key:""};}
 let shLast={src:"",busy:false};
 /* links made in this browser with their edit key: only this list can change them. Not part of a backup, because backups get passed on. */
-const shLive={key:"oathfilter-share-live",
+const shLive={key:"oathfilter-share-live"+SHARE.keyEnd,
   all(){try{const o=JSON.parse(localStorage.getItem(this.key)||"[]");return Array.isArray(o)?o.filter(x=>x&&/^[a-z0-9]{4,12}$/.test(x.id)&&typeof x.key==="string"&&typeof x.name==="string"):[];}catch(e){return [];}},
   put(x){try{localStorage.setItem(this.key,JSON.stringify([x].concat(this.all().filter(y=>y.id!==x.id)).slice(0,50)));return true;}catch(e){return false;}}};
 /* the preview page of the service: chats read the name there, people are sent on to #f=<id> */
 const shUrl=id=>SHARE.url+"/v/"+id+(location.pathname.indexOf("/Oathfilter/test/")===0?"?test":"");
 /* same filter + same rule names = same link: remembered in this browser (newest 30), so repeated clicks do not create new entries on the service */
-const shCache={key:"oathfilter-share-cache",
+const shCache={key:"oathfilter-share-cache"+SHARE.keyEnd,
   all(){try{const o=JSON.parse(localStorage.getItem(this.key)||"[]");return Array.isArray(o)?o.filter(x=>x&&typeof x.k==="string"&&typeof x.u==="string"):[];}catch(e){return [];}},
   get(k,base){const x=this.all().find(y=>y.k===k&&y.u.indexOf(base+"#f=")===0);return x?x.u:"";},
   put(k,u){try{localStorage.setItem(this.key,JSON.stringify([{k,u}].concat(this.all().filter(y=>y.k!==k)).slice(0,30)));}catch(e){}}};

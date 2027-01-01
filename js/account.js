@@ -4,9 +4,9 @@
    "same filter on every device" switch: it saves and loads the current filter by itself,
    and when both sides changed it asks and keeps the other version as a copy.
    The service refuses a write whose rev is not the current one, so a newer account copy is never overwritten unseen. */
-import {ACCOUNT,MODULE_MAX,NAME_MAX,TEST_SERVICES} from "./config.js";
+import {ACCOUNT,MODULE_MAX,NAME_MAX} from "./config.js";
 
-const KEY=TEST_SERVICES?"oathfilter-account-test":"oathfilter-account",PKCE="oathfilter-account-pkce"; /* not in BACKUP_KEYS: a backup file never holds the sign-in. Own key for the test services: both pages share one storage. */
+const KEY=ACCOUNT.key,PKCE="oathfilter-account-pkce"; /* not in BACKUP_KEYS: a backup file never holds the sign-in. Own key for the test services: both pages share one storage. */
 
 /* "main" | "test" | "local" | "" (off): where the service may send the sign-in back to */
 export function accountSite(loc){
