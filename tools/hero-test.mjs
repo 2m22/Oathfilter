@@ -67,9 +67,9 @@ export async function main(argv){
   if(!league){console.log("no running league");return 0;}
   const ladder=await get("ladder/"+league.id+".json"),paths=ladder.heroes.map(h=>h.build).filter(b=>typeof b==="string"&&/^builds\/[\w/-]+\.json$/.test(b));
   if(paths.length<MIN_HEROES){console.log("only "+paths.length+" heroes with a build in "+league.id+", nothing to compare yet");return 0;}
-  /* a hero may leave the ladder between the two requests */
-  const builds=(await pool(paths,4,p=>get(p).catch(e=>{if(/HTTP 404/.test(e.message))return null;throw e;}))).map(d=>d&&d.build).filter(b=>b&&Array.isArray(b.items));
-  if(builds.length<MIN_HEROES)throw new Error("API format: only "+builds.length+" of "+paths.length+" builds have items");
+  /* a hero may leave the ladder between the two requests, and single requests fail now and then: most of them are enough, both sides see the same ones */
+  const errors=new Set(),builds=(await pool(paths,4,p=>get(p).catch(e=>{errors.add(e.message.replace(/ for .*/,""));return null;}))).map(d=>d&&d.build).filter(b=>b&&Array.isArray(b.items));
+  if(builds.length<Math.max(MIN_HEROES,paths.length*.8))throw new Error("only "+builds.length+" of "+paths.length+" builds could be read"+(errors.size?" ("+[...errors].join(", ")+")":""));
 
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"of-hero-"));
   try{
