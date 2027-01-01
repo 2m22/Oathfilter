@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (35)
+
+### Added
+- If a file of the page does not load, a notice says so, with buttons to reload the page and to copy your saved filter code. Before, the page looked normal and no button worked.
+
 ## 2027-01-01 (34)
 
 ### Fixed
