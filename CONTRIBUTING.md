@@ -18,7 +18,8 @@ The single checks:
 node tests/run.mjs          # engine and data logic, all topics
 node tests/run.mjs codes    # one or more topics (tests/logic-codes.mjs)
 node tests/bz-measure.mjs   # build import measurement over all fixtures (SEED=, N=); logic-build-measure.mjs runs a small seeded version of it
-node tests/ui-smoke.mjs     # browser smoke tests (Playwright)
+node tests/ui-smoke.mjs     # browser tests, all areas (Playwright)
+node tests/ui-smoke.mjs entries   # one or more areas (tests/smoke-entries.mjs: sign-in, share, module, build links, import)
 node tests/visual.mjs       # does any view look different from its approved look? (Playwright)
 node tests/walk.mjs         # one walk through every area of the published test page, with the real services (workflow "Walk through the test page")
 node tools/i18n.mjs check   # translations: must report 0 errors
