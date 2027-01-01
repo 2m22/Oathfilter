@@ -13,6 +13,7 @@ import {mountTestDrop} from "./testdrop-ui.js";
 import {fromBuild,fromShot,resultHtml,specFromShot} from "./item-result.js";
 import {wizMount} from "./wizard.js";
 import {mountModuleUi,mountCaution} from "./module-ui.js";
+import {mountWorkshop} from "./workshop.js";
 import {initAccount} from "./account.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountLoot} from "./loot-ui.js";
@@ -86,7 +87,10 @@ let timer=null;
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const curRule=()=>F.rules.find(r=>r.id===S.cur)||null;
+/* the module workshop borrows the rule panel: while it is open the panel works on its draft rule, never on the filter */
+let wsUi=null;
+const inWs=()=>!!wsUi&&wsUi.active();
+const curRule=()=>inWs()?wsUi.rule():F.rules.find(r=>r.id===S.cur)||null;
 
 function moreParts(r,noLists){
   const o=[],t=+mval(r,"t")||0,n=+mval(r,"n")||0,s=+mval(r,"s")||0,g=+mval(r,"g")||0,gx=+mval(r,"gx")||0,rd=+mval(r,"r")||0,u=+mval(r,"u")||0,rt=+mval(r,"rt")||0;
@@ -135,7 +139,7 @@ async function askCaution(kinds){
 async function setRuleOn(r,want){
   if(!r||(!!r.on)===!!want)return false;
   if(want){const k=sellKind(Object.assign({},r,{on:1}));if(k&&!(await askCaution([k]))){renderRows();return false;}}
-  r.on=want?1:0;if(r.id===S.cur&&$("#f-on"))$("#f-on").checked=!!r.on;touch();return true;
+  r.on=want?1:0;if(r===curRule()&&$("#f-on"))$("#f-on").checked=!!r.on;touch();return true;
 }
 const _fx=new Set();
 const {reactive,watchEffect}=Vue?{reactive:Vue.reactive,watchEffect:f=>Vue.watchEffect(f,{flush:"sync"})}
@@ -166,7 +170,7 @@ function openDropTest(target){stats.area("droptest");if(V.view!=="edit")setView(
       document.removeEventListener("keydown",onKey,true);const b=opener;if(b&&b.focus&&document.contains(b))b.focus({preventScroll:true});}};}
 const dtModal=on=>window.dtModal(on);
 {const c=$("#dtClose");if(c)c.onclick=()=>dtModal(false);}
-function setView(v){if(v==="test"){openDropTest();return;}V.view=v;
+function setView(v){if(v==="test"){openDropTest();return;}if(v!=="modules"&&inWs()){wsUi.leave();$("#mdPage").hidden=false;renderEditor();}V.view=v;
   if(v==="edit"&&dtOpen()){renderDrops();}if(v==="io"){renderOut();}if(v==="edit"&&EZ.m==="easy"){ezRefresh();}}
 function shadowOf(i){for(let k=0;k<i;k++)if(covers(F.rules[k],F.rules[i]))return k;return -1;}
 function badges(r){
@@ -487,7 +491,7 @@ function renderEditorRaw(){
     <p class="rsum" id="rsum" aria-live="polite"></p>
    </section></div>
    ${(r.extra&&r.extra.length)||hasRaw(r)?`<div class="flag">This rule has fields this page does not know. They stay in the export as they are.</div>`:""}
-   <div class="edfoot"><button type="button" class="btn" data-mv="-1" ${i>0?"":"disabled"}>${li("arrow-up")}Move up</button><button type="button" class="btn" data-mv="1" ${i<F.rules.length-1?"":"disabled"}>${li("arrow-down")}Move down</button><button type="button" class="btn" id="dupRule">${li("copy")}Duplicate</button><span></span><button type="button" class="btn" id="addRule">${li("plus")}Add new rule</button><button type="button" class="btn danger" id="delRule">${li("trash")}Remove rule</button></div>`;
+   ${inWs()?"":`<div class="edfoot"><button type="button" class="btn" data-mv="-1" ${i>0?"":"disabled"}>${li("arrow-up")}Move up</button><button type="button" class="btn" data-mv="1" ${i<F.rules.length-1?"":"disabled"}>${li("arrow-down")}Move down</button><button type="button" class="btn" id="dupRule">${li("copy")}Duplicate</button><span></span><button type="button" class="btn" id="addRule">${li("plus")}Add new rule</button><button type="button" class="btn danger" id="delRule">${li("trash")}Remove rule</button></div>`}`;
   syncEditor();
   ["b","a","na","rn"].forEach(renderPickList);
 }
@@ -501,7 +505,7 @@ function syncEditor(){
   $("#lookBox").hidden=r.action===1;const dim=r.action===0||r.action===4||r.action===5;$("#lookWrap").classList.toggle("dim",dim);$("#lkNote").hidden=!dim;
   {const c=condParts(r),sm=$("#rsum");if(sm)sm.textContent=actWord(r.action)+": "+(c.length?c.join(" · "):"all items")+(r.on?"":" (rule is off)");}
   $("#actHint").textContent=["Matching items are hidden, except the always-visible items (see ?).","Matching items are shown as normal.","The item name is drawn in the chosen colour.","Colour plus a light beam on the ground.",COPY.sell,COPY.salvage][r.action]||"";
-  for(const b of [$("#addRule"),$("#dupRule")]){b.disabled=F.rules.length>=MAX_RULES;b.title=b.disabled?COPY.limit:"";}
+  for(const b of [$("#addRule"),$("#dupRule")].filter(Boolean)){b.disabled=F.rules.length>=MAX_RULES;b.title=b.disabled?COPY.limit:"";}
   $("#ground").innerHTML=`<div style="display:flex;align-items:center;gap:14px">${labelHTML(r)}</div>`;
 }
 
@@ -602,7 +606,7 @@ function lootDraw(){if(EZ.m!=="loot")return;
 function fullRender(){wakeFresh();bumpRev();renderHead();renderRows();renderEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
 /* a new rule has no condition yet and would catch every item, so it starts switched off and goes on with its first condition. Sell rules wait for the user's own switch, which asks first. */
 function wakeFresh(){if(!S.fresh)return;const r=F.rules.find(x=>x.id===S.fresh);if(!r||r.on){S.fresh=null;return;}if(summary(r)==="All items"||S.freshOff)return;S.fresh=null;if(r.action===4||r.action===5)return;r.on=1;const c=$("#f-on");if(c&&S.cur===r.id)c.checked=true;}
-function touch(){wakeFresh();bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
+function touch(){if(inWs()){wsUi.changed();syncEditor();return;}wakeFresh();bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
 
 /* "+ New rule": start choices. A blank or base rule stays off until its first condition, a hide rule stays off until the person switches it on. */
 const TILES={gear:{rarity:4,action:2},jewellery:{type:3,rarity:4,action:2},uniques:{rarity:5,action:2,m:{r:1}},idols:{type:14,action:2},bases:{action:1,add:"b"},hide:{rarity:3,action:0},blank:{}};
@@ -710,7 +714,7 @@ document.addEventListener("change",e=>{
 let nameT=null,rowT=null,rqT=null;
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="f-name"){const r=curRule();if(r){r.name=clip(t.value,NAME_MAX);clearTimeout(rowT);rowT=setTimeout(renderRows,150);clearTimeout(nameT);nameT=setTimeout(save,500);}return;}
+  if(t.id==="f-name"){const r=curRule();if(r){r.name=clip(t.value,NAME_MAX);if(inWs()){wsUi.changed();return;}clearTimeout(rowT);rowT=setTimeout(renderRows,150);clearTimeout(nameT);nameT=setTimeout(save,500);}return;}
   if(t.id==="rq"){V.q=t.value;clearTimeout(rqT);rqT=setTimeout(renderRows,100);return;}
   if(t.dataset.pk){S.pk[t.dataset.pk]=t.value;renderPickList(t.dataset.pk);}
 });
@@ -755,6 +759,8 @@ const MD={key:"oathfilter-modules",max:MODULE_MAX,
   put(a){try{localStorage.setItem(this.key,JSON.stringify(a));return true;}catch(e){return false;}}};
 let mdUi=null;
 function renderMD(){if(mdUi)mdUi.refresh();}
+/* the workshop replaces the card page while it is open */
+function wsShow(id){$("#mdPage").hidden=true;wsUi.show(id);}
 /* insert rules into the filter (the module cards and the pre-insert check are in module-ui.js; shared links use this too) */
 function mdPlace(rs,name,pos="after"){ /* pos: "top" | "after" | "end" | a rule index (0 = before the first rule) */
   if(typeof EZ!=="undefined"&&EZ.m==="easy")return false;
@@ -785,7 +791,9 @@ if(Vue){
   mdUi=mountModuleUi(Vue,{F:()=>F,curId:()=>S.cur,easy:()=>typeof EZ!=="undefined"&&EZ.m==="easy",insert:(rs,pos,name)=>mdPlace(rs,name,pos),
     undo,go:v=>setView(v),toRules:()=>ezMode("adv"),describe:r=>mdDescribe(r).title,caution:kinds=>askCaution(kinds),icon:n=>li(n),opener:()=>$("#mdOpen"),
     replace:(rs,name)=>{setFilter({preset:"-1",rules:fitRules(rs).rules});toast("Started from “"+name+"” ("+rs.length+" rule"+(rs.length===1?"":"s")+"). "+COPY.undo);},
-    toast,share:mdShare,store:MD,storageMsg:COPY.storage,copyBlocked:COPY.blocked+" Select the text and press Ctrl+C."},$("#mdHost"));
+    toast,share:mdShare,workshop:id=>{setView("modules");wsShow(id);},hasDraft:()=>!!wsUi&&wsUi.hasDraft(),store:MD,storageMsg:COPY.storage,copyBlocked:COPY.blocked+" Select the text and press Ctrl+C."},$("#mdHost"));
+  wsUi=mountWorkshop({store:MD,filter:()=>F.rules,describe:r=>mdDescribe(r).title,paintEditor:()=>renderEditor(),share:mdShare,editor:$("#editor"),home:$("#edWrap"),
+    changedList:()=>{if(!wsUi.active()){$("#mdPage").hidden=false;renderEditor();}renderMD();},storageMsg:COPY.storage,copyBlocked:COPY.blocked+" Select the text and press Ctrl+C."},$("#wsPage"));
   showCaution=mountCaution(Vue,$("#cautionHost"));
   $("#mdOpen").onclick=()=>mdUi.open();
   watchEffect(()=>mdUi.setPage(V.view==="modules"));

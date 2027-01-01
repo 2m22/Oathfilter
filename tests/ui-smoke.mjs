@@ -465,7 +465,9 @@ async function run(name,mode){
    ok(await page.isVisible('[data-md="c:gems"]')&&!(await page.isVisible('[data-md="c:chase"]')),"modules: search filters the cards");
    await page.fill(".mx-q","");await page.waitForTimeout(200);
    /* an own module: save, see it, delete it */
-   await page.click("#mxSaveOpen");await page.fill("#mdName","Smoke own");await page.click("#mdAll");await page.waitForTimeout(300);
+   await page.click("#mxSaveOpen");await page.fill("#mdName","Smoke own");
+   ok(await page.locator("#mdPick input").count()===await count(),"modules: save lists every rule with a tick box");
+   await page.click("#mdAll");await page.waitForTimeout(300);
    ok(await page.isVisible('[data-md^="m:"]'),"modules: a saved own module gets a card");
    await page.click('[data-md^="m:"] .lc-scene');await page.waitForTimeout(400);
    await page.click(".mx-own .danger");await page.click(".mx-drawer .mx-row .danger");await page.waitForTimeout(300);
@@ -479,6 +481,34 @@ async function run(name,mode){
   ok(await page.isVisible("#p-modules .mx-inline .lc"),"the Modules page shows the cards");
   await page.click('#p-modules .mx-bar .gold');await page.waitForTimeout(400);
   ok(await page.isVisible("#p-edit")&&!(await page.isVisible("#p-modules")),"Open Rule Editor goes back to the editor");
+  /* module workshop: the Rule Editor's own panel edits a draft, the filter stays untouched */
+  {
+    const filterBefore=await page.evaluate(()=>localStorage.getItem("oathfilter4"));
+    await page.click("#t-modules");await page.click("#mxBuild");await page.waitForTimeout(300);
+    ok(await page.isVisible("#wsPage .ws")&&!(await page.isVisible("#mdPage")),"workshop: opens in place of the cards");
+    await page.click('[data-ws="add"]');await page.waitForTimeout(300);
+    ok(await page.isVisible(".ws-body #editor #f-type"),"workshop: the rule panel sits under the new rule");
+    ok(!(await page.$(".ws-body .edfoot")),"workshop: no filter-only buttons in the panel");
+    await page.click('.ws-body [data-set="action,0"]');await page.fill("#wsName","Smoke workshop");await page.fill(".ws-body #f-name","Hide rares");
+    eq(await page.textContent(".ws-rule .ws-t"),"Hide rares","workshop: the row follows the panel");
+    eq(await page.textContent("#wsCard .lc-name"),"Smoke workshop","workshop: the card follows the name");
+    await page.click('[data-ws="pick"]');await page.check('.ws-pick input[value="0"]');await page.click('[data-ws="copyIn"]');await page.waitForTimeout(200);
+    eq(await page.$$eval(".ws-rule",r=>r.length),2,"workshop: a rule is copied from the filter");
+    await page.click('[data-ws="save"]');await page.waitForTimeout(200);
+    const m=await page.evaluate(()=>JSON.parse(localStorage.getItem("oathfilter-modules"))[0]);
+    ok(m.name==="Smoke workshop"&&m.n[0]==="Hide rares","workshop: saved as own module with rule names");
+    eq(await page.evaluate(()=>localStorage.getItem("oathfilter4")),filterBefore,"workshop: the filter is unchanged");
+    await page.click("#t-edit");await page.waitForTimeout(300);
+    ok(await page.evaluate(()=>document.querySelector("#edWrap > #editor")!==null),"workshop: the panel is back in the Rule Editor");
+    await page.click("#t-modules");await page.waitForTimeout(200);
+    await page.click('[data-md^="m:"] .lc-scene');await page.click('.mx-own button:has-text("Edit")');await page.waitForTimeout(300);
+    eq(await page.inputValue("#wsName"),"Smoke workshop","workshop: Edit opens the saved module");
+    await page.click('[data-ws="open"]');
+    if(process.env.OF_SHOT)await page.screenshot({path:process.env.OF_SHOT,fullPage:true});
+    await page.click('[data-ws="back"]');await page.waitForTimeout(200);
+    await page.click('[data-md^="m:"] .lc-scene');await page.click(".mx-own .danger");await page.click(".mx-drawer .mx-row .danger");
+    await page.click("#t-edit");await page.waitForTimeout(200);
+  }
 
   if(mode==="throwing")ok(await page.evaluate(()=>document.querySelectorAll("svg.li").length>10),"throwing Lucide: the built-in icons were drawn");
   ok(errors.length===0,"script errors: "+errors.join(" | "));
