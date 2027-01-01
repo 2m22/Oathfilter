@@ -87,7 +87,7 @@ export function mountLoot(host,o){
     if(open)host.querySelector(".lt-why").open=true;
     if(top&&host.querySelector(".lt-pool"))host.querySelector(".lt-pool").scrollTop=top;
     if(id){const e=document.getElementById(id);if(e){e.focus({preventScroll:true});if(pos!==null)e.setSelectionRange(pos,pos);}}
-    if(!drops&&!timer)timer=setTimeout(()=>{timer=0;drops=Array.from({length:PER_TYPE},()=>genItem({real:true,lvl:84,rl:100})).filter(x=>x.kind!=="rune").concat(testRunes(200));const s=host.querySelector("#lt-seen");if(s)s.innerHTML=seenHtml();},30);
+    if(!drops&&!timer)timer=setTimeout(()=>{timer=0;drops=Array.from({length:PER_TYPE},(_,i)=>genItem({real:true,rl:200,map:i%2?"core":""})).filter(x=>x.kind!=="rune").concat(testRunes(200));const s=host.querySelector("#lt-seen");if(s)s.innerHTML=seenHtml();},30);
   }
   const NOTE={full:()=>o.toast(tx("This row is full. The game allows {n} affixes in one rule.",{n:MAXL.a}),true),limit:()=>o.toast(COPY.limit,true),off:()=>o.toast("Your own rule is switched off, not deleted. You find it in Rule Editor.")};
   const done=res=>{if(res!=="full"&&res!=="limit")o.changed();if(NOTE[res])NOTE[res]();};

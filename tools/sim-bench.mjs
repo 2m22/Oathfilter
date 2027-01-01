@@ -1,12 +1,10 @@
 /* Drop benchmark: how many drops does a filter show or highlight? Headless, seedable, parallel (worker_threads).
-   node tools/sim-bench.mjs [--n 1000000] [--seed 7] [--ilvl 70-84] [--rl 200] [--workers 8]
+   node tools/sim-bench.mjs [--n 1000000] [--seed 7] [--ilvl 70-84] [--rl 200] [--rt 100] [--map core|gnome] [--hero Mage] [--workers 8]
         [--modes endgame,uber] [--picks "none;fire;fire+life"] [--code "BOFILTER:..."] [--vals tk=1,rl=84] [--legacy] [--specials] [--names]
-   Items come from genItem({real:true}): what falls and how rare from the game logs of patch 132 (js/drop-sim.js, DROPS: Idols, Dwarven Runes, Reds, gear 74 / 17 / 9), slots by scaling.json SlotWeights, rune sockets from runes.json, affix tiers by the
-   game tier weights (T1 250, T2 450, T3 700, the rest 1000, only tiers that fit the item level (and not past their highest item level); from level 10 T1 is 1.8 times as heavy and Rare gear has 4 / 5 / 6 lines). NOT from the game files, so only guesses:
-   the item level spread (--ilvl, uniform). --rl sets the Rupture Level of the drops (tier odds, Riven Lines, Dwarven Runes); rl in --vals is only the preset's item level gate.
-   Also guessed: The share of Ashen, Gnome-made,
-   Core-touched and Truesworn bases is not in the files either (Ashen, Core and Gnome bases have drop weight 0): without --specials the items are plain bases, so the
-   table shows what the filter does with ordinary Rares. With --specials the old guesses (8 % variants, 2 % special, 4 % Core, 5 % Truesworn) are added.
+   Items come from genItem({real:true}); js/drop-sim.js names the proof of every number (rule, measured or assumed).
+   --rl sets the Rupture Level, --rt the Riven Tier. Without --ilvl the item level follows from them (RL 120 drops item level 76); --ilvl forces one (a range is spread evenly, a guess).
+   Neither given: item level 70-84 without depth. rl in --vals is only the preset's item level gate.
+   Without --specials the items are plain bases (no Ashen, Gnome-made, Core-touched, Truesworn), so the table shows what the filter does with ordinary Rares.
    Output: per scenario the share of Rares (and of all gear) that stay visible and that are highlighted, plus the rules that highlight most. */
 import {Worker,isMainThread,parentPort,workerData} from "node:worker_threads";
 import os from "node:os";
@@ -33,12 +31,12 @@ function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imu
 
 function runChunk(o,n,seed){
   Math.random=rng(seed);
-  const sc=scenarios(o),[lo,hi=lo]=String(o.ilvl).split("-").map(Number); /* a single level ("84") works too */
+  const sc=scenarios(o),[lo,hi=lo]=o.ilvl?String(o.ilvl).split("-").map(Number):[0]; /* a single level ("84") works too */
   const stat=sc.map(()=>({N:{n:0,v:0,h:0},M:{n:0,v:0,h:0},R:{n:0,v:0,h:0},U:{n:0,v:0,h:0},names:{}}));
   const G=o.guardian?(+o.sure+ +o.extra):1; /* --guardian: n counts Guardian kills; a kill drops --sure sure Rares plus --extra ordinary drops (counts from the game log, 29.11.2026: "+6 Guardian drops", "+1 sure rare (now +4 items)"; the real numbers per kill are not confirmed) */
   for(let i=0;i<n*G;i++){
     const sureHit=o.guardian&&(i%G)<+o.sure;
-    const it=E.genItem(o.legacy?{}:{real:true,plain:!o.specials,rl:+o.rl,forceRar:sureHit?"R":undefined,lvl:lo+Math.floor(Math.random()*(hi-lo+1))});
+    const it=E.genItem(o.legacy?{}:{real:true,plain:!o.specials,rl:+o.rl,rt:+o.rt,map:o.map,hero:o.hero,guardian:sureHit,forceRar:sureHit?"R":undefined,lvl:lo+Math.floor(Math.random()*(hi-lo+1))});
     if(it.kind==="misc"||it.kind==="idol")continue; /* gear only: Idols have their own rules */
     for(let s=0;s<sc.length;s++){
       const rules=sc[s].rules;let a=1,nm="(no rule)";
@@ -63,7 +61,7 @@ function merge(parts){
 const pc=(a,b)=>b?(100*a/b).toFixed(2).padStart(6)+"%":"   n/a ";
 function report(res,o,secs){
   if(o.guardian)console.log("GUARDIAN mode: "+Number(o.n).toLocaleString("en")+" kills, each "+o.sure+" sure Rares + "+o.extra+" ordinary drops (guess, see header)");
-  console.log("items generated: "+Number(o.n).toLocaleString("en")+(o.guardian?" kills":"")+" | model "+(o.legacy?"legacy (old guess)":"real drop weights")+" | "+(o.specials?"with special bases (guess)":"plain bases only")+" | item level "+o.ilvl+" | Rupture Level "+(o.rl||"none")+" | seed "+o.seed+" | "+secs.toFixed(1)+" s");
+  console.log("items generated: "+Number(o.n).toLocaleString("en")+(o.guardian?" kills":"")+" | model "+(o.legacy?"legacy (old guess)":"real drop weights")+" | "+(o.specials?"with special bases (guess)":"plain bases only")+" | item level "+(o.ilvl||"by depth")+" | "+(o.rt?"Riven Tier "+o.rt:"Rupture Level "+(o.rl||"none"))+(o.map?" | "+o.map+" map":"")+" | seed "+o.seed+" | "+secs.toFixed(1)+" s");
   const gear=res.stat[0];const rn=gear.R.n;
   console.log("gear in sample: Normal "+gear.N.n+", Magic "+gear.M.n+", Rare "+gear.R.n+", Unique "+gear.U.n+"\n");
   console.log("scenario".padEnd(34)+"rules | Rare visible  Rare highlight | all gear: visible  highlight | highlights per 1000 gear drops");
@@ -76,7 +74,7 @@ function report(res,o,secs){
 }
 
 if(isMainThread){
-  const o={guardian:!!arg("guardian",false),sure:arg("sure",2),extra:arg("extra",6),n:+arg("n",1000000),seed:+arg("seed",7),ilvl:arg("ilvl","70-84"),rl:+arg("rl",0),modes:arg("modes","endgame,uber"),picks:arg("picks","none;fire;fire+life;spell+es+cold+life"),code:arg("code",""),vals:arg("vals",""),legacy:arg("legacy",false)===true,specials:arg("specials",false)===true,names:arg("names",false)===true};
+  const o={guardian:!!arg("guardian",false),sure:arg("sure",2),extra:arg("extra",6),n:+arg("n",1000000),seed:+arg("seed",7),ilvl:arg("ilvl",arg("rl",0)||arg("rt",0)?"":"70-84"),rl:+arg("rl",0),rt:+arg("rt",0),map:arg("map",""),hero:arg("hero",""),modes:arg("modes","endgame,uber"),picks:arg("picks","none;fire;fire+life;spell+es+cold+life"),code:arg("code",""),vals:arg("vals",""),legacy:arg("legacy",false)===true,specials:arg("specials",false)===true,names:arg("names",false)===true};
   const W=Math.max(1,Math.min(+arg("workers",os.cpus().length),32,Math.ceil(o.n/20000)));
   const t0=Date.now();
   const per=Math.ceil(o.n/W);

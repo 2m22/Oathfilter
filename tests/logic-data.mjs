@@ -96,7 +96,7 @@ ok(Number.isInteger(DATA_BUILD.build)&&DATA_BUILD.build>=134&&DATA_BUILD.apiChec
 /* ---- game catalog: data/game.json (tools/import-gamefiles.mjs) -> js/catalog.js; filter-engine.js re-exports it ---- */
 { const C=await import("../js/catalog.js"),E=await import("../js/filter-engine.js"),{fmtGame}=await import("../tools/game-json-format.mjs");
   const txt=readFileSync(new URL("../data/game.json",import.meta.url),"utf8"),g=JSON.parse(txt);
-  eq(Object.keys(g).join(),"_doc,source,data,rivenLines,switchLines,baseGroups,armour,dropWeights,variants,special,looseBases,uniques,chase,primal,affixes,tierWeights,tierMax,tierDepth,idol,condLines","game.json: the known sections in importer order");
+  eq(Object.keys(g).join(),"_doc,source,data,rivenLines,switchLines,baseGroups,armour,dropWeights,variants,special,looseBases,uniques,chase,primal,affixes,tierWeights,tierMax,tierDepth,fits,idol,condLines","game.json: the known sections in importer order");
   ok(fmtGame(g)===txt,"game.json keeps the importer layout (run the importer instead of editing by hand)");
   ok(g.source&&g.source.build===CFG.DATA_BUILD.build&&g.source.read===CFG.DATA_BUILD.read,"game.json source matches DATA_BUILD (build "+CFG.DATA_BUILD.build+", read "+CFG.DATA_BUILD.read+")");
   ok(/not official/i.test(g.source.note||""),"game.json source says it is not official data");

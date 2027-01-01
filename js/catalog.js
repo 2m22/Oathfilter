@@ -60,13 +60,14 @@ const CHASE=new Set(G.chase);
 
 /* ---- affixes, tier weights and Idols ---- */
 /* gear affixes: id, P or S, group, BaseTags, ExcludeTags, weight, tiers, top ilvl, lowest ilvl, item level per tier */
-/** tw: tier weights, mx: highest item level a tier still drops at
-    @typedef {{id:string,type:string,group:string,tags:string[],ex:string[],w:number,n:number,hi:number,lo:number,lv:number[]|null,tw?:number[]|null,mx?:any}} Affix */
+/** tw: tier weights, mx: highest item level a tier still drops at, fit: [ways of attacking, damage types] of a damage line
+    @typedef {{id:string,type:string,group:string,tags:string[],ex:string[],w:number,n:number,hi:number,lo:number,lv:number[]|null,tw?:number[]|null,mx?:any,fit?:any}} Affix */
 /** @type {Affix[]} */
 const AFF=G.affixes.map(a=>({id:a.id,type:a.type,group:a.group,tags:a.tags.slice(),ex:a.ex.slice(),w:a.w,n:a.n,hi:a.hi,lo:a.lo,lv:a.lv?a.lv.slice():null}));
 /* tier weights per affix (Items/affixes.json Tiers[].Weight): T1 first, the same order as the item levels. Idol lines (not listed) use the default scheme. */
 const TIERW=new Map(Object.entries(G.tierWeights).map(([k,v])=>[k,v.slice()]));
-AFF.forEach(a=>{a.tw=TIERW.get(a.id)||null;a.mx=(G.tierMax||{})[a.id]||null;});
+AFF.forEach(a=>{a.tw=TIERW.get(a.id)||null;a.mx=(G.tierMax||{})[a.id]||null;a.fit=(G.fits||{})[a.id]||null;});
+/* [Rupture Level, how much heavier each tier step above T5 weighs]; Riven Tier n counts as 200 + n */
 const TIERDEPTH=G.tierDepth||[];
 /* idol affixes: group, P or S, sizes (s,m,l,x = Idol1-4), tiers; "x" suffixes also fit grand idols. IDOL_LV: item level per tier where it differs. */
 const IDOL_G=G.idol.groups.map(p=>p.join("|")).join(";");

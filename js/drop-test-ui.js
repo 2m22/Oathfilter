@@ -1,7 +1,7 @@
 /* Drop Test: sample drops, map, log, stages, and the same view as a dialog over Quick Setup. */
 import {mountDropEdit} from "./drop-edit.js";
 import {stats} from "./stats.js";
-import {COPY,EZ,F,MAX_RULES,REV,colOf,dItemName,evalC,ezLinked,genItem,mval,simRules} from "./filter-engine.js";
+import {COPY,EZ,F,MAX_RULES,REV,colOf,dItemName,evalC,ezLinked,genItem,ilvlRL,mapMean,mapSizes,mval,simRules} from "./filter-engine.js";
 import {artOf,beamOf,glyphOf,lookOf,lookVars} from "./item-art.js";
 import {li,$,$$,toast} from "./dom.js";
 import {esc} from "./texts.js";
@@ -84,25 +84,25 @@ const dropEdit=mountDropEdit($("#dropDlg"),{
   /* the rule that decided, as it is now; null rules = the Quick Setup preview, which cannot be edited here */
   result:it=>{const sr=simRules(),e=evalC(it);return{e,rule:e.i>=0?sr.rules[e.i]:null,preview:sr.easy};},
   changed:()=>{F.preset="-1";fullRender();},openRule:id=>dcShowRule(id),esc,li,summary,name:dItemName});
-/* Drop settings of the sliders. Drop 1 / 25 / Auto-drop roll with the real weights; item level "auto" follows the Rupture Level up to 84 */
-const sp={n:3,sz:1,c:1,lv:0,rl:200,own:false};
+/* Drop settings of the sliders. Drop 1 / 25 / Auto-drop roll with the real weights; item level "auto" follows the depth (ilvlRL in js/drop-sim.js). rl past 200 is Riven Tier rl - 200. map: "" normal, core, gnome. hero: whose weapons drop more often */
+const sp={n:3,sz:1,c:1,lv:0,rl:200,map:"",hero:"",own:false};
 const LOG_SHOWN=60,LOG_KEPT=1000;
-/* item level (0 = follows the Rupture Level) and Rupture Level per stage of the game; the numbers are our choice, not a game rule. Until the person picks one, the stage follows the Quick Setup strictness. */
-const STAGES={leveling:{lv:40,rl:1},endgame:{lv:0,rl:120},uber:{lv:0,rl:200}};
-function sliderText(){$("#oN").textContent=sp.n;$("#oI").textContent=sp.sz;$("#oC").textContent=sp.c;$("#oL").textContent=sp.lv||"auto";$("#oR").textContent=sp.rl;$("#qVal").textContent="Rare valuable "+sp.n+"×T1";$("#qIdol").textContent="Idol size "+sp.sz;
-  $$("#stageSeg button").forEach(b=>{const s=STAGES[b.dataset.stage];b.setAttribute("aria-pressed",s.lv===sp.lv&&s.rl===sp.rl);});}
+/* item level (0 = follows the Rupture Level) and Rupture Level per stage of the game; the numbers are our choice, not a game rule (RL 40 drops item level 40, RL 120 item level 76, RL 200 item level 84). Until the person picks one, the stage follows the Quick Setup strictness. */
+const STAGES={leveling:{lv:0,rl:40},endgame:{lv:0,rl:120},uber:{lv:0,rl:200}};
+function sliderText(){$("#oN").textContent=sp.n;$("#oI").textContent=sp.sz;$("#oC").textContent=sp.c;$("#oL").textContent=sp.lv||"auto ("+ilvlRL(sp.rl)+")";$("#oR").textContent=sp.rl>200?"RT "+(sp.rl-200):sp.rl;$("#qVal").textContent="Rare valuable "+sp.n+"×T1";$("#qIdol").textContent="Idol size "+sp.sz;
+  $$("#stageSeg button").forEach(b=>{const s=STAGES[b.dataset.stage];b.setAttribute("aria-pressed",s.lv===sp.lv&&s.rl===sp.rl);});
+  $$("#mapSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.map===sp.map));}
 function setStage(id){const s=STAGES[id];if(!s)return;sp.lv=s.lv;sp.rl=s.rl;$("#sL").value=s.lv;$("#sR").value=s.rl;sliderText();}
-const realDrop=()=>({real:true,lvl:sp.lv||Math.min(84,sp.rl),rl:sp.rl});
+const realDrop=()=>({real:true,lvl:sp.lv,rl:sp.rl,map:sp.map,hero:sp.hero});
 function addDrops(n,f){let last=null;for(let k=0;k<n;k++){last=genItem(f||realDrop());const sl=(S.slot=(S.slot||0)+1)*7%15;last.x=10+(sl%5)*20+(Math.random()*6-3);last.y=6+Math.floor(sl/5)*30+(Math.random()*6-3);S.items.unshift(last);}S.items=S.items.slice(0,LOG_KEPT);renderDrops(n===1?last.id:null);}
 
-/* Items on one map: gear, Idols and runes per map_clear in the game logs (LootLedger, patches 131/132), without gems, sigils and gold. Endgame: 30 clears at Rupture Level 200; leveling: 9 clears at Rupture Level 1 to 12. One map is drawn from these; between the two the border at 100 is our choice. */
-const MAPS={endgame:[1,2,2,3,3,3,3,4,5,5,5,5,9,10,11,12,13,13,14,15,17,18,19,19,21,23,24,24,24,28],leveling:[1,1,3,3,3,4,4,5,6]};
+/* One map: how many items fall comes from the logged maps (js/drop-sim.js, MAPS). */
 function openMap(){
-  const sizes=sp.rl>=100?MAPS.endgame:MAPS.leveling,n=sizes[Math.floor(Math.random()*sizes.length)];
+  const core=sp.map==="core",sizes=mapSizes(sp.rl,core),n=sizes[Math.floor(Math.random()*sizes.length)];
   addDrops(n);
   const ev=S.items.slice(0,n).map(it=>evalC(it)),beams=ev.filter(e=>e.v===3).length,hidden=ev.filter(e=>e.v===0).length;
   /* the average comes from 100 maps' worth of extra samples that do not enter the log */
-  const avg=sizes.reduce((a,b)=>a+b,0)/sizes.length;let b=0;const N=Math.round(avg*100);for(let k=0;k<N;k++)if(evalC(genItem(realDrop())).v===3)b++;
+  const avg=mapMean(sp.rl,core);let b=0;const N=Math.round(avg*100);for(let k=0;k<N;k++)if(evalC(genItem(realDrop())).v===3)b++;
   const el=$("#mapNote");el.hidden=false;
   el.innerHTML=`<span>Drops on this map</span>: <b>${n}</b> · <span>Beams</span>: <b>${beams}</b> · <span>Hidden</span>: <b>${hidden}</b> · <span>Beams per map on average</span>: <b>${(b/100).toFixed(1)}</b>`;
 }
@@ -130,7 +130,8 @@ $("#ruleHits").addEventListener("click",e=>{const b=e.target.closest("[data-hit]
   const upd=sliderText;
   $("#sN").oninput=e=>{sp.n=+e.target.value;upd();};$("#sI").oninput=e=>{sp.sz=+e.target.value;upd();};$("#sC").oninput=e=>{sp.c=+e.target.value;upd();};$("#sL").oninput=e=>{sp.own=true;sp.lv=+e.target.value;upd();};$("#sR").oninput=e=>{sp.own=true;sp.rl=+e.target.value;upd();};
   $("#stageSeg").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(b){sp.own=true;setStage(b.dataset.stage);}});
-  $("#qs").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b)addDrops(sp.c,{cls:b.dataset.q,n:sp.n,size:sp.sz,lvl:sp.lv,rl:sp.rl});});
+  $("#mapSeg").addEventListener("click",e=>{const b=e.target.closest("[data-map]");if(b){sp.map=b.dataset.map;upd();}});$("#sH").onchange=e=>{sp.hero=e.target.value;};
+  $("#qs").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b)addDrops(sp.c,{cls:b.dataset.q,n:sp.n,size:sp.sz,lvl:sp.lv,rl:sp.rl,hero:sp.hero});});
 })();
 $("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#roll1000").onclick=()=>{addDrops(1000);$("#ruleHits").open=true;};$("#rollMap").onclick=openMap;$("#clear").onclick=()=>{S.items=[];$("#mapNote").hidden=true;renderDrops();};
 $("#auto").onclick=()=>{const b=$("#auto");if(timer){clearInterval(timer);timer=null;b.textContent="Auto-drop: off";b.setAttribute("aria-pressed","false");}else{timer=setInterval(()=>{if(!document.hidden&&dtOpen())addDrops(1);},1100);b.textContent="Auto-drop: on";b.setAttribute("aria-pressed","true");}};

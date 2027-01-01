@@ -95,7 +95,8 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
       if(b.Level!==A.l[i])note("bases",id+": level "+b.Level+" in the game files, the armour table says "+A.l[i]);
       const want=[s[0].toUpperCase()+s.slice(1)].concat(o.tag.split(","),["Defences"]);if(!sameSet(tagsOf(b),want))note("bases",id+": game tags "+tagsOf(b).join(",")+", expected "+want.join(","));
       return b.Name;});});next.armour.families[f]=fam;});
-  next.dropWeights=Object.fromEntries(F.bases.filter(b=>b.DropWeight).map(b=>[b.Id,b.DropWeight]));
+  const droppable=new Set(next.baseGroups.flatMap(g=>g.rows.map(x=>x[0]))); /* weight 0 is only worth a row for a base that would drop otherwise (Ronin Blades, mace with shield) */
+  next.dropWeights=Object.fromEntries(F.bases.filter(b=>b.DropWeight||b.DropWeight===0&&droppable.has(b.Id)).map(b=>[b.Id,b.DropWeight]));
   const pv=new Map(PREV.variants.map(v=>[v[0],v]));
   next.variants=keepOrder([...pv.keys()],F.bases.filter(b=>/^(ct|ash)_/.test(b.Id)).map(b=>b.Id)).map(id=>{const b=BASE.get(id);used.add(id);
     let par=pv.has(id)?pv.get(id)[2]:null;
@@ -133,7 +134,9 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
   next.tierWeights={};keepOrder(Object.keys(PREV.tierWeights),[...tw.keys()]).filter(id=>tw.has(id)&&(id in PREV.tierWeights||!/^idol_/.test(id))).forEach(id=>{next.tierWeights[id]=tw.get(id);});
   /* tiers that stop dropping above an item level (ILvlMax below 999), and how much heavier good tiers get with depth (affixes.json Drop.TierByDepth) */
   next.tierMax={};gear.forEach(a=>{const mx=a.Tiers.map(t=>t.ILvlMax===undefined?999:t.ILvlMax);if(mx.some(v=>v<999))next.tierMax[a.Id]=mx;});
-  { const d=(J=>J&&J.TierByDepth)(F.drop);next.tierDepth=d?Object.entries(d).filter(([k])=>k.startsWith("RL ")).map(([k,v])=>[+k.slice(3),v]):PREV.tierDepth||[]; }
+  { const d=(J=>J&&J.TierByDepth)(F.drop);next.tierDepth=d?Object.entries(d).map(([k,v])=>[+k.slice(3)+(k.startsWith("RT ")?200:0),v]):PREV.tierDepth||[]; } /* Riven Tier n is stored as 200 + n, the way the game's own reward_clock.json counts on */
+  /* the Fit rule: how a damage line is used and its damage types; the damage lines of one found item share at least one of each */
+  next.fits={};gear.forEach(a=>{if(a.Fits)next.fits[a.Id]=[a.Fits.Use,a.Fits.Types];});
   next.condLines=keepOrder(PREV.condLines,F.pen.concat(F.vow).map(a=>a.Id)); }
 
 /* Idol affixes: groups (P/S, sizes s m l x, tiers), item levels per tier, grand prefixes */
@@ -160,7 +163,7 @@ const rel=f=>"Items/"+f;
 next.source={...PREV.source,build:+(opt("--build")||PREV.source.build),read:opt("--read")||PREV.source.read,files:FILES.map(f=>NEWMETA?"NewMeta/"+rel(f)+".nm":rel(f))};
 next.source.from=flag("--api")?"Broken Oath public API":"local game files (Steam, Broken Oath, BrokenOath/Data)";
 if(flag("--api"))next.source.files=["item_bases.json","uniques.json","affixes.json","affixes_riven.json","stat_text.json"].map(f=>"game-data/"+f);
-const ORDER=["_doc","source","data","rivenLines","switchLines","baseGroups","armour","dropWeights","variants","special","looseBases","uniques","chase","primal","affixes","tierWeights","tierMax","tierDepth","idol","condLines"];
+const ORDER=["_doc","source","data","rivenLines","switchLines","baseGroups","armour","dropWeights","variants","special","looseBases","uniques","chase","primal","affixes","tierWeights","tierMax","tierDepth","fits","idol","condLines"];
 const OUTJ={};ORDER.forEach(k=>{OUTJ[k]=next[k];});
 
 /* ---- counts as js/catalog.js builds them ---- */
@@ -192,6 +195,8 @@ const D=[
   diffList("Primal reds",PREV.primal.map(x=>[x]),OUTJ.primal.map(x=>[x]),x=>x[0]),
   diffList("gear affixes",PREV.affixes,OUTJ.affixes,x=>x.id),
   diffList("tier weights",obj(PREV.tierWeights),obj(OUTJ.tierWeights),x=>x[0]),
+  diffList("tiers at depth",PREV.tierDepth||[],OUTJ.tierDepth,x=>x[0]),
+  diffList("Fit rule",obj(PREV.fits||{}),obj(OUTJ.fits),x=>x[0]),
   diffList("Idol groups",PREV.idol.groups,OUTJ.idol.groups,x=>x[0]),
   diffList("Idol tier levels",obj(PREV.idol.lv),obj(OUTJ.idol.lv),x=>x[0]),
   diffList("grand Idol prefixes",PREV.idol.grand,OUTJ.idol.grand,x=>x[0]),

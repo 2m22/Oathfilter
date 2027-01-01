@@ -2,25 +2,29 @@
 import {AFF,UNIQUES,tierPick,genItem} from "../js/filter-engine.js";
 import {ok,eq} from "./lib.mjs";
 
-/* Drop sim: the Loot95 rules of the game log (07.12.2026): Rare lines 4/5/6, best tier x1.8, white / magic / rare thinning (from level 10) */
-{ const N=30000,gear=lvl=>{const out=[];while(out.length<N){const it=genItem({cls:"raremid",lvl});if(it.kind!=="idol")out.push(it);}return out;};
-  const hi=gear(84),share=n=>hi.filter(i=>i.mods.length===n).length/N;
-  ok(share(3)<.02,"drop sim: Rare gear from level 10 does not roll 3 lines");
-  ok(Math.abs(share(4)-.10)<.03&&Math.abs(share(5)-.45)<.03&&Math.abs(share(6)-.45)<.03,"drop sim: Rare gear lines 4/5/6 at about 10/45/45");
-  ok(gear(5).filter(i=>i.lvl<10).every(i=>i.mods.length<=5),"drop sim: below level 10 Rare gear keeps 3 to 5 lines");
+/* Drop sim: lines per Rare (API RareLines for normal drops, game log Loot95G for Guardian rewards) and the best-tier bonus */
+{ const N=30000,gear=(lvl,guardian)=>{const out=[];while(out.length<N){const it=genItem({cls:"raremid",lvl,guardian});if(it.kind!=="idol")out.push(it);}return out;};
+  const hi=gear(84),gu=gear(84,true),share=(n,l=hi)=>l.filter(i=>i.mods.length===n).length/N;
+  ok(share(3)<.02,"drop sim: Rare gear past item level 24 does not roll 3 lines");
+  ok(Math.abs(share(4)-.50)<.03&&Math.abs(share(5)-.35)<.03&&Math.abs(share(6)-.15)<.03,"drop sim: Rare gear lines 4/5/6 at about 50/35/15");
+  ok(Math.abs(share(4,gu)-.10)<.03&&Math.abs(share(5,gu)-.45)<.03&&Math.abs(share(6,gu)-.45)<.03,"drop sim: Guardian rewards at about 10/45/45");
+  ok(gear(24).every(i=>i.mods.length===2||i.mods.length===3),"drop sim: up to item level 24 Rare gear has 2 or 3 lines");
   const a=AFF.find(x=>x.id==="life_large"),t1=best=>{let c=0;for(let i=0;i<200000;i++)if(tierPick(a,84,"any",best)===1)c++;return c/200000;};
   const tw=a.tw,tws=tw.reduce((x,y,i)=>a.mx&&84>a.mx[i]?x:x+y,0); /* tiers past their ILvlMax no longer drop */ok(Math.abs(t1()-tw[0]/tws)<.004,"drop sim: tier weights unchanged without the best-tier bonus");
-  ok(Math.abs(t1(1.8)-1.8*tw[0]/(tws+.8*tw[0]))<.004,"drop sim: best tier is 1.8 times as heavy");
-  let r=0,n=0;for(let i=0;i<N;i++){const it=genItem({real:true,lvl:84,plain:true});if(it.rar==="R")r++;n++;}
-  ok(Math.abs(r/n-.54)<.02,"drop sim: at level 84 about 54 % of all drops are Rare gear (Idols 22 %, then 70 % Rare gear, 1 % Reds)"); }
-/* what falls and with how many sockets (patch 132 logs and game files) */
-{ const N=40000,o=[];for(let i=0;i<N;i++)o.push(genItem({real:true,lvl:84,rl:150}));
+  ok(Math.abs(t1(2)-2*tw[0]/(tws+tw[0]))<.004,"drop sim: a best-tier bonus of 2 makes T1 twice as heavy");
+  let r=0,n=0;for(let i=0;i<N;i++){const it=genItem({real:true,rl:150,plain:true});if(it.rar==="R"&&it.kind!=="idol"&&it.kind!=="rune")r++;n++;}
+  ok(Math.abs(r/n-.72)<.02,"drop sim: at RL 150 about 72 % of all drops are Rare gear (82 % of the gear, without the Rare Idols hidden in it)"); }
+/* what falls and with how many sockets (game logs and game files) */
+{ const N=40000,o=[];for(let i=0;i<N;i++)o.push(genItem({real:true,rl:300,map:"core"}));
   const part=f=>o.filter(f).length/N;
   const max=i=>i.kind==="chest"||i.kind==="weapon"&&["bow","sword2h","axe2h","mace2h","staff","scythe","dual","macesh"].includes(i.sub)?4:["weapon","helm","shield","tome"].includes(i.kind)?3:0;
   ok(o.every(i=>i.sock<=max(i)),"drop sim: sockets stay within MaxSockets per slot, none on gloves, boots, jewellery, quivers or Idols");
   ok(o.some(i=>i.sock===4)&&o.filter(i=>i.kind==="boots").length>0,"drop sim: four sockets and boots both occur");
-  ok(o.filter(i=>i.kind==="idol"&&i.rar!=="U").every(i=>i.rar==="M"),"drop sim: Idols drop Magic");
-  ok(Math.abs(part(i=>i.kind==="idol")-.25)<.02&&Math.abs(part(i=>i.kind==="rune")-.07)<.01,"drop sim: about 25 % Idols and 7 % Dwarven Runes");
+  const ri=o.filter(i=>i.kind==="idol"&&i.rar!=="U");ok(ri.every(i=>i.rar==="M"||i.rar==="R")&&Math.abs(ri.filter(i=>i.rar==="R").length/ri.length-.17)<.02,"drop sim: from RL 200 about 17 % of the Idols are Rare, the rest Magic");
+  {const w=o.filter(i=>i.rar==="N"&&i.sock&&max(i)===4),s=n=>w.filter(i=>i.sock===n).length/w.length;ok([.1,.25,.35,.3].every((x,i)=>Math.abs(s(i+1)-x)<.05),"drop sim: 1 to 4 sockets at about 10/25/35/30");}
+  ok([...Array(4000)].every(()=>genItem({cls:"white",lvl:34}).sock<=2&&genItem({cls:"white",lvl:59}).sock<=3),"drop sim: at most 2 sockets below item level 35, 3 below 60");
+  ok(Math.abs(part(i=>i.kind==="idol"&&i.rar==="M")*28.8-6.4)<.5&&Math.abs(part(i=>i.kind==="rune")*28.8-2.4)<.3,"drop sim: a Core map has about 6.4 Magic Idols and 2.4 Dwarven Runes");
+  {const q=[];for(let i=0;i<N;i++)q.push(genItem({real:true,rl:150}));ok(Math.abs(q.filter(i=>i.kind==="idol"&&i.rar==="M").length/N*5.9-.5)<.06&&Math.abs(q.filter(i=>i.kind==="rune").length/N*5.9-.165)<.03,"drop sim: a normal map at RL 150 has about 0.5 Magic Idols and 0.17 Dwarven Runes");}
   ok(part(i=>i.kind==="weapon")<.15,"drop sim: weapons are one slot among many");
   ok([...Array(4000)].every(()=>(i=>i.kind!=="rune"||i.rar==="U")(genItem({real:true,lvl:84,rl:50}))),"drop sim: no Dwarven Runes below Rupture Level 100"); }
 

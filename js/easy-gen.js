@@ -17,7 +17,7 @@ const EZ_ST=EZ_DATA.st;
 const EZ_NOTUBER=new Set(EZ_DATA.notUber||[]);
 const EZ_ATK=["attack","melee","slam","bow"];
 const EZ_GRP=EZ_DATA.layout.map(x=>[x.n,x.k,x.rows.map(r=>[r.n,r.chips])]); /* [section label, id, [[row label, chip ids]]], from layout in data/easy-mode.json */
-const EZ_RL=[["0","Any"]].concat(LVSTEPS.filter(v=>v<=84).map(v=>[String(v),String(v)])); /* Rupture Level = monster level = drop (item) level; it decides which affix tiers can drop */
+const EZ_RL=[["0","Any"]].concat(LVSTEPS.filter(v=>v<=84).map(v=>[String(v),String(v)])); /* the numbers are item levels: a drop has the item level of its Rupture Level only up to 70, above that see ilvlRL in js/drop-sim.js (RL 120 drops item level 76, 84 starts at RL 177). The item level decides which affix tiers can drop */
 const EZ_KEEP=[["1","Best tier only"],["2","Best 2 tiers"],["3","Best 3 tiers"]]; /* how many of the tiers that can drop at that level a rule keeps */
 const EZ_LINEIDS=new Set(DATA.lines.map(x=>x[1]));
 const EZ_GEARTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")!==0).map(k=>LINEN[k])); /* line texts that exist on gear: a line only Idols have (Chaos: entropy sooner, chaos pen) never matches in a gear rule */
