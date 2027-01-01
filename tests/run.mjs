@@ -1397,7 +1397,7 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   /* CDN versions are fixed, no open major tags */
   /* the libraries are self-hosted in vendor/ with the exact version in the file name (audit SEC-01, step 1) */
   const vend=[...html.matchAll(/(?:src="|"vue":"\.\/)(vendor\/[^"]+)"/g)].map(m=>m[1]).concat(CFG.CDN.tesseract);
-  ok(vend.length>=5,"vendor libraries found: "+vend.join(" "));
+  ok(vend.length>=3,"vendor libraries found: "+vend.join(" "));
   vend.forEach(f=>{ok(/^vendor\/[a-z-]+-\d+\.\d+\.\d+[.\w-]*\.js$/.test(f),"vendor file "+f+" carries an exact version");ok(existsSync(new URL("../"+f,import.meta.url)),"vendor file exists: "+f);});
   ok(!/https:\/\/cdn\.jsdelivr\.net/.test(html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/,"")),"index.html loads nothing from a CDN");
   { const m=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);ok(!!m,"index.html has a Content-Security-Policy meta");
@@ -1423,8 +1423,8 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
     eq(hosts.join(" "),wantHosts.join(" "),"CSP names only the Tesseract jsDelivr paths, the share, feedback, counter and account services");
     ok(csp.includes(new URL(CFG.SHARE.url).origin),"the share service host in the CSP matches config.js");
     ok(csp.includes(new URL(CFG.FEEDBACK.url).origin),"the feedback service host in the CSP matches config.js"); }
-  /* Sortable and Lucide do not block parsing; the module script still runs after them */
-  ["sortable","lucide"].forEach(n=>ok(new RegExp('<script defer src="vendor/'+n+'-').test(html),n+" loads with defer"));
+  /* Sortable does not block parsing; the module script still runs after it */
+  ["sortable"].forEach(n=>ok(new RegExp('<script defer src="vendor/'+n+'-').test(html),n+" loads with defer"));
   /* no executable inline <script> tags in index.html; build/rel come via <meta> tags */
   { const scripts=[...html.matchAll(/<script\b([^>]*)>/gi)].map(m=>m[1]);
     const execInline=scripts.filter(a=>!/\bsrc=/.test(a)&&!/type=["']importmap["']/.test(a));
@@ -1468,7 +1468,11 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   const bgs=[...css.matchAll(/--bg-[a-z-]+:(#[0-9a-f]{6})/gi)].map(m=>m[1]);
   ok(bgs.length>=5,"background colours found");
   bgs.forEach(bg=>ok(ratio(dim,bg)>=4.5,"--text-dim "+dim+" on "+bg+" is "+ratio(dim,bg).toFixed(2)+":1"));
-  eq(html.match(/--color-ink-dim:(#[0-9a-f]{6})/i)[1],dim,"Tailwind ink-dim equals --text-dim");
+  /* icons come from the LI map in app.js: a name without a shape would draw an empty icon */
+  {const li=app.match(/^const LI=.*$/m)[0],has=n=>li.includes('"'+n+'":')||new RegExp("[{,]"+n+":").test(li),names=new Set();
+   readdirSync(new URL("../js/",import.meta.url)).filter(f=>f.endsWith(".js")).forEach(f=>[...rd("js/"+f).matchAll(/\b(?:li|icon)\(["']([a-z0-9-]+)["']/g)].forEach(m=>names.add(m[1])));
+   ok(names.size>=10,"icon names found in js/");names.forEach(n=>ok(has(n),"icon "+n+" has a shape in LI"));
+   ok(!/tailwindcss|lucide-/.test(html),"no runtime Tailwind or Lucide on the page");}
   ok(/<meta name="description" content="[^"]{50,160}">/.test(html),"meta description (50-160 characters)");
   ok(html.includes('<link rel="canonical" href="https://2m22.github.io/Oathfilter/">'),"canonical link to the main site");
   ok(!/name="robots"/.test(html),"index.html itself is indexable");

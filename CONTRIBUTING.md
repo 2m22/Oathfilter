@@ -24,13 +24,13 @@ CI runs only the logic tests and the translation check, so run the rest yourself
 
 Optional: `node tools/sim-bench.mjs` (drop benchmark: how many drops a filter shows or highlights; options in the file header, e.g. `--n 100000 --workers 4`).
 
-`tests/ui-smoke.mjs` needs Playwright (outside the repo). The libraries are self-hosted in `vendor/` (Vue, Lucide, Sortable, Tailwind browser build, tesseract.js main script; exact version in each file name), so the tests need no network:
+`tests/ui-smoke.mjs` needs Playwright (outside the repo). The libraries are self-hosted in `vendor/` (Vue, Sortable, tesseract.js main script; exact version in each file name), so the tests need no network:
 ```
 export OF_PLAYWRIGHT=$(npm root -g)/playwright/index.js   # Playwright module
-# optional: OF_VUE_FILE / OF_LUCIDE_FILE use other copies of Vue / Lucide instead of vendor/
+# optional: OF_VUE_FILE uses another copy of Vue instead of vendor/
 ```
 To update a library: `npm pack <pkg>@<version>`, copy the file named in the table below into `vendor/` under the new versioned name, change the reference in `index.html` / `js/config.js`, run the checks.
-Sources: Vue `dist/vue.esm-browser.prod.js`, Lucide `dist/umd/lucide.min.js`, Sortable `Sortable.min.js`, Tailwind `@tailwindcss/browser` `dist/index.global.js`, tesseract.js `dist/tesseract.min.js`. (tesseract still loads its worker, wasm core and language data from jsDelivr at first OCR use.)
+Sources: Vue `dist/vue.esm-browser.prod.js`, Sortable `Sortable.min.js`, tesseract.js `dist/tesseract.min.js`. (tesseract still loads its worker, wasm core and language data from jsDelivr at first OCR use.)
 Run it with `timeout 115` if your shell has a time limit. A single flaky failure under load is possible: run it again before digging.
 
 ## Rules the code must keep
@@ -38,7 +38,7 @@ Run it with `timeout 115` if your shell has a time limit. A single flaky failure
 - Limit of 200 rules and the per-rule limits of patch 87. Mark unconfirmed game or format details as such (see "Real vs. guessed" in the Guide).
 - The page never calls `api.playbrokenoath.com` at runtime. Game data is built in. Data refresh: `version.json` first, ETag / `If-None-Match`, ladder at most every 15 min, builds and meta at most hourly, `game-data` only for a new `game_data.patch`.
 - Credit "Data: Broken Oath public API" and "A fan project, not official data" stay on the page.
-- UI: Vue, Tailwind and Lucide only; respect `css/theme.css` and `css/fonts.css`.
+- UI: Vue only, no runtime CSS or icon library (both slowed every click). Icons: copy the Lucide shape into `LI` in `js/app.js`; respect `css/theme.css` and `css/fonts.css`.
 
 ## Translations (`lang/*.json`)
 - Page texts are keys in `ui3`: the English text is the key, the value is the translation. Thai (`th`) stays English. Guide, About and help texts stay English.

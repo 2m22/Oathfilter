@@ -1572,3 +1572,7 @@ body.scrolled #copyTop{display:inline-flex;position:absolute;right:0;top:50%;tra
 .dp.off .dp-art{opacity:.35}
 .dp .beam{position:absolute;bottom:26px;left:50%;margin-left:-3px;width:6px;height:112px;box-shadow:0 0 10px var(--c);opacity:.75;pointer-events:none}
 .dp .beam.own{width:2px;margin-left:-1px;height:52px;box-shadow:0 0 8px var(--c);opacity:.6}
+/* small helpers of the Sell caution (js/module-ui.js) and two base rules the page relies on: [hidden] always wins, placeholder colour */
+[hidden]:where(:not([hidden="until-found"])){display:none!important}
+.grid{display:grid}.gap-3{gap:.75rem}.max-w-md{max-width:28rem}.w-full{width:100%}
+@layer base{::placeholder{opacity:1;color:color-mix(in oklab,currentcolor 50%,transparent)}}

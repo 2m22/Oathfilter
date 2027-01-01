@@ -1,10 +1,10 @@
-/* Browser smoke check for the collapsible UI and the Lucide icons.
+/* Browser smoke check for the collapsible UI and the icons.
      node tests/ui-smoke.mjs
    Needs Playwright (the logic tests in tests/run.mjs do not):  npm i -D playwright && npx playwright install chromium
    Exit code 0 = all checks passed, 1 = a check failed, 2 = Playwright is not installed (nothing was checked).
-   The libraries come from vendor/ (self-hosted). Optional: OF_VUE_FILE=/path/vue.esm-browser.prod.js and OF_LUCIDE_FILE=/path/lucide.min.js
+   The libraries come from vendor/ (self-hosted). Optional: OF_VUE_FILE=/path/vue.esm-browser.prod.js
    use other copies instead. If Playwright is installed outside the project, OF_PLAYWRIGHT=/path/to/playwright/index.js.
-   Passes run side by side in separate browsers (OF_SMOKE_JOBS, default 4; 1 = one after another). It runs four passes: with Lucide, without Lucide (the built-in SVG icons), with a Lucide that throws, and a 420px-wide pass for the top bar and the Organizer modal.
+   Passes run side by side in separate browsers (OF_SMOKE_JOBS, default 4; 1 = one after another). It runs the main pass, a 420px-wide pass for the top bar and the Organizer modal, and one pass per feature.
    Checked per pass: no script errors, no icon placeholders or empty icons, no leftover text arrows,
    fold toggling by mouse and keyboard (Advanced folds, "More conditions", Easy Mode "Details"), landing hero, calm Build focus, Guide topic tabs, About cards,
    fold chevrons turning with the state, the module cards (drawer, add, undo, own module, Esc, focus return), the inline notes (game code vs share link, SHOW*, Sell caution), the separate Clear filter button and the 420px layout. */
@@ -70,16 +70,10 @@ async function openPage(mode,width=1400,init){
   await page.route("**/*",async route=>{
     const u=route.request().url();
     if(/version\.json/.test(u))return route.abort(); /* no update window: a local copy has no build id */
-    if(/vendor\/(tailwindcss|sortable)/.test(u))return route.abort(); /* Tailwind and Sortable are not needed for these checks */
+    if(/vendor\/sortable/.test(u))return route.abort(); /* Sortable is not needed for these checks */
     try{
-      /* Vue and Lucide come from vendor/ (served locally); OF_VUE_FILE / OF_LUCIDE_FILE can still point at other copies */
+      /* Vue comes from vendor/ (served locally); OF_VUE_FILE can still point at another copy */
       if(/vue-[\d.]+\.esm-browser/.test(u)){const f=localFile("OF_VUE_FILE");if(f!==null)return route.fulfill({body:f,contentType:"application/javascript"});}
-      if(/lucide-[\d.]+\.min/.test(u)){
-        if(mode==="nolucide")return route.abort();
-        let b=localFile("OF_LUCIDE_FILE");if(b===null)b=fs.readFileSync(path.join(ROOT,"vendor","lucide-1.77.0.min.js"),"utf8");
-        if(mode==="throwing")b+=";(function(){var l=window.lucide||globalThis.lucide;if(l)l.createIcons=function(){throw new Error('lucide test error');};})();";
-        return route.fulfill({body:b,contentType:"application/javascript"});
-      }
     }catch(e){return route.abort();}
     if(u.startsWith("http://127.0.0.1"))return route.continue();
     return route.abort(); /* fonts and anything else off the local server */
@@ -87,7 +81,7 @@ async function openPage(mode,width=1400,init){
   if(init&&init.limit){const cfg=fs.readFileSync(path.join(ROOT,"js","config.js"),"utf8").replace("MAX_RULES=200","MAX_RULES="+init.limit);
     await page.route("**/js/config.js*",r=>r.fulfill({body:cfg,contentType:"application/javascript"}));} /* a tiny rule limit: every Easy Mode result is over it */
   if(init)await page.addInitScript(init.fn,init.arg); /* optional state seeded before the first load, e.g. an existing filter */
-  /* the app sets the of:ready mark after its first full render; a short pause after it lets deferred Lucide icons settle */
+  /* the app sets the of:ready mark after its first full render; a short pause after it lets late updates settle */
   await page.goto(BASE);
   try{await page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0,null,{timeout:5000});}catch(e){errors.push("the app did not reach its of:ready mark within 5 s");}
   await page.waitForTimeout(300);
@@ -510,7 +504,6 @@ async function run(name,mode){
     await page.click("#t-edit");await page.waitForTimeout(200);
   }
 
-  if(mode==="throwing")ok(await page.evaluate(()=>document.querySelectorAll("svg.li").length>10),"throwing Lucide: the built-in icons were drawn");
   ok(errors.length===0,"script errors: "+errors.join(" | "));
   await browser.close();
 }
@@ -1125,9 +1118,24 @@ async function runRuleRows(){
   await page.selectOption("#f-type","10");await page.waitForTimeout(150);ok(await page.isChecked("#f-on"),"the first condition switches it on");
   await icons(page,"rule rows");eq(errors.join(" | "),"","no script errors");await browser.close();
 }
+/* unchanged rows keep their node when a rule changes; a changed row, the order and the open editor stay right */
+async function runRowReuse(){
+  passBox().name="row reuse";
+  const {browser,page,errors}=await openPage("on");await page.click("[data-view=edit]");await page.waitForTimeout(300);
+  await page.evaluate(()=>{document.querySelectorAll("#rows .rc").forEach((r,i)=>{r.__n=i+1;});});
+  await page.evaluate(()=>document.querySelectorAll("#rows .pickb")[1].click());await page.waitForTimeout(150);
+  await page.evaluate(()=>{const b=[...document.querySelectorAll("#editor [data-set^='action,']")].find(x=>x.getAttribute("aria-pressed")!=="true"&&/action,[0-3]/.test(x.dataset.set));b.click();});await page.waitForTimeout(250);
+  const r=await page.evaluate(()=>{const l=[...document.querySelectorAll("#rows .rc")];return {n:l.length,kept:l.filter((x,i)=>x.__n===i+1).length,nbs:l.map(x=>x.querySelector(".nb").textContent).join(),ed:document.querySelector("#edWrap").previousElementSibling===l[1]};});
+  ok(r.kept>0&&r.kept<r.n,"unchanged rows keep their node, the changed one is new ("+r.kept+" of "+r.n+")");
+  eq(r.nbs,Array.from({length:r.n},(_,i)=>"#"+(i+1)).join(),"rows stay in order");ok(r.ed,"the editor sits under its rule");
+  if(await page.$("#rows [data-qcol]")){await page.click("#rows [data-qcol]");await page.waitForTimeout(100);
+    const t=await page.evaluate(()=>{const c=document.querySelectorAll("#rows input[data-on]"),x=c[c.length-1],was=x.checked,id=x.dataset.on;x.click();return {was,now:document.querySelector('#rows input[data-on="'+id+'"]').checked,pal:!!document.querySelector("#rows .qpal")};});
+    ok(t.was!==t.now&&!t.pal,"with the colour palette open, a click on a rule switch works at once and closes the palette");}
+  eq(errors.join(" | "),"","no script errors");await browser.close();
+}
 /* Passes run side by side (each in its own browser): most of the time is spent waiting, so this cuts the run time.
    Default 4 at a time (about 45 s instead of about 2 min 20 s one after another); OF_SMOKE_JOBS=1 runs them one after another. Each pass keeps its own label for the FAIL lines. */
-const PASSES=[["lucide",()=>run("lucide","on")],["no lucide (built-in icons)",()=>run("no lucide (built-in icons)","nolucide")],["lucide throws",()=>run("lucide throws","throwing")],
+const PASSES=[["main",()=>run("main","on")],["row reuse",runRowReuse],
   ["build link",runBuildz],["420px",runNarrow],["wizard",runWizard],["wizard guard",runWizardGuard],["wizard tools",runWizardTools],["over limit",runOverLimit],["loot view",runLoot],["rule rows",runRuleRows],["escape",runEscape],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}],["bug fixes",runFixes]];
 const JOBS=Math.max(1,+process.env.OF_SMOKE_JOBS||4);
 try{
