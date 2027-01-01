@@ -1,7 +1,21 @@
 /* Logic tests: Quick Filter (Easy Mode): groups, chips, gems, Idols, look, generated rules. */
-import {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,bzPicks,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,DATA,AFF,UNIQUES,LINEN as LINEN_,MAX_RULES,encode,matches,LINEN,mlist as mlistT,easyGen,ezSane,mval,isGaRule,rulesIssues,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,mlist} from "../js/filter-engine.js";
+import {linesForBase,testItem} from "../js/ergo.js";
+import {matcher} from "../js/rule-match.js";
+import {ezGearIds,BASES,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,bzPicks,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,DATA,AFF,UNIQUES,LINEN as LINEN_,MAX_RULES,encode,matches,LINEN,mlist as mlistT,easyGen,ezSane,mval,isGaRule,rulesIssues,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,mlist} from "../js/filter-engine.js";
 import * as CFG from "../js/config.js";
 import {ok,eq,PAGE} from "./lib.mjs";
+
+/* ---- one more pick never hides what a pick wants (Uber Strict needs two lines of one pick, also when another pick shares a line) ---- */
+{ const keys=EZ_ARCH.map(a=>a.k),bases=[...new Map(BASES.filter(b=>!["idol","rune","misc","sigil"].includes(b.kind)&&!b.tags.includes("CoreTouched")).map(b=>[b.tags.join(),b])).values()];
+  const byLines=new Map(),T=k=>EZ_ARCH.find(a=>a.k===k); /* one Rare per pair of texts is enough */
+  bases.forEach(b=>{const ls=linesForBase(b.id);ls.forEach(x=>ls.forEach(y=>{if(x.id>=y.id||x.group===y.group||x.label===y.label)return;const k=[x.label,y.label].sort().join("|");if(!byLines.has(k))byLines.set(k,[b.id,x.id,y.id]);}));});
+  const items=[...byLines].map(([k,[base,x,y]])=>({k:k.split("|"),it:testItem({base,rar:"R",lvl:84,lines:[{id:x,tier:1},{id:y,tier:1}]})})).filter(x=>x.it&&x.it.mods.length===2);
+  let bad=[],n=0;
+  const check=ks=>{const s=ezPreset("uber",ezSane({arch:Object.fromEntries(ks.map(k=>[k,1]))})),ms=easyGen(s).rules.filter(r=>r.on).map(r=>[matcher(r),r.action]);
+    const want=ks.map(k=>new Set(ezGearIds(T(k),s).map(i=>LINEN[i]))).filter(w=>w.size>1);
+    items.forEach(({k,it})=>{if(!want.some(w=>w.has(k[0])&&w.has(k[1])))return;n++;const m=ms.find(x=>x[0](it));if(!m||m[1]!==2&&m[1]!==3)bad.push(ks.length+" picks "+ks.slice(0,2).join("+")+": "+k.join(" + "));});};
+  keys.forEach((a,i)=>keys.slice(i+1).forEach(b=>check([a,b])));check(keys);
+  ok(n>1000,"enough wanted Rares were tried ("+n+")");eq(bad.slice(0,3).join("; "),"","Uber Strict: two picks that share a line keep every Rare either of them wants"); }
 
 /* ---- Easy Mode gems setting ---- */
 {

@@ -2,6 +2,16 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (36)
+
+### Changed
+- Quick Setup, Uber Strict: a Rare needs two T1 affixes of the same pick, also when another pick shares one of them. Poison together with Bleed therefore no longer shows Rares whose only T1 affix is the Bleed chance.
+- Your saved filters stay as they are. Build a new one in Quick Setup to use these changes.
+
+### Fixed
+- Quick Setup, Uber Strict: one more pick no longer hides Rares you want. With Energy Shield and Armour picked, body armour with T1 Defences and T1 Energy Shield was hidden.
+- Imported builds: red Idols and unique Dwarven Runes the build wears now get a beam like its other reds. The rules are not tested in the game yet.
+
 ## 2027-01-01 (35)
 
 ### Added

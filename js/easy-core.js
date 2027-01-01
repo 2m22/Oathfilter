@@ -2,7 +2,7 @@
    and the build's sanitiser and rules (bzSane, bzEzRules). Lowest Easy layer: easy-gen.js, easy-state.js and build-import.js import it, it imports none of them. */
 import EZ_JSON from "../data/easy-mode.json" with {type:"json"};
 import {BUILD_RULES,EZ_TMAX,MAXL,NAME_MAX} from "./config.js";
-import {AFF,BASE_BY_ID,DATA,LINEN,LINE_IDS,REDN,idolLineId} from "./catalog.js";
+import {AFF,BASE_BY_ID,DATA,LINEN,LINE_IDS,REDN,UNIQUE_BY_ID,idolLineId} from "./catalog.js";
 import {tierLvl} from "./drop-sim.js";
 import {CLR,clip,mset,msetList,newRule} from "./rule-format.js";
 import {OLD_ID} from "./patch-check.js";
@@ -75,7 +75,10 @@ function bzEzRulesOnce(bld,s,cover){
   const tn=t=>BZ_TN[t]||"Weapons",act=s.hl?2:1,rar=s.hm?4:0;
   const own=new Set(["max_fire_res91","max_cold_res91","max_lightning_res91","max_poison_res91"].concat(s.lv?["skill_level"]:[]).map(i=>LINEN[i]).filter(Boolean));
   const us=bld.u.filter(i=>REDN[i]);bld.u.filter(i=>!REDN[i]).forEach(i=>gone.add(i));
-  if(bld.ou!==0)for(let i=0;i<us.length;i+=MAXL.rn)mk({type:0,rarity:0,action:3,colour:CLR.unique},"Build uniques",r=>msetList(r,"rn",us.slice(i,i+MAXL.rn)));
+  /* "Any gear" catches neither Idols nor Dwarven Runes, so worn red ones get a rule of their own type */
+  const kindOf=i=>{const b=UNIQUE_BY_ID[i]&&UNIQUE_BY_ID[i].base;return b&&b.kind==="idol"?14:b&&b.kind==="rune"?33:0;};
+  if(bld.ou!==0)[[14,"Build Idols"],[33,"Build runes"],[0,"Build uniques"]].forEach(([type,name])=>{const l=us.filter(i=>kindOf(i)===type);
+    for(let i=0;i<l.length;i+=MAXL.rn)mk({type,rarity:0,action:3,colour:CLR.unique},name,r=>msetList(r,"rn",l.slice(i,i+MAXL.rn)));});
   const coreOf=new Map();
   bld.g.forEach(([t,ls])=>{
     const L=[],seen=new Set();

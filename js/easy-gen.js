@@ -154,7 +154,10 @@ function easyGen(s,pack,merge){
   const MAXON=(s.st!==2&&hasB)||act.some(a=>ezGearIds(a,s).some(id=>MAXTX.has(LINEN[id])));
   if(MAXON&&(act.length||hasB))MAXRES.forEach(i=>og(i));
   /* Rupture Level -> tier: per line, the best tier that can drop at that level (tier item levels from the game data) plus how many tiers to keep. Lines are sorted by limit and grouped 6 per rule. */
-  const gearA=act.map(a=>{const ids=ezGearIds(a,s).filter(og).map(id=>({id,t:ezThr(id,rl,s.tk)||99,top:ezTop(id),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk)||99):null})).sort((x,y)=>x.t-y.t);
+  /* Uber Strict counts two lines inside one rule, so there every pick keeps its shared lines: listed only under the first pick, the second pick could never count them and hid Rares it wanted */
+  const taken=new Set(MAXON?MAXTX:[]);skills.forEach(i=>taken.add(LINEN[i]));
+  const mine=s.st===2&&!pack&&!merge?id=>!taken.has(LINEN[id]):og;
+  const gearA=act.map(a=>{const ids=ezGearIds(a,s).filter(mine).map(id=>({id,t:ezThr(id,rl,s.tk)||99,top:ezTop(id),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk)||99):null})).sort((x,y)=>x.t-y.t);
     const parts=pack?[]:ezStages(ids,s.lv); /* sorted by limit, up to 12 per rule, the loosest line of a rule sets its limit */
     return{a,parts,ids};}).filter(x=>x.ids.length);
   /* Idol picks: in Leveling the tier limit follows the item level like the gear picks (Mathies, 04.12.2026); the Idol tier item levels come from the Idol affixes. Other presets keep Idol lines without a tier limit (23.11.2026). Item level = drop level is confirmed (Mathies, 04.12.2026); the level condition on Idol rules themselves is not measured in game. */
@@ -192,6 +195,8 @@ function easyGen(s,pack,merge){
   const anyHide=white||rarHide||lvBase;
   /* 1 specials: the game's own End Game preset rules (kept above every hide so they are never caught) */
   if(s.keep.core)mk({type:13,action:3,colour:CLR.core},"Core-touched");
+  const bzTop=bz.rules.filter(r=>r.type===14||r.type===33),bzGear=bz.rules.filter(r=>!bzTop.includes(r));
+  R.push(...bzTop); /* worn red Idols and runes: above every Idol and rune rule, or a plain highlight would take their beam */
   /* Look: groups the user added as a real rule (a Uniques rule needs the "r" list with Rarity Any: Rarity Unique would also catch Rares) */
   if(s.ex.uniques)mk({type:0,rarity:0,action:3,colour:CLR.unique},"Uniques & reds",r=>mset(r,"r","1"));
   if(s.ex.bases)mk({type:4,rarity:1,action:2,colour:CLR.base},"Rune bases (highlight)");
@@ -240,10 +245,10 @@ function easyGen(s,pack,merge){
     mk({type:0,rarity:1,action:a},w+" Normal gear (ilvl 10+)",r=>msetRng(r,"i",10,0));
     mk({type:0,rarity:2,action:a},w+" Magic gear (ilvl 20+)",r=>msetRng(r,"i",20,0));
     if(s.idol==="match")mk({type:14,rarity:1,action:0},"Hide Normal Idols");};
-  if(!white){bz.rules.forEach(r=>R.push(r));stT0();stTop();ga();stHide();hideR();lvBaseR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
+  if(!white){R.push(...bzGear);stT0();stTop();ga();stHide();hideR();lvBaseR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
   /* 4 gear picks and the level floor */
   if(white){
-    bz.rules.forEach(r=>R.push(r));stT0(); /* the build first: its rules are per item type with their own tier limits */
+    R.push(...bzGear);stT0(); /* the build first: its rules are per item type with their own tier limits */
     if(!gearA.length)stTop(); /* Spec 4.8: the strictness rules apply without Gear picks; with picks the catch-all hides the other Rares */
     gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>PK.set(mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);if(s.st===2&&q.t&&q.p.length>=2)mset(r,"n","2");}),{k:x.a.k,kind:"gear"}))));
     if(skills.length)mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:CLR.pick}).col},"Skill levels",r=>msetList(r,"a",skills)); /* all skill levels (+1, +2, +3), whatever the tier or the item level */

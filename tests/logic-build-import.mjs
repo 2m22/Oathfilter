@@ -1,6 +1,7 @@
 /* Logic tests: build import: build links, Build focus pills, ids as the API writes them. */
 import {readFileSync,readdirSync} from "node:fs";
-import {coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,EZ_ARCH,AFF,MAX_RULES,matches,genItem,LINEN,easyGen,ezSane,mval,rulesIssues,ezPreset,ezThr,mlist} from "../js/filter-engine.js";
+import {coverSets,bzSane,bzParse,bzEzRules,bzPicks,bzRules,bzType,EZ_ARCH,AFF,UNIQUES,MAX_RULES,matches,genItem,LINEN,easyGen,ezSane,mval,rulesIssues,ezPreset,ezThr,mlist} from "../js/filter-engine.js";
+import {testItem} from "../js/ergo.js";
 import * as CFG from "../js/config.js";
 import {ok,eq} from "./lib.mjs";
 
@@ -14,6 +15,10 @@ import {ok,eq} from "./lib.mjs";
   { const old=[[18,[["skill_level_bow",1,1],["attack_speed_local",1,1],["crit_local",1,1]]]],now=[[18,[["skill_level",1,1],["attack_speed",1,1],["crit_global",1,1]]]];
     eq(JSON.stringify(bzSane({g:old}).g),JSON.stringify(now),"a build saved before patch 132 keeps its renamed affixes");eq(bzSane({g:[[18,[["constructor",1,1]]]]}).g[0][1][0][0],"constructor","an odd id stays plain text");
     for(const md of ["leveling","endgame","uber"])eq(easyGen(ezPreset(md,{arch:{},bld:{g:old}})).notes.filter(x=>/does not know/.test(x)).length,0,md+": nothing of an older build is left out"); }
+  /* every worn red beams in the finished filter, also Idols and Dwarven Runes ("Any gear" catches neither) */
+  for(const md of ["leveling","endgame","uber"])for(const arch of [{},{life:1}])for(let i=0;i<UNIQUES.length;i+=24){const u=UNIQUES.slice(i,i+24),rs=easyGen(ezPreset(md,{arch,bld:{u:u.map(x=>x.id),g:[]}})).rules;
+    const no=u.filter(x=>{const it=testItem({base:x.base.id,rar:"U",lvl:84,red:x.id}),r=it&&rs.find(r=>r.on&&matches(r,it));return !r||r.action!==3;});
+    if(no.length||i===0)eq(no.map(x=>x.id).join(),"",md+(arch.life?" with a pick":"")+": the build's reds beam");}
   const p=bzParse(bd);
   ok(p.items===4&&p.notes.some(x=>x.includes("nope_x")),"build import counts the gear pieces and reports unknown ids");
   ok(bzType("hunters_quiver")===34&&bzType("shield_1")===9&&bzType("plate_chest_1")===6&&bzType("amber_amulet")===11&&bzType("bow_9")===18,"build import maps bases to item types");
