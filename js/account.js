@@ -192,7 +192,8 @@ export function initAccount(ctx,host){
 
   /* no button while the service is not set up: nothing on the page may lead into an error */
   (async()=>{
-    try{if(!(await call("/status")).ready)return;}catch(e){return;}
+    /* a service published before /status existed answers it with 401: it is there, so show the button */
+    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401&&!(await r.json()).ready)return;}catch(e){return;}
     label();host.append(opener);
     if(back)await returned();
   })();
