@@ -249,7 +249,8 @@ eq(DATA_BUILD.build,133,"data build is 133");eq(DATA_BUILD.apiChecked,133,"publi
      eq(t0({st:2,t0:["fire_res"]}).flatMap(r=>mlistT(r,"a")).join(),"fire_res","a picked resistance line is kept (user choice wins)");
      eq(t0({st:0}).length,0,"no Keep T0 list in Leveling");
      { const l=easyGen(ezSane({lv:1,rl:0,tk:2,arch:{fire:1}})).rules,k=l.findIndex(r=>r.name==="Show Riven Lines");
-       ok(k>=0&&l[k].action===1&&l[k].rarity===0&&mval(l[k],"t")==="6"&&!mval(l[k],"a"),"Leveling has one Show rule for any T0 line (t=6, no named lines)");
+       ok(k>=0&&l[k].action===3&&l[k].colour===1&&l[k].rarity===0&&mval(l[k],"t")==="6"&&!mval(l[k],"a"),"Leveling has one Jade beam rule for any T0 line (t=6, no named lines)");
+       const rb=l.find(r=>r.name==="Rune bases");ok(rb&&rb.action===2&&rb.colour===3,"Rune bases are highlighted in the base colour (Bone)");
        ok(k<l.findIndex(r=>r.action===0||r.action===4),"the Leveling T0 Show sits above every Hide and Sell"); }
      ok(t0({st:1}).concat(t0({st:2})).every(r=>r.colour===1),"Riven Rares are Jade, the top-find colour (Mathies, 01.01.2027)");
      ok(easyGen(ezSane({st:1})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===1)&&easyGen(ezSane({st:2})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===1),"Grand (T0) Idol lines are Jade in Endgame and Uber Strict");
