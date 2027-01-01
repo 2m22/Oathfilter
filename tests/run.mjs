@@ -1434,7 +1434,7 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   eq(CFG.ERRORS.url,new URL(CFG.STATS.url).origin+"/error","crash reports go to the counter service");
   ok(CFG.ERRORS.url===""||/crash report/i.test(readFileSync(new URL("../privacy.html",import.meta.url),"utf8")),"crash reports stay off until the privacy page names them"); }
 /* ---- cache busting: one import map maps every relative module / data import to ?v=__BUILD__; pinned CDN versions ---- */
-{ const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml");
+{ const rdf=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8"),html=rdf("index.html"),yml=rdf(".github/workflows/pages.yml")+rdf(".github/workflows/publish.yml");
   const maps=[...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];
   eq(maps.length,1,"index.html has exactly one import map");
   let im={};try{im=JSON.parse(maps[0][1]).imports||{};}catch(e){ok(false,"the import map is valid JSON");}
@@ -1515,7 +1515,7 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
 
 /* page texts, colours and SEO tags */
 { const rd=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
-  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js"),yml=rd(".github/workflows/pages.yml");
+  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js"),yml=rd(".github/workflows/publish.yml");
   const sellTexts=[html,app,mui,eng.split("\n").filter(l=>/^\s*sell:/.test(l)).join("\n")].join("\n");
   ok(!/\(unconfirmed\)|Sell behaviour is not confirmed|exact behaviour is not confirmed|known only for gems|How the Sell action behaves/i.test(sellTexts),"no outdated Sell 'unconfirmed' text");
   ok(/Dwarven Runes give no gold/.test(eng)&&/Dwarven Runes give no gold/.test(app)&&/Dwarven Runes give no gold/.test(mui)&&/Dwarven Runes give no gold/.test(html),"Sell texts say that Dwarven Runes give no gold");
