@@ -8,9 +8,10 @@ permissions:
   contents: read
   pages: write
   id-token: write
+# a newer push to test replaces a running one; a run for main is never cancelled
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   check:
     # audit Q-02: logic tests and the translation check (both need only Node); a failing check stops the deploy
@@ -26,82 +27,10 @@ jobs:
   # the browser test in both engines, before anything is published
   smoke:
     uses: ./.github/workflows/browser-test.yml
-  build:
+  # one publish at a time, main and test share one site
+  publish:
     needs: [check, smoke]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - name: Build site (main at /, test at /test/)
-        run: |
-          set -e
-          mkdir -p _site/test
-          git archive origin/main | tar -x -C _site
-          if git rev-parse --verify -q origin/test >/dev/null; then
-            git archive origin/test | tar -x -C _site/test
-            sed -i 's#<title>#<title>[TEST] #' _site/test/index.html
-            # the test page stays out of search engines; main is not touched
-            sed -i 's#<meta charset="utf-8">#&\n<meta name="robots" content="noindex, nofollow">#' _site/test/index.html
-          fi
-          rm -rf _site/.github _site/test/.github _site/test/test
-          # version.json + build id per site (each branch has its own commit id)
-          stamp() { # $1 = dir, $2 = ref
-            v=$(git rev-parse --short=10 "$2")
-            sed -i "s/__BUILD__/$v/g" "$1/index.html"
-            # newest changelog heading of that ref: the page shows everything above it as "what is new"
-            rel=$(git show "$2:CHANGELOG.md" 2>/dev/null | grep -m1 '^## ' | sed 's/^## //' | tr -d '&#/\\' || true)
-            sed -i "s#__REL__#$rel#" "$1/index.html"
-            printf '{"version":"%s"}\n' "$v" > "$1/version.json"
-          }
-          stamp _site origin/main
-          if [ -d _site/test ] && [ -f _site/test/index.html ]; then stamp _site/test origin/test; fi
-          cat _site/version.json _site/test/version.json 2>/dev/null || true
-          # guard: a page that has the update check must have a real build id and a version.json
-          for d in _site _site/test; do
-            [ -f "$d/index.html" ] || continue
-            if grep -q '__REL__\|__BUILD__' "$d/index.html"; then echo "::error::$d still has a __REL__ / __BUILD__ placeholder"; exit 1; fi
-            # a page with the of-build meta tag must carry a real 10-digit build id and a version.json
-            if grep -q 'name="of-build"' "$d/index.html"; then
-              grep -q 'name="of-build" content="[0-9a-f]\{10\}"' "$d/index.html" && [ -f "$d/version.json" ] || { echo "::error::$d has no build id / version.json"; exit 1; }
-            fi
-          done
-          ls -R _site | head -30
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: _site
-  # Separate job, as in GitHub's own Pages template: the deploy step reads the artifact list of the run, and in the same job as the upload it found 0 artifacts right after a successful upload.
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-  # after the deploy: the live pages answer and carry the build that was just made
-  live:
-    needs: deploy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - name: Live check
-        env:
-          BASE: https://2m22.github.io/Oathfilter
-        run: |
-          set -e
-          check() { # $1 = path, $2 = ref
-            want=$(git rev-parse --short=10 "$2")
-            for i in $(seq 1 12); do
-              got=$(curl -fsS "$BASE$1version.json?t=$i$RANDOM" || true)
-              if [ "$got" = "{\"version\":\"$want\"}" ]; then curl -fsS "$BASE$1" -o /dev/null; echo "ok $1 $want"; return 0; fi
-              sleep 15
-            done
-            echo "::error::$BASE$1 does not show build $want (got: $got)"; return 1
-          }
-          check / origin/main
-          check /test/ origin/test
+    concurrency:
+      group: pages-publish
+      queue: max
+    uses: ./.github/workflows/publish.yml
