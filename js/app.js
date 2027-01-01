@@ -852,12 +852,12 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
     if(k==="easy"){setView("edit");if(!(window.wizStart&&window.wizStart()))ezMode("easy");$("#ezBox").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k==="adv"){setView("edit");ezMode("adv");$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else{setView("edit");bzAsk();}};
-  const PAGES=[["start","Start"],["edit","Editor"],["io","Paste Filter"],["info","Guide"]];
+  const PAGES=[["start","Start"],["edit","Editor"],["io","Paste Filter"],["modules","Modules"],["info","Guide"]];
   const qsItems=()=>[
-    ...PAGES.map(([v,t])=>({g:"Pages",t,k:"view:"+v})),
+    ...PAGES.map(([v,t])=>({g:"Pages",t,k:"view:"+v,x:{io:"import code share",modules:"module"}[v]||""})),
     {g:"Actions",t:"Quick Setup",k:"easy",x:"preset strictness leveling endgame uber strict"},{g:"Actions",t:"Rule Editor",k:"adv"},{g:"Actions",t:"Import Build",k:"build"},
     {g:"Actions",t:"Check rules",k:"check"},{g:"Actions",t:"Drop Tester & screenshot check",k:"drop"},
-    {g:"Actions",t:"Copy filter code",k:"click:copyAdv"},{g:"Actions",t:"Share",k:"click:shMake",x:"share link"},{g:"Actions",t:"Download backup",k:"click:bkSave"},{g:"Actions",t:"Restore Backup",k:"click:bkLoad"},
+    {g:"Actions",t:"Copy filter code",k:"click:copyAdv",x:"export code"},{g:"Actions",t:"Share",k:"click:shMake",x:"share link"},{g:"Actions",t:"Download backup",k:"click:bkSave"},{g:"Actions",t:"Restore Backup",k:"click:bkLoad"},
     ...$$("#p-info [data-gtab]").map(b=>({g:"Guide topics",t:b.textContent.trim(),k:"guide:"+b.dataset.gtab})),
     ...F.rules.map((r,i)=>({g:"Rules",t:"#"+(i+1)+" "+((r.name||"").trim()||summary(r).replace(/<[^>]+>/g,"")),k:"rule:"+r.id,x:summary(r).replace(/<[^>]+>/g,"")+" "+actWord(r.action)}))];
   const qsGo=k=>{
@@ -1476,7 +1476,7 @@ function ezSampleDrops(s){
     ["Normal ring, item level 70",testItem({base:ring,rar:"N",lvl:70})],
     magic.length?[`Magic bow, item level 75: T2 ${lbl(magic[0])}`,testItem({base:bow,rar:"M",lvl:75,lines:[{id:magic[0],tier:2}]})]:["Magic bow, item level 75",testItem({base:bow,rar:"M",lvl:75})],
     mine,
-    other&&[other[0]+(picked.length?" (not your picks)":""),other[1]],
+    other&&[other[0]+(picked.length&&!picked.includes("life")?" (not your picks)":""),other[1]],
     ["Core-touched base, Normal",testItem({base:ring,rar:"N",lvl:60,core:true})]
   ].filter(x=>x&&x[1]);
 }
@@ -1605,7 +1605,7 @@ function ezTouched(){
     const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.dataset.ezact){
       const a=b.dataset.ezact;
-      if(a==="apply"){if(F.rules.length&&!ezLinked()){ezAsk=true;ezPreview();}else if(ezApply())toast("Quick Setup rules applied. Ctrl+Z undoes it.");}
+      if(a==="apply"){if(ownFilter()){ezAsk=true;ezPreview();}else if(ezApply())toast("Quick Setup rules applied. Ctrl+Z undoes it.");}
       else if(a==="replace"){if(ezApply()){toast("Quick Setup rules applied. Ctrl+Z undoes it.");if(wizAsk){wizAsk=false;ezCopy(true);if(window.wizFinish)window.wizFinish();}}}
       else if(a==="cancel"){ezAsk=false;wizAsk=false;ezPreview();}
       else if(a==="keep"){EZ.h="";ezSave();ezAsk=false;wizAsk=false;ezMode("adv");}
