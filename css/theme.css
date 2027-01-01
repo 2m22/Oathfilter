@@ -1143,14 +1143,14 @@ button.st-chip:hover,button.st-chip[aria-pressed="true"]{border-color:var(--acce
 .st-it .lbl{position:relative;font-size:clamp(.95rem,.85vw,1.25rem);white-space:nowrap;cursor:default;transition:opacity .12s,transform .12s cubic-bezier(.2,1.6,.4,1),box-shadow .12s}
 .st-art{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 5px 5px #000c);pointer-events:none}
 .st-beam{position:absolute;left:50%;bottom:calc(100% - 10px);width:66px;margin-left:-33px;height:clamp(80px,12vh,170px);background:linear-gradient(to top,var(--beam),transparent) center/3px 100% no-repeat,radial-gradient(ellipse 50% 100% at 50% 100%,color-mix(in srgb,var(--beam) 55%,transparent),transparent 72%);transform-origin:bottom;transform:scaleY(0);opacity:0;transition:transform .18s ease-out,opacity .12s;pointer-events:none;z-index:-1}
-.st-it[data-beam="own"] .st-beam{transform:scaleY(.55);opacity:.6}
+.st-it[data-beam="own"] .st-beam{transform:scaleY(.55);opacity:.5}
 .st-it[data-beam="own"][data-r="M"] .st-beam{transform:scaleY(.45)}
-.st-it[data-beam="own"][data-r="U"] .st-beam{transform:scaleY(1.15);opacity:1}
+.st-it[data-beam="own"][data-r="U"] .st-beam{transform:scaleY(1.15);opacity:.65}
 .st-it[data-v="1"] .lbl{box-shadow:0 2px 6px #0007}
-.st-it[data-v="2"] .lbl,.st-it[data-v="3"] .lbl{transform:scale(1.07);box-shadow:0 0 14px -3px var(--lb)}
+.st-it[data-v="2"] .lbl,.st-it[data-v="3"] .lbl{transform:scale(1.07);box-shadow:0 2px 6px #0007}
 .st-it[data-v="3"]{z-index:2}
-.st-it[data-v="3"] .lbl{transform:scale(1.14);box-shadow:0 0 20px -2px var(--lb)}
-.st-it[data-v="3"] .st-beam{transform:scaleY(1.35);opacity:1;width:96px;margin-left:-48px;background-size:6px 100%,auto;filter:drop-shadow(0 0 8px var(--beam))}
+.st-it[data-v="3"] .lbl{transform:scale(1.14);box-shadow:0 2px 6px #0007}
+.st-it[data-v="3"] .st-beam{transform:scaleY(1.35);opacity:.8;width:96px;margin-left:-48px;background-size:5px 100%,auto}
 .st-it[data-v="4"] .lbl{color:var(--sell-fg);box-shadow:0 0 0 1px var(--sell-fg)}
 .st-it[data-v="0"],.st-it[data-v="5"]{visibility:hidden;transition:visibility .12s}
 .st-it[data-v="0"] .lbl,.st-it[data-v="5"] .lbl{opacity:0;transform:scale(.85)}
@@ -1556,7 +1556,7 @@ body.scrolled #copyTop{display:inline-flex;position:absolute;right:0;top:50%;tra
 .rhint{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.76rem;color:var(--warn-fg);font-weight:600}.rhint .btn{font-size:.76rem;padding:2px 10px;min-height:0}
 
 /* game look of dropped items (js/item-art.js sets --lb frame, --lf fill, --lt text); placed last so it wins over the generic label rules */
-.st-it .glbl,.dp .glbl,.drop button.glbl{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 9px;border:2px solid var(--lb);border-radius:6px;background:var(--lf);color:var(--lt);font-family:"Alegreya Sans",var(--font-ui);font-weight:700;letter-spacing:0;text-transform:none;line-height:1.35;text-shadow:0 1px 1px #0008}
+.st-it .glbl,.dp .glbl,.drop button.glbl{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 9px;border:1.5px solid color-mix(in srgb,var(--lb) 62%,var(--lf));border-radius:6px;background:color-mix(in srgb,var(--lf) 78%,#14161d);color:color-mix(in srgb,var(--lt) 88%,#8a8f99);font-family:"Alegreya Sans",var(--font-ui);font-weight:700;letter-spacing:0;text-transform:none;line-height:1.35;text-shadow:0 1px 1px #0008}
 .glbl::before{content:"";flex:none;width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5 13.5 8 8 13.5 2.5 8Z' fill='none' stroke='%23eeb477' stroke-width='2'/%3E%3C/svg%3E")}
 .glbl.g-sword::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 1 14 5 7 12 4 9 11 2Z' fill='%23eeb477' stroke='%23201810'/%3E%3Cpath d='m2.5 8.5 5 5M4.5 11.5 1.5 14.5' stroke='%23c98f52' stroke-width='2'/%3E%3C/svg%3E")}
 .glbl.g-shield::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 2.5h11v5c0 3.5-2.5 5.5-5.500 6.500-3-1-5.500-3-5.500-6.500Z' fill='none' stroke='%23eeb477' stroke-width='2'/%3E%3C/svg%3E")}
@@ -1570,5 +1570,5 @@ body.scrolled #copyTop{display:inline-flex;position:absolute;right:0;top:50%;tra
 .drop[data-v="0"] .art,.drop[data-v="4"] .art{opacity:.4}
 .dp-art{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 4px 4px #000c);pointer-events:none}
 .dp.off .dp-art{opacity:.35}
-.dp .beam{position:absolute;bottom:26px;left:50%;margin-left:-3px;width:6px;height:112px;box-shadow:0 0 16px 2px var(--c);pointer-events:none}
+.dp .beam{position:absolute;bottom:26px;left:50%;margin-left:-3px;width:6px;height:112px;box-shadow:0 0 10px var(--c);opacity:.75;pointer-events:none}
 .dp .beam.own{width:2px;margin-left:-1px;height:52px;box-shadow:0 0 8px var(--c);opacity:.6}
