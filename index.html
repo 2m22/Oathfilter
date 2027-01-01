@@ -19,7 +19,173 @@
 <!-- defer: they no longer block the page from being parsed; deferred scripts still run in this order before the module script below -->
 <script defer src="vendor/sortable-1.15.7.min.js"></script>
 <!-- one import map: Vue (fixed version) and every own module / data file with ?v=__BUILD__ (the deploy writes the build id, so a new release is never served from an old cache). tests/run.mjs checks that every relative import is listed here. -->
-<script type="importmap">{"imports":{"vue":"./vendor/vue-3.5.46.runtime.esm-browser.prod.js","./js/templates.js":"./js/templates.js?v=__BUILD__","./js/config.js":"./js/config.js?v=__BUILD__","./js/stats.js":"./js/stats.js?v=__BUILD__","./js/affix-pool.js":"./js/affix-pool.js?v=__BUILD__","./js/loot.js":"./js/loot.js?v=__BUILD__","./js/loot-ui.js":"./js/loot-ui.js?v=__BUILD__","./js/section-kind.js":"./js/section-kind.js?v=__BUILD__","./js/backup.js":"./js/backup.js?v=__BUILD__","./js/account.js":"./js/account.js?v=__BUILD__","./js/feedback.js":"./js/feedback.js?v=__BUILD__","./js/item-result.js":"./js/item-result.js?v=__BUILD__","./js/snapshot.js":"./js/snapshot.js?v=__BUILD__","./js/texts.js":"./js/texts.js?v=__BUILD__","./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__","./js/modules.js":"./js/modules.js?v=__BUILD__","./js/i18n.js":"./js/i18n.js?v=__BUILD__","./js/intro.js":"./js/intro.js?v=__BUILD__","./js/start-scene.js":"./js/start-scene.js?v=__BUILD__","./js/item-art.js":"./js/item-art.js?v=__BUILD__","./data/item-icons.json":"./data/item-icons.json?v=__BUILD__","./js/ergo.js":"./js/ergo.js?v=__BUILD__","./js/patch-check.js":"./js/patch-check.js?v=__BUILD__","./data/patch-new.json":"./data/patch-new.json?v=__BUILD__","./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__","./js/wizard.js":"./js/wizard.js?v=__BUILD__","./js/module-ui.js":"./js/module-ui.js?v=__BUILD__","./js/workshop.js":"./js/workshop.js?v=__BUILD__","./js/community.js":"./js/community.js?v=__BUILD__","./data/easy-mode.json":"./data/easy-mode.json?v=__BUILD__","./data/start-drops.json":"./data/start-drops.json?v=__BUILD__","./js/catalog.js":"./js/catalog.js?v=__BUILD__","./js/quick-search.js":"./js/quick-search.js?v=__BUILD__","./js/check-ui.js":"./js/check-ui.js?v=__BUILD__","./js/rule-probe.js":"./js/rule-probe.js?v=__BUILD__","./js/drop-check.js":"./js/drop-check.js?v=__BUILD__","./js/drop-ocr.js":"./js/drop-ocr.js?v=__BUILD__","./data/ocr-langs.json":"./data/ocr-langs.json?v=__BUILD__","./data/tier-ranges.json":"./data/tier-ranges.json?v=__BUILD__","./js/drop-edit.js":"./js/drop-edit.js?v=__BUILD__","./js/display-lang.js":"./js/display-lang.js?v=__BUILD__","./js/rule-format.js":"./js/rule-format.js?v=__BUILD__","./js/rule-match.js":"./js/rule-match.js?v=__BUILD__","./js/rule-eval.js":"./js/rule-eval.js?v=__BUILD__","./js/drop-sim.js":"./js/drop-sim.js?v=__BUILD__","./js/presets.js":"./js/presets.js?v=__BUILD__","./js/easy-core.js":"./js/easy-core.js?v=__BUILD__","./js/easy-gen.js":"./js/easy-gen.js?v=__BUILD__","./js/easy-state.js":"./js/easy-state.js?v=__BUILD__","./js/build-import.js":"./js/build-import.js?v=__BUILD__","./data/game.json":"./data/game.json?v=__BUILD__"}}</script>
+<script type="importmap">{"imports":{
+"vue":"./vendor/vue-3.5.46.runtime.esm-browser.prod.js",
+"./data/easy-mode.json":"./data/easy-mode.json?v=__BUILD__",
+"./data/game.json":"./data/game.json?v=__BUILD__",
+"./data/item-icons.json":"./data/item-icons.json?v=__BUILD__",
+"./data/ocr-langs.json":"./data/ocr-langs.json?v=__BUILD__",
+"./data/patch-new.json":"./data/patch-new.json?v=__BUILD__",
+"./data/start-drops.json":"./data/start-drops.json?v=__BUILD__",
+"./data/tier-ranges.json":"./data/tier-ranges.json?v=__BUILD__",
+"./js/account.js":"./js/account.js?v=__BUILD__",
+"./js/affix-pool.js":"./js/affix-pool.js?v=__BUILD__",
+"./js/backup-ui.js":"./js/backup-ui.js?v=__BUILD__",
+"./js/backup.js":"./js/backup.js?v=__BUILD__",
+"./js/build-import.js":"./js/build-import.js?v=__BUILD__",
+"./js/catalog.js":"./js/catalog.js?v=__BUILD__",
+"./js/check-ui.js":"./js/check-ui.js?v=__BUILD__",
+"./js/community.js":"./js/community.js?v=__BUILD__",
+"./js/config.js":"./js/config.js?v=__BUILD__",
+"./js/dialog-ui.js":"./js/dialog-ui.js?v=__BUILD__",
+"./js/display-lang.js":"./js/display-lang.js?v=__BUILD__",
+"./js/dom.js":"./js/dom.js?v=__BUILD__",
+"./js/drop-check.js":"./js/drop-check.js?v=__BUILD__",
+"./js/drop-edit.js":"./js/drop-edit.js?v=__BUILD__",
+"./js/drop-ocr.js":"./js/drop-ocr.js?v=__BUILD__",
+"./js/drop-sim.js":"./js/drop-sim.js?v=__BUILD__",
+"./js/drop-test-ui.js":"./js/drop-test-ui.js?v=__BUILD__",
+"./js/easy-build-ui.js":"./js/easy-build-ui.js?v=__BUILD__",
+"./js/easy-core.js":"./js/easy-core.js?v=__BUILD__",
+"./js/easy-gen.js":"./js/easy-gen.js?v=__BUILD__",
+"./js/easy-look-ui.js":"./js/easy-look-ui.js?v=__BUILD__",
+"./js/easy-state.js":"./js/easy-state.js?v=__BUILD__",
+"./js/easy-ui.js":"./js/easy-ui.js?v=__BUILD__",
+"./js/easy-view-ui.js":"./js/easy-view-ui.js?v=__BUILD__",
+"./js/ergo.js":"./js/ergo.js?v=__BUILD__",
+"./js/export-ui.js":"./js/export-ui.js?v=__BUILD__",
+"./js/feedback.js":"./js/feedback.js?v=__BUILD__",
+"./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__",
+"./js/header-ui.js":"./js/header-ui.js?v=__BUILD__",
+"./js/history.js":"./js/history.js?v=__BUILD__",
+"./js/i18n.js":"./js/i18n.js?v=__BUILD__",
+"./js/import-ui.js":"./js/import-ui.js?v=__BUILD__",
+"./js/intro.js":"./js/intro.js?v=__BUILD__",
+"./js/item-art.js":"./js/item-art.js?v=__BUILD__",
+"./js/item-check-ui.js":"./js/item-check-ui.js?v=__BUILD__",
+"./js/item-result.js":"./js/item-result.js?v=__BUILD__",
+"./js/lang-ui.js":"./js/lang-ui.js?v=__BUILD__",
+"./js/loot-ui.js":"./js/loot-ui.js?v=__BUILD__",
+"./js/loot.js":"./js/loot.js?v=__BUILD__",
+"./js/module-ui.js":"./js/module-ui.js?v=__BUILD__",
+"./js/modules-page-ui.js":"./js/modules-page-ui.js?v=__BUILD__",
+"./js/modules.js":"./js/modules.js?v=__BUILD__",
+"./js/page-flow.js":"./js/page-flow.js?v=__BUILD__",
+"./js/page-prep.js":"./js/page-prep.js?v=__BUILD__",
+"./js/page-state.js":"./js/page-state.js?v=__BUILD__",
+"./js/patch-check.js":"./js/patch-check.js?v=__BUILD__",
+"./js/preset-ui.js":"./js/preset-ui.js?v=__BUILD__",
+"./js/presets.js":"./js/presets.js?v=__BUILD__",
+"./js/quick-search.js":"./js/quick-search.js?v=__BUILD__",
+"./js/rule-actions-ui.js":"./js/rule-actions-ui.js?v=__BUILD__",
+"./js/rule-drag-ui.js":"./js/rule-drag-ui.js?v=__BUILD__",
+"./js/rule-edit-ui.js":"./js/rule-edit-ui.js?v=__BUILD__",
+"./js/rule-eval.js":"./js/rule-eval.js?v=__BUILD__",
+"./js/rule-events-ui.js":"./js/rule-events-ui.js?v=__BUILD__",
+"./js/rule-format.js":"./js/rule-format.js?v=__BUILD__",
+"./js/rule-list-ui.js":"./js/rule-list-ui.js?v=__BUILD__",
+"./js/rule-look.js":"./js/rule-look.js?v=__BUILD__",
+"./js/rule-match.js":"./js/rule-match.js?v=__BUILD__",
+"./js/rule-pick-ui.js":"./js/rule-pick-ui.js?v=__BUILD__",
+"./js/rule-probe.js":"./js/rule-probe.js?v=__BUILD__",
+"./js/rule-text.js":"./js/rule-text.js?v=__BUILD__",
+"./js/rule-tip-ui.js":"./js/rule-tip-ui.js?v=__BUILD__",
+"./js/section-kind.js":"./js/section-kind.js?v=__BUILD__",
+"./js/share-code.js":"./js/share-code.js?v=__BUILD__",
+"./js/share-open-ui.js":"./js/share-open-ui.js?v=__BUILD__",
+"./js/share-ui.js":"./js/share-ui.js?v=__BUILD__",
+"./js/snapshot.js":"./js/snapshot.js?v=__BUILD__",
+"./js/sound-ui.js":"./js/sound-ui.js?v=__BUILD__",
+"./js/start-scene.js":"./js/start-scene.js?v=__BUILD__",
+"./js/start-ui.js":"./js/start-ui.js?v=__BUILD__",
+"./js/stats.js":"./js/stats.js?v=__BUILD__",
+"./js/templates.js":"./js/templates.js?v=__BUILD__",
+"./js/testdrop-ui.js":"./js/testdrop-ui.js?v=__BUILD__",
+"./js/texts.js":"./js/texts.js?v=__BUILD__",
+"./js/tools-ui.js":"./js/tools-ui.js?v=__BUILD__",
+"./js/update-ui.js":"./js/update-ui.js?v=__BUILD__",
+"./js/wizard.js":"./js/wizard.js?v=__BUILD__",
+"./js/workshop.js":"./js/workshop.js?v=__BUILD__"
+}}</script>
+<link rel="modulepreload" href="./vendor/vue-3.5.46.runtime.esm-browser.prod.js">
+<link rel="modulepreload" href="./js/account.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/affix-pool.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/backup-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/backup.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/build-import.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/catalog.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/check-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/community.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/config.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/dialog-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/display-lang.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/dom.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/drop-check.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/drop-edit.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/drop-ocr.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/drop-sim.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/drop-test-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/easy-build-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/easy-core.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/easy-gen.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/easy-look-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/easy-state.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/easy-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/easy-view-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/ergo.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/export-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/feedback.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/filter-engine.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/header-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/history.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/i18n.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/import-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/intro.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/item-art.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/item-check-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/item-result.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/lang-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/loot-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/loot.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/module-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/modules-page-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/modules.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/page-flow.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/page-prep.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/page-state.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/patch-check.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/preset-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/presets.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/quick-search.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-actions-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-drag-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-edit-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-eval.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-events-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-format.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-list-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-look.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-match.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-pick-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-probe.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-text.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/rule-tip-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/section-kind.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/share-code.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/share-open-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/share-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/snapshot.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/sound-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/start-scene.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/start-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/stats.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/templates.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/testdrop-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/texts.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/tools-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/update-ui.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/wizard.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/workshop.js?v=__BUILD__">
 </head>
 <body>
 <header class="site-header">

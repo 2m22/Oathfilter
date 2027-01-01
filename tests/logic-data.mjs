@@ -2,7 +2,7 @@
 import {readFileSync} from "node:fs";
 import {idolLineId,REDD,REDN,DATA,AFF,UNIQUES,genItem,LINEN,DATA_BUILD,BASES,lineFit,baseLines,baseInType,redInType} from "../js/filter-engine.js";
 import * as CFG from "../js/config.js";
-import {ok,eq} from "./lib.mjs";
+import {ok,eq,PAGE} from "./lib.mjs";
 
 /* ---- data version ---- */
 /* no patch number, count, weight or flag is written down here: tools/patch-auto.mjs updates the data on its own and these tests decide if it may go to test */
@@ -20,7 +20,7 @@ ok(Number.isInteger(DATA_BUILD.build)&&DATA_BUILD.build>=134&&DATA_BUILD.apiChec
 { const ids=DATA.lines.map(x=>x[1]);eq(new Set(ids).size,ids.length,"every named line is listed once");
   const labs=Object.keys(REDN).map(i=>REDD[i]);eq(new Set(labs).size,labs.length,"every red has its own label (Primal copies and the Signets are told apart)");
   eq(REDD.the_oath_unbroken,"The Oath Unbroken","a Primal red keeps its plain name (no separate Primal ids since patch 132)");eq(REDD.signet_of_the_lost_order,"Signet of the Lost Order","the Signet is one red");
-  const app=(await import("node:fs")).readFileSync(new URL("../js/app.js",import.meta.url),"utf8"),fn=app.slice(app.indexOf("function renderPickList"),app.indexOf("function renderPickList")+400);
+  const app=PAGE,fn=app.slice(app.indexOf("function renderPickList"),app.indexOf("function renderPickList")+400);
   ok(fn.includes("full=ids.length>=MAXL[k]")&&!/full=ids\.length>=\d/.test(fn),"the picker closes at the game limit (6 / 12), not at a fixed 4");
   let pen=0;for(let i=0;i<4000;i++){const it=genItem({kind:"amulet",ilvl:84});if(it&&it.mods&&it.mods.some(m=>/_pen95_/.test(m.id||m.group||"")))pen++;}eq(pen,0,"pen95 lines do not drop in the test (game switch)"); }
 

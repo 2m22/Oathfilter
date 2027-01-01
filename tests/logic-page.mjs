@@ -4,10 +4,10 @@ import {templatesProblem} from "../tools/compile-templates.mjs";
 import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {EZ_ARCH,DATA_BUILD} from "../js/filter-engine.js";
 import * as CFG from "../js/config.js";
-import {ok,eq} from "./lib.mjs";
+import {ok,eq,PAGE} from "./lib.mjs";
 
 /* ---- 7A: wording, Guide, module names, sound paths ---- */
-{ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8"),app=readFileSync(new URL("../js/app.js",import.meta.url),"utf8"),M=await import("../js/modules.js"),RF=await import("../js/rule-format.js");
+{ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8"),app=PAGE,M=await import("../js/modules.js"),RF=await import("../js/rule-format.js");
   eq(RF.T.line[0][1],"Any affix","the affix group list starts with Any affix");eq(RF.T.count.map(x=>x[1]).join("|"),"1+ affixes|2+ affixes|3+ affixes","Affixes needed options say affixes");
   ok(/>Affix group</.test(app)&&!/>Line group</.test(app),"the editor field is called Affix group");
   ok(M.BUILTIN.every(b=>!/patch\s*\d/i.test(b.name+" "+(b.tags||[]).join(" ")+" "+b.desc)&&M.builtinRules(b).rules.every(r=>!/patch\s*\d/i.test(r.name||""))),"built-in modules carry no patch number in names, tags, texts or rule names");
@@ -32,6 +32,7 @@ import {ok,eq} from "./lib.mjs";
   Object.keys(im).filter(k=>k.startsWith("./")).forEach(k=>ok(want.has(k.slice(2)),"import map entry is still imported somewhere: "+k));
   ok(/<script type="module" src="js\/app\.js\?v=__BUILD__"><\/script>/.test(html),"the entry script carries ?v=__BUILD__");
   ok(html.indexOf('type="importmap"')<html.indexOf('type="module"'),"the import map comes before the first module script");
+  ok(Object.values(im).filter(v=>/\.js(\?|$)/.test(v)).every(v=>html.includes('<link rel="modulepreload" href="'+v+'">')),"every module in the import map is preloaded (node tools/importmap.mjs)");
   /* the deploy stamps every __BUILD__, not only the first one on a line */
   ok(/sed -i "s\/__BUILD__\/\$v\/g"/.test(yml),"the deploy replaces every __BUILD__ (sed /g)");
   /* CDN versions are fixed, no open major tags */
@@ -78,7 +79,7 @@ import {ok,eq} from "./lib.mjs";
     eq(execInline.length,0,"index.html has no executable inline <script> tags");
     ok(/<meta name="of-build" content="__BUILD__">/.test(html),"index.html passes __BUILD__ via meta tag");
     ok(/<meta name="of-rel" content="__REL__">/.test(html),"index.html passes __REL__ via meta tag");
-    const app=rdf("js/app.js");
+    const app=PAGE;
     ok(app.includes('metaOf("of-build")')&&app.includes('metaOf("of-rel")'),"app.js reads build and rel from meta tags");
     ok(app.includes('performance.measure("of:modules"')&&app.includes('performance.measure("of:boot"'),"app.js measures startup timing without inline script"); }
   /* local i18n harvest server guards against path-prefix traversal and malformed URIs */
@@ -89,7 +90,7 @@ import {ok,eq} from "./lib.mjs";
 
 /* page texts, colours and SEO tags */
 { const rd=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");
-  const html=rd("index.html"),app=rd("js/app.js"),css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js")+rd("js/templates.js"),yml=rd(".github/workflows/publish.yml");
+  const html=rd("index.html"),app=PAGE,css=rd("css/theme.css"),eng=["filter-engine","display-lang","rule-format","rule-match","rule-eval","drop-sim","presets","easy-core","easy-gen","easy-state","build-import"].map(m=>rd("js/"+m+".js")).join("\n"),mui=rd("js/module-ui.js")+rd("js/templates.js"),yml=rd(".github/workflows/publish.yml");
   const sellTexts=[html,app,mui,eng.split("\n").filter(l=>/^\s*sell:/.test(l)).join("\n")].join("\n");
   ok(!/\(unconfirmed\)|Sell behaviour is not confirmed|exact behaviour is not confirmed|known only for gems|How the Sell action behaves/i.test(sellTexts),"no outdated Sell 'unconfirmed' text");
   ok(/Dwarven Runes give no gold/.test(eng)&&/Dwarven Runes give no gold/.test(app)&&/Dwarven Runes give no gold/.test(mui)&&/Dwarven Runes give no gold/.test(html),"Sell texts say that Dwarven Runes give no gold");
@@ -151,7 +152,7 @@ import {ok,eq} from "./lib.mjs";
   S.SCENE_KEYS.forEach(k=>ok(!!de[k],"German translates: "+k));
 }
 { /* audit SEC-02: esc() from js/app.js escapes single quotes too (evaluated from its source line) */
-  const line=readFileSync(new URL("../js/app.js",import.meta.url),"utf8").split("\n").find(l=>l.startsWith("const esc=")),esc=new Function(line+";return esc;")();
+  const line=PAGE.split("\n").find(l=>l.startsWith("const esc=")),esc=new Function(line+";return esc;")();
   eq(esc("'\"><img onerror=x>&"),"&#39;&quot;&gt;&lt;img onerror=x&gt;&amp;","esc() escapes & < > \" and '"); }
 { /* issue #5: Cinzel 700 comes as latin and latin-ext (unicode-range), so Czech, Hungarian, Polish, Romanian and Turkish headings stay in Cinzel */
   const css=readFileSync(new URL("../css/fonts.css",import.meta.url),"utf8"),faces=[...css.matchAll(/@font-face\{font-family:"Cinzel"[^}]*?font-weight:700[^}]*?unicode-range:([^;}]+)/g)].map(m=>m[1]);

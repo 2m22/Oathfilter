@@ -1,7 +1,7 @@
 /* Logic tests: js/config.js as the one source of limits, and the limit texts filled from it. */
 import * as MOD from "../js/modules.js";
 import {readFileSync,readdirSync} from "node:fs";
-import {ok,eq} from "./lib.mjs";
+import {ok,eq,PAGE} from "./lib.mjs";
 
 /* ---- js/config.js: the single source of game and app limits ---- */
 const CFG=await import("../js/config.js");
@@ -12,7 +12,7 @@ const CFG=await import("../js/config.js");
   ok(Object.isFrozen(CFG.MAXL)&&Object.isFrozen(CFG.LVSTEPS)&&Object.isFrozen(CFG.DATA_BUILD)&&Object.isFrozen(CFG.SHARE)&&Object.isFrozen(CFG.CDN),"config objects are frozen");
   const defs=/\b(?:const|let|var)\s+(MAX_RULES|MAXL|DATA_BUILD|BUILD_RULES|LVSTEPS|EZ_TMAX|NAME_MAX|TAGMAX|SHARE_URL|SH_NAME_MAX|SH_BY_MAX|SH_MAXZ|DC_TESS|CUSTOM_MAX|MODULE_MAX)\s*=/;
   readdirSync(new URL("../js/",import.meta.url)).filter(f=>f.endsWith(".js")&&f!=="config.js").forEach(f=>ok(!defs.test(src(f)),f+" defines no limit of its own ("+(src(f).match(defs)||[""])[0]+")"));
-  ok(!/key:"oathfilter-modules",max:\d/.test(src("app.js")),"the module store takes its limit from config.js");
+  ok(!/key:"oathfilter-modules",max:\d/.test(PAGE),"the module store takes its limit from config.js");
 }
 /* ---- limit texts: templates with placeholders, the numbers come from config.js at runtime (js/texts.js) ---- */
 { const TX=await import("../js/texts.js"),{createI18n}=await import("../js/i18n.js"),E=await import("../js/filter-engine.js"),IN=await import("../js/intro.js");

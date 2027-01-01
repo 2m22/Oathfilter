@@ -1,13 +1,13 @@
 /* Logic tests: screenshot reader (text side) and the item result view. */
 import {readFileSync} from "node:fs";
 import {newRule,BASES} from "../js/filter-engine.js";
-import {ok,eq} from "./lib.mjs";
+import {ok,eq,PAGE} from "./lib.mjs";
 
 /* ---- screenshot reader, text side (js/drop-check.js): loads without a page, reads tooltip text, checks it against the rules ---- */
-{ const D=await import("../js/drop-check.js"),app=readFileSync(new URL("../js/app.js",import.meta.url),"utf8"),dc=readFileSync(new URL("../js/drop-check.js",import.meta.url),"utf8");
+{ const D=await import("../js/drop-check.js"),app=PAGE,dc=readFileSync(new URL("../js/drop-check.js",import.meta.url),"utf8");
   ok(!/from "\.\/app\.js"/.test(dc)&&!/\b(?:document|window)\.|\bnew Image\b|Tesseract/.test(dc),"drop-check.js is the plain reader: no page, no OCR library (that is drop-ocr.js)");
   ok(!/^(?:document|window)\./m.test(readFileSync(new URL("../js/drop-ocr.js",import.meta.url),"utf8")),"drop-ocr.js needs no page at load");
-  { const FE=await import("../js/filter-engine.js"),no=FE.LANGS.map(l=>l[0]).filter(c=>c!=="en"&&!/^[a-z]{3}(_[a-z]+)?$/.test(D.DC_OCR[c]||""));
+  { const FE=await import("../js/filter-engine.js"),O=await import("../js/drop-ocr.js"),no=FE.LANGS.map(l=>l[0]).filter(c=>c!=="en"&&!/^[a-z]{3}(_[a-z]+)?$/.test(O.DC_OCR[c]||""));
     eq(no.join(),"","data/ocr-langs.json has an OCR language for every page language");
     eq(Object.entries(D.TIER_RANGES).filter(([,v])=>!v.split(";").every(x=>/^[\d.]+-[\d.]+(~[\d.]+-[\d.]+)?$/.test(x))).map(x=>x[0]).join(),"","data/tier-ranges.json: every tier is min-max or min-max~min-max"); }
   ok(/from "\.\/drop-check\.js"/.test(app)&&!/function dcParse\(|const dcPrep=/.test(app),"app.js uses drop-check.js instead of its own copy");

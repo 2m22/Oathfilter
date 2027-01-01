@@ -1,7 +1,7 @@
 /* Logic tests: Quick Filter (Easy Mode): groups, chips, gems, Idols, look, generated rules. */
 import {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,bzPicks,idolLineId,EZ_EXCLUDED,EZ_ARCH,EZ_GRP,DATA,AFF,UNIQUES,LINEN as LINEN_,MAX_RULES,encode,matches,LINEN,mlist as mlistT,easyGen,ezSane,mval,isGaRule,rulesIssues,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,mlist} from "../js/filter-engine.js";
 import * as CFG from "../js/config.js";
-import {ok,eq} from "./lib.mjs";
+import {ok,eq,PAGE} from "./lib.mjs";
 
 /* ---- Easy Mode gems setting ---- */
 {
@@ -95,7 +95,7 @@ import {ok,eq} from "./lib.mjs";
   eq(act(q("attack_added_cold")),2,"a Rare quiver with Adds Cold Attack Damage is highlighted by the Bow pick");
   eq(act({...q("life"),mods:[{lineLabel:LINEN.life,tier:1,pre:1,lines:[],group:"life"}]}),0,"a Rare quiver without a Bow line is hidden"); }
 
-{ const app=(await import("node:fs")).readFileSync(new URL("../js/app.js",import.meta.url),"utf8");
+{ const app=PAGE;
   const lw=app.slice(app.indexOf("const lineWhere"),app.indexOf("const lineWhere")+700);
   ok(/const LOCAL_LINE=/.test(app)&&app.includes('" (local)"'),"picker marks local lines with (local)");
   ok(app.includes("ATTACK_LINE=")&&app.includes('class="qm"'),"picker shows a ? for the Attack Damage variants");
@@ -201,7 +201,7 @@ import {ok,eq} from "./lib.mjs";
   const ok_=[0,40,60,84].every(rl=>[1,2,3].every(tk=>{const idr=easyGen(ezSane({rl,tk,arch:all})).rules.filter(r=>r.type===14&&!/T1 Idols/.test(r.name));return idr.length>0&&idr.every(r=>!/(^|;)t=/.test(encode({preset:"-1",rules:[r]})));}));
   ok(ok_,"Easy Mode: Idol rules never carry a tier limit, at any Rupture Level or keep setting"); }
 
-{ const app=(await import("node:fs")).readFileSync(new URL("../js/app.js",import.meta.url),"utf8");
+{ const app=PAGE;
   const fn=app.slice(app.indexOf("function ezMode("),app.indexOf("function ezMode(")+500);
   ok(/renderMD\(\)/.test(fn),"Mode switch refreshes the module list (Insert was stuck disabled after leaving Easy Mode)"); }
 

@@ -1,6 +1,6 @@
 /* Screenshot reader, text side (Drop Test tab): reads the OCR text of a drop tooltip (rarity, base, item level, affix lines with tiers),
    translates other game languages back to English, and checks the drop against the rules top to bottom.
-   No DOM: loading the OCR library and preparing the image is in drop-ocr.js, the page part (file drop, progress, result list) in app.js. */
+   No DOM: loading the OCR library and preparing the image is in drop-ocr.js, the page part (file drop, progress, result list) in item-check-ui.js. */
 import {AFF,BASEN,BASES,BASE_BY_ID,DATA,DC_REV,F,LANG,LEVEL,LINEMAP,LINEN,LINE_IDS,LX,RAR,REDN,UNIQUES,defOf,idolLineId,mlist,mrng,mval,rollOk,setDcRev,typeMatch} from "./filter-engine.js";
 /* per-tier value ranges of every affix (game data, written by tools/import-gamefiles.mjs), used to check or derive the tier shown as "T3 [7-8]" */
 import TIER_RANGES from "../data/tier-ranges.json" with {type:"json"};
@@ -293,5 +293,4 @@ const DC_DET=d=>{
 };
 
 /* so app.js can keep importing everything from here */
-export {DC,DC_OCR,dcOcrLang,dcFromWords,dcTextOf,dcLoad,dcPrep} from "./drop-ocr.js";
 export {DC_RAR,DC_KW,dcNorm,DC_LR,TIER_RANGES,DC_TR,dcTR,TR_BY_ID,dcRngKey,dcResolveTier,dcFzN,dcLev,DC_FZ_MIN,DC_FZ_GAP,DC_FZL,DC_FZC,dcTri,dcFuzzy,dcLineRes,dcLblOf,dcAff,dcEsc,dcCjk,dcRev,dcLocalize,dcParse,dcRule,dcOut,dcCheck,DC_DET};
