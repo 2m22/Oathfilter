@@ -1155,7 +1155,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
 /* ---- game catalog: data/game.json (tools/import-gamefiles.mjs) -> js/catalog.js; filter-engine.js re-exports it ---- */
 { const C=await import("../js/catalog.js"),E=await import("../js/filter-engine.js"),{fmtGame}=await import("../tools/game-json-format.mjs");
   const txt=readFileSync(new URL("../data/game.json",import.meta.url),"utf8"),g=JSON.parse(txt);
-  eq(Object.keys(g).join(),"_doc,source,data,rivenLines,switchLines,baseGroups,armour,dropWeights,variants,special,looseBases,uniques,chase,primal,affixes,tierWeights,idol,condLines","game.json: the known sections in importer order");
+  eq(Object.keys(g).join(),"_doc,source,data,rivenLines,switchLines,baseGroups,armour,dropWeights,variants,special,looseBases,uniques,chase,primal,affixes,tierWeights,tierMax,tierDepth,idol,condLines","game.json: the known sections in importer order");
   ok(fmtGame(g)===txt,"game.json keeps the importer layout (run the importer instead of editing by hand)");
   ok(g.source&&g.source.build===CFG.DATA_BUILD.build&&g.source.read===CFG.DATA_BUILD.read,"game.json source matches DATA_BUILD (build "+CFG.DATA_BUILD.build+", read "+CFG.DATA_BUILD.read+")");
   ok(/not official/i.test(g.source.note||""),"game.json source says it is not official data");
@@ -1631,7 +1631,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(Math.abs(share(4)-.10)<.03&&Math.abs(share(5)-.45)<.03&&Math.abs(share(6)-.45)<.03,"drop sim: Rare gear lines 4/5/6 at about 10/45/45");
   ok(gear(5).filter(i=>i.lvl<10).every(i=>i.mods.length<=5),"drop sim: below level 10 Rare gear keeps 3 to 5 lines");
   const a=AFF.find(x=>x.id==="life_large"),t1=best=>{let c=0;for(let i=0;i<200000;i++)if(tierPick(a,84,"any",best)===1)c++;return c/200000;};
-  const tw=a.tw,tws=tw.reduce((x,y)=>x+y,0);ok(Math.abs(t1()-tw[0]/tws)<.004,"drop sim: tier weights unchanged without the best-tier bonus");
+  const tw=a.tw,tws=tw.reduce((x,y,i)=>a.mx&&84>a.mx[i]?x:x+y,0); /* tiers past their ILvlMax no longer drop */ok(Math.abs(t1()-tw[0]/tws)<.004,"drop sim: tier weights unchanged without the best-tier bonus");
   ok(Math.abs(t1(1.8)-1.8*tw[0]/(tws+.8*tw[0]))<.004,"drop sim: best tier is 1.8 times as heavy");
   let r=0,n=0;for(let i=0;i<N;i++){const it=genItem({real:true,lvl:84,plain:true});if(it.rar==="R")r++;n++;}
   ok(Math.abs(r/n-.54)<.02,"drop sim: at level 84 about 54 % of all drops are Rare gear (Idols 22 %, then 70 % Rare gear, 1 % Reds)"); }
@@ -1654,11 +1654,21 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(many(100).every(i=>i.mods.every(m=>!m.t0)),"drop sim: no T0 lines below Rupture Level 120");
   const r={rarity:0,type:0,level:0,line:0,quality:0,count:0,m:[["t","6"]]};
   ok(moreMatch(r,hit[0])&&!moreMatch(r,{...hit[0],mods:hit[0].mods.map(m=>({...m,t0:false}))}),"drop sim: a T0 lines rule matches only items with a T0 line"); }
-/* measured T1 share per gear line from item level 84 */
-{ const share=(lvl,idol)=>{let n=0,t=0;for(let i=0;i<12000;i++){const it=genItem(idol?{cls:"idol",size:1,lvl}:{cls:"raremid",lvl});if((it.kind==="idol")!==!!idol)continue;it.mods.forEach(m=>{if(m.tiers>1){n++;if(m.tier===1)t++;}});}return t/n;};
-  ok(Math.abs(share(84)-.30)<.015,"drop sim: about 30 % of multi-tier gear lines are T1 at item level 84");
-  ok(share(70)<.05,"drop sim: below 84 the measured share is not applied");
-  ok(share(84,true)<.2,"drop sim: Idols keep their tier weights"); }
+/* affix tiers: ILvlMax and TierByDepth from affixes.json, best tier x1.8 (Loot95) and up to x2 (RivenRoll92) from the game log */
+{ const a=AFF.find(x=>x.id==="life_large"),got=new Set();for(let i=0;i<20000;i++)got.add(tierPick(a,84,"any",1));
+  ok([...got].sort().join()==="1,2,3,4,5","drop sim: T6 to T8 no longer drop at item level 84");
+  ok([...Array(200)].every(()=>(t=>t===4||t===5)(tierPick(a,84,"bad"))),"drop sim: the two worst tiers that still drop");
+  const share=(rl,idol)=>{let n=0,t=0;for(let i=0;i<20000;i++){const it=genItem(idol?{cls:"idol",size:1,lvl:84,rl}:{cls:"raremid",lvl:84,rl});if((it.kind==="idol")!==!!idol)continue;it.mods.forEach(m=>{if(m.tiers>1){n++;if(m.tier===1)t++;}});}return t/n;};
+  const top=share(200),low=share(0);
+  ok(top>.10&&top<.16,"drop sim: at Rupture Level 200 about 12 % of multi-tier gear lines are T1 (game log: 13 %)");
+  ok(low<.06,"drop sim: without depth T1 stays rare");
+  ok(share(200,true)<.2,"drop sim: Idols keep their tier weights"); }
+/* rune sockets by rarity (game logs): Magic none, Rare rarely one, white about as runes.json says; a Rune base has sockets */
+{ const o=[];for(let i=0;i<40000;i++)o.push(genItem({real:true,lvl:84,rl:150}));
+  const gear=o.filter(i=>i.kind!=="idol"&&i.kind!=="rune"&&i.rar!=="U"),of=r=>gear.filter(i=>i.rar===r),sh=r=>of(r).filter(i=>i.sock>0).length/of(r).length;
+  ok(sh("M")===0&&sh("R")<.04&&of("R").every(i=>i.sock<=1),"drop sim: Magic has no sockets, a Rare at most one and rarely");
+  ok(sh("N")>.15&&sh("N")<.3,"drop sim: about one white in five has sockets");
+  ok(of("N").every(i=>i.runebase===i.sock>0)&&gear.every(i=>i.rar==="N"||!i.runebase),"drop sim: Rune bases are the white items with sockets"); }
 
 /* ---- 1-click backup (js/backup.js) ---- */
 { const B=await import("../js/backup.js"),E=await import("../js/filter-engine.js");

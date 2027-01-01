@@ -266,13 +266,15 @@ function dropCheck(rules,out){
   out.forEach(x=>{
     if(x.b<0||!(x.fix==="down"||x.kind==="partial"||x.kind==="newkeys"))return;
     const fix=x.fix||"move";
-    x.fix=takenDrops(applyRuleFix(rules,{fix,a:x.a,b:x.b}),drops).length<before?fix:"";
+    x.fix=takenDrops(applyRuleFix(rules,{fix,a:x.a,b:x.b}),drops).length<before&&!(fix==="down"&&sinks(rules,x.a,x.b))?fix:"";
   });
   return drops;
 }
 
 /* how much of a drop the player gets to see under a rule: hidden < sold or salvaged < shown < highlighted < beam */
 const SEEN=a=>a===3?4:a===2?3:a===1?2:a===4||a===5?1:0;
+/* a Sell / Salvage rule that goes down past a Hide for the same rarity and item type would hand drops to that Hide: such a button is not offered */
+const sinks=(rules,a,b)=>{const m=rules[a];return rules.slice(a+1,b+1).some(r=>r.on&&SEEN(r.action)<SEEN(m.action)&&(!r.type||!m.type||r.type===m.type)&&[...(RAR[r.rarity]||"")].some(c=>(RAR[m.rarity]||"").includes(c)));};
 /* would putting rule a above rule b make some drop less visible than it is now? Tried on the example drops; uniques (not among them) are judged by the rules jumped over. */
 function dims(rules,a,b,drops){
   const m=rules[a],over=rules.slice(b,a).filter(r=>r.on);
