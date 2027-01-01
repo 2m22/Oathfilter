@@ -65,7 +65,7 @@ async function runTabs(){
   await b.click(".stalebar .btn:not(.gold)");eq(await rules(b),2,"Keep this version brings the own filter back");
   eq(s.errors.join(" | "),"","no script error");await s.browser.close();
 }
-/* js/rescue.js: one file missing, damaged or never arriving */
+/* js/rescue.js: one file missing, damaged or never arriving. It loads async: if the failure comes first, the notice follows 5 s after loading ended, so no wait here may be shorter. */
 const runRescue=list=>async()=>{
   passBox().name="file of the page missing";
   for(const [file,how,wait] of list){
@@ -82,5 +82,5 @@ const runRescue=list=>async()=>{
     ok(await p.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0,null,{timeout:14000}).then(()=>true,()=>false),name+": Reload starts the page once the file is back");
     await p.waitForTimeout(300);eq(await p.$$eval("#rescue",l=>l.length),0,name+": no notice on a page that works");eq(await rules(p),2,name+": the filter is unchanged");await browser.close();}
 };
-export const PASSES=[["site data blocked",runBlocked],["storage full",runFull,6],["language file missing",runLanguage],["two tabs",runTabs,6],["file of the page missing",runRescue([["js/stats.js","missing",4000],["data/game.json","missing",4000],["js/app.js","missing",4000]]),12],
-  ["file of the page damaged",runRescue([["data/easy-mode.json","damaged",9000],["js/share-ui.js","crashing",9000]]),12],["file of the page never arrives",runRescue([["js/stats.js","hanging",35000]]),35]];
+export const PASSES=[["site data blocked",runBlocked],["storage full",runFull,6],["language file missing",runLanguage],["two tabs",runTabs,6],["file of the page missing",runRescue([["js/stats.js","missing",12000],["data/game.json","missing",12000],["js/app.js","missing",12000]]),12],
+  ["file of the page damaged",runRescue([["data/easy-mode.json","damaged",12000],["js/share-ui.js","crashing",12000]]),12],["file of the page never arrives",runRescue([["js/stats.js","hanging",35000]]),35]];
