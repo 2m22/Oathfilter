@@ -243,7 +243,7 @@ async function run(name,mode){
 
   /* Drop Test: the SHOW* legend is shown whenever a SHOW* sample is on screen; the Sell tile says unconfirmed */
   ok((await page.$$("#nav [data-view=test],#nav [data-view=about]")).length===0,"the top tabs have no Drop Test or About tab");
-  eq((await page.$$eval("#nav [role=tab]",b=>b.map(x=>x.textContent.trim()))).join("|"),"Start|Editor|Modules|Paste Filter|Guide","five top tabs: Start, Editor, Modules, Paste Filter, Guide");
+  eq((await page.$$eval("#nav [role=tab]",b=>b.map(x=>x.textContent.trim()))).join("|"),"Start|Editor|Modules|Import filter|Guide","five top tabs: Start, Editor, Modules, Paste Filter, Guide");
   await page.click("#dtFold>summary");await page.waitForTimeout(300);
   ok(await page.$eval("#dtFold",d=>d.open)&&await page.isVisible("#h-dc"),"the Drop Test is a fold in the Editor, with the single item check");
   for(let i=0;i<8;i++){await page.click("button:has-text('Drop 25')");await page.waitForTimeout(120);}
@@ -382,7 +382,7 @@ async function run(name,mode){
     ok((await page.$$("#p-info .gkey")).length===0,"no key cards above the Guide");
     ok(await page.evaluate(()=>{const s=document.querySelector("#p-info .gside").getBoundingClientRect(),m=document.querySelector("#p-info .gmain").getBoundingClientRect();return innerWidth<=760?m.top>=s.bottom-1:m.left>=s.right-1;}),"topic list beside the content");
     const tabs=await page.$$eval("#p-info [role=tab][data-gtab]",t=>t.map(x=>x.textContent.trim()));
-    eq(tabs.join("|"),"Quick start & Quick Setup|Rule order & 200-rule limit|More conditions|Paste Filter, export & saving|Drop Tester & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
+    eq(tabs.join("|"),"Quick start & Quick Setup|Rule order & 200-rule limit|More conditions|Import filter, export & saving|Drop Tester & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
     const shown=()=>page.$$eval("#p-info [data-gpanel]",p=>p.filter(x=>!x.hidden).map(x=>x.dataset.gpanel));
     eq((await shown()).join(),"start","one Guide topic is visible");
     await page.click('#p-info [data-gtab="more"]');eq((await shown()).join(),"more","a click switches the topic");

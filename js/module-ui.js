@@ -4,7 +4,7 @@
    ctx: {F(), curId(), easy(), describe(rule) -> text, toRules(), insert(rules,at,name), undo(), go(view), replace(rules,name), caution(kinds) -> Promise<boolean>, share(module),
          store:{all(),put(list),max}, storageMsg, copyBlocked, icon(name) -> html, opener() -> element to focus after closing}
    Look: .lc* (loot card: ground scene with item labels) is meant to be reused for other hover cards; .mx* is this view. Both in css/theme.css. */
-import {encode,uid,MAX_RULES,clip} from "./filter-engine.js";
+import {encode,uid,MAX_RULES,clip,mlist,LINEN} from "./filter-engine.js";
 import {CARDS,CARD_GROUPS,cardModule,cardPreview,fitRules,moduleRules,filterModules,insertCheck,sellCaution,sellKind,rulesText,cleanModule,cleanTags,uniqueName,duplicateModule,moduleCode,moduleToShare,moduleFromShare,CUSTOM_MAX,CAUTION} from "./modules.js";
 import {colOf} from "./rule-format.js";
 import {modulePlan} from "./ergo.js";
@@ -43,7 +43,7 @@ const TPL=`
     <button type="button" class="btn" id="mxPasteOpen" @click="openForm('paste')">Paste a module</button>
     <button type="button" class="btn mx-x" v-if="!page" @click="close" aria-label="Close organizer (Escape)"><span v-html="icon('x')"></span><span>Close</span></button>
    </header>
-   <p v-if="easy" class="callout mx-note">Quick Setup builds its own rules. Switch to Rule Editor to add modules. You can still browse, save and share modules. <button type="button" class="btn mx-torules" @click="toRules">Switch to Rule Editor</button></p>
+   
    <div class="mx-cats" role="group" aria-label="Category">
     <button v-for="c in chips" :key="c.name" type="button" class="mx-cat" :style="{'--k':c.rgb}" :aria-pressed="group===c.name" @click="group=c.name"><span v-html="c.svg"></span><span>{{ c.name }}</span><b>{{ c.n }}</b></button>
    </div>
@@ -59,7 +59,7 @@ const TPL=`
        <p class="lc-desc">{{ X.desc }}</p>
        <div class="lc-foot"><span class="hint">{{ X.note }}</span>
         <button v-if="X.added" type="button" class="btn lc-done" @click.stop="toEditor">✓ In your filter</button>
-        <button v-else type="button" class="btn gold lc-add" :disabled="easy" @click.stop="add(X.key)">+ Add</button>
+        <button v-else type="button" class="btn gold lc-add" @click.stop="add(X.key)">+ Add</button>
        </div>
       </div>
      </article>
@@ -86,10 +86,9 @@ const TPL=`
       <div v-for="(o,i) in D.opts" :key="o[0]" class="mx-opt"><span class="lab">{{ o[0] }}</span>
        <div class="seg" role="group" :aria-label="o[0]"><button v-for="(v,j) in o[1]" :key="v" type="button" :aria-pressed="D.o[i]===j" @click="choose(i,j)">{{ v }}</button></div></div>
       <div class="mx-opt"><span class="lab">What it does</span>
-       <ul class="mx-rules"><li v-for="(r,i) in D.rules" :key="i"><span>{{ r.name }}</span><b class="mx-act" :class="'lc-'+r.kind">{{ r.act }}</b></li></ul></div>
+       <ul class="mx-rules"><li v-for="(r,i) in D.rules" :key="i"><span>{{ r.name }}<small v-if="r.aff" class="hint"> · {{ r.aff }}</small></span><b class="mx-act" :class="'lc-'+r.kind">{{ r.act }}</b></li></ul></div>
       <ul class="mx-checks">
-       <li v-if="easy" class="hint warn">Rule Editor only.</li>
-       <template v-else-if="!D.added">
+       <template v-if="!D.added">
         <li class="hint" v-if="D.ck.over" :class="'bad'">The filter would have {{ D.ck.total }} rules. The limit is {{ max }}. Delete {{ D.ck.total-max }} rules first.</li>
         <li v-for="t in D.notes" :key="t" class="hint">{{ t }}</li>
         <li v-for="s in D.ck.issues" :key="s.rule+s.code" class="hint bad">{{ s.text }}</li>
@@ -100,7 +99,7 @@ const TPL=`
       </ul>
       <div class="mx-row">
        <button v-if="D.added" type="button" class="btn lc-done" @click="toEditor">✓ In your filter</button>
-       <button v-else type="button" class="btn gold mx-add" :disabled="easy||D.ck.over||!!D.ck.issues.length||!D.rules.length" @click="add(D.key)">+ Add to filter</button>
+       <button v-else type="button" class="btn gold mx-add" :disabled="D.ck.over||!!D.ck.issues.length||!D.rules.length" @click="add(D.key)">+ Add to filter</button>
        <button type="button" class="btn" @click="share">Share</button>
       </div>
       <div v-if="shareUrl" class="mx-edit">
@@ -232,7 +231,7 @@ export function mountModuleUi(Vue,ctx,el){
         tick.value;const key=sel.value;if(!key)return null;const m=moduleOf(key);if(!m)return null;
         const c=key[0]==="c"?CARDS.find(x=>x.id===key.slice(2)):null,item=c?cardItem(c):ownItem(m.own);
                 return {...item,key,own:m.own,rgb:LOOK[c?c.group:MINE][0],opts:c?c.opts:[],o:c?picksOf(c):[],notes:m.notes,
-          rules:m.rules.map(r=>({name:r.name||ctx.describe(r),kind:KIND[r.action]||"show",act:sellKind(r)?"Sell":ACT[r.action]||"Show"})),
+          rules:m.rules.map(r=>({name:r.name||ctx.describe(r),aff:mlist(r,"a").map(id=>LINEN[id]||id).join(", "),kind:KIND[r.action]||"show",act:sellKind(r)?"Sell":ACT[r.action]||"Show"})),
           ck:checkOf(m)};
       });
       const reset=()=>{mode.value="";shareUrl.value="";};
@@ -246,7 +245,7 @@ export function mountModuleUi(Vue,ctx,el){
 
       /* ---- add, undo ---- */
       const add=async key=>{
-        if(easy.value){say("Quick Setup builds its own rules. Switch to Rule Editor to add modules.",true);return;}
+        if(easy.value){ctx.toRules();tick.value++;} /* Add switches to the Rule Editor by itself */
         const m=moduleOf(key);if(!m||!m.rules.length){say("This module could not be read.",true);return;}
         const ck=checkOf(m),{rules:part,at,tail}=ck.plan;
         if(ck.over){say("The filter would have "+ck.total+" rules. The limit is "+MAX_RULES+". Delete "+(ck.total-MAX_RULES)+" rules first.",true);return;}
