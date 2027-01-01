@@ -5,14 +5,18 @@ All notable changes for players. Newest first.
 ## 2027-01-01 (17)
 
 ### Added
+- Community modules: on the Modules tab, "Community" lists modules from other players. Add a copy to yours, or sign in with Discord to submit your own. Every module is reviewed before it appears, under your Discord name.
 - If another tab saves your filter, the older tab says so and waits for you instead of overwriting it.
 - Quick Setup tells you when it has newer rules than your filter and lets you apply them.
 
 ### Changed
+- The Rule Editor reacts much faster, above all with many rules.
+- The Guide and help texts match the current page again.
 - Shared links with Sell rules ask for confirmation before they change your filter.
 - After you rename a rule, Quick Setup asks before it writes over your filter.
 
 ### Fixed
+- With the colour palette open, the first click on a rule switch was lost.
 - The Module workshop no longer opens or saves an outdated copy of a module.
 - The Setup Wizard no longer replaces an imported filter without asking.
 - Rule Check no longer suggests removing rules that still catch items.
