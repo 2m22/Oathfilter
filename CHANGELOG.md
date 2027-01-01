@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (6)
+
+### Fixed
+- Rule check: its buttons no longer suggest a move that would hide or dim loot. Where moving a rule would do that, it offers to switch off the useless rule instead.
+
 ## 2027-01-01 (5)
 
 ### Added
