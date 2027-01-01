@@ -881,7 +881,7 @@ async function runRules(mode){
   {const list=await box(page,"#edCols>.plate.l"),all=await box(page,"#edCols");ok(all.w-list.w<2,"the rule list takes the full width ("+Math.round(list.w)+" of "+Math.round(all.w)+"px)");}
   ok(await page.$eval("#edWrap",e=>e.hidden),"the editor is closed at first");
   eq(await page.$$eval("#rows .rc .nb",n=>n.map(x=>x.textContent).join()),Array.from({length:N},(_,i)=>"#"+(i+1)).join(),"every row shows its real rule number");
-  ok(await page.$$eval("#rows .rc",r=>r.every(x=>x.querySelectorAll("button,input").length<=4&&x.getBoundingClientRect().height<=90)),"rows stay slim: toggle, name, at most two quick actions");
+  ok(await page.$$eval("#rows .rc",r=>r.every(x=>x.querySelectorAll("button,input").length<=4&&x.getBoundingClientRect().height<=115)),"rows stay slim: toggle, name, at most two quick actions");
   ok(!(await page.$("#rows .rc [data-rm]")),"no remove button in the row");
   /* open under the row, close again */
   await page.click("#rows .rc:nth-of-type(1) .pickb").catch(()=>{});

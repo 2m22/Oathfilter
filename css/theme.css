@@ -1357,10 +1357,13 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .secnav button:hover{border-color:var(--accent-gold)}
 .secc{color:var(--text-muted);font-variant-numeric:tabular-nums}
 #rows .sech{scroll-margin-top:12px}
-.rg{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:190px;min-height:40px;padding:4px 6px;overflow:hidden;border-radius:8px;background:#2a2d36 url("../img/loot-ground.jpg") center/cover;box-shadow:inset 0 0 18px rgba(0,0,0,.75)}
-.rgl{position:relative;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 9px;border:1px solid var(--c,#555);border-radius:3px;background:rgba(0,0,0,.8);color:var(--c,#d9d2c0);box-shadow:0 0 10px color-mix(in srgb,var(--c,transparent) 40%,transparent);font-weight:600;font-size:.84rem}
-.rgbeam{position:absolute;top:0;bottom:50%;left:50%;width:4px;margin-left:-2px;background:linear-gradient(transparent,var(--c));filter:blur(1px)}
-.rg.gone .rgl{border-style:dashed;border-color:#555;color:#777;text-decoration:line-through;box-shadow:none}
+.rg{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;flex:none;width:250px;min-height:88px;padding:6px;overflow:hidden;border-radius:8px;background:#2a2d36 url("../img/loot-ground.jpg") center/cover;box-shadow:inset 0 0 18px rgba(0,0,0,.75)}
+.rgart{position:relative;width:40px;height:40px;object-fit:contain}
+.rgl{position:relative;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.82rem}
+.rgbeam{position:absolute;top:0;bottom:26px;left:50%;width:4px;margin-left:-2px;background:linear-gradient(transparent,var(--c) 30%,#fff8 85%,var(--c));box-shadow:0 0 10px 4px var(--c),0 0 26px 10px color-mix(in srgb,var(--c) 45%,transparent)}
+.rg.gone .rgart{filter:grayscale(1);opacity:.35}
+.rg.gone .glbl{opacity:.5;text-decoration:line-through;border-style:dashed}
+.rg.big{width:auto;min-width:250px;max-width:100%;min-height:110px;background:none;box-shadow:none}
 .edtop{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 20px;margin-bottom:12px}
 .edname{flex:1 1 260px}.edname .field{width:100%}
 .edon{display:flex;align-items:center;gap:10px;min-height:38px}
@@ -1380,7 +1383,7 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .newdlg::backdrop{background:rgba(6,8,12,.72)}
 .newdlg .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .newdlg .tiles button{min-height:56px}.newdlg .tiles button:last-child{grid-column:1/-1;min-height:38px}
-@media (max-width:1100px){.edgrid{grid-template-columns:minmax(0,1fr)}.rg{width:140px}}
+@media (max-width:1100px){.edgrid{grid-template-columns:minmax(0,1fr)}.rg{width:170px}}
 @media (max-width:900px){.edcols{grid-template-columns:minmax(0,1fr)}.secnav{display:none}.rg{display:none}}
 
 /* ---- loot cards (.lc): a ground scene with item labels, hover lift and a colour per category (--k = r,g,b). Meant to be reused for other hover cards. ---- */
@@ -1557,7 +1560,7 @@ body.scrolled #copyTop{display:inline-flex;position:absolute;right:0;top:50%;tra
 .rhint{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.76rem;color:var(--warn-fg);font-weight:600}.rhint .btn{font-size:.76rem;padding:2px 10px;min-height:0}
 
 /* game look of dropped items (js/item-art.js sets --lb frame, --lf fill, --lt text); placed last so it wins over the generic label rules */
-.st-it .glbl,.dp .glbl,.drop button.glbl{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 9px;border:1.5px solid color-mix(in srgb,var(--lb) 62%,var(--lf));border-radius:6px;background:color-mix(in srgb,var(--lf) 78%,#14161d);color:color-mix(in srgb,var(--lt) 88%,#8a8f99);font-family:"Alegreya Sans",var(--font-ui);font-weight:700;letter-spacing:0;text-transform:none;line-height:1.35;text-shadow:0 1px 1px #0008}
+.st-it .glbl,.dp .glbl,.drop button.glbl,.rg .glbl{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 9px;border:1.5px solid color-mix(in srgb,var(--lb) 62%,var(--lf));border-radius:6px;background:color-mix(in srgb,var(--lf) 78%,#14161d);color:color-mix(in srgb,var(--lt) 88%,#8a8f99);font-family:"Alegreya Sans",var(--font-ui);font-weight:700;letter-spacing:0;text-transform:none;line-height:1.35;text-shadow:0 1px 1px #0008}
 .glbl::before{content:"";flex:none;width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5 13.5 8 8 13.5 2.5 8Z' fill='none' stroke='%23eeb477' stroke-width='2'/%3E%3C/svg%3E")}
 .glbl.g-sword::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 1 14 5 7 12 4 9 11 2Z' fill='%23eeb477' stroke='%23201810'/%3E%3Cpath d='m2.5 8.5 5 5M4.5 11.5 1.5 14.5' stroke='%23c98f52' stroke-width='2'/%3E%3C/svg%3E")}
 .glbl.g-shield::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 2.5h11v5c0 3.5-2.5 5.5-5.500 6.500-3-1-5.500-3-5.500-6.500Z' fill='none' stroke='%23eeb477' stroke-width='2'/%3E%3C/svg%3E")}

@@ -187,20 +187,46 @@ function badges(r){
   if((r.extra&&r.extra.length)||hasRaw(r))b.push(["more","Unknown fields (ignored in Drop Tester)"]);
   return b.map(x=>`<span class="b ${x[0]}">${esc(x[1])}</span>`).join("");
 }
-function sampleName(r){const t={31:"Hoarfrost Staff",32:"Ember Wand",18:"Gravewind Bow",10:"Serpent Ring",11:"Vow of Embers",4:"Rune Tablet",14:"Hollow Idol",20:"Ashen Dagger",23:"Cinder Greatsword",13:"Core-touched Relic"}[r.type];return t||(r.rarity===5?"Oathbound Relic":"Iron Visage");}
+/* the example item a rule is drawn with (rows, ground preview, hover card): taken from the rule's reds, bases or item type, and steady for the same conditions */
+const SAMPLES=new Map();
+function sampleItem(r){
+  const rn=mlist(r,"rn"),bs=mlist(r,"b"),red=mval(r,"r")==="1"||r.rarity===5;
+  const key=[r.type,r.rarity,r.colour,r.action,r.level,rn[0],bs[0],red].join();
+  let it=SAMPLES.get(key);
+  if(!it){
+    let h=0;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;
+    const pick=l=>l.length?l[h%l.length]:null,has=i=>artOf({baseId:i});
+    const u=rn.length?UNIQUES.find(x=>x.id===rn[0]):red?pick(UNIQUES.filter(x=>artOf({redId:x.id,baseId:x.base})&&baseInType(r.type,x.base))):null;
+    let b=u?BASE_BY_ID[u.base]:BASE_BY_ID[bs.find(has)||bs[0]];
+    if(!b){
+      const t=r.type,good=f=>pick(BASES.filter(x=>!x.variant&&has(x.id)&&f(x)));
+      if(t===33)b=BASE_BY_ID.dwarven_rune;
+      else if(t===13)b=pick(BASES.filter(x=>x.variant==="ct"&&has(x.id)))||good(x=>x.kind==="ring");
+      else if(t===17)b=null;
+      else if(t===4||t===16)b=good(x=>x.kind==="chest"||x.kind==="helm");
+      else if(!lineFit(t)){const k=["helm","ring","boots","chest","gloves","weapon","amulet","belt"][h%8];b=good(x=>x.kind===k);}
+      else b=good(x=>baseInType(t,x.id));
+    }
+    it={redId:u?u.id:undefined,baseId:b?b.id:undefined,kind:b?b.kind:"",rar:u?"U":[null,"N","M","M","R","R"][r.rarity]||"R",gem:r.type===17};
+    SAMPLES.set(key,it);
+  }
+  return it;
+}
+function sampleName(r){const it=sampleItem(r);if(it.redId)return REDD[it.redId]||it.redId;if(it.baseId)return BASED[it.baseId]||it.baseId;return it.gem?"Skill Gem":"Iron Visage";}
+const isGone=r=>r.action===0||r.action===4||r.action===5;
+/* the label as the game draws it: filter colour for a highlight, else the rarity look (js/item-art.js) */
+const lootLabel=r=>`<span class="rgl glbl g-${glyphOf(sampleItem(r))}" style="${lookVars(sampleItem(r).rar,isHl(r.action)?r.colour:null)}" data-noi18n>${esc(sampleName(r))}</span>`;
+/* beam, item picture and label on the ground */
+function lootHTML(r){const art=artOf(sampleItem(r));return `${r.action===3?`<i class="rgbeam" style="--c:${colOf(r.colour)[2]}"></i>`:""}${art?`<img class="rgart" src="${art}" alt="" width="40" height="40" loading="lazy">`:""}${lootLabel(r)}`;}
 function labelHTML(r){
   if(r.action===0)return`<span class="hint"><i>Hidden: no label on the ground</i></span>`;
   if(r.action===4)return`<span class="hint"><i>Sold: no label on the ground</i></span>`;
   if(r.action===5)return`<span class="hint"><i>Salvage: no label on the ground (not confirmed)</i></span>`;
-  const c=colOf(r.colour)[2],col=isHl(r.action);
-  return `${r.action===3?`<span class="beam" style="--c:${c}"></span>`:""}<span class="lbl" style="--c:${col?c:"#d9d2c0"}">${esc(sampleName(r))}</span>`;
+  return `<span class="rg big">${lootHTML(r)}</span>`;
 }
 const SPKI=on=>li(on?"volume-1":"volume");
-/* the item label of a rule as it looks on the ground, small, for its row */
-function groundHTML(r){
-  const gone=r.action===0||r.action===4||r.action===5,c=colOf(r.colour)[2],col=isHl(r.action);
-  return `<span class="rg${gone?" gone":""}" aria-hidden="true">${r.action===3?`<i class="rgbeam" style="--c:${c}"></i>`:""}<span class="rgl"${col?` style="--c:${c}"`:""}>${esc(sampleName(r))}</span></span>`;
-}
+/* the rule's drop as it looks on the ground, for its row */
+function groundHTML(r){return `<span class="rg${isGone(r)?" gone":""}" aria-hidden="true">${lootHTML(r)}</span>`;}
 function visibleRules(){const q=V.q.trim().toLowerCase();return F.rules.map((r,i)=>[r,i]).filter(([r])=>{
   if(V.act&&!r.on)return false;
   if(V.filter==="hide"&&r.action!==0)return false;if(V.filter==="show"&&r.action!==1)return false;if(V.filter==="mark"&&!isHl(r.action))return false;if(V.filter==="sell"&&r.action!==4)return false;
@@ -312,9 +338,8 @@ function ruleTipHTML(r,i){
 }
 /* head of the preview: the rule's label on the ground, like the module cards (.lc-scene) */
 function tipScene(r){
-  const gone=!r.on||r.action===0||r.action>3,c=colOf(r.colour)[2];
-  const kind=gone?"lc-hide":r.action===3?"lc-beam":r.action===2?"lc-hl":"";
-  return `<div class="lc-scene" aria-hidden="true"><span class="lc-label ${kind}" style="--c:${gone?"#9a9a9a":isHl(r.action)?c:"#d9d2c0"}">${esc(sampleName(r))}</span></div>`;
+  const gone=!r.on||r.action===0||r.action>3;
+  return `<div class="lc-scene" aria-hidden="true"><span class="rg big${gone?" gone":""}">${lootHTML(r)}</span></div>`;
 }
 /* card accent "r,g,b": the highlight colour, grey for anything else */
 const tipRgb=r=>r.on&&isHl(r.action)?colOf(r.colour)[2].slice(1).match(/../g).map(x=>parseInt(x,16)).join():"148,163,184";
@@ -519,7 +544,7 @@ function syncEditor(){
   {const c=condParts(r),sm=$("#rsum");if(sm)sm.textContent=actWord(r.action)+": "+(c.length?c.join(" · "):"all gear (not Idols or Runes)")+(r.on?"":" (rule is off)");}
   $("#actHint").textContent=["Matching items are hidden, except the always-visible items (see ?).","Matching items are shown as normal.","The item name is drawn in the chosen colour.","Colour plus a light beam on the ground.",COPY.sell,COPY.salvage][r.action]||"";
   for(const b of [$("#addRule"),$("#dupRule")].filter(Boolean)){b.disabled=F.rules.length>=MAX_RULES;b.title=b.disabled?COPY.limit:"";}
-  $("#ground").innerHTML=`<div style="display:flex;align-items:center;gap:14px">${labelHTML(r)}</div>`;
+  $("#ground").innerHTML=labelHTML(r);
 }
 
 /* ---- test ---- */
