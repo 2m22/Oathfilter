@@ -2,6 +2,15 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (30)
+
+### Added
+- Drop Tester: choose a normal map, a Core map or a Gnome Realm, and a hero for the weapons. The Rupture Level slider now goes on into Riven Tiers.
+
+### Changed
+- Drop Tester: drops are much closer to the game. Item level follows the Rupture Level (76 at Rupture Level 120, not 84), a normal map drops about 6 items and a Core map about 29, top tier Idol lines are more common in high Riven Tiers, and Reds are rarer. The Guide says which numbers are counted and which are assumed.
+- Endgame without picks now hides Rare gear under item level 70 instead of 75. Before, it hid almost all Rares until Rupture Level 113.
+
 ## 2027-01-01 (29)
 
 ### Fixed
