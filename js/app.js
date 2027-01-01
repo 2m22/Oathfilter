@@ -1,3 +1,4 @@
+import {mountDropEdit} from "./drop-edit.js";
 import {covers,fitRules,placeAt,sellKind,exportPlan,deadRules,moduleSaveError,importLimitNote,sharedModuleEntry} from "./modules.js";
 import {createI18n} from "./i18n.js";
 import {makeBackup,readBackup,applyBackup,backupName,unknownIdRules,BACKUP_MAX_BYTES} from "./backup.js";
@@ -152,7 +153,7 @@ function openDropTest(target){stats.area("droptest");if(V.view!=="edit")setView(
 /* #4: the Drop Test & screenshot check as a dialog over the Setup Wizard. It is the same fold (same controls, same state), only shown as an overlay; closing restores the fold and the wizard step. */
 {let opener=null,was=false;
   const FOC="button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex='-1'])";
-  const onKey=e=>{const f=$("#dtFold");if(!f||!f.classList.contains("dtmodal"))return;
+  const onKey=e=>{const f=$("#dtFold");if(!f||!f.classList.contains("dtmodal")||$("#dropDlg").open)return;
     if(e.key==="Escape"){e.preventDefault();e.stopPropagation();dtModal(false);return;}
     if(e.key==="Tab"){const l=[...f.querySelectorAll(FOC)].filter(x=>x.offsetParent!==null);if(!l.length)return;const a=document.activeElement;
       if(e.shiftKey&&(a===l[0]||!f.contains(a))){e.preventDefault();l[l.length-1].focus();}else if(!e.shiftKey&&(a===l[l.length-1]||!f.contains(a))){e.preventDefault();l[0].focus();}}};
@@ -524,7 +525,7 @@ function dropHTML(it,e,anim){
   const WD=["hid it","showed it","highlighted it","highlighted it with a beam","sold it","salvaged it"];
   const rule=e.i>=0?`<span class="rn"><b>Rule #${e.i+1}</b>${(DROPR[e.i].name||"").trim()?` “${esc(DROPR[e.i].name.trim())}”`:""} <span>${e.guard?"matched, but the game never hides this item, so it is shown":WD[DROPR[e.i].action]}</span> · ${summary(DROPR[e.i]).split(" · ").map(x=>`<span>${esc(x)}</span>`).join(" · ")}</span>`:`<span class="rn">No matching rule, so it is shown normally</span>`;
   return `<li class="drop ${anim?"in":""}" data-r="${it.rar}" data-v="${e.v}" style="--hc:${hc}"><span class="rar"></span>
-   <div style="min-width:0"><div class="nm">${esc(dItemName(it))}</div><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":`<span>item level ${it.lvl}</span> · `}<span>${esc(mods)}</span>${fl}</div>${rule}</div>
+   <div style="min-width:0"><button type="button" class="nm" data-drop="${it.id}">${esc(dItemName(it))}</button><div class="meta">${it.cls?`<b class="gold-t">${esc(it.cls)}</b> · `:""}${it.kind==="misc"?"":`<span>item level ${it.lvl}</span> · `}<span>${esc(mods)}</span>${fl}</div>${rule}</div>
    <span class="vd" title="${e.guard?"never hidden":e.v===4?COPY.sell:e.v===5?COPY.salvage:""}">${e.guard?"SHOW*":["HIDE","SHOW","HIGHLIGHT","HIGHLIGHT + BEAM","SELL","SALVAGE"][e.v]}</span></li>`;
 }
 const sellRel=n=>n>0||DROPR.some(r=>r.on&&(r.action===4||r.action===5));
@@ -541,8 +542,9 @@ function renderDrops(animId){
   const t={all:S.items.length,hl:0,show:0,hide:0,sell:0},ev=S.items.map(it=>evalC(it));
   ev.forEach(e=>{if(e.v===0)t.hide++;else if(e.v===4||e.v===5)t.sell++;else if(isHl(e.v))t.hl++;else t.show++;});
   $("#drops").innerHTML=S.items.map((it,k)=>dropHTML(it,ev[k],it.id===animId)).join("");
-  const dps=S.items.slice(0,15).map((it,k)=>({it,e:ev[k]})).filter(o=>o.e.v!==0&&o.e.v!==4&&o.e.v!==5&&(!S.hlOnly||isHl(o.e.v))).reverse().map(({it,e})=>{const c=colOf(e.col)[2],col=isHl(e.v);
-    return `<div class="dp">${e.v===3?`<span class="beam" style="--c:${c}"></span>`:""}<span class="lbl" style="--c:${col?c:"#d9d2c0"}">${esc(dItemName(it))}</span></div>`;}).join("");
+  /* hidden, sold and salvaged drops stay on the ground, faded and struck through, so they can be clicked and changed */
+  const dps=S.items.slice(0,15).map((it,k)=>({it,e:ev[k]})).filter(o=>!S.hlOnly||isHl(o.e.v)).reverse().map(({it,e})=>{const c=colOf(e.col)[2],col=isHl(e.v),off=e.v===0||e.v>3;
+    return `<div class="dp">${e.v===3?`<span class="beam" style="--c:${c}"></span>`:""}<button type="button" class="lbl${off?" off":""}" data-drop="${it.id}" style="--c:${col?c:"#d9d2c0"}">${esc(dItemName(it))}</button></div>`;}).join("");
   $("#scene").innerHTML=dps||`<p class="empty">${S.items.length?"No highlights or beams in the latest drops.":"Press “Drop 1”, “Drop 25” or a Quick spawn button."}</p>`;
   $("#sceneNote").hidden=S.items.length<=15;
   $$("#sceneMode button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.sm==="hl")===S.hlOnly));
@@ -550,6 +552,11 @@ function renderDrops(animId){
   $("#nAll").textContent=t.all;$("#nHl").textContent=t.hl;$("#nShow").textContent=t.show;$("#nHide").textContent=t.hide;$("#nSell").textContent=t.sell;$("#stSell").classList.toggle("zero",!t.sell);{const g=$("#guardNote");if(g)g.hidden=!ev.some(e=>e.guard);}{const sr=sellRel(t.sell);$("#stSell").hidden=!sr;$("#stats").classList.toggle("has-sell",sr);}
   $("#bHl").style.width=t.hl/n*100+"%";$("#bShow").style.width=t.show/n*100+"%";$("#bHide").style.width=t.hide/n*100+"%";$("#bSell").style.width=t.sell/n*100+"%";
 }
+const dropEdit=mountDropEdit($("#dropDlg"),{
+  item:id=>S.items.find(x=>String(x.id)===id),
+  /* the rule that decided, as it is now; null rules = the Quick Setup preview, which cannot be edited here */
+  result:it=>{const sr=simRules(),e=evalC(it);return{e,rule:e.i>=0?sr.rules[e.i]:null,preview:sr.easy};},
+  changed:()=>{F.preset="-1";fullRender();},openRule:id=>dcShowRule(id),esc,li,summary,name:dItemName});
 /* Drop settings of the sliders. Drop 1 / 25 / Auto-drop roll with the real weights; item level "auto" follows the Rupture Level up to 84 */
 const sp={n:3,sz:1,c:1,lv:0,rl:200};
 const realDrop=()=>({real:true,lvl:sp.lv||Math.min(84,sp.rl),rl:sp.rl});
@@ -635,6 +642,7 @@ document.addEventListener("click",e=>{
   if(d.rfact){V.act=!V.act;renderRows();return;}
   if(d.clearf){V.q="";V.filter="all";V.act=false;$("#rq").value="";renderRows();return;}
   if(d.sm){S.hlOnly=d.sm==="hl";renderDrops();return;}
+  if(d.drop){dropEdit.open(d.drop);return;}
   if(d.rf){V.filter=d.rf;renderRows();return;}
   if(d.go){const s=SECS.find(x=>x.key===d.go);if(!s)return;if(isShut(s)){secIds(s).forEach(x=>S.shut.delete(x));renderRows();}const h=document.querySelector('#rows [data-sec="'+d.go+'"]');if(h)h.scrollIntoView({block:"start",behavior:"smooth"});return;}
   if(d.tile!==undefined){$("#newDlg").close();if(d.tile)addRuleFrom(d.tile);return;}

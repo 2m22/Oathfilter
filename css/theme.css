@@ -1445,3 +1445,16 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .acc-list li{display:flex;gap:8px;align-items:center}
 .acc-what{flex:1;min-width:0;display:grid;overflow-wrap:anywhere}
 .acc-end{justify-content:space-between;margin-top:20px}
+
+/* Drop Tester: clickable drops and their dialog (js/drop-edit.js) */
+.dp .lbl{font-family:inherit;cursor:pointer}
+.dp .lbl.off{opacity:.5;text-decoration:line-through}
+.dp .lbl:hover,.dp .lbl:focus-visible{opacity:1;filter:brightness(1.25)}
+.drop button.nm{display:block;max-width:100%;padding:0;border:0;background:none;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.drop button.nm:hover,.drop button.nm:focus-visible{text-decoration:underline}
+.dropdlg .dd-now{font-weight:700}
+.dropdlg .dd-rule{margin-bottom:10px}
+.dropdlg .seg,.dd-sw{margin:10px 0}
+.dd-sw,.dd-foot{display:flex;flex-wrap:wrap;gap:8px}
+.dd-sw .swc{cursor:pointer}
+.dd-foot{justify-content:flex-end;margin-top:14px}
