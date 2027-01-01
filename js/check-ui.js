@@ -66,6 +66,7 @@ export function mountCheckUi(Vue,ctx,el){
     vm={open:doOpen,close,refresh:()=>{tick.value++;},isOpen:()=>open.value,issues:()=>issues.value};
     return{open,dlg,gone,news,issues,errors,warns,status,easy,count,max:MAX_RULES,intro:INTRO(MAX_RULES),kindOf,desc,fixLabel,jump,fix,close,onKey,icon:n=>ctx.icon(n)};
   }});
+  app.config.errorHandler=e=>reportError(e); /* Vue swallows errors otherwise: js/errors.js must see them */
   app.mount(el);
   return vm;
 }

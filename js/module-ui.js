@@ -342,6 +342,7 @@ export function mountModuleUi(Vue,ctx,el){
         show,shut,choose,add,undo,toEditor,toRules,askReplace,replace,openForm,save,workshop,hasDraft,community,openCommunity,picklist,del,dup,fileOf,copy,share,doImport,close,onKey};
     }
   });
+  app.config.errorHandler=e=>reportError(e); /* Vue swallows errors otherwise: js/errors.js must see them */
   app.mount(el);
   return {open:()=>vmRef.open(),close:()=>vmRef.close(),setPage:on=>vmRef.setPage(on),refresh:()=>vmRef.refresh(),isOpen:()=>vmRef.isOpen()};
 }
@@ -368,6 +369,7 @@ export function mountCaution(Vue,el){
       return {s:state,ok,box,chk,base:CAUTION.base,key,yes(){done(true);},no(){done(false);}};
     }
   });
+  app.config.errorHandler=e=>reportError(e); /* Vue swallows errors otherwise: js/errors.js must see them */
   app.mount(el);
   return kinds=>new Promise(res=>{ok.value=false;state.value={texts:kinds.map(k=>CAUTION[k]).filter(Boolean),res,back:document.activeElement};nextTick(()=>{const t=el.querySelector("[role=alertdialog]");if(t)t.focus({preventScroll:true});});});
 }
