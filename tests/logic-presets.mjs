@@ -62,11 +62,12 @@ import {ok,eq} from "./lib.mjs";
       ok(id.some(r=>r.level===0&&!r.m.some(x=>x[0]==="t")),"Leveling Idol picks: lines without a known tier limit have a rule at every level");
       const eg=easyGen(ezPreset("endgame",ezSane({arch:{life:1,es:1}}))).rules.filter(r=>r.type===14&&/^Idols:/.test(r.name));
       ok(eg.length>0&&eg.every(r=>r.level===0&&!r.m.some(x=>x[0]==="t")),"Endgame Idol picks stay without level and tier limit");}
-  ok(rn("endgame").includes("Hide Rare gear under item level 75")&&rn("endgame").includes("Normal and magic gear"),"Endgame without picks: hides Rares under 75 and Normal/Magic");
+  ok(rn("endgame").includes("Hide Rare gear under item level 70")&&rn("endgame").includes("Normal and magic gear"),"Endgame without picks: hides Rares under 70 and Normal/Magic");
   const u=easyGen(ezPreset("uber",ezSane({}))).rules,e=easyGen(ezPreset("endgame",ezSane({}))).rules;
   ok(!u.some(r=>/^Keep top-roll Rares/.test(r.name)),"Uber Strict has no top-roll Rares rule (only T0 Rares are kept)");
-  { const ki=e.findIndex(r=>r.name==="Keep top-roll Rares (2+ lines)"),hi=e.findIndex(r=>r.name==="Hide Rare gear under item level 75");
-    ok(ki>=0&&hi>ki&&e[ki].quality===2&&e[ki].count===1&&e[ki].rarity===4&&!e[ki].level,"Endgame: Rares with 2+ top-roll lines are kept above the Rare hide"); }
+  { const ki=e.findIndex(r=>r.name==="Keep top-roll Rares (2+ lines)"),hi=e.findIndex(r=>r.name==="Hide Rare gear under item level 70");
+    ok(ki>=0&&hi>ki&&e[ki].quality===2&&e[ki].count===1&&e[ki].rarity===4&&!e[ki].level,"Endgame: Rares with 2+ top-roll lines are kept above the Rare hide");
+    eq(e[hi].level+" "+mval(e[hi],"i"),"0 1-69","Endgame: the Rare hide ends at item level 69"); }
   ["leveling","endgame","uber"].forEach(id=>[{},{arch:{attack:1,fire:1}},{hn:0,hm:0,hr:1,gems:1,idol:"none"}].forEach((o,k)=>{
     const g=easyGen(ezPreset(id,ezSane(o))).rules,fi=g.findIndex(r=>r.action===0||r.action===4||r.action===5);
     ok(fi<0||g.slice(fi).every(r=>r.action===0||r.action===4||r.action===5),id+" #"+k+": every Hide and Sell rule is at the end of the filter");}));
