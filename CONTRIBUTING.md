@@ -20,6 +20,7 @@ node tests/run.mjs codes    # one or more topics (tests/logic-codes.mjs)
 node tests/bz-measure.mjs   # build import measurement over all fixtures (SEED=, N=); logic-build-measure.mjs runs a small seeded version of it
 node tests/ui-smoke.mjs     # browser smoke tests (Playwright)
 node tests/visual.mjs       # does any view look different from its approved look? (Playwright)
+node tests/walk.mjs         # one walk through every area of the published test page, with the real services (workflow "Walk through the test page")
 node tools/i18n.mjs check   # translations: must report 0 errors
 npx -p typescript@5.9.3 tsc -p tools/tsconfig.logic.json   # types of the filter logic, and that it never touches the page (only a check, nothing is built)
 ```

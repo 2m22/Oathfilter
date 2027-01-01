@@ -1,0 +1,24 @@
+# Like a visitor through every area of the published test page, in Chromium and Firefox. Start it by hand before a merge.
+name: Walk through the test page
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/walk.mjs
+        env:
+          OF_BROWSER: ${{ matrix.browser }}
