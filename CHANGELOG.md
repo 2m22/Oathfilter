@@ -2,6 +2,15 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (19)
+
+### Changed
+- Game data updated to patch 133.
+- The game moved the Chase flag on many reds, so Chase rules now match a different set of them.
+- "+ Level of all Spell Skill Gems" on Amulets now has a second tier.
+- New affix value ranges for the drop tester and the screenshot check.
+- The module "Chase reds: Fourth Spark and Last Pebble" is now "Chase reds: Fourth Spark". Mardoth's Last Pebble is no longer a Chase red.
+
 ## 2027-01-01 (18)
 
 ### Changed
