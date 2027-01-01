@@ -2,6 +2,23 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (16)
+
+### Added
+- Module details list the affixes each rule looks for.
+- The page now says where the game's loot filter is (Settings > Loot Filter).
+
+### Changed
+- The "Paste Filter" tab is now called "Import filter".
+- Leveling with build picks no longer hides the other Idols, and its sample drops use low item levels.
+- "+ Add" on a module works in Quick Setup and switches to the Rule Editor by itself.
+- Quick Search finds modules, sharing and importing.
+
+### Fixed
+- "Apply to my filter" no longer asks to replace an untouched starting filter.
+- The Leveling summary says that some Normal and Magic gear is hidden.
+- A Life ring is no longer marked "(not your picks)" when you picked Life.
+
 ## 2027-01-01 (15)
 
 ### Added

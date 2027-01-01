@@ -40,6 +40,7 @@ const TPL=`
     <button type="button" class="btn gold" id="mxBuild" @click="workshop('')">Build a module</button>
     <button type="button" class="btn" v-if="hasDraft" @click="workshop(null)">Continue draft</button>
     <button type="button" class="btn" id="mxSaveOpen" @click="openForm('save')">Save rules as module</button>
+    <button type="button" class="btn" id="mxCommunity" v-if="community" @click="openCommunity">Community</button>
     <button type="button" class="btn" id="mxPasteOpen" @click="openForm('paste')">Paste a module</button>
     <button type="button" class="btn mx-x" v-if="!page" @click="close" aria-label="Close organizer (Escape)"><span v-html="icon('x')"></span><span>Close</span></button>
    </header>
@@ -257,6 +258,8 @@ export function mountModuleUi(Vue,ctx,el){
       const toRules=()=>{ctx.toRules();tick.value++;say("");};
       const toEditor=()=>{sel.value="";reset();close();ctx.go("edit");};
       const workshop=id=>{sel.value="";reset();close();ctx.workshop(id);};
+      const community=computed(()=>{tick.value;return !!(ctx.community&&ctx.community());});
+      const openCommunity=()=>{const o=ctx.community();close();o();};
       const hasDraft=computed(()=>{tick.value;return ctx.hasDraft();});
 
       /* ---- own module management ---- */
@@ -336,7 +339,7 @@ export function mountModuleUi(Vue,ctx,el){
       };
       vmRef={open:doOpen,close,setPage,refresh:()=>{tick.value++;},isOpen:()=>open.value};
       return {open,page,q,group,msg,bad,sel,mode,shareUrl,imp,dlgKind,form,dlg,drawer,search,mineName:MINE,max:MAX_RULES,n,easy,canUndo,chips,sections,D,icon,
-        show,shut,choose,add,undo,toEditor,toRules,askReplace,replace,openForm,save,workshop,hasDraft,picklist,del,dup,fileOf,copy,share,doImport,close,onKey};
+        show,shut,choose,add,undo,toEditor,toRules,askReplace,replace,openForm,save,workshop,hasDraft,community,openCommunity,picklist,del,dup,fileOf,copy,share,doImport,close,onKey};
     }
   });
   app.mount(el);
