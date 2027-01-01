@@ -30,6 +30,8 @@ const T={
  sound:[[255,"Auto (game default)"],[0,"Silent"],[1,"Chime"],[2,"Soft"],[3,"Jewel"],[4,"Wind"]]
 };
 const COLOURS=[[0,"Ember","#e8901c"],[1,"Jade","#4deb85"],[2,"Frost","#5cc7ff"],[3,"Bone","#fff2d6"],[4,"Gold","#ff990d"],[5,"Blood","#ea6258"],[6,"Ash","#9a9a9a"],[7,"White","#ffffff"]];
+/* one colour per meaning in everything the page generates (Mathies, 01.01.2027: no highlighted item in yellow): top finds Jade, picks and build Frost, bases Bone, uniques and reds Blood, Ashen / Gnome-made Ash, Core-touched White */
+const CLR={top:1,pick:2,base:3,unique:5,ashen:6,core:7};
 const FIELDS=["on","type","rarity","level","line","action","colour","quality","count","sound"];
 const NEW_RULE={name:"",on:1,type:0,rarity:0,level:0,line:0,action:1,colour:0,quality:0,count:0,sound:255};
 /* name lists are alphabetical (numbers natural, a leading + ignored); "Any ..." stays first. Scales with a real order (rarity, levels, tiers, roll quality, lines, sockets, grades) keep it. */
@@ -121,4 +123,4 @@ function decode(text){
   return{filter:f,notes,warn};
 }
 
-export {EASY_PACK_LIMIT,DECODE_MAX_CHARS,COPY,T,COLOURS,FIELDS,NEW_RULE,ALPHA,alphaKeep,nameOf,colOf,uid,newRule,MORE_ORDER,parseMore,moreStr,mval,mset,mrng,msetRng,mlist,msetList,fixAn,hasRaw,ruleClash,anOnBasesOrReds,impossible,clip,encode,decode};
+export {EASY_PACK_LIMIT,DECODE_MAX_CHARS,COPY,T,COLOURS,CLR,FIELDS,NEW_RULE,ALPHA,alphaKeep,nameOf,colOf,uid,newRule,MORE_ORDER,parseMore,moreStr,mval,mset,mrng,msetRng,mlist,msetList,fixAn,hasRaw,ruleClash,anOnBasesOrReds,impossible,clip,encode,decode};

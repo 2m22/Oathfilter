@@ -5,7 +5,7 @@
          editor: #editor, home: where it lives in the Rule Editor, changedList(), storageMsg, copyBlocked} */
 import {encode,uid,newRule,MAX_RULES,NAME_MAX,clip} from "./filter-engine.js";
 import {cleanModule,cleanTags,moduleRules,sellCaution,covers,CUSTOM_MAX} from "./modules.js";
-import {COLOURS} from "./rule-format.js";
+import {colOf} from "./rule-format.js";
 
 const KEY="oathfilter-workshop";
 const CATS=["Armour","Affixes","Chase & reds","Runes, quivers, gems","Cleanup"];
@@ -33,7 +33,7 @@ export function mountWorkshop(ctx,el){
 
   /* ---- card on the right: what others will see ---- */
   const cardHTML=()=>`<article class="lc" style="--k:167,139,250"><div class="lc-scene" aria-hidden="true">${d.rules.slice(0,4).map(r=>
-      `<span class="lc-label lc-${r.on?KIND[r.action]||"show":"hide"}" style="--c:${(COLOURS[r.colour]||COLOURS[3])[2]}">${esc(label(r))}</span>`).join("")}</div>
+      `<span class="lc-label lc-${r.on?KIND[r.action]||"show":"hide"}" style="--c:${colOf(r.colour)[2]}">${esc(label(r))}</span>`).join("")}</div>
     <div class="lc-body"><h4 class="lc-name">${esc(d.name.trim()||"Unnamed module")}</h4><p class="lc-desc">${esc(d.desc.trim()||(d.rules.length===1?"1 rule":d.rules.length+" rules"))}</p></div></article>`;
   function checks(){
     const out=[],rs=d.rules;
@@ -45,7 +45,7 @@ export function mountWorkshop(ctx,el){
   }
   const checksHTML=()=>{const c=checks();return c.length?c.map(x=>`<p class="hint ${x[0]}">${esc(x[1])}</p>`).join(""):`<p class="hint">✓ Looks good.</p>`;};
 
-  const rowHTML=(r,i)=>`<div class="ws-rule${r.id===open?" open":""}${r.on?"":" off"}" style="--c:${(COLOURS[r.colour]||COLOURS[3])[2]}" data-rule="${r.id}">
+  const rowHTML=(r,i)=>`<div class="ws-rule${r.id===open?" open":""}${r.on?"":" off"}" style="--c:${colOf(r.colour)[2]}" data-rule="${r.id}">
     <div class="ws-h"><button type="button" class="ws-name" data-ws="open" aria-expanded="${r.id===open}"><span class="ws-n">${i+1}</span><span class="ws-t">${esc(label(r))}</span></button>
     <b class="mx-act lc-${KIND[r.action]||"show"}">${r.on?ACT[r.action]||"Show":"Off"}</b>
     <button type="button" class="btn ws-sm" data-ws="up" aria-label="Move up" ${i?"":"disabled"}>↑</button><button type="button" class="btn ws-sm" data-ws="down" aria-label="Move down" ${i<d.rules.length-1?"":"disabled"}>↓</button>
@@ -91,7 +91,7 @@ export function mountWorkshop(ctx,el){
     if(!on)return;
     const r=rule();
     if(r){const row=el.querySelector('[data-rule="'+r.id+'"]');if(row){
-      row.querySelector(".ws-t").textContent=label(r);row.style.setProperty("--c",(COLOURS[r.colour]||COLOURS[3])[2]);row.classList.toggle("off",!r.on);
+      row.querySelector(".ws-t").textContent=label(r);row.style.setProperty("--c",colOf(r.colour)[2]);row.classList.toggle("off",!r.on);
       const a=row.querySelector(".mx-act");a.className="mx-act lc-"+(KIND[r.action]||"show");a.textContent=r.on?ACT[r.action]||"Show":"Off";}}
     const c=el.querySelector("#wsCard");if(c)c.innerHTML=cardHTML();
     const k=el.querySelector("#wsChecks");if(k)k.innerHTML=checksHTML();

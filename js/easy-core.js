@@ -4,7 +4,7 @@ import EZ_JSON from "../data/easy-mode.json" with {type:"json"};
 import {BUILD_RULES,EZ_TMAX,MAXL,NAME_MAX} from "./config.js";
 import {AFF,BASE_BY_ID,DATA,LINEN,LINE_IDS,REDN,idolLineId} from "./catalog.js";
 import {tierLvl} from "./drop-sim.js";
-import {clip,mset,msetList,newRule} from "./rule-format.js";
+import {CLR,clip,mset,msetList,newRule} from "./rule-format.js";
 /* g: gear lines (type 0). Idol rules use the gear lines whose text also exists on Idols, plus the Idol-only lines in "idol". */
 /* Groups, chip layout, More chips and presets live in data/easy-mode.json (editable on GitHub). Ids the game data does not know are dropped with a console warning, so a typo cannot break the page. */
 const EZ_DATA=EZ_JSON;
@@ -73,7 +73,7 @@ function bzEzRulesOnce(bld,s,cover){
   const tn=t=>BZ_TN[t]||"Weapons",act=s.hl?2:1,rar=s.hm?4:0;
   const own=new Set(["max_fire_res91","max_cold_res91","max_lightning_res91","max_poison_res91"].concat(s.lv?["skill_level"]:[]).map(i=>LINEN[i]).filter(Boolean));
   const us=bld.u.filter(i=>REDN[i]);bld.u.filter(i=>!REDN[i]).forEach(i=>gone.add(i));
-  if(bld.ou!==0)for(let i=0;i<us.length;i+=MAXL.rn)mk({type:0,rarity:0,action:3,colour:4},"Build uniques",r=>msetList(r,"rn",us.slice(i,i+MAXL.rn)));
+  if(bld.ou!==0)for(let i=0;i<us.length;i+=MAXL.rn)mk({type:0,rarity:0,action:3,colour:CLR.unique},"Build uniques",r=>msetList(r,"rn",us.slice(i,i+MAXL.rn)));
   const coreOf=new Map();
   bld.g.forEach(([t,ls])=>{
     const L=[],seen=new Set();
@@ -93,7 +93,7 @@ function bzEzRulesOnce(bld,s,cover){
       return out;};
     const ladder=caps=>{if(!cover)return ladderChunk(caps);const c=ladderCover(caps),h=ladderChunk(caps);return c.length<=h.length*1.6+2?c:h;};
     const write=(sp,lv,sn)=>{sp.forEach((q,i)=>{const same=sp.filter(z=>z.t===q.t);
-      mk({type:t,rarity:rar,action:act,colour:4,level:lv},"Build "+tn(t)+(q.t?" T"+q.t:"")+(sn?" "+sn:"")+(same.length>1?" "+(same.indexOf(q)+1):""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);mset(r,"n",String(need));});});typed+=sp.length;};
+      mk({type:t,rarity:rar,action:act,colour:CLR.pick,level:lv},"Build "+tn(t)+(q.t?" T"+q.t:"")+(sn?" "+sn:"")+(same.length>1?" "+(same.indexOf(q)+1):""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);mset(r,"n",String(need));});});typed+=sp.length;};
     if(!s.lv){write(ladder(L.map(x=>cap(x,s.rl))),0,"");return;}
     /* Leveling: the nested steps <20 ⊂ <40 ⊂ <60 ⊂ <75 are written only where their limits differ from the next wider step; when <75 and 75+ have the same limits, one rule set without a level covers both */
     const st=LV_STEPS.map(z=>ladder(L.map(x=>cap(x,z.lo)))),sg=st.map(x=>JSON.stringify(x));
@@ -105,7 +105,7 @@ function bzEzRulesOnce(bld,s,cover){
   const lines=[...coreOf.values()].some(x=>x.length);
   bld.b.forEach(([t,bl])=>{const ok=bl.filter(i=>BASE_BY_ID[i]),a=(coreOf.get(t)||[]).slice(0,MAXL.a);bl.filter(i=>!BASE_BY_ID[i]).forEach(i=>gone.add(i));
     if(!ok.length||lines&&!s.lv&&!a.length)return;
-    for(let i=0;i<ok.length;i+=MAXL.b)mk({type:t,rarity:4,level:7,action:3,colour:4},"Build bases "+tn(t)+" 82+",r=>{msetList(r,"b",ok.slice(i,i+MAXL.b));if(lines&&!s.lv){msetList(r,"a",a);mset(r,"n","1");}});});
+    for(let i=0;i<ok.length;i+=MAXL.b)mk({type:t,rarity:4,level:7,action:3,colour:CLR.pick},"Build bases "+tn(t)+" 82+",r=>{msetList(r,"b",ok.slice(i,i+MAXL.b));if(lines&&!s.lv){msetList(r,"a",a);mset(r,"n","1");}});});
   if(gone.size)notes.push("Build affixes or items this game data does not know were left out ("+gone.size+"): "+[...gone].slice(0,6).join(", ")+(gone.size>6?", …":"")+".");
   return{rules:R,notes,typed};}
 

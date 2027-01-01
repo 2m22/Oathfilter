@@ -4,7 +4,7 @@
 import {affixPool} from "./affix-pool.js";
 import {LINEN} from "./catalog.js";
 import {MAXL,MAX_RULES} from "./config.js";
-import {T,mlist,mset,msetList,mval,nameOf,newRule,uid} from "./rule-format.js";
+import {CLR,T,mlist,mset,msetList,mval,nameOf,newRule,uid} from "./rule-format.js";
 export const LOOT_NAME="Loot: ";
 /* key, label, action, colour, tier of a new lane */
 export const LANES=[["beam","Beam",3,4,"1"],["hl","Highlight",2,1,"2"],["show","Show",1,0,""]];
@@ -68,7 +68,7 @@ export function setRest(rules,t,k,act,colour){
   if(!old&&act==="")return "";
   if(act!==""&&rules.length>=MAX_RULES&&!(old&&(old.name||"").startsWith(LOOT_NAME)))return "limit";
   const off=old?retire(rules,old):false;
-  if(act!==""){const r=add(rules,t,k,{rarity:k==="low"?3:anyRarity(t)?0:4,action:+act,colour:colour??(old?old.colour:4)},k==="low"?"normal and magic":plainType(t)?"all":"the others");
+  if(act!==""){const r=add(rules,t,k,{rarity:k==="low"?3:anyRarity(t)?0:4,action:+act,colour:colour??(old?old.colour:CLR.pick)},k==="low"?"normal and magic":plainType(t)?"all":"the others");
     /* a plain type, or a colour for Core-touched / Truesworn, has to win over every other rule */
     rules.splice((plainType(t)&&!hides(+act))||(colourType(t)&&+act>1)?0:slot(rules,t,k,+act),0,r);}
   return off?"off":"";

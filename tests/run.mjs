@@ -206,6 +206,11 @@ eq(DATA_BUILD.build,133,"data build is 133");eq(DATA_BUILD.apiChecked,133,"publi
   eq(red("signet_of_the_lost_order"),"Signet of the Lost Order","the Signet variants are one red since patch 132");
   ["Gravesong|scythe_5|74|60|S|","Gravetithe|scythe_6|74|0|C|","Nugiyen's Bladebrew|oathbound_girdle|78|1820||","Milky Bushido Kote|leather_gloves_7|82|1820||","The Kindled Ward|shield_12|70|1820|S|","Signet of the Lost Order|diamond_ring|68|1820||"].forEach(l=>{const p=l.split("|");ok(UNIQUES.some(u=>u.name===p[0]&&u.base.id===p[1]&&u.lvl===+p[2]&&u.w===+p[3]&&u.flag===p[4]),"drop sample entry: "+l);});
 }
+/* ---- one colour per meaning, no highlighted item in yellow (Mathies, 01.01.2027): Ember and Gold look yellow in game ---- */
+{ const M=await import("../js/filter-engine.js"),yellow=r=>(r.action===2||r.action===3)&&(r.colour===0||r.colour===4);
+  for(const k of M.EZ_PRE_IDS){const p=M.EZ_PRESETS[k],rs=M.easyGen(M.ezSane(Object.assign({},p.vals||p,{arch:{minion:1,cold:1,res:1},ex:{uniques:1,bases:1,runes:1,tsw:1}}))).rules;
+    ok(rs.length>0&&!rs.some(yellow),k+": no highlighted rule is Ember or Gold");}
+  const Md=await import("../js/modules.js");for(const m of Md.BUILTIN)ok(!Md.builtinRules(m).rules.some(yellow),"module "+m.id+": no Ember or Gold highlight"); }
 /* ---- Easy Mode gems setting ---- */
 {
   /* Easy Mode colour per group: replaces the generator's colour on highlight rules only; Beam, Sound, rule count and order stay */
@@ -246,8 +251,8 @@ eq(DATA_BUILD.build,133,"data build is 133");eq(DATA_BUILD.apiChecked,133,"publi
      { const l=easyGen(ezSane({lv:1,rl:0,tk:2,arch:{fire:1}})).rules,k=l.findIndex(r=>r.name==="Show Riven Lines");
        ok(k>=0&&l[k].action===1&&l[k].rarity===0&&mval(l[k],"t")==="6"&&!mval(l[k],"a"),"Leveling has one Show rule for any T0 line (t=6, no named lines)");
        ok(k<l.findIndex(r=>r.action===0||r.action===4),"the Leveling T0 Show sits above every Hide and Sell"); }
-     ok(t0({st:1}).concat(t0({st:2})).every(r=>r.colour===7),"T0 Rares are white (04.12.2026, Mathies)");
-     ok(easyGen(ezSane({st:1})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===7)&&easyGen(ezSane({st:2})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===7),"Grand (T0) Idol lines are white in Endgame and Uber Strict");
+     ok(t0({st:1}).concat(t0({st:2})).every(r=>r.colour===1),"Riven Rares are Jade, the top-find colour (Mathies, 01.01.2027)");
+     ok(easyGen(ezSane({st:1})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===1)&&easyGen(ezSane({st:2})).rules.filter(r=>r.type===14&&/^Rare Idol lines/.test(r.name)).every(r=>r.colour===1),"Grand (T0) Idol lines are Jade in Endgame and Uber Strict");
      eq(t0({st:1}).flatMap(r=>mlistT(r,"a")).join(),all.join(),"Endgame (04.12.2026): every T0 line is kept, a T0 pick does not narrow it");
      eq(t0({st:1,t0:["life_large"]}).flatMap(r=>mlistT(r,"a")).join(),all.join(),"Endgame keeps every T0 line even with a T0 pick");
      { const gl=g=>easyGen(ezSane(g)).rules.filter(r=>r.type===14&&/Idol lines/.test(r.name)).flatMap(r=>mlistT(r,"a")),G=EZ_IDOLG.map(x=>x.id);

@@ -4,7 +4,7 @@
   {
    "k": "attack",
    "n": "Attacks",
-   "col": 7,
+   "col": 2,
    "ids": [
     "attack_speed",
     "crit_global",
@@ -17,7 +17,7 @@
   {
    "k": "spell",
    "n": "Spells",
-   "col": 7,
+   "col": 2,
    "ids": [
     "spell_inc",
     "cast_speed",
@@ -36,7 +36,7 @@
   {
    "k": "minion",
    "n": "Minions",
-   "col": 7,
+   "col": 2,
    "ids": [
     "minion_dmg",
     "minion_life",
@@ -61,7 +61,7 @@
    "k": "phys",
    "n": "Physical",
    "el": 1,
-   "col": 7,
+   "col": 2,
    "ids": [
     "phys_inc_local",
     "phys_added_local",
@@ -77,7 +77,7 @@
    "k": "fire",
    "n": "Fire",
    "el": 1,
-   "col": 7,
+   "col": 2,
    "ids": [
     "fire_dmg_inc",
     "fire_pen95_1h",
@@ -94,7 +94,7 @@
    "k": "cold",
    "n": "Cold",
    "el": 1,
-   "col": 7,
+   "col": 2,
    "ids": [
     "cold_dmg_inc",
     "cold_pen95_1h",
@@ -109,7 +109,7 @@
    "k": "light",
    "n": "Lightning",
    "el": 1,
-   "col": 7,
+   "col": 2,
    "ids": [
     "lightning_dmg_inc",
     "lightning_pen95_1h",
@@ -125,7 +125,7 @@
    "k": "holy",
    "n": "Holy (Idols)",
    "el": 1,
-   "col": 7,
+   "col": 2,
    "ids": [],
    "idol": [
     "idol_holy_damage_l"
@@ -135,7 +135,7 @@
    "k": "pois",
    "n": "Poison",
    "el": 1,
-   "col": 7,
+   "col": 2,
    "ids": [
     "poison_dmg_inc",
     "poison_pen85_2h",
@@ -151,7 +151,7 @@
    "k": "bleed",
    "n": "Bleed",
    "el": 1,
-   "col": 7,
+   "col": 2,
    "ids": [
     "bleed_chance",
     "dot_multi",
@@ -163,7 +163,7 @@
    "k": "ign",
    "n": "Ignite",
    "el": 1,
-   "col": 7,
+   "col": 2,
    "ids": [
     "ignite_chance",
     "dot_multi",
@@ -174,7 +174,7 @@
   {
    "k": "chaos",
    "n": "Chaos",
-   "col": 7,
+   "col": 2,
    "ids": [
     "entropy_inc",
     "idol_entropy_sooner_l",
@@ -185,7 +185,7 @@
   {
    "k": "curse",
    "n": "Curse / Vow",
-   "col": 7,
+   "col": 2,
    "ids": [
     "curse_effect",
     "vow_effect98"
@@ -195,7 +195,7 @@
   {
    "k": "aoe",
    "n": "AoE",
-   "col": 7,
+   "col": 2,
    "ids": [
     "area"
    ],
@@ -204,7 +204,7 @@
   {
    "k": "move",
    "n": "Move Speed",
-   "col": 7,
+   "col": 2,
    "ids": [
     "move_speed"
    ],
@@ -215,7 +215,7 @@
   {
    "k": "melee",
    "n": "Melee",
-   "col": 7,
+   "col": 2,
    "ids": [],
    "idol": [
     "idol_melee_s",
@@ -226,7 +226,7 @@
   {
    "k": "slam",
    "n": "Slam",
-   "col": 7,
+   "col": 2,
    "ids": [],
    "idol": [
     "idol_slam_damage_l",
@@ -236,7 +236,7 @@
   {
    "k": "bow",
    "n": "Bow / Projectile",
-   "col": 7,
+   "col": 2,
    "ids": [
     "attack_speed",
     "crit_global",
@@ -257,7 +257,7 @@
   {
    "k": "chain",
    "n": "Chain",
-   "col": 7,
+   "col": 2,
    "ids": [],
    "idol": [
     "idol_chain_damage_l",
@@ -267,7 +267,7 @@
   {
    "k": "trap",
    "n": "Trap",
-   "col": 7,
+   "col": 2,
    "ids": [],
    "idol": [
     "idol_trap_damage_l",
@@ -278,7 +278,7 @@
   {
    "k": "totem",
    "n": "Totem / Ballista",
-   "col": 7,
+   "col": 2,
    "ids": [],
    "idol": [
     "idol_ballista_speed_l",
@@ -290,7 +290,7 @@
   {
    "k": "channel",
    "n": "Channelling",
-   "col": 7,
+   "col": 2,
    "ids": [],
    "idol": [
     "idol_grand_channel_ramp"
@@ -299,7 +299,7 @@
   {
    "k": "orbit",
    "n": "Orbiting",
-   "col": 7,
+   "col": 2,
    "ids": [],
    "idol": [
     "idol_orbit_damage_l",
@@ -309,7 +309,7 @@
   {
    "k": "life",
    "n": "Life",
-   "col": 7,
+   "col": 2,
    "ids": [
     "life_large"
    ],
@@ -320,7 +320,7 @@
   {
    "k": "mana",
    "n": "Mana",
-   "col": 7,
+   "col": 2,
    "ids": [
     "mana",
     "mana_regen"
@@ -330,7 +330,7 @@
   {
    "k": "leech",
    "n": "Leech & Regen",
-   "col": 7,
+   "col": 2,
    "ids": [
     "life_leech",
     "mana_leech",
@@ -343,7 +343,7 @@
   {
    "k": "res",
    "n": "Resists",
-   "col": 7,
+   "col": 2,
    "ids": [
     "fire_res",
     "cold_res",
@@ -361,7 +361,7 @@
   {
    "k": "armour",
    "n": "Armour",
-   "col": 7,
+   "col": 2,
    "ids": [
     "flat_armour",
     "defence_inc",
@@ -376,7 +376,7 @@
   {
    "k": "evasion",
    "n": "Evasion",
-   "col": 7,
+   "col": 2,
    "ids": [
     "flat_evasion",
     "defence_inc",
@@ -391,7 +391,7 @@
   {
    "k": "es",
    "n": "Energy Shield",
-   "col": 7,
+   "col": 2,
    "ids": [
     "es_global",
     "es_recharge",

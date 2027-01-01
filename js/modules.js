@@ -2,7 +2,7 @@
    Names (module, rule, author) live only in app storage and share files, never in the BOFILTER code. */
 import {MODULE_MAX as CUSTOM_MAX} from "./config.js";
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
-import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,newRule,mset,mval,mlist,msetList,mrng,hasRaw,clip,encode,decode,uid} from "./filter-engine.js";
+import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,CLR,newRule,mset,mval,mlist,msetList,mrng,hasRaw,clip,encode,decode,uid} from "./filter-engine.js";
 
 /* does an earlier active rule catch at least everything this rule catches? (same reading as the drop test) */
 export const TYPE_KIDS={1:[18,19,20,21,22,23,24,25,26,27,28,29,30,31,32],2:[5,6,7,8],3:[10,11,12],9:[34]};
@@ -269,46 +269,46 @@ const mods=[];
 const add=(m)=>mods.push(m);
 [["t1","T1"],["t2","T2"],["t12","T1 + T2"]].forEach(([tk,tn])=>{
   add({id:"arm-"+tk+"-all",name:"Armour bases "+tn+": all slots",cat:"Armour bases",tags:["armour","base tier",tk],desc:"Highlights the "+TIER_TXT[tk]+" armour bases of every slot and defence type. The list is split into several rules when it is longer than "+MAXL.b+" bases.",pos:"top",
-    build:()=>[R({action:2,colour:4},{b:armIds(TIER_IDX[tk],SLOTS,FAMS)},"Armour bases "+tn)]});
+    build:()=>[R({action:2,colour:CLR.base},{b:armIds(TIER_IDX[tk],SLOTS,FAMS)},"Armour bases "+tn)]});
 });
 SLOTS.forEach(([s,sn])=>add({id:"arm-t1-"+s,name:"Armour bases T1: "+sn,cat:"Armour bases",tags:["armour","base tier","t1",s],desc:"Highlights the highest "+sn.toLowerCase()+" bases (item level 82) of all six defence types.",pos:"top",
-  build:()=>[R({action:2,colour:4},{b:armIds([8],[[s]],FAMS)},sn+" bases T1")]}));
+  build:()=>[R({action:2,colour:CLR.base},{b:armIds([8],[[s]],FAMS)},sn+" bases T1")]}));
 FAMS.forEach(([f,fn])=>add({id:"arm-t1-"+f,name:"Armour bases T1: "+fn,cat:"Armour bases",tags:["armour","base tier","t1",f],desc:"Highlights the highest "+fn+" bases (item level 82) of every slot.",pos:"top",
-  build:()=>[R({action:2,colour:4},{b:armIds([8],SLOTS,[[f]])},fn+" bases T1")]}));
+  build:()=>[R({action:2,colour:CLR.base},{b:armIds([8],SLOTS,[[f]])},fn+" bases T1")]}));
 FAMS.forEach(([f,fn],i)=>add({id:"def-"+f,name:"Defence type: "+fn,cat:"Defence types",tags:["armour","defence",fn.toLowerCase()],desc:"Highlights Rare armour with the defence type "+fn+" (Defence type filter, value "+(({plate:1,leather:2,silk:3,brigandine:4,chain:5,ritual:6})[f])+").",pos:"top",
-  build:()=>[R({type:2,rarity:4,action:2,colour:2},{d:({plate:1,leather:2,silk:3,brigandine:4,chain:5,ritual:6})[f]},fn+" armour")]}));
+  build:()=>[R({type:2,rarity:4,action:2,colour:CLR.pick},{d:({plate:1,leather:2,silk:3,brigandine:4,chain:5,ritual:6})[f]},fn+" armour")]}));
 /* "Any gear" does not catch Idols in the game, so every reds module carries a second rule for red Idols */
 const chaseReds=(head,more,name)=>[R(head,more,name),R({...head,type:14},more,name+" (Idols)")];
 const CHASE_NEW=["u200_shard_of_the_fourth_spark"];
 add({id:"chase-beam",name:"Chase reds: beam",cat:"Chase",tags:["chase","red","beam"],desc:"Every Chase red gets the beam and a red colour. Uses the game's Chase flag, so new Chase reds are covered without a list.",pos:"top",
-  build:()=>chaseReds({rarity:5,action:3,colour:5,sound:1},{r:2},"Chase reds")});
-add({id:"chase-gold",name:"Chase reds: gold beam + chime",cat:"Chase",tags:["chase","red","beam","sound"],desc:"Chase reds with a gold beam and the Chime sound.",pos:"top",
-  build:()=>chaseReds({rarity:5,action:3,colour:4,sound:1},{r:2},"Chase reds gold")});
-add({id:"chase-p87",name:"Chase reds: Fourth Spark",cat:"Chase",tags:["chase","red","new chase","shard of the fourth spark"],desc:"Shard of the Fourth Spark, named in the rule, with a white beam and the Jewel sound.",pos:"top",
-  build:()=>chaseReds({rarity:5,action:3,colour:7,sound:3},{rn:CHASE_NEW.filter(id=>REDN[id])},"Newer chase reds")});
+  build:()=>chaseReds({rarity:5,action:3,colour:CLR.unique,sound:1},{r:2},"Chase reds")});
+add({id:"chase-gold",name:"Chase reds: white beam + chime",cat:"Chase",tags:["chase","red","beam","sound"],desc:"Chase reds with a white beam and the Chime sound.",pos:"top",
+  build:()=>chaseReds({rarity:5,action:3,colour:CLR.core,sound:1},{r:2},"Chase reds white")});
+add({id:"chase-p87",name:"Chase reds: Fourth Spark",cat:"Chase",tags:["chase","red","new chase","shard of the fourth spark"],desc:"Shard of the Fourth Spark, named in the rule, with a red beam and the Jewel sound.",pos:"top",
+  build:()=>chaseReds({rarity:5,action:3,colour:CLR.unique,sound:3},{rn:CHASE_NEW.filter(id=>REDN[id])},"Newer chase reds")});
 add({id:"red-all",name:"All reds: highlight",cat:"Chase",tags:["red","highlight"],desc:"Highlights every red (named unique) that is not Chase. Put it below the Chase module.",pos:"end",
-  build:()=>chaseReds({rarity:5,action:2,colour:5},{r:1},"Reds")});
+  build:()=>chaseReds({rarity:5,action:2,colour:CLR.unique},{r:1},"Reds")});
 const SPELL=["spell_inc","cast_speed","skill_level","skill_level_spell"];
 const ATKFLAT=["fire_added_local","cold_added_local","lightning_added_local","attack_added_fire","attack_added_cold","attack_added_lightning"];
 add({id:"caster-hide-attack",name:"Caster: hide attack flat damage",cat:"Caster & affixes",tags:["caster","spell","affix control","hide"],pos:"top",
   desc:"First rule keeps and highlights Rare gear with a spell affix (Spell damage, Cast speed, Skill levels, Fire, Cold and Lightning Damage to Spells). The second rule hides the Rare gear that is left and has an attack flat damage affix (Adds X to Y Fire, Cold, Lightning Damage, Adds Fire / Cold / Lightning Attack Damage). Order matters: keep the pair together, highlight first.",
-  build:()=>[R({rarity:4,action:2,colour:2},{a:SPELL},"Caster: keep spell affixes"),R({rarity:4,action:0},{a:ATKFLAT},"Caster: hide attack flat")]});
-[["cold","Cold","cold_dmg_inc","","chill_effect","",2],["fire","Fire","fire_dmg_inc","","fire_pen95_1h","",0],["lightning","Lightning","lightning_dmg_inc","","shock_chance","shock_effect",4]].forEach(([k,n,inc,sp,x1,x2,col])=>
+  build:()=>[R({rarity:4,action:2,colour:CLR.pick},{a:SPELL},"Caster: keep spell affixes"),R({rarity:4,action:0},{a:ATKFLAT},"Caster: hide attack flat")]});
+[["cold","Cold","cold_dmg_inc","","chill_effect",""],["fire","Fire","fire_dmg_inc","","fire_pen95_1h",""],["lightning","Lightning","lightning_dmg_inc","","shock_chance","shock_effect"]].forEach(([k,n,inc,sp,x1,x2])=>
   add({id:"caster-"+k,name:"Caster "+n+": highlight",cat:"Caster & affixes",tags:["caster","spell",k,"elemental"],pos:"top",desc:"Highlights Rare gear with "+n+" damage affixes and the shared spell affixes.",
-    build:()=>[R({rarity:4,action:2,colour:col},{a:[inc,sp,"spell_inc","cast_speed","skill_level",x1,x2].filter(Boolean)},"Caster "+n)]}));
+    build:()=>[R({rarity:4,action:2,colour:CLR.pick},{a:[inc,sp,"spell_inc","cast_speed","skill_level",x1,x2].filter(Boolean)},"Caster "+n)]}));
 add({id:"focus-t1-prefix",name:"Focus: two T1 prefixes",cat:"Caster & affixes",tags:["prefix","tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least two prefix affixes at T1 (Tier T1, Count affixes of type Prefix, Affixes 2+).",
-  build:()=>[R({rarity:4,action:2,colour:4},{t:1,k:1,n:2},"Two T1 prefixes")]});
+  build:()=>[R({rarity:4,action:2,colour:CLR.top},{t:1,k:1,n:2},"Two T1 prefixes")]});
 add({id:"focus-t1-suffix",name:"Focus: two T1 suffixes",cat:"Caster & affixes",tags:["suffix","tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least two suffix affixes at T1.",
-  build:()=>[R({rarity:4,action:2,colour:4},{t:1,k:2,n:2},"Two T1 suffixes")]});
+  build:()=>[R({rarity:4,action:2,colour:CLR.top},{t:1,k:2,n:2},"Two T1 suffixes")]});
 add({id:"focus-high-tier",name:"Focus: three affixes T1-T2",cat:"Caster & affixes",tags:["tier","high tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least three affixes at T1 or T2 and adds the beam.",
-  build:()=>[R({rarity:4,action:3,colour:4},{t:2,n:3},"Three affixes T1-T2")]});
+  build:()=>[R({rarity:4,action:3,colour:CLR.top},{t:2,n:3},"Three affixes T1-T2")]});
 add({id:"bow-lines",name:"Bow & quiver: attack affixes",cat:"Caster & affixes",tags:["bow","quiver","attack"],pos:"top",desc:"Highlights Rare bows and Rare quivers with attack speed, crit or physical affixes.",
-  build:()=>[R({type:18,rarity:4,action:2,colour:1},{a:["attack_speed","crit_global","crit_multi","phys_inc_local","phys_added_local","attack_added_phys"]},"Bow affixes"),R({type:34,rarity:4,action:2,colour:1},{a:["attack_speed","crit_global","crit_multi","phys_added_local","attack_added_phys","attack_added_lightning"]},"Quiver affixes")]});
+  build:()=>[R({type:18,rarity:4,action:2,colour:CLR.pick},{a:["attack_speed","crit_global","crit_multi","phys_inc_local","phys_added_local","attack_added_phys"]},"Bow affixes"),R({type:34,rarity:4,action:2,colour:CLR.pick},{a:["attack_speed","crit_global","crit_multi","phys_added_local","attack_added_phys","attack_added_lightning"]},"Quiver affixes")]});
 add({id:"melee-lines",name:"Melee weapons: attack affixes",cat:"Caster & affixes",tags:["melee","weapon","attack"],pos:"top",desc:"Highlights Rare weapons with physical, attack speed or crit affixes.",
-  build:()=>[R({type:1,rarity:4,action:2,colour:3},{a:["phys_inc_local","phys_added_local","attack_speed","crit_global","crit_multi","attack_added_phys"]},"Melee affixes")]});
-add({id:"runes-dwarven-hl",name:"Dwarven Runes: highlight",cat:"Runes & quivers",tags:["dwarven rune","rune"],pos:"top",desc:"Highlights every Dwarven Rune.",build:()=>[R({type:33,action:2,colour:4},{},"Dwarven Runes")]});
-add({id:"runes-dwarven-beam",name:"Dwarven Runes: beam",cat:"Runes & quivers",tags:["dwarven rune","rune","beam"],pos:"top",desc:"Dwarven Runes with the beam and the Soft sound.",build:()=>[R({type:33,action:3,colour:4,sound:2},{},"Dwarven Runes beam")]});
-add({id:"quiver-rare",name:"Quivers: highlight Rare",cat:"Runes & quivers",tags:["quiver"],pos:"top",desc:"Highlights Rare quivers.",build:()=>[R({type:34,rarity:4,action:2,colour:1},{},"Rare quivers")]});
+  build:()=>[R({type:1,rarity:4,action:2,colour:CLR.pick},{a:["phys_inc_local","phys_added_local","attack_speed","crit_global","crit_multi","attack_added_phys"]},"Melee affixes")]});
+add({id:"runes-dwarven-hl",name:"Dwarven Runes: highlight",cat:"Runes & quivers",tags:["dwarven rune","rune"],pos:"top",desc:"Highlights every Dwarven Rune.",build:()=>[R({type:33,action:2,colour:CLR.base},{},"Dwarven Runes")]});
+add({id:"runes-dwarven-beam",name:"Dwarven Runes: beam",cat:"Runes & quivers",tags:["dwarven rune","rune","beam"],pos:"top",desc:"Dwarven Runes with the beam and the Soft sound.",build:()=>[R({type:33,action:3,colour:CLR.base,sound:2},{},"Dwarven Runes beam")]});
+add({id:"quiver-rare",name:"Quivers: highlight Rare",cat:"Runes & quivers",tags:["quiver"],pos:"top",desc:"Highlights Rare quivers.",build:()=>[R({type:34,rarity:4,action:2,colour:CLR.pick},{},"Rare quivers")]});
 add({id:"quiver-hide-nm",name:"Quivers: hide Normal and Magic",cat:"Runes & quivers",tags:["quiver","hide"],pos:"end",desc:"Hides Normal and Magic quivers. Put it below the quiver highlights.",build:()=>[R({type:34,rarity:3,action:0},{},"Hide weak quivers")]});
 add({id:"gems-hide",name:"Gems: hide all",cat:"Gems",tags:["gem","hide"],pos:"end",desc:"Hides every gem (Type Gems, Rarity Any). The game only allows Gems rules with Rarity Any and no other condition.",build:()=>[R({type:17,action:0},{},"Hide gems")]});
 add({id:"gems-sell",name:"Gems: sell all",cat:"Gems",tags:["gem","sell"],pos:"end",desc:"Sells every gem when it lands. Caution: a sold gem is gone.",build:()=>[R({type:17,action:4},{},"Sell gems")]});
@@ -316,7 +316,7 @@ add({id:"gems-sell",name:"Gems: sell all",cat:"Gems",tags:["gem","sell"],pos:"en
 const ashRules=(action,sound)=>{const n=Math.ceil(GA_ASH.length/MAXL.b),o=[];for(let i=0;i<GA_ASH.length;i+=MAXL.b)o.push(R(Object.assign({type:0,rarity:0,action,colour:GA_COLOUR},sound?{sound}:{}),{b:GA_ASH.slice(i,i+MAXL.b)},"Ashen bases "+(i/MAXL.b+1)+"/"+n));return o;};
 add({id:"ashen-hl",name:"Ashen bases: highlight",cat:"Ashen bases",tags:["ashen","ash","base","highlight"],pos:"top",desc:"Highlights every Ashen base at any rarity (Normal, Magic, Rare). Gnome-made bases are not included. Put it below your tier and affix highlights and above every Hide.",build:()=>ashRules(2)});
 add({id:"ashen-beam",name:"Ashen bases: beam",cat:"Ashen bases",tags:["ashen","ash","base","beam"],pos:"top",desc:"Every Ashen base at any rarity with the beam and the Soft sound. Gnome-made bases are not included.",build:()=>ashRules(3,2)});
-const KEEP=()=>[R({type:13,action:3,colour:0},{},"Core-touched"),R({type:4,rarity:1,action:1},{},"Rune bases"),R({type:16,rarity:3,level:6,action:2,colour:0},{},"Truesworn bases")];
+const KEEP=()=>[R({type:13,action:3,colour:CLR.core},{},"Core-touched"),R({type:4,rarity:1,action:1},{},"Rune bases"),R({type:16,rarity:3,level:6,action:2,colour:CLR.base},{},"Truesworn bases")];
 add({id:"trash-normal",name:"Cleanup: hide Normal gear",cat:"Cleanup",tags:["trash","hide","normal","strictness"],pos:"end",desc:"Light cleanup. Keeps Core-touched, Rune bases and Truesworn bases visible, then hides Normal gear. Currency, runes, gold, flasks and uniques are never hidden by the game.",build:()=>[...KEEP(),R({type:0,rarity:1,action:0},{},"Hide Normal gear")]});
 add({id:"trash-nm",name:"Cleanup: hide Normal and Magic gear",cat:"Cleanup",tags:["trash","hide","magic","normal","strictness"],pos:"end",desc:"Keeps Core-touched, Rune bases and Truesworn bases, then hides Normal and Magic gear.",build:()=>[...KEEP(),R({type:0,rarity:3,action:0},{},"Hide Normal and Magic gear")]});
 add({id:"trash-leveling",name:"Cleanup: leveling (below level 40)",cat:"Cleanup",tags:["trash","leveling","hide"],pos:"end",desc:"Hides Normal and Magic gear that dropped below item level 40, so early gear stays visible while you level.",build:()=>[...KEEP(),R({type:0,rarity:3,level:2,action:0},{},"Hide weak low-level gear")]});
@@ -335,7 +335,7 @@ const pick=(id,o)=>({rules:bi(id).build(),pos:bi(id).pos,...o});
 const L=(text,rule,kind)=>({text,colour:rule.colour,kind:kind||["hide","show","hl","beam","sell","hide"][rule.action]||"show"});
 const cards=[];
 const card=c=>cards.push(Object.assign({opts:[]},c));
-card({id:"chase",group:"Chase & reds",name:"Chase reds",desc:"The rarest uniques get a beam, so you never miss one.",opts:[["Look",["Red beam","Gold beam + chime","Only Fourth Spark"]]],
+card({id:"chase",group:"Chase & reds",name:"Chase reds",desc:"The rarest uniques get a beam, so you never miss one.",opts:[["Look",["Red beam","White beam + chime","Only Fourth Spark"]]],
   build:o=>pick(["chase-beam","chase-gold","chase-p87"][o[0]]),prev:(o,r)=>[L("Chase unique",r[0])]});
 card({id:"reds",group:"Chase & reds",name:"All other reds",desc:"Highlights every red that is not Chase. Lands below your other highlights.",build:()=>pick("red-all"),prev:(o,r)=>[L("Named unique",r[0])]});
 const AT=["t1","t2","t12"],AS=[null,...SLOTS.map(x=>x[0])],AF=[null,...FAMS.map(x=>x[0])];
@@ -345,7 +345,7 @@ const armPick=o=>{
   if(id)return pick(id);
   const slots=s?SLOTS.filter(x=>x[0]===s):SLOTS,fams=f?FAMS.filter(x=>x[0]===f):FAMS,tn=["T1","T2","T1 + T2"][o[0]];
   const nm=[fams.length===1?fams[0][1]:"",slots.length===1?slots[0][1]:"Armour","bases",tn].filter(Boolean).join(" ");
-  return {rules:[R({action:2,colour:4},{b:armIds(TIER_IDX[tk],slots,fams)},nm)],pos:"top"};
+  return {rules:[R({action:2,colour:CLR.base},{b:armIds(TIER_IDX[tk],slots,fams)},nm)],pos:"top"};
 };
 card({id:"arm",group:"Armour",name:"Best armour bases",desc:"Highlights the highest armour bases, for the slot and defence type you pick.",
   opts:[["Base tier",["T1","T2","T1 + T2"]],["Slot",["All",...SLOTS.map(x=>x[1])]],["Defence",["All",...FAMS.map(x=>x[1])]]],
