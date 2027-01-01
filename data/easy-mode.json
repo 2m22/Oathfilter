@@ -194,7 +194,10 @@
    "ids": [
     "area"
    ],
-   "idol": []
+   "idol": [
+    "idol_slam_area_m",
+    "idol_bow_area_m"
+   ]
   },
   {
    "k": "move",

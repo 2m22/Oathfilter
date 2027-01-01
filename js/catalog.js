@@ -27,8 +27,35 @@ const sortKey=t=>String(t).replace(/^(?:[^A-Za-z]|\b[XYZW]\b)+/,"").replace(/^Th
 const byText=(a,b)=>COLL.compare(sortKey(a[1]),sortKey(b[1]))||COLL.compare(String(a[1]),String(b[1]))||COLL.compare(String(a[0]),String(b[0]));
 DATA.lines.sort((a,b)=>byText([a[1],a[0]],[b[1],b[0]]));DATA.bases.sort(byText);DATA.reds.sort(byText);
 const LINE_IDS={};Object.keys(DATA.lid).forEach(i=>{(LINE_IDS[DATA.lid[i]]=LINE_IDS[DATA.lid[i]]||[]).push(i);});
+/* other wordings of a line (older patches, or a shorter label here) -> its text on the page. Only for reading: the line search and the screenshot check still know the old words (old screenshots, habits). */
+const OLD_WORDS=new Map(Object.entries({
+  "Penetrates #% Poison Resistance":"Damage Penetrates #% Poison Resistance",
+  "#% increased Spell Damage":"#% increased Damage with Spells",
+  "+#% chance to cause Bleeding with Physical hits":"#% chance to cause Bleeding on Hit",
+  "+#% chance to Ignite with Fire hits":"#% chance to Ignite on Hit",
+  "+#% chance to Shock with Lightning hits":"#% chance to Shock on Hit",
+  "#% increased effect of Shock":"#% increased Effect of Shock",
+  "#% increased effect of Chill":"#% increased Effect of Chill",
+  "#% increased effect of your Curses":"#% increased Effect of Curses",
+  "#% increased effect of your Vows":"#% increased Effect of Vows",
+  "#% of Physical Damage taken as Fire, Cold and Lightning, split evenly":"#% of Physical Damage you take becomes Elemental Damage",
+  "#% of Hit Damage Leeched as Life":"#% of Damage Leeched as Life",
+  "#% of Hit Damage Leeched as Mana":"#% of Damage Leeched as Mana",
+  "#% of Hit Damage Leeched as Energy Shield":"#% of Damage Leeched as Energy Shield",
+  "#% increased Melee Damage":"#% increased Damage with Melee Skills",
+  "Ballistas and Totems have #% increased Life":"Totems and Ballistas have #% increased maximum Life",
+  "#% increased Slam Damage with Slam Skills":"#% increased Damage with Slams",
+  "#% increased Chain Damage with Chain Skills":"#% increased Damage with Chain Skills",
+  "#% increased Orbit Damage":"#% increased Damage with Orbit Skills",
+  "#% increased Projectile Damage":"#% increased Damage with Projectiles",
+  "#% increased Holy Damage":"#% increased Damage with Holy Skills",
+  "#% increased Trap Damage":"#% increased Damage with Traps",
+  "Your Ignites deal #% increased damage":"Your Ignites deal #% increased Damage",
+  "Your Bleeds deal #% increased damage":"Your Bleeds deal #% increased Damage"
+}).filter(([,b])=>LINE_IDS[cleanLineText(b)]).map(([a,b])=>/** @type {[string,string]} */([cleanLineText(a),cleanLineText(b)])));
 /* search text per named line: readable text, the raw game text with # and plural(), and every game id that shows this line */
 const LINE_HAY={};DATA.lines.forEach(x=>{const ids=LINE_IDS[x[0]]||[x[1]];LINE_HAY[x[1]]=(x[0]+" "+ids.map(i=>RAW_LINE[i]||"").join(" ")+" "+ids.join(" ")).toLowerCase();});
+OLD_WORDS.forEach((t,old)=>DATA.lines.forEach(x=>{if(x[0]===t)LINE_HAY[x[1]]+=" "+old.toLowerCase();}));
 const BASEN=Object.fromEntries(DATA.bases),REDN=Object.fromEntries(DATA.reds),LINEN=DATA.lid,RED_IDS={};DATA.reds.forEach(x=>(RED_IDS[x[1]]=RED_IDS[x[1]]||[]).push(x[0]));
 /* label for reds that share a name: "(Primal)" or the variant part of the id */
 const REDLAB={};Object.entries(RED_IDS).forEach(([n,ids])=>{if(ids.length<2)return;const norm=ids.filter(i=>!/_primal$/.test(i)),slug=n.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
@@ -100,6 +127,6 @@ const GA={gm:GA_GM,ash:GA_ASH,ids:GA_IDS};
 /* where the data comes from (game build, files, date); DATA_BUILD in config.js stays the page's own label */
 const GAME_SOURCE=G.source;
 
-export {DATA,RAW_LINE,COND_LINE,cleanLineText,COLL,sortKey,byText,LINE_IDS,LINE_HAY,BASEN,REDN,LINEN,RED_IDS,REDLAB,PRIMAL_IDS,PRIMAL,redIdOf,
+export {DATA,RAW_LINE,COND_LINE,cleanLineText,COLL,sortKey,byText,LINE_IDS,LINE_HAY,OLD_WORDS,BASEN,REDN,LINEN,RED_IDS,REDLAB,PRIMAL_IDS,PRIMAL,redIdOf,
   ARM,ARM_N,ARM_L,BASES,BASE_BY_ID,addBase,VARIANTS,VAR_IDS,SPECIAL,CATKEYS,CHASE,
   AFF,TIERW,TIERDEPTH,IDOL_G,IDOL_LV,IDOL,idolLineId,UNIQUES,UNIQUE_BY_ID,RIVEN_IDS,GA_GM,GA_ASH,GA_IDS,GA,GAME_SOURCE};

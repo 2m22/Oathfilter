@@ -2,6 +2,12 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (33)
+
+### Changed
+- More affixes use the words of the current game data, like "increased Damage with Spells" instead of "increased Spell Damage". Nothing changes in what your filters or Quick Setup pick.
+- The affix search and the screenshot check understand the old and the new words.
+
 ## 2027-01-01 (32)
 
 ### Changed

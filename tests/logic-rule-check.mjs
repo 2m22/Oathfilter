@@ -155,6 +155,9 @@ import {ok,eq} from "./lib.mjs";
   const has=(pre,pick,id)=>E.easyGen(E.ezSane(E.ezPreset(pre,E.ezSane({arch:{[pick]:1}})))).rules.some(r=>r.action>0&&E.mlist(r,"a").includes(id));
   for(const [pick,id] of [["spell","skill_level_spell"],["attack","skill_level"]]){
     ok(has("leveling",pick,id)&&has("endgame",pick,id),id+" is shown with its pick");ok(!has("uber",pick,id),id+" stays out of Uber Strict"); }
+  { const D=await import("../js/drop-check.js"),C=await import("../js/catalog.js"),hit=(t,id)=>D.dcRule(E.decode("BOFILTER:1,-1|1,0,0,0,0,2,0,0,0,255,3:a="+id).filter.rules[0],D.dcParse("Rare\nIron Ring\nItem Level 82\n"+t+"\nRequires Level 60")).s;
+    for(const [t,id] of [["31% increased Damage with Spells","spell_inc"],["31% increased Spell Damage","spell_inc"],["30% chance to Ignite on Hit","ignite_chance"],["+30% chance to Ignite with Fire hits","ignite_chance"],["31% incresed Spell Damoge","spell_inc"]])eq(hit(t,id),"yes","the screenshot check reads the wording of today and of older patches: "+t);
+    ok(C.LINE_HAY.spell_inc.includes("increased spell damage")&&C.LINE_HAY.spell_inc.includes("damage with spells"),"the line search finds both wordings"); }
   /* saved choices outlive a text change: an id that now shares its text with another line is read as that line */
   ok(E.LINEN.idol_grand_mana===E.LINEN.mana&&E.ezSane({ia:["idol_grand_mana"]}).ia.join()==="mana","a saved Idol line stays picked when its text joins another line");
   for(const id of ["chase-beam","chase-gold","chase-p87","red-all"])ok(M.builtinRules(M.BUILTIN.find(m=>m.id===id)).rules.some(r=>r.type===14),id+" has an Idol rule");

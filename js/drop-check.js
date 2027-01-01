@@ -1,7 +1,7 @@
 /* Screenshot reader, text side (Drop Test tab): reads the OCR text of a drop tooltip (rarity, base, item level, affix lines with tiers),
    translates other game languages back to English, and checks the drop against the rules top to bottom.
    No DOM: loading the OCR library and preparing the image is in drop-ocr.js, the page part (file drop, progress, result list) in item-check-ui.js. */
-import {AFF,BASEN,BASES,BASE_BY_ID,DATA,DC_REV,F,LANG,LEVEL,LINEMAP,LINEN,LINE_IDS,LX,RAR,REDN,UNIQUES,defOf,idolLineId,mlist,mrng,mval,rollOk,setDcRev,typeMatch} from "./filter-engine.js";
+import {AFF,BASEN,BASES,BASE_BY_ID,DATA,DC_REV,F,LANG,LEVEL,LINEMAP,LINEN,LINE_IDS,LX,OLD_WORDS,RAR,REDN,UNIQUES,defOf,idolLineId,mlist,mrng,mval,rollOk,setDcRev,typeMatch} from "./filter-engine.js";
 /* per-tier value ranges of every affix (game data, written by tools/import-gamefiles.mjs), used to check or derive the tier shown as "T3 [7-8]" */
 import TIER_RANGES from "../data/tier-ranges.json" with {type:"json"};
 /* ---- drop screenshot checker (Drop Test tab): text parser, top-to-bottom rule check ---- */
@@ -51,21 +51,21 @@ const dcTri=t=>{const o=new Set();for(let i=0;i<t.length-2;i++)o.add(t.slice(i,i
 function dcFuzzy(text){
   const a=dcFzN(text);if((a.match(/[a-z]/g)||[]).length<10)return"";
   if(a in DC_FZC)return DC_FZC[a];
-  if(!DC_FZL)DC_FZL=Object.keys(LINE_IDS).map(l=>{const n=dcFzN(l.replace(/\(local\)/i,"").replace(/\b[XY]\b/g,"#"));return{label:l,n,tri:dcTri(n)};});
+  if(!DC_FZL)DC_FZL=[...Object.keys(LINE_IDS).map(l=>[l,l]),...OLD_WORDS].map(([l,label])=>{const n=dcFzN(l.replace(/\(local\)/i,"").replace(/\b[XY]\b/g,"#"));return{label,n,tri:dcTri(n)};});
   const ta=dcTri(a),sc=[];
   for(const x of DC_FZL){ /* cheap trigram filter first, edit distance only for plausible templates */
     let hit=0;for(const g of x.tri)if(ta.has(g))hit++;if(!x.tri.size||hit/x.tri.size<.5)continue;
     let best=0;for(let L=Math.max(3,x.n.length-3);L<=x.n.length+3;L++){const pre=a.slice(0,L),v=1-dcLev(pre,x.n)/Math.max(pre.length,x.n.length);if(v>best)best=v;}
     sc.push([best,x.label]);}
-  sc.sort((u,v)=>v[0]-u[0]);
-  return DC_FZC[a]=sc.length&&sc[0][0]>=DC_FZ_MIN&&sc[0][0]-(sc[1]?sc[1][0]:0)>=DC_FZ_GAP?sc[0][1]:"";
+  sc.sort((u,v)=>v[0]-u[0]);const other=sc.find(x=>x[1]!==sc[0][1]);
+  return DC_FZC[a]=sc.length&&sc[0][0]>=DC_FZ_MIN&&sc[0][0]-(other?other[0]:0)>=DC_FZ_GAP?sc[0][1]:"";
 }
 function dcLineRes(){
   if(DC_LR)return DC_LR;
-  DC_LR=Object.keys(LINE_IDS).map(label=>{
-    const src=label.replace(/\(local\)/i,"").trim().replace(/[.*+?^${}()|[\]\\]/g,m=>m==="|"||m==="("||m===")"?m:"\\"+m);
+  DC_LR=[...Object.keys(LINE_IDS).map(l=>[l,l]),...OLD_WORDS].map(([t,label])=>{
+    const src=t.replace(/\(local\)/i,"").trim().replace(/[.*+?^${}()|[\]\\]/g,m=>m==="|"||m==="("||m===")"?m:"\\"+m);
     let p=src.replace(/\b[XY]\b/g,"#").replace(/#\|plural\\?\(one=([^,]+),other=([^)]+)\\?\)/g,"(?:$1|$2)").replace(/#/g,"[+\\-]?[\\d.,]+").replace(/\s+/g,"\\s*");
-    try{return{label,re:new RegExp("^\\W{0,3}"+p,"i"),len:label.length};}catch(e){return null;}
+    try{return{label,re:new RegExp("^\\W{0,3}"+p,"i"),len:t.length};}catch(e){return null;}
   }).filter(Boolean).sort((a,b)=>b.len-a.len);
   return DC_LR;
 }
