@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (26)
+
+### Fixed
+- Signing in with Discord works again. After the last update the page did not finish loading when you came back from Discord.
+
 ## 2027-01-01 (25)
 
 ### Added

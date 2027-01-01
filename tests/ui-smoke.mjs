@@ -1143,9 +1143,29 @@ async function runRowReuse(){
     ok(t.was!==t.now&&!t.pal,"with the colour palette open, a click on a rule switch works at once and closes the palette");}
   eq(errors.join(" | "),"","no script errors");await browser.close();
 }
+/* coming back from the Discord sign-in: the page has to start completely and be signed in (only on the published address, so this pass serves the files there) */
+async function runSignInReturn(){
+  const AT="https://2m22.github.io/Oathfilter/",browser=await engine.launch();BROWSERS.add(browser);
+  const page=await (await browser.newContext({viewport:{width:1400,height:1000}})).newPage(),errors=[],H={"access-control-allow-origin":"*","access-control-allow-headers":"*"};
+  page.on("pageerror",e=>errors.push(String(e).slice(0,160)));
+  await page.route("**/*",r=>{
+    const u=r.request().url();
+    if(u.startsWith("https://oathfilter-account.")){
+      if(r.request().method()==="OPTIONS")return r.fulfill({status:204,headers:H});
+      return r.fulfill({headers:H,json:/\/status$/.test(u)?{ready:true,community:true,history:true}:/\/auth\/token$/.test(u)?{token:"t",user:{id:"1",name:"Tester"}}:{items:[]}});}
+    const f=path.join(ROOT,new URL(u).pathname.slice("/Oathfilter/".length));
+    if(!u.startsWith(AT)||/version\.json/.test(u)||!fs.existsSync(f))return r.abort();
+    return r.fulfill({body:fs.readFileSync(f),contentType:MIME[path.extname(f)]||"application/octet-stream"});
+  });
+  await page.goto(AT+"privacy.html");await page.evaluate(()=>sessionStorage.setItem("oathfilter-account-pkce","v".repeat(43)));
+  await page.goto(AT+"index.html#acct=code1");
+  await page.waitForSelector("#accDlg[open] #accOut",{timeout:8000}).catch(()=>{});
+  eq(await page.evaluate(()=>[performance.getEntriesByName("of:ready").length>0,(document.querySelector("#accOpen")||{}).textContent,!!document.querySelector("#accDlg[open] #accOut"),location.hash].join()),"true,My account,true,","after the Discord sign-in the page starts, is signed in and the one-time code is out of the address bar");
+  eq(errors.join(" | "),"","no script errors");await browser.close();
+}
 /* Passes run side by side (each in its own browser): most of the time is spent waiting, so this cuts the run time.
    Default 4 at a time (about 45 s instead of about 2 min 20 s one after another); OF_SMOKE_JOBS=1 runs them one after another. Each pass keeps its own label for the FAIL lines. */
-const PASSES=[["main",()=>run("main","on")],["row reuse",runRowReuse],
+const PASSES=[["main",()=>run("main","on")],["row reuse",runRowReuse],["sign-in return",runSignInReturn],
   ["build link",runBuildz],["420px",runNarrow],["wizard",runWizard],["wizard guard",runWizardGuard],["wizard tools",runWizardTools],["over limit",runOverLimit],["loot view",runLoot],["rule rows",runRuleRows],["escape",runEscape],["hero",runHero],["rule list (normal)",()=>runRules("normal")],["rule list (none)",()=>runRules("none")],["rule check",()=>{passBox().name="rule check";return runCheck();}],["bug fixes",runFixes]];
 const JOBS=Math.max(1,+process.env.OF_SMOKE_JOBS||4);
 try{
