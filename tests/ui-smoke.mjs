@@ -67,7 +67,8 @@ async function openPage(mode,width=1400,init){
   const page=await (await browser.newContext({viewport:{width,height:width<600?860:1000}})).newPage();
   const errors=[];
   page.on("pageerror",e=>errors.push(String(e).slice(0,160)));
-  page.on("console",m=>{if(m.type()==="error"&&!/Failed to load|ERR_|net::/.test(m.text()))errors.push(m.text().slice(0,160));});
+  /* requests this test blocks itself show up as "Cross-Origin Request Blocked" in Firefox */
+  page.on("console",m=>{if(m.type()==="error"&&!/Failed to load|ERR_|net::|Cross-Origin Request Blocked/.test(m.text()))errors.push(m.text().slice(0,160));});
   await page.route("**/*",async route=>{
     const u=route.request().url();
     if(/version\.json/.test(u))return route.abort(); /* no update window: a local copy has no build id */
