@@ -3,20 +3,20 @@ import {readFileSync} from "node:fs";
 import * as CFG from "../js/config.js";
 import {ok,eq} from "./lib.mjs";
 
-/* ---- usage counters (js/stats.js): off without a url and on the test site, bundled, areas once ---- */
+/* ---- usage counters (js/stats.js): off without a url, on the test site and for test browsers, bundled, areas once ---- */
 { const {createStats}=await import("../js/stats.js"),sent=[];
-  const make=(url,pathname)=>createStats({url,page:{hostname:"2m22.github.io",pathname},send:(u,b)=>sent.push(JSON.parse(b).c),lang:()=>"de"});
+  const make=(url,pathname,robot)=>createStats({url,robot,page:{hostname:"2m22.github.io",pathname},send:(u,b)=>sent.push(JSON.parse(b).c),lang:()=>"de"});
   eq(new URL(CFG.STATS.url).origin,"https://oathfilter-public.mathiesjng.workers.dev","the usage counters go to the counter service");
-  [make("","/Oathfilter/"),make("https://x/count","/Oathfilter/test/")].forEach(s=>{s.copy("uber");s.area("quick");s.flush();});
-  eq(sent.length,0,"nothing is sent without a url or from the test site");
+  [make("","/Oathfilter/"),make("https://x/count","/Oathfilter/test/"),make("https://x/count","/Oathfilter/",true)].forEach(s=>{s.copy("uber");s.area("quick");s.flush();});
+  eq(sent.length,0,"nothing is sent without a url, from the test site or by a test browser");
   const s=make("https://x/count","/Oathfilter/");s.area("quick");s.area("quick");s.copy("uber");s.copy("uber");s.flush();s.area("quick");s.flush();
   eq(JSON.stringify(sent),JSON.stringify([{"area:quick":1,copy:2,"strict:uber":2,"lang:de":1}]),"one bundle, areas and language once per tab"); }
-/* ---- crash reports (js/errors.js): off without a url and on the test site, only our own code, no filter content, capped ---- */
+/* ---- crash reports (js/errors.js): off without a url, on the test site and for test browsers, only our own code, no filter content, capped ---- */
 { const {createErrorReporter,browserName}=await import("../js/errors.js"),sent=[],O="https://2m22.github.io";
-  const make=(url,pathname="/Oathfilter/")=>createErrorReporter({url,page:{hostname:"2m22.github.io",origin:O,pathname},send:(u,b)=>sent.push(JSON.parse(b)),build:"abc",browser:"Firefox 140, Windows"});
+  const make=(url,pathname="/Oathfilter/",robot=false)=>createErrorReporter({url,robot,page:{hostname:"2m22.github.io",origin:O,pathname},send:(u,b)=>sent.push(JSON.parse(b)),build:"abc",browser:"Firefox 140, Windows"});
   const err=(message,stack)=>({name:"TypeError",message,stack}),at=f=>"    at x ("+O+"/Oathfilter/"+f+")";
-  make("")(err("x",at("js/app.js?v=1:2:3")));make("https://x/error","/Oathfilter/test/")(err("x",O+"/Oathfilter/test/js/app.js:2:3"));
-  eq(sent.length,0,"no crash report without a url or from the test site");
+  make("")(err("x",at("js/app.js?v=1:2:3")));make("https://x/error","/Oathfilter/test/")(err("x",O+"/Oathfilter/test/js/app.js:2:3"));make("https://x/error","/Oathfilter/",true)(err("x",at("js/app.js:2:3")));
+  eq(sent.length,0,"no crash report without a url, from the test site or by a test browser");
   const r=make("https://x/error");
   r(err("x is null",at("vendor/vue-3.5.46.runtime.esm-browser.prod.js:1:9")+"\n"+at("js/app.js?v=ab12:10:5")));r(err("x is null",at("js/app.js?v=ab12:10:5")));
   eq(JSON.stringify(sent),JSON.stringify([{m:"TypeError: x is null",p:"js/app.js:10:5",v:"abc",b:"Firefox 140, Windows"}]),"a crash is reported once, with the place in our own code");

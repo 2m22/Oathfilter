@@ -3,8 +3,9 @@
    Remote text only ever goes into textContent and is marked data-noi18n. */
 import {cleanModule,cleanTags,moduleRules,sellCaution,uniqueName,CUSTOM_MAX} from "./modules.js";
 
-const LINK=/(https?:\/\/|www\.|discord\.gg|\b[a-z0-9-]+\.(com|net|org|gg|io|me|ly|de|ru|xyz)\b)/i;
-export const hasLink=(...texts)=>texts.some(t=>LINK.test(String(t||"")));
+/* what the service refuses (account/src/community.js there: LINK and visible), so the player hears it before sending */
+const LINK=/https?:|:\/\/|www\.|discord\.gg|\b[a-z0-9-]+\.(com|net|org|gg|io|ly|me|de|ru|xyz)\b/i;
+export const findLink=(...texts)=>texts.find(t=>LINK.test(String(t||"").replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu," ").normalize("NFKC")));
 const STATE={pending:"Waiting for review",live:"Published",rejected:"Rejected",offline:"Taken offline"};
 
 /* api: {call(path,method,body), user() -> {name}|null, signIn()}
@@ -38,7 +39,8 @@ export function initCommunity(api,ctx){
   }
   async function submit(m){
     const tags=cleanTags(m.tags);
-    if(hasLink(m.name,m.desc,tags.join(" "))){say("Links are not allowed in names, descriptions or tags.",true);return;}
+    const link=findLink(m.name,m.desc,m.cat,...tags,...(m.n||[])); /* rule names too: say which text it is */
+    if(link){say("Links are not allowed in names, descriptions or tags.",true);msgEl.append(" ",theirs("“"+link+"”"));return;}
     try{await api.call("/community/submit","POST",{local:m.id,module:{name:m.name,desc:m.desc||"",cat:m.cat||"",tags,c:m.c,n:m.n||[]}});}
     catch(e){
       if(e.status===403)throw Error("Submitting is not available for this account.");

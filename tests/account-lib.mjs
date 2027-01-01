@@ -14,8 +14,9 @@ const turn=()=>new Promise(setImmediate);
 export async function settle(){for(let quiet=0;quiet<4;quiet=open?0:quiet+1)await turn();}
 
 /* ---- the service: one account per token ---- */
+export const LIMITS={filter:20,module:50}; /* as in the real service; checked against it when OF_ADMIN_REPO is set */
 export function service(){
-  const users=new Map(),LIMIT={filter:50,module:100},GAP=30*60000;let now=0;
+  const users=new Map(),LIMIT=LIMITS,GAP=30*60000;let now=0;
   const answer=(status,body)=>({status,ok:status<300,json:async()=>body});
   const handle=(token,path,method,body)=>{
     if(!users.has(token))return answer(401,{error:"unauthorized"});

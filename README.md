@@ -10,7 +10,14 @@ A single-page loot filter builder and drop simulator for **Broken Oath**. Import
 
 ## Features & Usage
 
-Open `index.html` in any modern browser — no build step, no installation required. The UI uses Vue 3 (module library), self-hosted in `vendor/`, and icon shapes from Lucide (in `js/app.js`); the filter logic (`js/filter-engine.js`, which re-exports the engine modules `rule-format`, `rule-match`, `rule-eval`, `drop-sim`, `presets`, `easy-core`, `easy-gen`, `easy-state`, `build-import`, `display-lang` and the game catalog `catalog.js`; `js/modules.js`; the screenshot text reader `js/drop-check.js`, its browser side is `js/drop-ocr.js`) has no DOM or framework dependency, and `node tests/run.mjs` runs without a browser. `node tests/ui-smoke.mjs` is an optional browser check of folds, keyboard use and icons (needs Playwright, see the header of the file).
+Use the live page above, or run a copy on your computer: no build step, but it needs a small local web server, because browsers block JavaScript modules when `index.html` is opened as a file. In the project folder run one of these and open the address it prints (Python: http://localhost:8000):
+
+```
+python3 -m http.server
+npx http-server
+```
+
+The UI uses Vue 3 (module library), self-hosted in `vendor/`, and icon shapes from Lucide (in `js/dom.js`); the filter logic (`js/filter-engine.js`, which re-exports the engine modules `rule-format`, `rule-match`, `rule-eval`, `drop-sim`, `presets`, `easy-core`, `easy-gen`, `easy-state`, `build-import`, `display-lang` and the game catalog `catalog.js`; `js/modules.js`; the screenshot text reader `js/drop-check.js`, its browser side is `js/drop-ocr.js`) has no DOM or framework dependency, and `node tests/run.mjs` runs without a browser. `node tests/ui-smoke.mjs` is an optional browser check of folds, keyboard use and icons (needs Playwright, see the header of the file).
 
 * **Editor:** Create and organize rule cards with action, rarity, item type, level, line, quality, count, colour, and sound. Search and filter across your rule list.
 * **Easy / Advanced Mode:** Toggle **Easy Mode** at the top to generate a complete filter from a Rupture Level floor and a few clicks, or switch to **Advanced** for full rule-level control.
@@ -68,3 +75,14 @@ GitHub Pages (`.github/workflows/pages.yml`) deploys `main` to `/` and `test` to
 * **Drop Simulator Idea:** Lilshrimper
 * **Sound List & Format Reference:** Community filter builder author
 * **License:** Code is licensed under **GPL-3.0** (see [`LICENSE`](LICENSE)). *Broken Oath* names, item data, game art (`img/game/`) and game content belong to Crater Studios and are not covered by GPL-3.0.
+* **Third-party parts:** they keep their own licences, the full texts are in the repository.
+
+| Part | Licence | Text |
+| :--- | :--- | :--- |
+| Vue | MIT | [`vendor/vue-LICENSE.txt`](vendor/vue-LICENSE.txt) |
+| Sortable | MIT | [`vendor/sortable-LICENSE.txt`](vendor/sortable-LICENSE.txt) |
+| tesseract.js | Apache-2.0 | [`vendor/tesseract-LICENSE.txt`](vendor/tesseract-LICENSE.txt), parts inside it: [`vendor/tesseract.min.js.LICENSE.txt`](vendor/tesseract.min.js.LICENSE.txt) |
+| Lucide icon shapes (`js/dom.js`) | ISC, some icons MIT | [`vendor/lucide-LICENSE.txt`](vendor/lucide-LICENSE.txt) |
+| Alegreya Sans | OFL-1.1 | [`vendor/fonts/alegreya-sans-LICENSE.txt`](vendor/fonts/alegreya-sans-LICENSE.txt) |
+| Barlow (in `css/fonts.css`) | OFL-1.1 | [`vendor/fonts/barlow-LICENSE.txt`](vendor/fonts/barlow-LICENSE.txt) |
+| Cinzel (in `css/fonts.css`) | OFL-1.1 | [`vendor/fonts/cinzel-LICENSE.txt`](vendor/fonts/cinzel-LICENSE.txt) |

@@ -52,14 +52,16 @@ const EZ_COLKEYS=["core","tsw","bases","gear","uniques","idols","runes","ashen"]
 /* Look (Easy Mode step 5): per group a colour (sc) and a display mode (sm: show, hl = highlight, beam); per pick (pk[archKey]={c,m}) the same, and a pick beats its group.
    A mode only changes highlight rules (Show, Highlight, Highlight + beam are the game's actions 1, 2, 3); pick rules count as highlight rules even when the global Highlight switch made them plain Show. Sound, name, order and rule count stay. T1 Idols count as Idols. */
 const EZ_MODES=["show","hl","beam"],EZ_ACT={show:1,hl:2,beam:3};
+/* the Look group of a highlight rule; "" for a top find, which is no Look group: it stays Jade unless changed in the Rule Editor */
+const lookKey=r=>r.name==="Show Riven Lines"?"":/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r);
 function ezRestyle(rules,s,PK){
   const sc=s.sc||{},sm=s.sm||{},pk=s.pk||{};
   if(!Object.keys(sc).length&&!Object.keys(sm).length&&!Object.keys(pk).length)return rules;
   rules.forEach(r=>{
     const t=PK&&PK.get(r);
-    if(!t&&r.action!==2&&r.action!==3||r.name==="Show Riven Lines")return; /* a top find, not a Look group: stays Jade unless changed in the Rule Editor */
+    if(!t&&(r.action!==2&&r.action!==3||!lookKey(r)))return;
     if(t&&r.action!==1&&r.action!==2&&r.action!==3)return;
-    const k=t?t.kind:/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r),p=t&&pk[t.k]||{};
+    const k=t?t.kind:lookKey(r),p=t&&pk[t.k]||{};
     const m=p.m||sm[k],c=p.c!==undefined?p.c:sc[k];
     if(m)r.action=EZ_ACT[m];
     if(c!==undefined&&(r.action===2||r.action===3))r.colour=c;
@@ -70,7 +72,7 @@ function ezRestyle(rules,s,PK){
 const EZ_LOOKFB={core:{c:CLR.core,m:"beam"},tsw:{c:CLR.base,m:"hl"},bases:{c:CLR.base,m:"hl"},gear:{c:CLR.pick,m:"hl"},uniques:{c:CLR.unique,m:"beam"},idols:{c:CLR.top,m:"beam"},runes:{c:CLR.base,m:"hl"},ashen:{c:CLR.ashen,m:"hl"}};
 function ezDefLook(s){
   const out={};
-  try{easyGen(ezSane(Object.assign({},s,{sc:{},sm:{},pk:{},arch:{},bld:null}))).rules.forEach(r=>{if(r.action!==2&&r.action!==3)return;const k=/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r);if(!out[k])out[k]={c:r.colour,m:r.action===3?"beam":"hl"};});}catch(e){}
+  try{easyGen(ezSane(Object.assign({},s,{sc:{},sm:{},pk:{},arch:{},bld:null}))).rules.forEach(r=>{if(r.action!==2&&r.action!==3)return;const k=lookKey(r);if(k&&!out[k])out[k]={c:r.colour,m:r.action===3?"beam":"hl"};});}catch(e){}
   EZ_COLKEYS.forEach(k=>{if(!out[k])out[k]=EZ_LOOKFB[k];});
   return out;
 }
@@ -270,7 +272,7 @@ function easyGen(s,pack,merge){
     if(g.rules.length<R.length){g.notes.push(merge?"Too many rules for Quick Setup ("+EASY_PACK_LIMIT+"), so the picks share rules and one colour: "+R.length+" rules became "+g.rules.length+".":"Too many separate rules for Quick Setup ("+EASY_PACK_LIMIT+"), so picks of the same colour share rules: "+R.length+" rules became "+g.rules.length+".");return g;}
   }
   /* the Look groups that have a rule a colour or a display mode can change (before ezRestyle, so the Look step only offers what does something) */
-  const look=new Set();R.forEach(r=>{const t=PK.get(r);if(t?(r.action===1||r.action===2||r.action===3):(r.action===2||r.action===3))look.add(t?t.kind:/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r));});
+  const look=new Set();R.forEach(r=>{const t=PK.get(r),k=t?t.kind:lookKey(r);if(k&&(r.action===2||r.action===3||t&&r.action===1))look.add(k);});
   return{rules:ezRestyle(R,s,PK),mode:white?"white":"black",why,notes,look:[...look]};
 }
 

@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import {ACCOUNT} from "../js/config.js";
 import {withHash} from "../tools/csp-hash.mjs";
 import {engine,ROOT,MIME,BROWSERS,passBox,ok,eq} from "./ui-lib.mjs";
 
@@ -19,16 +20,21 @@ function service(name,method,p,reply){
   if(name==="oathfilter-public"&&p==="/count")return {status:204};
   return null;
 }
-/* opens an address like a player does. o: {at, own (a saved filter, in Advanced Mode), pkce, reply, allow (console errors this entry has to cause)} */
+/* opens an address like a player does. o: {at, own (a saved filter, in Advanced Mode), pkce, signedIn, reply, allow (console errors this entry has to cause), robot (stay recognisable as a test browser)}
+   The page counts and reports crashes only for people, so this browser poses as one. Its beacons become plain requests: the route below answers
+   those, but would not see a real beacon sent while the page closes, and that one would reach the live counter. */
 async function enter(hash,o={}){
   const at=o.at||SITE,browser=await engine.launch();BROWSERS.add(browser);
-  const page=await (await browser.newContext({viewport:{width:1400,height:1000}})).newPage(),errors=[];
+  const page=await (await browser.newContext({viewport:{width:1400,height:1000}})).newPage(),errors=[],sent=[];
+  await page.addInitScript(robot=>{if(!robot)Object.defineProperty(Navigator.prototype,"webdriver",{get:()=>false});
+    navigator.sendBeacon=(u,body)=>{fetch(u,{method:"POST",body,mode:"no-cors"}).catch(()=>{});return true;};},!!o.robot);
   const bad=t=>{if(!(o.allow&&o.allow.test(t)))errors.push(t.replace(/\s+/g," ").slice(0,200));};
   page.on("pageerror",e=>bad("script error: "+e));
   page.on("console",m=>{if(m.type()==="error")bad("console: "+m.text()+" "+(m.location().url||""));});
   await page.route("**/*",async r=>{
     const q=r.request(),u=new URL(q.url()),name=(/^([\w-]+?)(-test)?\.mathiesjng\.workers\.dev$/.exec(u.hostname)||[])[1];
     if(name){
+      if(name==="oathfilter-public")sent.push(u.pathname+" "+q.postData());
       if(name==="oathfilter-public"&&u.pathname==="/error"){bad("crash report: "+q.postData());return r.fulfill({status:204,headers:HEAD});}
       if(q.method()==="OPTIONS")return r.fulfill({status:204,headers:HEAD});
       const a=await service(name,q.method(),u.pathname,o.reply||{});if(a)return r.fulfill({...a,headers:HEAD});
@@ -44,9 +50,9 @@ async function enter(hash,o={}){
   });
   /* what the browser already holds from an earlier visit */
   await page.goto(at+"empty.html");
-  await page.evaluate(([own,pkce])=>{if(own){localStorage.setItem("oathfilter4",own);localStorage.setItem("oathfilter-easy",'{"m":"adv"}');}if(pkce)sessionStorage.setItem("oathfilter-account-pkce","v".repeat(43));},[o.own,o.pkce]);
+  await page.evaluate(([own,pkce,session])=>{if(own){localStorage.setItem("oathfilter4",own);localStorage.setItem("oathfilter-easy",'{"m":"adv"}');}if(pkce)sessionStorage.setItem("oathfilter-account-pkce","v".repeat(43));if(session)localStorage.setItem(...session);},[o.own,o.pkce,o.signedIn&&[ACCOUNT.key,JSON.stringify({token:"t",user:{id:"1",name:"Tester"}})]]);
   await page.goto(at+"index.html"+hash);
-  return {page,errors,
+  return {page,errors,sent,
     see:(sel,msg)=>page.waitForSelector(sel,{timeout:8000}).then(()=>ok(true,msg),()=>ok(false,msg)),
     title:async want=>{await page.waitForFunction(t=>document.getElementById("shrT").textContent===t,want,{timeout:8000}).catch(()=>{});
       eq(await page.evaluate(()=>{const t=document.getElementById("shrT");return t.offsetParent||t.getClientRects().length?t.textContent:"no dialog";}),want,"the right dialog opens");},
@@ -145,4 +151,28 @@ async function runImportEntry(){
   await e.page.click("#t-io");await e.page.fill("#codeIn",CODE);await e.page.click("#load");await e.page.waitForTimeout(300);if(await e.page.isVisible("#loadYes"))await e.page.click("#loadYes");await e.page.waitForTimeout(300);
   eq(await e.rules(),2,"the pasted filter is loaded");await e.end();
 }
-export const PASSES=[["sign-in return",runSignInReturn],["share link",runShareLink],["slow share service",runSlowService,15],["offline links",runOfflineLinks],["very long share link",runLongShare],["import entry",runImportEntry]];
+/* usage counters and crash reports: sent for a player, never for a test browser */
+async function runCounters(){
+  for(const robot of [false,true]){
+    passBox().name="counters, "+(robot?"test browser":"player");
+    const e=await enter("",{own:OWN,robot,reply:{"oathfilter-public":()=>({status:204})}});
+    await e.page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0);
+    await e.page.evaluate(()=>{dispatchEvent(new PageTransitionEvent("pagehide"));});await e.page.waitForTimeout(300);
+    eq(e.sent.filter(x=>/^\/count \{"c":\{.*"lang:en":1/.test(x)).length,robot?0:1,robot?"nothing is counted":"the visit is counted once");
+    if(robot)eq(e.sent.length,0,"nothing at all is sent");
+    await e.end();
+  }
+}
+/* a rule name that looks like a link: the page says so and names it, the service is not asked */
+async function runCommunityLink(){
+  passBox().name="community, rule name like a link";let posts=0;
+  const e=await enter("#s="+plain({v:1,c:CODE,n:["Life","For build.me"]})+"&m",{own:OWN,signedIn:true,reply:{"oathfilter-account":(m,p)=>{
+    if(p==="/community/submit")posts++;
+    return {json:/\/status$/.test(p)?{ready:true,community:true,history:true}:p==="/community"?{modules:[]}:{items:[]}};}}});
+  await e.title("Open this shared module?");await e.page.click("#shrSave");await e.page.evaluate(()=>document.getElementById("shrNo").click());
+  await e.page.click("#t-modules");await e.page.click("#p-modules button:has-text('Community')");
+  await e.page.click("#comDlg button:has-text('Submit to Community')");
+  eq(await e.page.textContent("#comDlg .acc-msg"),"Links are not allowed in names, descriptions or tags. “For build.me”","says what is wrong and where");
+  eq(posts,0,"the service is not asked");await e.end();
+}
+export const PASSES=[["counters",runCounters],["community module",runCommunityLink],["sign-in return",runSignInReturn],["share link",runShareLink],["slow share service",runSlowService,15],["offline links",runOfflineLinks],["very long share link",runLongShare],["import entry",runImportEntry]];

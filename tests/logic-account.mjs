@@ -1,15 +1,25 @@
 /* Logic tests: the "same filter on every device" sync of the player account, several devices against one account.
    The rule behind all of it: no filter disappears without the player having chosen so. SEED= and N= for a longer random run. */
-import {device,namesIn,realService,service,settle} from "./account-lib.mjs";
+import {device,LIMITS,namesIn,realService,service,settle} from "./account-lib.mjs";
 import {BROWSER,createStore} from "../js/account-store.js";
+import {findLink} from "../js/community.js";
 import {ok,eq} from "./lib.mjs";
 
 const MIN=60000;
 /* fixed dice: the same seed plays the same days */
 const dice=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
 
+const LINKS=[["For build.me",true],["https:x",true],["a://b",true],["ｗｗｗ.x",true],["a b.com",true],["a\u200bb.gg",true],["Life 2.5",false],["T1.Gear",false],["+Level (Rare)",false],["",false]];
+LINKS.forEach(([t,link])=>eq(!!findLink("ok",t),link,"community: looks like a link or not: "+JSON.stringify(t)));
 const seed=+process.env.SEED||1,runs=+process.env.N||60;
 const make=process.env.OF_ADMIN_REPO?()=>realService(process.env.OF_ADMIN_REPO):async()=>service();
+/* the stand-in allows what the real service allows, and the page refuses the same links as it */
+if(process.env.OF_ADMIN_REPO){
+  const at=f=>new URL(f,"file://"+process.env.OF_ADMIN_REPO.replace(/\/?$/,"/")).href,{LIMITS:real}=await import(at("account/src/index.js")),{clean}=await import(at("account/src/community.js"));
+  eq(JSON.stringify(LIMITS),JSON.stringify({filter:real.filter,module:real.module}),"account: the stand-in has the limits of the real service");
+  const refused=n=>{try{clean({name:"A",c:"BOFILTER:1,-1|1,0",n:[n]});return false;}catch(e){return e[1]==="no links";}};
+  LINKS.forEach(([t,link])=>eq(refused(t),link,"community: the real service agrees about: "+JSON.stringify(t)));
+}
 const start=async()=>{const s=await make();await s.login("p");return s;};
 const held=async s=>(await s.filters("p")).map(x=>(x.id==="sync"?"":"backup:")+namesIn(x.data)).sort().join(" ");
 const pair=async()=>{const s=await start(),a=device(s,"p",{names:["A"]}),b=device(s,"p");await a.on();await b.on();return{s,a,b};};

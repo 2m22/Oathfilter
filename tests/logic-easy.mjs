@@ -205,6 +205,12 @@ import {ok,eq,PAGE} from "./lib.mjs";
   eq(easyGen(ex).rules.length-easyGen(e).rules.length,3,"Look: each added group is one real rule (the Rune base highlight replaces the keep rule it covers)");
   eq(code(Object.assign({},e,{ex:{}})),code(e),"Look: no added group, same filter code as before");
   {const u=easyGen(ezSane(Object.assign({},e,{ex:{uniques:1}}))).rules.find(r=>r.name==="Uniques & reds");ok(u&&u.rarity===0&&u.type===0&&/:r=1/.test(encode({preset:"-1",rules:[u]})),"Look: the added Uniques rule uses the red list with Any rarity, not Rarity Rare and unique");}
+  /* every group the Look step lists does something: its colour and its display both change the filter code */
+  {const base=[{},...EZ_PRE_IDS.map(p=>ezPreset(p,ezSane({})))],dead=[];
+    base.forEach((b,i)=>[{},{fire:1}].forEach(arch=>[{runes:0},{runes:1}].forEach(k=>[0,1].forEach(hl=>{
+      const s=ezSane({...b,arch,hl,keep:{...(b.keep||{}),...k}}),was=code(s);
+      easyGen(s).look.forEach(g=>["show","beam","hl"].some(m=>code({...s,sm:{[g]:m}})!==was)&&code({...s,sm:{[g]:"hl"},sc:{[g]:5}})!==code({...s,sm:{[g]:"hl"},sc:{[g]:6}})||dead.push([i,Object.keys(arch),k.runes,hl,g].join("/")));}))));
+    eq(dead.join(" "),"","Look: no group is offered that changes nothing");}
   ok(easyGen(ezSane({arch:{fire:1}})).look.includes("gear")&&!easyGen(ezSane({})).look.includes("gear"),"Look: Gear highlights are offered only with a pick");
   {const t1=easyGen(ezSane({})).rules.find(r=>r.name==="Show T1 Idols"),enc=encode({preset:"-1",rules:[t1]});ok(/na=cold_res\+fire_res\+lightning_res\+poison_res\+life_regen\+minion_life/.test(enc)&&/;t=1/.test(enc),"T1 Idols: resistances, Life regeneration and Minion life lines are not highlighted");}
   ok(!easyGen(ezPreset("uber",ezSane({}))).rules.some(r=>r.name==="Show T1 Idols"),"T1 Idols: Uber Strict has no such rule");
