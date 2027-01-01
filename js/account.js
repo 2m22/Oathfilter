@@ -47,7 +47,7 @@ export function initAccount(ctx,host){
     catch(e){throw Error("The account service can't be reached. Your local filter and modules are unchanged.");}
     if(r.status===401)keep(null);
     const j=await r.json().catch(()=>({}));
-    if(!r.ok)throw Object.assign(Error(ERR[r.status]||"That did not work ("+r.status+"). Nothing was changed."),{status:r.status});
+    if(!r.ok)throw Object.assign(Error(ERR[r.status]||"That did not work ("+r.status+"). Nothing was changed."),{status:r.status,error:j.error});
     return j;
   }
 
@@ -186,7 +186,7 @@ export function initAccount(ctx,host){
     await call("/logout-all","POST");keep(null);items=[];draw();say("Signed out. Your local filter and modules are unchanged.");
   }
   async function deleteAccount(){
-    if(!(await ask("Delete your account and everything saved in it? Filters and modules in this browser stay. This can't be undone.",[["Delete account",true,"danger"]])))return;
+    if(!(await ask("Delete your account and everything saved in it? Modules you published in the community are removed too. Filters and modules in this browser stay. This can't be undone.",[["Delete account",true,"danger"]])))return;
     await call("/me","DELETE");keep(null);items=[];draw();say("Your account was deleted.");
   }
 
@@ -199,7 +199,9 @@ export function initAccount(ctx,host){
   /* no button while the service is not set up: nothing on the page may lead into an error */
   (async()=>{
     /* a service published before /status existed answers it with 401: it is there, so show the button */
-    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401&&!(await r.json()).ready)return;}catch(e){return;}
+    let community=false;
+    try{const r=await fetch(ACCOUNT.url+"/status",{cache:"no-store"});if(r.status!==401){const j=await r.json();if(!j.ready)return;community=!!j.community;}}catch(e){return;}
+    if(community&&ctx.community)ctx.community({call,user:()=>session&&session.user,signIn});
     label();host.append(opener);
     if(back)await returned();
   })();
