@@ -4,6 +4,7 @@ on:
   workflow_call:
 permissions:
   contents: read
+  deployments: read
   pages: write
   id-token: write
 jobs:
@@ -18,11 +19,22 @@ jobs:
           fetch-depth: 0
       - name: Build site (main at /, test at /test/)
         id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           # only the pushed branch is new; the other one is rebuilt from the build that is live now, so nothing unchecked slips in
-          live() { curl -fsS --retry 5 --retry-all-errors "https://2m22.github.io/Oathfilter$1version.json?t=$(date +%s)" | grep -o '[0-9a-f]\{10\}'; }
-          if [ "$GITHUB_REF" = refs/heads/main ]; then MAIN=$GITHUB_SHA; TEST=$(live /test/); else MAIN=$(live /); TEST=$GITHUB_SHA; fi
+          # asked from GitHub, not from version.json: the page cache ignores ?t= and can answer with the build before for 10 minutes, which would put an old main back
+          live() { # $1 = branch: the newest commit of it that was really deployed; any doubt stops the run
+            local d list states
+            list=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&ref=$1&per_page=30" --jq '.[]|"\(.id)/\(.sha)"') || return 1
+            for d in $list; do
+              states=$(gh api "repos/$GITHUB_REPOSITORY/deployments/${d%/*}/statuses" --jq '.[].state') || return 1
+              if grep -qx success <<<"$states"; then echo "${d#*/}"; return 0; fi
+            done
+            echo "no deployment of $1 found" >&2; return 1
+          }
+          if [ "$GITHUB_REF" = refs/heads/main ]; then MAIN=$GITHUB_SHA; TEST=$(live test); else MAIN=$(live main); TEST=$GITHUB_SHA; fi
           MAIN=$(git rev-parse --verify "$MAIN^{commit}"); TEST=$(git rev-parse --verify "$TEST^{commit}")
           { echo "main=$MAIN"; echo "test=$TEST"; } | tee -a "$GITHUB_OUTPUT"
           mkdir -p _site/test

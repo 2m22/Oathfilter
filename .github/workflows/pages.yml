@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  deployments: read
   pages: write
   id-token: write
 # a newer push to test replaces a running one; a run for main is never cancelled
