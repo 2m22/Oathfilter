@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (29)
+
+### Fixed
+- Share links: when the link service answers slowly, the page now waits for it. Before, it gave up after 8 seconds and made a long offline link, or said that a shared link could not be opened.
+
 ## 2027-01-01 (28)
 
 ### Changed

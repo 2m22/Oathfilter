@@ -18,7 +18,8 @@ async function mdShare(x){
   catch(e){return null;}
 }
 const shBase=()=>location.href.split("#")[0];
-async function shFetch(url,opt){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{return await fetch(url,Object.assign({signal:ac.signal},opt||{}));}finally{clearTimeout(t);}}
+/* 20 s: the database behind the links answers in 1 s, but about one request in a hundred takes 5 to 12 s (measured 2027-01-01) */
+async function shFetch(url,opt){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);try{return await fetch(url,Object.assign({signal:ac.signal},opt||{}));}finally{clearTimeout(t);}}
 /* own: {} = a new link this browser can update later, {id,key} = a new version behind that link, nothing = a fixed copy (modules). Returns {id,key}. */
 async function shPost(pl,own){
   const nm={};(pl.ruleNames||[]).forEach((x,i)=>{if(x)nm[i]=x;}); /* the service stores rule names as an object keyed by rule position */

@@ -26,12 +26,12 @@ async function enter(hash,o={}){
   const bad=t=>{if(!(o.allow&&o.allow.test(t)))errors.push(t.replace(/\s+/g," ").slice(0,200));};
   page.on("pageerror",e=>bad("script error: "+e));
   page.on("console",m=>{if(m.type()==="error")bad("console: "+m.text()+" "+(m.location().url||""));});
-  await page.route("**/*",r=>{
+  await page.route("**/*",async r=>{
     const q=r.request(),u=new URL(q.url()),name=(/^([\w-]+?)(-test)?\.mathiesjng\.workers\.dev$/.exec(u.hostname)||[])[1];
     if(name){
       if(name==="oathfilter-public"&&u.pathname==="/error"){bad("crash report: "+q.postData());return r.fulfill({status:204,headers:HEAD});}
       if(q.method()==="OPTIONS")return r.fulfill({status:204,headers:HEAD});
-      const a=service(name,q.method(),u.pathname,o.reply||{});if(a)return r.fulfill({...a,headers:HEAD});
+      const a=await service(name,q.method(),u.pathname,o.reply||{});if(a)return r.fulfill({...a,headers:HEAD});
     }else if(u.hostname==="static.cloudflareinsights.com")return r.fulfill({body:"",contentType:"text/javascript",headers:HEAD}); /* visitor count */
     else if(q.url().startsWith(at)){
       const rel=decodeURIComponent(u.pathname.slice(new URL(at).pathname.length))||"index.html",f=path.join(ROOT,rel);
@@ -93,6 +93,18 @@ async function runShareLink(){
   const e=await enter("#f=abc123",{own:OWN,reply:share({status:404,json:{}}),allow:/status of 404/});
   await e.title("Share link not found");eq(await e.rules(),1,"the own filter stays");await e.end();
 }
+/* the database behind the links sometimes needs 5 to 12 seconds: wait for it, both when a link is opened and when one is made */
+async function runSlowService(){
+  passBox().name="share link, slow service";
+  const late=a=>new Promise(r=>setTimeout(()=>r(a),10000));
+  const o=await enter("#f=abc123",{own:OWN,reply:share(late(SHARED))});
+  const e=await enter("",{own:OWN,reply:{"oathfilter-share":m=>m==="POST"?late({json:{id:"slow123",key:"k".repeat(40)}}):null}});
+  await e.page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0);
+  await e.page.click("#t-edit");await e.page.click("#shMake");
+  await e.page.waitForFunction(()=>document.querySelector("#shUrl").value,null,{timeout:15000}).catch(()=>{});
+  ok(/\/v\/slow123$/.test(await e.page.inputValue("#shUrl")),"making a link waits for a slow answer instead of giving an offline link");await e.end();
+  await o.title("Open this shared filter?");await o.end();
+}
 /* links without the service: the filter is inside the address; "&m" marks a module */
 async function runOfflineLinks(){
   passBox().name="offline link";
@@ -121,4 +133,4 @@ async function runImportEntry(){
   await e.page.click("#t-io");await e.page.fill("#codeIn",CODE);await e.page.click("#load");await e.page.waitForTimeout(300);if(await e.page.isVisible("#loadYes"))await e.page.click("#loadYes");await e.page.waitForTimeout(300);
   eq(await e.rules(),2,"the pasted filter is loaded");await e.end();
 }
-export const PASSES=[["sign-in return",runSignInReturn],["share link",runShareLink],["offline links",runOfflineLinks],["import entry",runImportEntry]];
+export const PASSES=[["sign-in return",runSignInReturn],["share link",runShareLink],["slow share service",runSlowService,15],["offline links",runOfflineLinks],["import entry",runImportEntry]];
