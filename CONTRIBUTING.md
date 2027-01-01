@@ -48,6 +48,7 @@ One file, one job. A change should touch one of them; two people can work on two
 - **Filter logic**, no page access: `js/filter-engine.js` is its front door (format, matching, presets, Quick Setup, build import). `modules.js`, `ergo.js`, `rule-probe.js` build on it. The page and the tests use the same files.
 - **Shared by all page parts**: `dom.js` (find, escape, icons, toast), `page-state.js` (state, Vue, the rule being edited), `page-flow.js` (redraw and save after a change, switch pages), `history.js` (undo, saving), `rule-text.js` and `rule-look.js` (a rule in words / on the ground).
 - **Page parts**: every `js/*-ui.js` is one area of the page. Code that runs at the start sits in its `init…()` function, and `js/app.js` calls these in a fixed order. Page parts import each other, so at the top level of such a file only define things, never call another part.
+- **Player account**: `account.js` (what the clicks do), `account-store.js` (session, requests), `account-sync.js` ("same filter on every device", no page access), `account-view.js` (the window), `account-data.js` (pure helpers). `tests/logic-account.mjs` plays several devices against one account.
 - New, renamed or removed file in `js/`: run `node tools/importmap.mjs`. It writes the import map and the preload list in `index.html`. Merge conflict there: take either side, run it again.
 
 ## Rules the code must keep

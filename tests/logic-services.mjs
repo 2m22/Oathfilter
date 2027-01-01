@@ -83,8 +83,8 @@ import {ok,eq} from "./lib.mjs";
     ok(n>20&&bad===0,"backup: no unknown ids in generated Easy Mode filters ("+n+" rules, "+bad+" flagged)"); }
 }
 
-/* ---- player account (js/account.js) ---- */
-{ const A=await import("../js/account.js"),E=await import("../js/filter-engine.js");
+/* ---- player account (js/account-data.js; the sync itself: tests/logic-account.mjs) ---- */
+{ const A=await import("../js/account-data.js"),E=await import("../js/filter-engine.js");
   const at=(origin,pathname)=>A.accountSite({origin,pathname});
   eq([at("https://2m22.github.io","/Oathfilter/test/"),at("http://localhost:5500","/index.html"),at("https://2m22.github.io","/Oathfilter/"),at("https://2m22.github.io","/other/test/")].join(),"test,local,main,","account: on the live page, the test page and localhost, nowhere else");
   const r=E.newRule();r.name="Mine";const text=A.filterData({preset:"-1",rules:[r]},E.encode),g=A.readFilterData(text,E.decode);
