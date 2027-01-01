@@ -11,6 +11,8 @@ All notable changes for players. Newest first.
 - Same filter on every device: an update of the page no longer leads to the question which filter to keep.
 - Two open tabs: Quick Setup choices made in one tab are no longer overwritten by the other.
 - The account window no longer gets stuck when the account service does not answer.
+- Quick Setup: a build you imported before patch 132 keeps its renamed affixes (skill levels, attack speed, critical strikes) when you apply the new rules.
+- Rule check no longer calls a Rune of Reid rule useless, and no longer offers to remove it, when a general rule sits above it.
 
 ## 2027-01-01 (33)
 
