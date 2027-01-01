@@ -4,6 +4,7 @@
 import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
 import {sectionKind} from "./section-kind.js";
 import {covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
+import {probeDrops,takenDrops,dropLabel} from "./rule-probe.js";
 
 /* ---- sections ---- */
 export const SECTION_NAMES={bases:"Bases & keeps",idols:"Idols",uniques:"Uniques & reds",gear:"Gear highlights",runes:"Dwarven Runes",ashen:"Ashen & Gnome-made",hide:"Hide & sell"};
@@ -179,12 +180,14 @@ export function testDrop(rules,it){
   return{i:hit,v:r?(guard?1:r.action):1,guard,offAbove,near:hit<0?near.slice(0,5):[]};
 }
 
-/* ---- rule check: four stages, all provable from the rules alone (no sample items) ----
+/* ---- rule check: four stages provable from the rules alone, then example drops (rule-probe.js) for what cannot be proven ----
    1 shadowed: a rule higher up catches every item a lower rule would (covers() from modules.js, conservative: when it cannot prove it, it says nothing)
    2 contradiction: two rules with the same conditions and opposite results (show vs. hide / sell)
    3 dead: a rule whose own conditions cannot be met (under the page's model; marked where the game was not checked)
    4 duplicates and the rule budget (MAX_RULES; a warning from 90 %)
-   Each issue: {kind, sev ("error" | "warn"), a (index of the rule it is about), b (other rule or -1), why, fix ("move" | "remove" | "off" | "")}. */
+   5 example drops: a Hide / Sell rule that takes drops a Show rule below would show; a Hide that does so to several rules gets one card ("blocks")
+   Each issue: {kind, sev ("error" | "warn"), a (index of the rule it is about), b (other rule or -1), why, fix ("move" | "down" | "remove" | "off" | "")}.
+   "move" puts rule a above rule b, "down" puts rule a below rule b. */
 const HIDE_ACT=new Set([0,4,5]);
 const actClass=a=>HIDE_ACT.has(a)?"hide":"show";
 /* what a rule above that covers a lower one means for it; the row note in the editor and the rule check below use the same split:
@@ -211,7 +214,9 @@ export function ruleIssues(rules,{maxRules=200}={}){
       if(same&&A.action===r.action&&A.colour===r.colour&&A.sound===r.sound)out.push({kind:"duplicate",sev:"warn",a:i,b:j,why:"Same conditions and the same result as rule #"+(j+1)+": it adds nothing.",fix:"remove"});
       else if(same&&opp)out.push({kind:"contradiction",sev:"error",a:i,b:j,why:"Same conditions as rule #"+(j+1)+", but the opposite result (show against hide or sell). The higher rule wins.",fix:"move"});
       else if(opp)out.push({kind:"shadow",sev:"error",a:i,b:j,why:"Rule #"+(j+1)+" above catches every item this rule would and decides it first with the opposite result, so this rule never decides. Move it above rule #"+(j+1)+" if it should win.",fix:"move"});
-      else out.push({kind:"shadow",sev:"warn",a:i,b:j,why:"Rule #"+(j+1)+" above already catches every item this rule would, with a similar result. This rule never decides.",fix:"remove"});
+      /* removing is only offered when nothing would be lost: same result, same look, same sound. Otherwise the narrower rule is the one worth keeping. */
+      else if(coverKind(A,r)==="same"&&A.sound===r.sound)out.push({kind:"shadow",sev:"warn",a:i,b:j,why:"Rule #"+(j+1)+" above already catches every item this rule would, with the same result. This rule never decides.",fix:"remove"});
+      else out.push({kind:"shadow",sev:"warn",a:i,b:j,why:"Rule #"+(j+1)+" above catches every item this rule would, so its own look or action never applies. Move it above rule #"+(j+1)+" if it should win.",fix:"move"});
       return;
     }
     /* 1b: notes where the page cannot prove a shadow: a Show rule that a Hide above catches only in part, that several Hides above catch together, or that Hide rules with Patch 87 keys may catch (warn only; no one-click fix) */
@@ -225,17 +230,50 @@ export function ruleIssues(rules,{maxRules=200}={}){
       if(nk!==undefined)out.push({kind:"newkeys",sev:"warn",a:i,b:nk,why:"Rule #"+(nk+1)+" above uses none-of lists, Any N or All of them, so it may hide items this rule would show. Not checked in the game; test with the Drop Tester and move this rule above #"+(nk+1)+" if it should win.",fix:""});
     }
   });
+  /* 5: example drops */
+  dropCheck(rules,out);
   /* 4: budget */
   const n=rules.length;
   if(n>maxRules)out.push({kind:"budget",sev:"error",a:-1,b:-1,why:"The filter has "+n+" rules; the game takes "+maxRules+" and drops the rest.",fix:""});
   else if(n>=Math.ceil(maxRules*0.9))out.push({kind:"budget",sev:"warn",a:-1,b:-1,why:"The filter has "+n+" of "+maxRules+" rules. The game drops everything after rule "+maxRules+".",fix:""});
   return out;
 }
+function dropCheck(rules,out){
+  const first=rules.findIndex(r=>r.on&&HIDE_ACT.has(r.action));
+  if(first<0||!rules.slice(first).some(r=>r.on&&!HIDE_ACT.has(r.action)))return; /* no Show rule below a Hide: nothing can be taken */
+  const drops=probeDrops(rules,testItem,linesForBase),taken=takenDrops(rules,drops);
+  /* per Hide rule: the Show rules it takes drops from, proven by the stages above or by an example */
+  const by=new Map(),victims=h=>by.get(h)||by.set(h,new Map()).get(h);
+  taken.forEach(t=>victims(rules.indexOf(t.h)).set(rules.indexOf(t.s),t.it));
+  out.forEach(x=>{if(x.kind==="shadow"&&x.sev==="error"&&HIDE_ACT.has(rules[x.b].action)){const v=victims(x.b);if(!v.has(x.a))v.set(x.a,null);}});
+  const pairs=new Set(taken.map(t=>rules.indexOf(t.h)+">"+rules.indexOf(t.s)));
+  [...by.keys()].sort((a,b)=>a-b).forEach(h=>{
+    const v=by.get(h),ids=[...v.keys()].sort((a,b)=>a-b),ex=[...v.values()].find(Boolean),eg=ex?", for example "+dropLabel(ex):"";
+    if(ids.length>1){
+      /* the other cards about this rule are only symptoms of where it stands (a Hide it covers would be offered for removal) */
+      let proven=false;
+      for(let k=out.length-1;k>=0;k--){const x=out[k];if(x.b===h&&["shadow","partial","newkeys"].includes(x.kind)){proven=proven||x.sev==="error";out.splice(k,1);}}
+      /* down past the last rule it robs, and past the Hide rules it would otherwise leave with nothing to do */
+      let to=ids[ids.length-1];
+      for(let k=to+1;k<rules.length;k++)if(rules[k].on&&HIDE_ACT.has(rules[k].action)&&covers(rules[h],rules[k]))to=k;
+      out.unshift({kind:"blocks",sev:proven?"error":"warn",a:h,b:to,why:"Rule #"+(h+1)+" takes drops that "+ids.length+" rules below would show"+eg+". Move it down, below rule #"+(to+1)+".",fix:"down"});
+    }else if(pairs.has(h+">"+ids[0])&&!out.some(x=>x.a===ids[0]))out.push({kind:"partial",sev:"warn",a:ids[0],b:h,why:"Rule #"+(h+1)+" above takes drops this rule would show"+eg+". Move this rule above rule #"+(h+1)+" if they should show.",fix:"move"});
+  });
+  /* try the moves that come from the example drops or from a guess before offering them: they have to free drops. A proven shadow or contradiction may move a Hide up on purpose. */
+  const before=takenDrops(rules,drops).length;
+  out.forEach(x=>{
+    if(x.b<0||!(x.fix==="down"||x.kind==="partial"||x.kind==="newkeys"))return;
+    const fix=x.fix||"move";
+    x.fix=takenDrops(applyRuleFix(rules,{fix,a:x.a,b:x.b}),drops).length<before?fix:"";
+  });
+}
+
 /* the rule list after one fix; returns a new array (rules keep their objects) */
 export function applyRuleFix(rules,issue){
   const out=rules.slice();
   if(issue.fix==="remove"&&issue.a>=0)out.splice(issue.a,1);
   else if(issue.fix==="off"&&issue.a>=0)out[issue.a]=Object.assign({},out[issue.a],{on:0});
   else if(issue.fix==="move"&&issue.a>issue.b&&issue.b>=0){const [r]=out.splice(issue.a,1);out.splice(issue.b,0,r);}
+  else if(issue.fix==="down"&&issue.b>issue.a&&issue.a>=0){const [r]=out.splice(issue.a,1);out.splice(issue.b,0,r);}
   return out;
 }

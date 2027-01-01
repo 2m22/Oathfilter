@@ -926,6 +926,13 @@ async function runCheck(){
   await page.keyboard.press("Escape");await page.waitForTimeout(200);
   ok(!(await page.isVisible(".chk-dlg"))&&await page.evaluate(()=>document.activeElement&&document.activeElement.id)==="chkOrder","rule check: Escape closes and focus returns to the button");
   eq((await page.$$eval("#rows .rc",r=>r.length)),3,"rule check: the fix keeps every rule");
+  /* example drops: a broad Hide above two Show rules gets one card that moves it down */
+  await page.click("[data-view=io]");await page.fill("#codeIn","BOFILTER:1,-1|1,0,0,0,0,0,0,0,0,255|1,0,4,0,0,3,5,0,0,255,3:a=life;t=1|1,8,4,0,0,2,5,0,0,255");await page.click("#load");await page.waitForTimeout(200);
+  if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(300);
+  await page.click("[data-view=edit]");await page.waitForTimeout(300);await page.click("#chkOrder");await page.waitForTimeout(400);
+  ok(await page.$$eval(".chk-card",l=>l.length===1&&/Hides too much/i.test(l[0].textContent)&&/for example/.test(l[0].textContent)),"rule check: one card for the Hide, with an example drop");
+  await page.click(".chk-card .btn.gold:has-text('Move rule #1 below #3')");await page.waitForTimeout(300);
+  ok(await page.isVisible(".chk-none"),"rule check: after Move down the filter is valid");
   ok(errors.length===0,"no script errors: "+errors.join(" | "));
   await browser.close();
 }

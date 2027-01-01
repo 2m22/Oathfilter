@@ -4,8 +4,8 @@ import {ruleIssues,applyRuleFix} from "./ergo.js";
 import {MAX_RULES} from "./config.js";
 
 const FOCUSABLE="button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])";
-const INTRO=n=>"Checked from the rules alone, top to bottom: rules that never decide because a rule above catches their items, the same conditions with opposite results, rules that cannot match, duplicates and the "+n+"-rule limit. When the page cannot prove an overlap, it says nothing.";
-const KIND={partial:"Partly hidden",combined:"Hidden together",newkeys:"May be hidden",shadow:"Shadowed",contradiction:"Contradiction",dead:"Never matches",duplicate:"Duplicate",budget:"Rule budget"};
+const INTRO=n=>"Checked top to bottom: rules a rule above makes useless, opposite results, rules that cannot match, duplicates and the "+n+"-rule limit. It also tries example drops to find what a hide takes away. It cannot try every possible item.";
+const KIND={partial:"Partly hidden",combined:"Hidden together",newkeys:"May be hidden",shadow:"Shadowed",blocks:"Hides too much",contradiction:"Contradiction",dead:"Never matches",duplicate:"Duplicate",budget:"Rule budget"};
 const TPL=`
 <div v-if="open" class="mdm-back" data-chkui @mousedown.self="close">
  <div class="mdm chk-dlg" role="dialog" aria-modal="true" aria-labelledby="chkT" aria-describedby="chkS" tabindex="-1" ref="dlg" @keydown="onKey">
@@ -45,7 +45,7 @@ export function mountCheckUi(Vue,ctx,el){
     const easy=computed(()=>{tick.value;return !!ctx.easy();}),count=computed(()=>rules().length);
     const kindOf=x=>KIND[x.kind]||x.kind;
     const desc=i=>{const r=rules()[i];return r?ctx.describe(r):"";};
-    const fixLabel=x=>x.fix==="move"?"Move rule #"+(x.a+1)+" above #"+(x.b+1):x.fix==="remove"?"Remove rule #"+(x.a+1):x.fix==="off"?"Switch off rule #"+(x.a+1):"";
+    const fixLabel=x=>x.fix==="move"?"Move rule #"+(x.a+1)+" above #"+(x.b+1):x.fix==="down"?"Move rule #"+(x.a+1)+" below #"+(x.b+1):x.fix==="remove"?"Remove rule #"+(x.a+1):x.fix==="off"?"Switch off rule #"+(x.a+1):"";
     const focusFirst=()=>nextTick(()=>{const d=dlg.value;if(!d)return;const f=[...d.querySelectorAll(FOCUSABLE)];(f.find(e=>e.classList.contains("mdm-x"))||d).focus();});
     const doOpen=()=>{opener=document.activeElement;tick.value++;open.value=true;focusFirst();};
     const close=()=>{open.value=false;const b=opener;nextTick(()=>{if(b&&b.focus)b.focus({preventScroll:true});});};
