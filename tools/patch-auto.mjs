@@ -3,7 +3,7 @@
            node tools/patch-auto.mjs --fail "<reason>"   a check after the import failed: the report becomes "hand"
    --last   the report of the previous run: the same data_hash is never worked on twice (--force does it anyway)
    --out    where the new report goes (default tools/.patch/report.json)
-   Writes data/game.json, data/patch-new.json, data/tier-ranges.json (all through tools/import-gamefiles.mjs), the patch number in js/config.js and index.html, and the report.
+   Writes data/game.json, data/patch-new.json, data/tier-ranges.json (all through tools/import-gamefiles.mjs), tools/line-kinds.json (what every affix means, to notice when a known id changes its meaning), the patch number in js/config.js and index.html, and the report.
    Report status:  "none" nothing new (no files written) · "ready" may go to test · "hand" a person has to look first (reasons in "hand")
    Exit code 0 for all three, 1 when the API or the importer failed (nothing is marked as done, the next run tries again). */
 import fs from "node:fs";
@@ -12,7 +12,7 @@ import path from "node:path";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {API_BASE,getCached,checkIndex} from "./api-check.mjs";
-import {API_ITEM_FILES,convert,oddValues,renamedAffixes,writeGameFolder} from "./api-to-gamefiles.mjs";
+import {API_ITEM_FILES,convert,kindChanges,lineKinds,oddValues,renamedAffixes,writeGameFolder} from "./api-to-gamefiles.mjs";
 
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.join(HERE,"..");
 const rd=f=>fs.readFileSync(path.join(ROOT,f),"utf8"),wr=(f,t)=>fs.writeFileSync(path.join(ROOT,f),t);
@@ -20,7 +20,11 @@ const rd=f=>fs.readFileSync(path.join(ROOT,f),"utf8"),wr=(f,t)=>fs.writeFileSync
 const DROP_FILES=["scaling","quality_stones","core_ruptures","runes"];
 const FILTER_WORDS=/\b(loot ?)?filters?\b|\bsounds?\b|\bcolou?rs?\b|\bhex\b/i;
 
-const WRITTEN=["data/game.json","data/patch-new.json","data/tier-ranges.json","js/config.js","index.html"];
+const KINDS="tools/line-kinds.json";
+const WRITTEN=[KINDS,"data/game.json","data/patch-new.json","data/tier-ranges.json","js/config.js","index.html"];
+
+/* one affix per line, so a diff names what changed */
+export const fmtKinds=k=>"{\"schema\":"+JSON.stringify(k.schema)+",\"rules_version\":"+JSON.stringify(k.rules_version)+",\"lines\":{\n"+Object.entries(k.lines).map(([i,s])=>JSON.stringify(i)+":"+JSON.stringify(s)).join(",\n")+"\n}}\n";
 
 /* importer notes that are only information: the entry was placed without guessing */
 const FINE=/^bases: new base \S+ \(.*\) placed in |^bases: new variant \S+ -> base (?!\?)\S|^bases: Great Idol \(idol_great\) kept/;
@@ -99,13 +103,15 @@ export async function main(argv,f=fetch){
     writeGameFolder(path.join(tmp,"new"),c);
     const notes=notesOf(importer(path.join(tmp,"new"),["--write","--build",String(build),"--read",date,"--api"]));
     setPatch(build,date);
+    const kinds=lineKinds(index,api),meaning=kindChanges(JSON.parse(kept[KINDS]),kinds,before.data.lid);
+    wr(KINDS,fmtKinds(kinds));
     const after=JSON.parse(rd("data/game.json")),cmp=compare(before,after);
     const moved=[...ranges()].filter(([i,v])=>r0.has(i)&&r0.get(i)!==v).length;
     /* same patch, same values: the API only packed its files again */
-    if(build===from&&cmp.same&&!moved){WRITTEN.forEach(n=>wr(n,kept[n]));return finish({status:"none",patch:build,from,hash,at:new Date().toISOString()});}
+    if(build===from&&cmp.same&&!moved&&!meaning.length){WRITTEN.forEach(n=>wr(n,kept[n]));return finish({status:"none",patch:build,from,hash,at:new Date().toISOString()});}
     const texts=Object.fromEntries(["lang","js"].flatMap(d=>fs.readdirSync(path.join(ROOT,d)).filter(n=>/\.(json|js)$/.test(n)).map(n=>[d+"/"+n,rd(d+"/"+n)])).concat([["index.html",rd("index.html")],["data/easy-mode.json",rd("data/easy-mode.json")]]));
     /* an importer note about an affix that "reasons" names already says nothing new */
-    const own=oddValues(api).slice(0,10).concat(reasons(cmp,before,texts,was?renamedAffixes(was.affixes.affixes,api.affixes.affixes):[])),hand=own.concat(handNotes(notes,known).filter(n=>!/^lines: new (line|picker line)/.test(n)||!cmp.lines.added.length));
+    const own=oddValues(api).slice(0,10).concat(meaning,reasons(cmp,before,texts,was?renamedAffixes(was.affixes.affixes,api.affixes.affixes):[])),hand=own.concat(handNotes(notes,known).filter(n=>!/^lines: new (line|picker line)/.test(n)||!cmp.lines.added.length));
     const look=[];
     if(build!==from){
       const diff=(await Promise.all(DROP_FILES.map(async n=>{try{const [a,b]=await Promise.all([get("static/b"+from+"/"+n+".json"),get("game-data/"+n+".json?v="+encodeURIComponent(hash))]);return JSON.stringify(a)===JSON.stringify(b)?"":n;}catch{return n+" (not compared)";}}))).filter(Boolean);

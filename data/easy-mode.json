@@ -9,7 +9,7 @@
     "attack_speed",
     "crit_global",
     "crit_multi",
-    "skill_level_attack",
+    "skill_level",
     "attack_inc"
    ],
    "idol": []
@@ -21,7 +21,6 @@
    "ids": [
     "spell_inc",
     "cast_speed",
-    "skill_level",
     "skill_level_spell",
     "crit_global",
     "crit_multi",
@@ -48,13 +47,13 @@
     "minion_added_fire",
     "minion_added_lightning",
     "minion_pen",
-    "half_minion_speed",
     "half_minion_crit",
     "half_minion_crit_multi"
    ],
    "idol": [
     "idol_grand_skeleton_plus",
-    "idol_grand_skeleton_wizard_plus"
+    "idol_grand_skeleton_wizard_plus",
+    "idol_grand_eng_minion"
    ]
   },
   {
@@ -70,7 +69,8 @@
     "phys_pen85_1h"
    ],
    "idol": [
-    "idol_grand_phys_as_fire"
+    "idol_grand_phys_as_fire",
+    "idol_grand_phys_as_cold"
    ]
   },
   {
@@ -142,8 +142,7 @@
     "dot_multi",
     "attack_added_poison",
     "poison_added_local",
-    "poison_chance",
-    "dot_multi_2h"
+    "poison_chance"
    ],
    "idol": []
   },
@@ -154,8 +153,7 @@
    "col": 2,
    "ids": [
     "bleed_chance",
-    "dot_multi",
-    "dot_multi_2h"
+    "dot_multi"
    ],
    "idol": []
   },
@@ -166,8 +164,7 @@
    "col": 2,
    "ids": [
     "ignite_chance",
-    "dot_multi",
-    "dot_multi_2h"
+    "dot_multi"
    ],
    "idol": []
   },
@@ -176,9 +173,7 @@
    "n": "Chaos",
    "col": 2,
    "ids": [
-    "entropy_inc",
-    "idol_entropy_sooner_l",
-    "idol_chaospen_x"
+    "entropy_inc"
    ],
    "idol": []
   },
@@ -293,6 +288,7 @@
    "col": 2,
    "ids": [],
    "idol": [
+    "idol_channel_area_l",
     "idol_grand_channel_ramp"
    ]
   },
@@ -425,11 +421,9 @@
   "attack_inc",
   "cold_added_local_2h",
   "defence_inc_armour",
-  "dot_multi_2h",
   "fire_added_local_2h",
   "half_minion_crit",
   "half_minion_crit_multi",
-  "half_minion_speed",
   "lightning_added_local_2h",
   "minion_added_cold",
   "minion_added_fire",

@@ -26,6 +26,10 @@ import {ok,eq} from "./lib.mjs";
   eq(P.handNotes(["bases: old note","bases: new base bow_12 (X) placed in weapon/bow","bases: new base zz_1 (Y, Z): not in any group yet","bases: new variant ct_x -> base ?"],["bases: old note"]).length,2,"patch update: known and harmless importer notes do not stop it");
   const {oddValues,renamedAffixes}=await import("../tools/api-to-gamefiles.mjs");eq(oddValues(api()).length,0,"API import: normal values pass");
   { const a=api(),f=a.affixes.affixes;f[0].Weight=-1;f[1].Tiers[0].Min=5;f[2].Tiers[0].Max=null;a.uniques.uniques.push(a.uniques.uniques[0]);eq(oddValues(a).length,4,"API import: a negative weight, a turned range, a missing number and a double entry are reported"); }
+  { const {lineKinds,kindChanges}=await import("../tools/api-to-gamefiles.mjs"),K=(ix,f)=>{const a=api();f&&f(a.affixes.affixes);return lineKinds(ix,a);},ix={schema:2,rules_version:2},was=K(ix),lid=game.data.lid;
+    eq(kindChanges(was,K(ix,f=>{f[0].Line.V=9;f[1].Line={Types:["cold"],V:[1,2],Stat:"damage_inc"};f.push(aff("more",{Stat:"x"}));}),lid).length,0,"patch update: new numbers, another key order and new affixes are no change of meaning");
+    const r=kindChanges(was,K(ix,f=>{f[0].Line={Stat:"life_inc"};f[1].Line={Rule:"burst_on",Args:{n:8,v:3}};}),lid);eq(r.length,2,"patch update: a known affix with another line is reported");ok(r[0].includes("life_inc")&&r[0].includes("+# to maximum Life"),"patch update: the report names the new line and the old text");
+    eq(kindChanges(was,K({schema:3,rules_version:3}),lid).length,2,"patch update: a new API schema or rules_version is reported"); }
   const mv=renamedAffixes([aff("old_cold",{Stat:"damage_inc",Types:["cold"]}),aff("old_life",{Stat:"life"}),aff("old_odd",{Stat:"gone"})],[aff("new_cold",{Stat:"damage_inc",Types:["cold"],V:3}),aff("life_a",{Stat:"life"}),aff("life_b",{Stat:"life"})]);
   eq(mv.join(";"),"old_cold,new_cold","patch update: a renamed affix is found only when one new line fits");
   ok(P.reasons({...d,lines:{added:[],gone:["old_cold"]}},g1,{},mv).some(x=>/new_cold.*OLD_ID/.test(x)),"patch update: the report names the new id of a renamed affix");

@@ -20,7 +20,9 @@ const EZ_GRP=EZ_DATA.layout.map(x=>[x.n,x.k,x.rows.map(r=>[r.n,r.chips])]); /* [
 const EZ_RL=[["0","Any"]].concat(LVSTEPS.filter(v=>v<=84).map(v=>[String(v),String(v)])); /* the numbers are item levels: a drop has the item level of its Rupture Level only up to 70, above that see ilvlRL in js/drop-sim.js (RL 120 drops item level 76, 84 starts at RL 177). The item level decides which affix tiers can drop */
 const EZ_KEEP=[["1","Best tier only"],["2","Best 2 tiers"],["3","Best 3 tiers"]]; /* how many of the tiers that can drop at that level a rule keeps */
 const EZ_LINEIDS=new Set(DATA.lines.map(x=>x[1]));
-const EZ_GEARTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")!==0).map(k=>LINEN[k])); /* line texts that exist on gear: a line only Idols have (Chaos: entropy sooner, chaos pen) never matches in a gear rule */
+/* a saved choice can name an id that now shares its text with another line: take the id the line list uses */
+const EZ_ROW=new Map(DATA.lines.map(x=>[x[0],x[1]])),ezRow=id=>EZ_ROW.get(LINEN[id])||id;
+const EZ_GEARTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")!==0).map(k=>LINEN[k])); /* line texts that exist on gear: a line only Idols have (damage with Traps, for example) never matches in a gear rule */
 const EZ_IDOLTXT=new Set(Object.keys(LINEN).filter(k=>k.indexOf("idol_")===0).map(k=>LINEN[k]));
 /* T0 (Riven) lines, one per distinct text; the resistance lines are the ones Uber Strict does not keep by default (Mathies, 03.12.2026) */
 const EZ_T0=(()=>{const byText=new Map(DATA.lines.map(x=>[LINEN[x[1]],x[1]])),seen=new Set(),out=[];RIVEN_IDS.forEach(id=>{const t=LINEN[id],line=EZ_LINEIDS.has(id)?id:byText.get(t);if(!t||!line||seen.has(t))return;seen.add(t);out.push(line);});return out;})(); /* the Named lines list has one id per text, so a Riven line listed under another id is taken by its text (01.01.2027: "% maximum Life" was missing) */
@@ -83,9 +85,9 @@ function ezSane(o){
   if(o.arch&&o.arch.def){s.arch.armour=s.arch.evasion=s.arch.es=1;} /* ... and one Defences pick */
   if(o.idol==="orbit")s.arch.orbit=1; /* older saves had "only orbiting" as an Idol mode */
   ["core","runes","tsw"].forEach(k=>{s.keep[k]=on(o.keep&&o.keep[k],d.keep[k]);});
-  {const w=new Set(Array.isArray(o.t0)?o.t0:[]);s.t0=EZ_T0.filter(id=>w.has(id));} /* T0 lines the user wants to see; none = every T0 line (Uber Strict: without the resistance lines) */
+  {const w=new Set(Array.isArray(o.t0)?o.t0:[]);[...w].forEach(id=>w.add(ezRow(id)));s.t0=EZ_T0.filter(id=>w.has(id));} /* T0 lines the user wants to see; none = every T0 line (Uber Strict: without the resistance lines) */
   {const w=new Set(Array.isArray(o.isz)?o.isz:[]);s.isz=EZ_IDOLSZ.map(x=>x[0]).filter(k=>w.has(k));} /* Idol shapes the user wants to see; none = every shape */
-  s.ia=Array.isArray(o.ia)?[...new Set(o.ia)].filter(id=>EZ_IDOLIA.has(id)):null; /* Idol lines to beam; null = the rarest Grand lines (worked out from the weights, never stored) */
+  s.ia=Array.isArray(o.ia)?[...new Set(o.ia.map(ezRow))].filter(id=>EZ_IDOLIA.has(id)):null; /* Idol lines to beam; null = the rarest Grand lines (worked out from the weights, never stored) */
   s.sc={};if(o.sc&&typeof o.sc==="object")EZ_COLKEYS.forEach(k=>{const v=o.sc[k];if(Number.isInteger(v)&&COLOURS.some(c=>c[0]===v))s.sc[k]=v;}); /* colour per group (Easy Mode): only the groups the user chose, everything else keeps the generator's colour */
   s.sm={};if(o.sm&&typeof o.sm==="object")EZ_COLKEYS.forEach(k=>{if(EZ_MODES.includes(o.sm[k]))s.sm[k]=o.sm[k];}); /* display mode per group: only what the user chose, the rest keeps the generator's */
   s.pk={};if(o.pk&&typeof o.pk==="object")EZ_ARCH.forEach(a=>{const q=o.pk[a.k];if(!q||typeof q!=="object")return;const e={};if(Number.isInteger(q.c)&&COLOURS.some(c=>c[0]===q.c))e.c=q.c;if(EZ_MODES.includes(q.m))e.m=q.m;if(Object.keys(e).length)s.pk[a.k]=e;}); /* colour and mode per picked affix group (Minion, Cold ...), beats the group choice */
@@ -99,7 +101,7 @@ function ezLines(ids,only){
   ids.forEach(id=>{const t=LINEN[id];if(!t||!EZ_LINEIDS.has(id)||seen.has(t))return;if(only&&!only(id,t))return;seen.add(t);out.push(id);});
   return out;
 }
-const EZ_SKILLTY=new Set(["skill_level_attack","skill_level_spell"]);
+const EZ_SKILLTY=new Set(["skill_level","skill_level_spell"]); /* since patch 125 skill_level is attack gems only, the same line as skill_level_attack */
 /* the gear lines one pick really contributes, given all picks: an element pick drops its style-bound lines of a style that was not picked; Attacks / Spells bring their style-bound element lines only while no element is picked */
 function ezEff(a,s){
   if(s.st===2)a={...a,ids:a.ids.filter(id=>!EZ_NOTUBER.has(id))}; /* lines added for Leveling and Endgame only (01.01.2027, Mathies: Uber Strict stays as it is) */
@@ -142,11 +144,10 @@ function easyGen(s,pack,merge){
   /* a line that two picks share (crit, for example) is listed once, under the first pick that has it, so it never wastes an a= slot or a rule */
   const own=()=>{const seen=new Set();return id=>{const t=LINEN[id];if(seen.has(t))return false;seen.add(t);return true;};};
   const og=own(),oi=own();
-  const SKILL="skill_level"; /* one line text for skill_level, _bow and _2h; with the Leveling steps it is shown for every item, so it is taken out of the picks */
   const MAXRES=["max_fire_res91","max_cold_res91","max_lightning_res91","max_poison_res91"].filter(i=>LINEN[i]); /* maximum resistances: always shown (like skill levels), so they are taken out of the picks */
   /* Leveling: the Attack / Spell skill level lines of a pick sit in the same always-on rule, else they would run out at item level 75 like other untiered lines */
-  const skills=s.lv?[...EZ_SKILLTY].filter(id=>LINEN[id]&&act.some(a=>a.ids.includes(id))):[];
-  if(s.lv&&LINEN[SKILL])og(SKILL);
+  /* only the levels that fit the picks: attack gems for attack picks, spell gems for Spells, both when neither is picked */
+  const atk=EZ_ATK.some(k=>s.arch[k]),skills=s.lv?[...EZ_SKILLTY].filter(id=>LINEN[id]&&(id==="skill_level_spell"?s.arch.spell||!atk:atk||!s.arch.spell)):[];
   skills.forEach(og);
   const MAXTX=new Set(MAXRES.map(i=>LINEN[i])); /* the max resistance rule needs a pick that holds one of those lines (Resists): the presets are general filters (01.01.2027, Mathies). An imported build keeps it outside Uber Strict, its own rules leave these lines out */
   const MAXON=(s.st!==2&&hasB)||act.some(a=>ezGearIds(a,s).some(id=>MAXTX.has(LINEN[id])));
@@ -244,7 +245,7 @@ function easyGen(s,pack,merge){
     bz.rules.forEach(r=>R.push(r));stT0(); /* the build first: its rules are per item type with their own tier limits */
     if(!gearA.length)stTop(); /* Spec 4.8: the strictness rules apply without Gear picks; with picks the catch-all hides the other Rares */
     gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>PK.set(mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);if(s.st===2&&q.t&&q.p.length>=2)mset(r,"n","2");}),{k:x.a.k,kind:"gear"}))));
-    if(s.lv&&LINEN[SKILL])mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:CLR.pick}).col},"Skill levels",r=>msetList(r,"a",[SKILL,...skills])); /* all skill levels (+1, +2, +3), whatever the tier or the item level */
+    if(skills.length)mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:CLR.pick}).col},"Skill levels",r=>msetList(r,"a",skills)); /* all skill levels (+1, +2, +3), whatever the tier or the item level */
     if(MAXON&&MAXRES.length)for(let i=0;i<MAXRES.length;i+=MAXL.a)mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:CLR.pick}).col},"Max resistances"+(MAXRES.length>MAXL.a?" "+(i/MAXL.a+1):""),r=>msetList(r,"a",MAXRES.slice(i,i+MAXL.a)));
     ga();if(!gearA.length)stHide();hideR(); /* below the tier highlights of the picks, above the hides */
     /* the catch-all hide never uses Any rarity: it is written per rarity. Normal and Magic that the hide above did not take, then Rare. */

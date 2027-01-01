@@ -288,14 +288,14 @@ add({id:"chase-p87",name:"Chase reds: Fourth Spark",cat:"Chase",tags:["chase","r
   build:()=>chaseReds({rarity:5,action:3,colour:CLR.unique,sound:3},{rn:CHASE_NEW.filter(id=>REDN[id])},"Newer chase reds")});
 add({id:"red-all",name:"All reds: highlight",cat:"Chase",tags:["red","highlight"],desc:"Highlights every red (named unique) that is not Chase. Put it below the Chase module.",pos:"end",
   build:()=>chaseReds({rarity:5,action:2,colour:CLR.unique},{r:1},"Reds")});
-const SPELL=["spell_inc","cast_speed","skill_level","skill_level_spell"];
+const SPELL=["spell_inc","cast_speed","skill_level_spell"];
 const ATKFLAT=["fire_added_local","cold_added_local","lightning_added_local","attack_added_fire","attack_added_cold","attack_added_lightning"];
 add({id:"caster-hide-attack",name:"Caster: hide attack flat damage",cat:"Caster & affixes",tags:["caster","spell","affix control","hide"],pos:"top",
   desc:"First rule keeps and highlights Rare gear with a spell affix (Spell damage, Cast speed, Skill levels, Fire, Cold and Lightning Damage to Spells). The second rule hides the Rare gear that is left and has an attack flat damage affix (Adds X to Y Fire, Cold, Lightning Damage, Adds Fire / Cold / Lightning Attack Damage). Order matters: keep the pair together, highlight first.",
   build:()=>[R({rarity:4,action:2,colour:CLR.pick},{a:SPELL},"Caster: keep spell affixes"),R({rarity:4,action:0},{a:ATKFLAT},"Caster: hide attack flat")]});
 [["cold","Cold","cold_dmg_inc","","chill_effect",""],["fire","Fire","fire_dmg_inc","","fire_pen95_1h",""],["lightning","Lightning","lightning_dmg_inc","","shock_chance","shock_effect"]].forEach(([k,n,inc,sp,x1,x2])=>
   add({id:"caster-"+k,name:"Caster "+n+": highlight",cat:"Caster & affixes",tags:["caster","spell",k,"elemental"],pos:"top",desc:"Highlights Rare gear with "+n+" damage affixes and the shared spell affixes.",
-    build:()=>[R({rarity:4,action:2,colour:CLR.pick},{a:[inc,sp,"spell_inc","cast_speed","skill_level",x1,x2].filter(Boolean)},"Caster "+n)]}));
+    build:()=>[R({rarity:4,action:2,colour:CLR.pick},{a:[inc,sp,"spell_inc","cast_speed","skill_level_spell",x1,x2].filter(Boolean)},"Caster "+n)]}));
 add({id:"focus-t1-prefix",name:"Focus: two T1 prefixes",cat:"Caster & affixes",tags:["prefix","tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least two prefix affixes at T1 (Tier T1, Count affixes of type Prefix, Affixes 2+).",
   build:()=>[R({rarity:4,action:2,colour:CLR.top},{t:1,k:1,n:2},"Two T1 prefixes")]});
 add({id:"focus-t1-suffix",name:"Focus: two T1 suffixes",cat:"Caster & affixes",tags:["suffix","tier","affix control"],pos:"top",desc:"Highlights Rare gear with at least two suffix affixes at T1.",

@@ -8,8 +8,16 @@ export const API_ITEM_FILES=["item_bases","uniques","affixes","affixes_riven","s
 const SECRET=/^hidden$|^a secret\b/i;
 const need=(ok,msg)=>{if(!ok)throw new Error("API format: "+msg);};
 
-/* the kind of line, without its numbers */
-export const sig=l=>JSON.stringify([l.Stat||l.Rule||"",l.Types||[],l.Tags||[],l.When||[],l.Of||"",l.Read||"",l.Pool||"",Object.keys(l).filter(k=>k!=="V").sort()]);
+/* the kind of line: everything in it but the rolled value. Two lines with the same kind say the same, so a known id whose kind changed needs a new text */
+export const sig=l=>JSON.stringify(l,(k,v)=>k==="V"||k==="V2"||k==="v"?undefined:v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+/* what the texts on the page were checked against (tools/line-kinds.json): the API format and the kind of every affix */
+export const lineKinds=(index,api)=>({schema:index.schema??null,rules_version:index.rules_version??null,lines:Object.fromEntries(api.affixes.affixes.concat(api.affixes_riven.affixes).map(a=>[a.Id,sig(a.Line)]))});
+/* reasons for a person to look: a known id that now says something else, or a new API format */
+export function kindChanges(was,now,lid={}){
+  const r=["schema","rules_version"].filter(k=>was[k]!==now[k]).map(k=>"API "+k+" "+was[k]+" -> "+now[k]+": read the notes in game-data/index.json, values or lines can mean something else");
+  for(const [id,k] of Object.entries(now.lines))if(id in was.lines&&was.lines[id]!==k)r.push("affix "+id+" means something else now: "+was.lines[id]+" -> "+k+"; text on the page: \""+(lid[id.replace(/^riven95_/,"")]||"none")+"\" (data/game.json lid and lines, then the Quick Setup picks)");
+  return r;
+}
 
 /* api: {item_bases, uniques, affixes, affixes_riven, stat_text} as fetched; game: data/game.json.
    Returns {files: {name: content}, words, secret: [ids left out], unclear: [new affix ids without a known text], build} */

@@ -2,6 +2,17 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (32)
+
+### Changed
+- Quick Setup picks follow what affixes do since patch 125. Spells no longer highlights amulets that only raise Attack Skill Gems. Channelling, Poison, Bleed and Ignite now find Idol lines they missed.
+- Endgame and Uber Strict: Grand Idols with maximum Mana or Lightning Damage no longer get a beam of their own, because small Idols carry the same line. The Minion burst line now does.
+- Your saved filters stay as they are. Build a new one in Quick Setup to use the new picks.
+
+### Fixed
+- 39 affixes showed what they did before patch 125. Maximum Mana and Life regeneration are percentages now, and many Grand Idol lines have a new effect. Some Grand Idol texts follow the game data and can be worded a little differently in the game.
+- The screenshot check reads these lines again.
+
 ## 2027-01-01 (31)
 
 ### Added
