@@ -4,7 +4,7 @@
 import {goneIn} from "./patch-check.js";
 import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,RAR,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
 import {sectionKind} from "./section-kind.js";
-import {covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
+import {autoAt,covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
 import {probeDrops,takenDrops,dropLabel} from "./rule-probe.js";
 
 /* ---- sections ---- */
@@ -245,10 +245,48 @@ export function ruleIssues(rules,{maxRules=200}={}){
   else if(n>=Math.ceil(maxRules*0.9))out.push({kind:"budget",sev:"warn",a:-1,b:-1,why:"The filter has "+n+" of "+maxRules+" rules. The game drops everything after rule "+maxRules+".",fix:""});
   return out;
 }
+/* Show / Highlight rules: they keep an item visible but give it less than a beam */
+const WEAK=r=>r.action===1||r.action===2;
+/* a beam rule whose drops a Show / Highlight rule above takes first: the beam never lights up for them */
+function beamCheck(rules,out,drops){
+  rules.forEach((r,i)=>{
+    if(!r.on||r.action!==3||out.some(x=>x.a===i))return;
+    let at=-1,eg=null;
+    for(const d of drops){
+      if(!d.m.includes(r))continue;
+      const f=d.m.reduce((p,x)=>rules.indexOf(x)<rules.indexOf(p)?x:p),k=rules.indexOf(f);
+      if(k<i&&WEAK(f)&&(at<0||k<at)){at=k;eg=d.it;}
+    }
+    if(at>=0)out.push({kind:"dimmed",sev:"warn",a:i,b:at,why:"Rule #"+(at+1)+" catches some of these items first, so they get no beam, for example "+dropLabel(eg)+". Move this rule above rule #"+(at+1)+".",fix:"move"});
+  });
+}
+/* Where a module's rules go. autoAt() decides; where that would be the very top, the example drops pick the place that shows the most:
+   below beam rules it would take drops from, above Hide and Sell rules. A tie goes to the higher place.
+   split (Caster gear with "Hide"): the highlights are placed that way, the Hide rule goes to the bottom, so it cannot cover anything that is shown.
+   Returns {rules, at, tail}. */
+export function modulePlan(existing,incoming,pos,split){
+  const tail=split?incoming.filter(r=>HIDE_ACT.has(r.action)):[],rules=split?incoming.filter(r=>!HIDE_ACT.has(r.action)):incoming;
+  let at=autoAt(existing,rules,pos);
+  if(at===0&&existing.length&&rules.some(r=>!HIDE_ACT.has(r.action))){
+    const pos0=new Map(existing.map((r,i)=>[r,i])),gain=new Array(existing.length+1).fill(0);
+    for(const d of probeDrops(existing.concat(rules),testItem,linesForBase)){
+      const mine=rules.find(r=>d.m.includes(r));if(!mine)continue;
+      let e=existing.length,was=null;
+      for(const r of d.m){const i=pos0.get(r);if(i!==undefined&&i<e){e=i;was=r;}}
+      if(!was)continue;
+      for(let p=0;p<=existing.length;p++)gain[p]+=SEEN(p<=e?mine.action:was.action);
+    }
+    at=gain.indexOf(Math.max(...gain));
+  }
+  return {rules,at,tail};
+}
 function dropCheck(rules,out){
   let drops=null;
   const first=rules.findIndex(r=>r.on&&HIDE_ACT.has(r.action));
-  if(first<0||!rules.slice(first).some(r=>r.on&&!HIDE_ACT.has(r.action)))return drops; /* no Show rule below a Hide: nothing can be taken */
+  const taking=first>=0&&rules.slice(first).some(r=>r.on&&!HIDE_ACT.has(r.action));
+  const weaker=rules.findIndex(r=>r.on&&WEAK(r));
+  const beams=weaker>=0&&rules.slice(weaker).some(r=>r.on&&r.action===3);
+  if(!taking&&!beams)return drops; /* nothing can be taken */
   drops=probeDrops(rules,testItem,linesForBase);const taken=takenDrops(rules,drops);
   /* per Hide rule: the Show rules it takes drops from, proven by the stages above or by an example */
   const by=new Map(),victims=h=>by.get(h)||by.set(h,new Map()).get(h);
@@ -267,6 +305,7 @@ function dropCheck(rules,out){
       out.unshift({kind:"blocks",sev:proven?"error":"warn",a:h,b:to,why:"Rule #"+(h+1)+" takes drops that "+ids.length+" rules below would show"+eg+". Move it down, below rule #"+(to+1)+".",fix:"down"});
     }else if(pairs.has(h+">"+ids[0])&&!out.some(x=>x.a===ids[0]))out.push({kind:"partial",sev:"warn",a:ids[0],b:h,why:"Rule #"+(h+1)+" above takes drops this rule would show"+eg+". Move this rule above rule #"+(h+1)+" if they should show.",fix:"move"});
   });
+  beamCheck(rules,out,drops);
   /* try the moves that come from the example drops or from a guess before offering them: they have to free drops. A proven shadow or contradiction may move a Hide up on purpose. */
   const before=takenDrops(rules,drops).length;
   out.forEach(x=>{

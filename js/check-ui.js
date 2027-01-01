@@ -6,7 +6,7 @@ import {PATCH_NEW} from "./patch-check.js";
 
 const FOCUSABLE="button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])";
 const INTRO=n=>"Checked top to bottom: rules a rule above makes useless, opposite results, rules that cannot match, duplicates and the "+n+"-rule limit. It also tries example drops to find what a hide takes away. It cannot try every possible item.";
-const KIND={gone:"Removed by a patch",partial:"Partly hidden",combined:"Hidden together",newkeys:"May be hidden",shadow:"Shadowed",blocks:"Hides too much",contradiction:"Contradiction",dead:"Never matches",duplicate:"Duplicate",budget:"Rule budget"};
+const KIND={gone:"Removed by a patch",partial:"Partly hidden",combined:"Hidden together",newkeys:"May be hidden",shadow:"Shadowed",blocks:"Hides too much",contradiction:"Contradiction",dead:"Never matches",duplicate:"Duplicate",budget:"Rule budget",dimmed:"No beam"};
 const TPL=`
 <div v-if="open" class="mdm-back" data-chkui @mousedown.self="close">
  <div class="mdm chk-dlg" role="dialog" aria-modal="true" aria-labelledby="chkT" aria-describedby="chkS" tabindex="-1" ref="dlg" @keydown="onKey">
