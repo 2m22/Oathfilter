@@ -8,7 +8,8 @@
    "ids": [
     "attack_speed",
     "crit_global",
-    "crit_multi"
+    "crit_multi",
+    "skill_level_attack"
    ],
    "idol": []
   },
@@ -20,6 +21,7 @@
     "spell_inc",
     "cast_speed",
     "skill_level",
+    "skill_level_spell",
     "crit_global",
     "crit_multi"
    ],

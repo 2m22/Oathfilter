@@ -23,6 +23,8 @@ import {mountQuickSearch,searchBar} from "./quick-search.js";
 import {ezDefLook,EZ_MODES,EZ_COLKEYS,EZ_EXKEYS,EZ_KEY,ezIdolIds,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,BASE_BY_ID,bzParse,bzPicks,bzRules,BZ_MODES,redInType,baseInType,baseLines,lineFit,fixAn,MAXL,AFF,ALPHA,BASED,BASEN,BASES,CLASSES,COLOURS,COND_LINE,COPY,DATA,DC_REV,EZ,EZ_ARCH,EZ_GRP,EZ_KEEP,EZ_RL,F,LANG,LANGS,LEVEL,LINED,LINEMAP,LINEN,LINE_HAY,LINE_IDS,LVSTEPS,LX,MAX_RULES,NAME_MAX,clip,DATA_BUILD,REDLAB,ezHash,ezBadge,ezOwnedChanged,EZ_PRESETS,EZ_PRE_IDS,ezPreset,PRESETS,RAR,REDD,REDN,REV,SPECIAL,T,UNIQUES,VAR_IDS,cleanLineText,colOf,dItemName,decode,dl,easyGen,encode,evalC,ezHashF,ezLinked,ezRestore,ezSane,ezSave,ezSnap,genItem,hasRaw,matches,mlist,mrng,mset,msetList,msetRng,mval,nameOf,newRule,rngText,rollOk,simRules,typeMatch,uid,setF,bumpRev,setLangId,setDcRev} from "./filter-engine.js";
 import {artOf,beamOf,glyphOf,lookOf,lookVars} from "./item-art.js";
 import {DC,dcTextOf,dcOcrLang,dcParse,dcCheck,DC_DET,dcLoad,dcPrep} from "./drop-check.js";
+const I18N=createI18n(()=>LX.ui3);
+const tx=(s,v)=>I18N.tx(s,v);
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
 try{performance.mark("of:app");performance.measure("of:modules",{start:0,end:"of:app"});}catch(e){}
 /* limit numbers in the static page come from config.js: {maxRules} etc. are filled in before anything else reads or translates the page */
@@ -108,10 +110,11 @@ function moreParts(r,noLists){
   if(g)o.push(g>=90?"Truesworn":"grade "+g+"+");if(gx)o.push("grade under "+gx);
   if(rd)o.push(["","Reds only","Chase reds"][rd]||"red "+rd);
   if(u)o.push(["","Not unsworn","Unsworn only"][u]||"unsworn "+u);
-  const nm=(k,N,w)=>{const l=mlist(r,k);if(l.length&&(!noLists||(noLists==="many"&&l.length===1)))o.push(l.length===1?(N[l[0]]||l[0]):(k==="a"?(mval(r,"all")==="1"?"all of ":mval(r,"an")?"any "+mval(r,"an")+" of ":"any of "):k==="na"?"none of ":(k==="b"&&mval(r,"nb")==="1")||(k==="rn"&&mval(r,"nr")==="1")?"none of ":"")+l.length+" "+w);};
+  const nm=(k,N,w)=>{const l=mlist(r,k);if(l.length&&(!noLists||(noLists==="many"&&l.length===1)))o.push(l.length===1?(k==="na"||(k==="b"&&mval(r,"nb")==="1")||(k==="rn"&&mval(r,"nr")==="1")?"not ":"")+(N[l[0]]||l[0]):(k==="a"?(mval(r,"all")==="1"?"all of ":mval(r,"an")?"any "+mval(r,"an")+" of ":"any of "):k==="na"?"none of ":(k==="b"&&mval(r,"nb")==="1")||(k==="rn"&&mval(r,"nr")==="1")?"none of ":"")+l.length+" "+w);};
   nm("b",BASED,"bases");nm("a",LINED,"named affixes");nm("na",LINED,"excluded affixes");nm("rn",REDD,"named reds");
   return o;
 }
+const ALL_GEAR="All gear (not Idols or Runes)"; /* a rule without any condition: "Any gear" in the game leaves Idols and runes out */
 function summary(r){
   const p=[];
   if(r.type)p.push(nameOf("type",r.type));
@@ -119,7 +122,7 @@ function summary(r){
   if(r.level)p.push("level "+nameOf("level",r.level).toLowerCase());
   if(r.line||r.quality||r.count){const n=r.count+1;p.push(n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+(n>1?"affixes":"affix")+(r.quality?", "+nameOf("quality",r.quality).toLowerCase():""));}
   moreParts(r).forEach(x=>p.push(x));
-  return p.length?p.join(" · "):"All items";
+  return p.length?p.join(" · "):ALL_GEAR;
 }
 const actWord=a=>["Hide","Show","Highlight","Highlight + beam","Sell","Salvage"][a]||"Action "+a;
 const isHl=a=>a===2||a===3;
@@ -180,7 +183,7 @@ function badges(r){
   const b=[];if(r.type)b.push(["cls",nameOf("type",r.type)]);if(r.rarity)b.push(["rar",nameOf("rarity",r.rarity)]);if(r.level)b.push(["lvl","Level "+nameOf("level",r.level).toLowerCase()]);
   if(r.line||r.quality||r.count){const n=r.count+1;b.push(["afx",n+"+ "+(r.line?nameOf("line",r.line)+" ":"")+(n>1?"affixes":"affix")+(r.quality?" · "+nameOf("quality",r.quality).toLowerCase():"")]);}
   moreParts(r,"many").forEach(x=>b.push(["more",x])); /* longer lists are named in their own line, see rowLists */
-  if(!b.length&&!ruleLists(r).length)b.push(["any","All items"]);
+  if(!b.length&&!ruleLists(r).length)b.push(["any",ALL_GEAR]);
   if((r.extra&&r.extra.length)||hasRaw(r))b.push(["more","Unknown fields (ignored in Drop Tester)"]);
   return b.map(x=>`<span class="b ${x[0]}">${esc(x[1])}</span>`).join("");
 }
@@ -513,7 +516,7 @@ function syncEditor(){
   $$("#editor [data-col]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.col===r.colour));
   $("#qcNote").hidden=!(normalOnly(r)&&(r.quality||r.count));
   $("#lookBox").hidden=r.action===1;const dim=r.action===0||r.action===4||r.action===5;$("#lookWrap").classList.toggle("dim",dim);$("#lkNote").hidden=!dim;
-  {const c=condParts(r),sm=$("#rsum");if(sm)sm.textContent=actWord(r.action)+": "+(c.length?c.join(" · "):"all items")+(r.on?"":" (rule is off)");}
+  {const c=condParts(r),sm=$("#rsum");if(sm)sm.textContent=actWord(r.action)+": "+(c.length?c.join(" · "):"all gear (not Idols or Runes)")+(r.on?"":" (rule is off)");}
   $("#actHint").textContent=["Matching items are hidden, except the always-visible items (see ?).","Matching items are shown as normal.","The item name is drawn in the chosen colour.","Colour plus a light beam on the ground.",COPY.sell,COPY.salvage][r.action]||"";
   for(const b of [$("#addRule"),$("#dupRule")].filter(Boolean)){b.disabled=F.rules.length>=MAX_RULES;b.title=b.disabled?COPY.limit:"";}
   $("#ground").innerHTML=`<div style="display:flex;align-items:center;gap:14px">${labelHTML(r)}</div>`;
@@ -630,7 +633,7 @@ function lootDraw(){if(EZ.m!=="loot")return;
   lootUi.draw();}
 function fullRender(){wakeFresh();bumpRev();renderHead();renderRows();renderEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
 /* a new rule has no condition yet and would catch every item, so it starts switched off and goes on with its first condition. Sell rules wait for the user's own switch, which asks first. */
-function wakeFresh(){if(!S.fresh)return;const r=F.rules.find(x=>x.id===S.fresh);if(!r||r.on){S.fresh=null;return;}if(summary(r)==="All items"||S.freshOff)return;S.fresh=null;if(r.action===4||r.action===5)return;r.on=1;const c=$("#f-on");if(c&&S.cur===r.id)c.checked=true;}
+function wakeFresh(){if(!S.fresh)return;const r=F.rules.find(x=>x.id===S.fresh);if(!r||r.on){S.fresh=null;return;}if(summary(r)===ALL_GEAR||S.freshOff)return;S.fresh=null;if(r.action===4||r.action===5)return;r.on=1;const c=$("#f-on");if(c&&S.cur===r.id)c.checked=true;}
 function touch(){if(inWs()){wsUi.changed();syncEditor();return;}wakeFresh();bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
 
 /* "+ New rule": start choices. A blank or base rule stays off until its first condition, a hide rule stays off until the person switches it on. */
@@ -639,7 +642,7 @@ function addRuleFrom(key){
   const t=TILES[key];if(!t||F.rules.length>=MAX_RULES){toast(COPY.limit,true);return;}
   F.preset="-1";const r=newRule({on:0});r.id=uid();["type","rarity","action"].forEach(k=>{if(t[k]!==undefined)r[k]=t[k];});Object.entries(t.m||{}).forEach(([k,v])=>mset(r,k,v));
   F.rules.splice(newRuleIndex(F.rules),0,r);
-  const hide=key==="hide",now=summary(r)!=="All items"&&!hide;r.on=now?1:0;
+  const hide=key==="hide",now=summary(r)!==ALL_GEAR&&!hide;r.on=now?1:0;
   S.fresh=now?null:r.id;S.freshOff=hide;S.cur=r.id;S.open=true;if(t.add)S.added.add(r.id+":"+t.add);revealRule(r.id);V.filter="all";V.q="";$("#rq").value="";V.act=false;V.view==="edit"||setView("edit");fullRender();
   const row=document.querySelector('#rows .rc[data-rid="'+r.id+'"]'),f=$("#editor select[data-f]");if(row)row.scrollIntoView({block:"start"});if(f)f.focus({preventScroll:true});
   toast(now?"New rule added.":hide?"New hide rule. It is off until you switch it on.":"New rule. It switches on as soon as you set a condition.");
@@ -659,6 +662,7 @@ function presetPick(i){
   a.innerHTML=`<div class="ezbanner" role="alert"><b>Replace your current ${n} rule${n===1?"":"s"} with “${esc(p.label)}”?</b><p class="hint u-margin-6px-0-8px">The preset loads instead of your rules. Ctrl+Z brings them back.</p><div class="ezrow"><button type="button" class="btn gold" id="presetYes">Replace my filter</button><button type="button" class="btn" id="presetNo">Cancel</button></div></div>`;
   const y=$("#presetYes");if(y)y.focus();
 }
+const pickFocus=k=>{const i=$("#pk-"+k);if(i)i.focus({preventScroll:true});};
 document.addEventListener("click",e=>{
   if(e.target.id==="presetYes"){presetLoad(+$("#presetAsk").dataset.pick);return;}
   if(e.target.id==="presetNo"){presetClose();const b=$("#presetLoad");if(b)b.focus();return;}
@@ -701,9 +705,9 @@ document.addEventListener("click",e=>{
     if(d.allm!==""){mset(r,"nb","");mset(r,"nr","");}
     touch();renderEditor();return;}
   if(d.invm){const[key,v]=d.invm.split(",");if(v==="1"){mset(r,"all","");mset(r,"an","");}mset(r,key,v==="1"?"1":"");touch();renderEditor();return;}
-  if(d.padd){const[k,id]=d.padd.split(/,(.+)/);const l=mlist(r,k);if(l.length<MAXL[k]&&!l.includes(id)){l.push(id);msetList(r,k,l);fixAn(r);touch();renderEditor("#pl-"+k);if(window.matchMedia&&matchMedia("(pointer:fine)").matches){const i=$("#pk-"+k);if(i)i.focus({preventScroll:true});}}return;}
-  if(d.pclr){const k=d.pclr;msetList(r,k,[]);fixAn(r);touch();renderEditor("#pl-"+k);return;}
-  if(d.prm){const[k,id]=d.prm.split(/,(.+)/);msetList(r,k,mlist(r,k).filter(x=>x!==id));fixAn(r);touch();renderEditor("#pl-"+k);return;}
+  if(d.padd){const[k,id]=d.padd.split(/,(.+)/);const l=mlist(r,k);if(l.length<MAXL[k]&&!l.includes(id)){l.push(id);msetList(r,k,l);fixAn(r);touch();renderEditor("#pl-"+k);if(!e.detail||window.matchMedia&&matchMedia("(pointer:fine)").matches)pickFocus(k);}return;} /* e.detail 0 = keyboard: the chosen button is redrawn, so focus goes back to the search field */
+  if(d.pclr){const k=d.pclr;msetList(r,k,[]);fixAn(r);touch();renderEditor("#pl-"+k);if(!e.detail)pickFocus(k);return;}
+  if(d.prm){const[k,id]=d.prm.split(/,(.+)/);msetList(r,k,mlist(r,k).filter(x=>x!==id));fixAn(r);touch();renderEditor("#pl-"+k);if(!e.detail)pickFocus(k);return;}
   if(d.set){const[k,v]=d.set.split(",");
     if(k==="action"&&+v===4&&r.action!==4){askCaution([sellKind(Object.assign({},r,{action:4,on:1}))]).then(ok=>{if(ok){r.action=4;touch();}});return;}
     r[k]=+v;touch();return;}
@@ -1193,7 +1197,7 @@ function shLfSave(b){
   if(!MD.put(s.list))return {err:COPY.storage};
   renderMD();return {name:s.name};}
 /* rule budget line for the wizard and the build import: "Gear 18 · Idols 15 · ... · 150 free" (read-only count of rules that already exist) */
-function budgetLine(rules){const b=ruleBudgetBreakdown(rules,MAX_RULES),t=budgetText(b);return (t||"No rules")+" · "+(b.over?b.over+" over the limit of "+b.max:b.free+" of "+b.max+" free");}
+function budgetLine(rules){const b=ruleBudgetBreakdown(rules,MAX_RULES),t=budgetText({groups:b.groups.map(g=>({...g,label:tx(g.label)}))});return (t||tx("No rules"))+" · "+(b.over?tx("{over} over the limit of {max}",{over:b.over,max:b.max}):tx("{free} of {max} free",{free:b.free,max:b.max}));}
 /* rules from a link can sell items: ask first, like the Modules page does */
 const sharedSellOk=async rules=>{const k=sellCaution(rules);return !k.length||askCaution(k.map(s=>s.kind));};
 function shPreview(b,views){
@@ -1501,11 +1505,12 @@ function ezSampleDrops(s){
   const mine=best?rare(best.id,roll(best.id,picked)):null;
   const other=rare(ring,roll(ring,["life","fire_res","cold_res","life_regen"]));
   const magic=roll(bow,picked.concat(["attack_speed"]));
+  const yours=picked.map(id=>LINEN[id]),otherMine=["life","fire_res"].some(id=>yours.includes(LINEN[id]));
   return [
     [`Normal ring, item level ${lv(70,30)}`,testItem({base:ring,rar:"N",lvl:lv(70,30)})],
     magic.length?[`Magic bow, item level ${lv(75,15)}: T2 ${lbl(magic[0])}`,testItem({base:bow,rar:"M",lvl:lv(75,15),lines:[{id:magic[0],tier:2}]})]:[`Magic bow, item level ${lv(75,15)}`,testItem({base:bow,rar:"M",lvl:lv(75,15)})],
     mine,
-    other&&[other[0]+(picked.length&&!picked.includes("life")?" (not your picks)":""),other[1]],
+    other&&[other[0]+(picked.length&&!otherMine?" "+tx("(not your picks)"):""),other[1]],
     ["Core-touched base, Normal",testItem({base:ring,rar:"N",lvl:lv(60,5),core:true})]
   ].filter(x=>x&&x[1]);
 }
@@ -1693,8 +1698,6 @@ function ezTouched(){
   if(wiz&&EZ.w&&EZ.m==="easy"){wiz.open(1);ezPreview();}
 })();
 
-const I18N=createI18n(()=>LX.ui3);
-const tx=(s,v)=>I18N.tx(s,v);
 async function setLang(code,quiet){
   if(!LANGS.some(x=>x[0]===code))code="en";
   let d={lines:{},bases:{},reds:{}};

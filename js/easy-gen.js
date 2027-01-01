@@ -98,8 +98,10 @@ function ezLines(ids,only){
   ids.forEach(id=>{const t=LINEN[id];if(!t||!EZ_LINEIDS.has(id)||seen.has(t))return;if(only&&!only(id,t))return;seen.add(t);out.push(id);});
   return out;
 }
+const EZ_SKILLTY=new Set(["skill_level_attack","skill_level_spell"]);
 /* the gear lines one pick really contributes, given all picks: an element pick drops its style-bound lines of a style that was not picked; Attacks / Spells bring their style-bound element lines only while no element is picked */
 function ezEff(a,s){
+  if(s.st===2&&(a.k==="attack"||a.k==="spell"))a={...a,ids:a.ids.filter(id=>!EZ_SKILLTY.has(id))}; /* Uber Strict: one skill level line alone is not enough there */
   const S=[];if(s.arch.spell)S.push("spell");if(EZ_ATK.some(k=>s.arch[k]))S.push("attack");
   if(a.el)return a.ids.filter(id=>!EZ_ST[id]||!S.length||S.includes(EZ_ST[id]));
   if((a.k==="attack"||a.k==="spell")&&!EZ_ARCH.some(x=>x.el&&s.arch[x.k]))return a.ids.concat(EZ_ARCH.filter(x=>x.el).flatMap(x=>x.ids.filter(id=>EZ_ST[id]===a.k)));
@@ -140,7 +142,10 @@ function easyGen(s,pack,merge){
   const og=own(),oi=own();
   const SKILL="skill_level"; /* one line text for skill_level, _bow and _2h; with the Leveling steps it is shown for every item, so it is taken out of the picks */
   const MAXRES=["max_fire_res91","max_cold_res91","max_lightning_res91","max_poison_res91"].filter(i=>LINEN[i]); /* maximum resistances: always shown (like skill levels), so they are taken out of the picks */
+  /* Leveling: the Attack / Spell skill level lines of a pick sit in the same always-on rule, else they would run out at item level 75 like other untiered lines */
+  const skills=s.lv?[...EZ_SKILLTY].filter(id=>LINEN[id]&&act.some(a=>a.ids.includes(id))):[];
   if(s.lv&&LINEN[SKILL])og(SKILL);
+  skills.forEach(og);
   const MAXTX=new Set(MAXRES.map(i=>LINEN[i])); /* Uber Strict shows only what is picked: the max resistance rule needs a pick that holds one of those lines */
   const MAXON=s.st!==2||act.some(a=>ezGearIds(a,s).some(id=>MAXTX.has(LINEN[id])));
   if(MAXON&&(act.length||hasB))MAXRES.forEach(i=>og(i));
@@ -183,15 +188,13 @@ function easyGen(s,pack,merge){
   if(s.keep.core)mk({type:13,action:3,colour:0},"Core-touched");
   /* Look: groups the user added as a real rule (a Uniques rule needs the "r" list with Rarity Any: Rarity Unique would also catch Rares) */
   if(s.ex.uniques)mk({type:0,rarity:0,action:3,colour:5},"Uniques & reds",r=>mset(r,"r","1"));
-  if(s.ex.tsw)mk({type:16,rarity:0,action:2,colour:0},"Truesworn bases");
   if(s.ex.bases)mk({type:4,rarity:1,action:2,colour:0},"Rune bases (highlight)");
   if(s.ex.runes)mk({type:33,rarity:0,action:2,colour:4},"Dwarven Runes highlight");
-  if(s.keep.runes&&anyHide)mk({type:4,rarity:1,action:1},"Rune bases");
-  if(s.st===2&&!s.keep.tsw){mk({type:16,rarity:3,level:6,action:0},"Hide Truesworn bases");mk({type:16,rarity:4,level:6,action:0},"Hide Truesworn bases Rare");} /* Uber Strict hides Truesworn bases (03.12.2026, Mathies); a rule per rarity, never Hide with Any rarity */
-  if(s.keep.tsw&&anyHide){mk({type:16,rarity:3,level:6,action:2,colour:0},"Truesworn bases");mk({type:16,rarity:4,level:6,action:2,colour:0},"Truesworn bases Rare");} /* Rare Truesworn bases need their own rule: rarity 3 is Normal and Magic only */
+  if(s.keep.runes&&anyHide&&!s.ex.bases)mk({type:4,rarity:1,action:1},"Rune bases");
+  if(s.st===2&&!s.keep.tsw&&!s.ex.tsw){mk({type:16,rarity:3,level:6,action:0},"Hide Truesworn bases");mk({type:16,rarity:4,level:6,action:0},"Hide Truesworn bases Rare");} /* Uber Strict hides Truesworn bases (03.12.2026, Mathies); a rule per rarity, never Hide with Any rarity */
   if(s.gems)mk({type:17,action:s.gems===2?4:0},s.gems===2?"Sell gems":"Hide gems"); /* a Gems rule only catches gems, so its place in the list does not matter */
-  if(s.hr)mk({type:33,rarity:3,action:0},"Hide Normal and Magic Dwarven Runes");
-  if(s.hr&&s.st===2)mk({type:33,rarity:4,action:0},"Hide Rare Dwarven Runes"); /* Uber Strict hides every Dwarven Rune; a rule per rarity (never Hide with Any rarity). Rare runes are not Carving material. */ /* Sell does not work on Dwarven Runes (in game, 25.11.2026), so Hide; it costs Dwarven Carving material. A rune rule only catches runes, so its place does not matter */
+  if(s.hr&&!s.ex.runes)mk({type:33,rarity:3,action:0},"Hide Normal and Magic Dwarven Runes");
+  if(s.hr&&s.st===2&&!s.ex.runes)mk({type:33,rarity:4,action:0},"Hide Rare Dwarven Runes"); /* Uber Strict hides every Dwarven Rune; a rule per rarity (never Hide with Any rarity). Rare runes are not Carving material. */ /* Sell does not work on Dwarven Runes (in game, 25.11.2026), so Hide; it costs Dwarven Carving material. A rune rule only catches runes, so its place does not matter */
   /* 2 Idols: Type 0 does not cover Idols, so they get their own rules. Picks come first, the hide of the other Idols after them. */
   const szOn=s.isz.length>0&&s.isz.length<EZ_IDOLSZ.length,szIn=EZ_IDOLSZ.filter(x=>s.isz.includes(x[0])).flatMap(x=>x[2]),szOut=EZ_IDOLSZ.filter(x=>!s.isz.includes(x[0])).flatMap(x=>x[2]);
   const shp=r=>{if(szOn)msetList(r,"b",szIn);}; /* chosen Idol shapes: 1x3 and 3x1 are the same shape, so they sit in one rule. A base list on Idol rules is not yet tested in game */
@@ -199,13 +202,15 @@ function easyGen(s,pack,merge){
   if(s.idol!=="none"){
     const gset=new Set(EZ_IDOLG.map(x=>x.id)),ia=s.ia===null?(s.st>=1?EZ_IDOLG.map(x=>x.id):EZ_IDOLRARE):s.ia,gi=s.st===1?EZ_IDOLG.map(x=>x.id):ia.filter(id=>gset.has(id)),ni=ia.filter(id=>!gset.has(id)); /* 04.12.2026 emergency (Mathies): Endgame beams every Grand (T0) Idol line, whatever you picked; Uber Strict beams your picks, or every Grand line while you picked none; Leveling keeps the rarest Grand lines */
     const gOk=!szOn||s.isz.includes("g"); /* a Grand line only rolls on Grand Idols: skip when that shape is switched off */
+    const beamed=new Set((gOk?gi:[]).concat(s.st===2?[]:ni).map(id=>LINEN[id]));
+    idolA=idolA.map(x=>{const ids=x.ids.filter(y=>!beamed.has(LINEN[y.id]));return ids.length===x.ids.length?x:{...x,ids,stages:idolSt(ids)};}).filter(x=>x.ids.length);
     if(gOk)ezChunks(gi).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:s.st>=1?7:4,sound:1},"Rare Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>msetList(r,"a",c)));
     ezChunks(ni).forEach((c,i,all)=>mk({type:14,rarity:0,action:3,colour:4,sound:1},"Idol lines"+(all.length>1?" "+(i+1)+"/"+all.length:""),r=>{msetList(r,"a",c);if(s.st===2)mset(r,"t","1");shp(r);})); /* Uber Strict (Mathies, 06.12.2026): a picked Idol line beams only at T1; a T3 Tripwire Idol beamed through this rule before */
   }
-  if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.stages.forEach(st=>st.parts.forEach((q,i)=>PK.set(mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},"Idols: "+x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);shp(r);}),{k:x.a.k,kind:"idols"}))));
   const idolTop=s.st===2&&s.idol!=="none";
   if(idolTop)mk({type:14,rarity:0,quality:2,action:3,colour:4,sound:1},"Top-roll Idols",shp); /* Uber Strict: an Idol with a top-roll line gets the gold beam and Chime. Top roll on Idols works in game (tested several times by Mathies, 02.12.2026; idea from two Uber Strict streamers) */
   if(!idolTop)mk({type:14,rarity:0,action:s.hl?3:2,colour:5},"Show T1 Idols",r=>{mset(r,"t","1");msetList(r,"na",EZ_IDOLLOW);shp(r);}); /* 31.12.2026 (Mathies, #38): T1 Idols with a low-value line (resistances, Life regeneration, Minion life) are not highlighted; they stay shown. Named lines on Idol rules are not confirmed in game. T1 Idols stay shown before any Idol hide. The tier limit on Idol rules works in game (confirmed 28.11.2026). */
+  if(s.idol!=="none"&&(s.idol==="match"||s.hl))idolA.forEach(x=>x.stages.forEach(st=>st.parts.forEach((q,i)=>PK.set(mk({type:14,rarity:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},"Idols: "+x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);shp(r);}),{k:x.a.k,kind:"idols"}))));
   if(!idolTop&&(idolWhite||s.idol==="none"||szOn))mk({type:14,rarity:0,action:1},"Keep other T1 Idols",r=>{mset(r,"t","1");shp(r);}); /* the T1 Idols the rule above leaves out (low-value lines) stay shown, as before: only the highlight is gone */
   if(idolWhite&&s.st)mk({type:14,rarity:0,action:1},"Red Idols",r=>{mset(r,"r","1");shp(r);}); /* red Idols are not caught by "Other idols" (01.01.2027); a chosen Idol shape still counts for them */
   if(s.idol==="none"){mk({type:14,action:0},"Idols");if(act.some(a=>!a.ids.length))notes.push("Idol-only picks do nothing while all Idols are hidden.");}
@@ -235,7 +240,7 @@ function easyGen(s,pack,merge){
     bz.rules.forEach(r=>R.push(r));stT0(); /* the build first: its rules are per item type with their own tier limits */
     if(!gearA.length)stTop(); /* Spec 4.8: the strictness rules apply without Gear picks; with picks the catch-all hides the other Rares */
     gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>PK.set(mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);if(s.st===2&&q.t&&q.p.length>=2)mset(r,"n","2");}),{k:x.a.k,kind:"gear"}))));
-    if(s.lv&&LINEN[SKILL])mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Skill levels",r=>msetList(r,"a",[SKILL])); /* all skill levels (+1, +2, +3), whatever the tier or the item level */
+    if(s.lv&&LINEN[SKILL])mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Skill levels",r=>msetList(r,"a",[SKILL,...skills])); /* all skill levels (+1, +2, +3), whatever the tier or the item level */
     if(MAXON&&MAXRES.length)for(let i=0;i<MAXRES.length;i+=MAXL.a)mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:4}).col},"Max resistances"+(MAXRES.length>MAXL.a?" "+(i/MAXL.a+1):""),r=>msetList(r,"a",MAXRES.slice(i,i+MAXL.a)));
     ga();if(!gearA.length)stHide();hideR(); /* below the tier highlights of the picks, above the hides */
     /* the catch-all hide never uses Any rarity: it is written per rarity. Normal and Magic that the hide above did not take, then Rare. */
@@ -244,6 +249,9 @@ function easyGen(s,pack,merge){
     if(s.hn&&s.hm)mk({type:0,rarity:4,action:0},"Everything else",r=>fl(r,60)); /* Normal and Magic are already hidden above, so only Rares are left to hide */
     else{const rest=s.hn?2:s.hm?1:3;mk({type:0,rarity:rest,action:0},"Everything else: "+(rest===3?"Normal and magic":rest===1?"Normal":"Magic")+" gear",r=>fl(r,20));mk({type:0,rarity:4,action:0},"Everything else: Rare gear",r=>fl(r,60));}
   }
+  /* Truesworn keeps go below every tier highlight, so a beam rule decides first (rule check "No beam"); the hides stay below them in H */
+  if(s.ex.tsw)mk({type:16,rarity:0,action:2,colour:0},"Truesworn bases");
+  else if(s.keep.tsw&&anyHide){mk({type:16,rarity:3,level:6,action:2,colour:0},"Truesworn bases");mk({type:16,rarity:4,level:6,action:2,colour:0},"Truesworn bases Rare");} /* Rare Truesworn bases need their own rule: rarity 3 is Normal and Magic only */
   R.push(...H);
   if(act.length&&!gearA.length&&!white&&!lvBase&&act.every(a=>!a.ids.length))notes.push("Your picks are Idol-only, so gear is not touched.");
   if(!pack&&R.length>EASY_PACK_LIMIT&&act.length){

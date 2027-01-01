@@ -277,15 +277,17 @@ FAMS.forEach(([f,fn])=>add({id:"arm-t1-"+f,name:"Armour bases T1: "+fn,cat:"Armo
   build:()=>[R({action:2,colour:4},{b:armIds([8],SLOTS,[[f]])},fn+" bases T1")]}));
 FAMS.forEach(([f,fn],i)=>add({id:"def-"+f,name:"Defence type: "+fn,cat:"Defence types",tags:["armour","defence",fn.toLowerCase()],desc:"Highlights Rare armour with the defence type "+fn+" (Defence type filter, value "+(({plate:1,leather:2,silk:3,brigandine:4,chain:5,ritual:6})[f])+").",pos:"top",
   build:()=>[R({type:2,rarity:4,action:2,colour:2},{d:({plate:1,leather:2,silk:3,brigandine:4,chain:5,ritual:6})[f]},fn+" armour")]}));
+/* "Any gear" does not catch Idols in the game, so every reds module carries a second rule for red Idols */
+const chaseReds=(head,more,name)=>[R(head,more,name),R({...head,type:14},more,name+" (Idols)")];
 const CHASE_NEW=["u200_shard_of_the_fourth_spark","u200_mardoths_last_pebble"];
 add({id:"chase-beam",name:"Chase reds: beam",cat:"Chase",tags:["chase","red","beam"],desc:"Every Chase red gets the beam and a red colour. Uses the game's Chase flag, so new Chase reds are covered without a list.",pos:"top",
-  build:()=>[R({rarity:5,action:3,colour:5,sound:1},{r:2},"Chase reds")]});
+  build:()=>chaseReds({rarity:5,action:3,colour:5,sound:1},{r:2},"Chase reds")});
 add({id:"chase-gold",name:"Chase reds: gold beam + chime",cat:"Chase",tags:["chase","red","beam","sound"],desc:"Chase reds with a gold beam and the Chime sound.",pos:"top",
-  build:()=>[R({rarity:5,action:3,colour:4,sound:1},{r:2},"Chase reds gold")]});
+  build:()=>chaseReds({rarity:5,action:3,colour:4,sound:1},{r:2},"Chase reds gold")});
 add({id:"chase-p87",name:"Chase reds: Fourth Spark and Last Pebble",cat:"Chase",tags:["chase","red","new chase","shard of the fourth spark","mardoth's last pebble"],desc:"Shard of the Fourth Spark and Mardoth's Last Pebble, named in the rule, with a white beam and the Jewel sound.",pos:"top",
-  build:()=>[R({rarity:5,action:3,colour:7,sound:3},{rn:CHASE_NEW.filter(id=>REDN[id])},"Newer chase reds")]});
+  build:()=>chaseReds({rarity:5,action:3,colour:7,sound:3},{rn:CHASE_NEW.filter(id=>REDN[id])},"Newer chase reds")});
 add({id:"red-all",name:"All reds: highlight",cat:"Chase",tags:["red","highlight"],desc:"Highlights every red (named unique) that is not Chase. Put it below the Chase module.",pos:"end",
-  build:()=>[R({rarity:5,action:2,colour:5},{r:1},"Reds")]});
+  build:()=>chaseReds({rarity:5,action:2,colour:5},{r:1},"Reds")});
 const SPELL=["spell_inc","cast_speed","skill_level","skill_level_spell"];
 const ATKFLAT=["fire_added_local","cold_added_local","lightning_added_local","attack_added_fire","attack_added_cold","attack_added_lightning"];
 add({id:"caster-hide-attack",name:"Caster: hide attack flat damage",cat:"Caster & affixes",tags:["caster","spell","affix control","hide"],pos:"top",

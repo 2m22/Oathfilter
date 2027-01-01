@@ -2,6 +2,22 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (18)
+
+### Changed
+- Reds modules (Chase reds, All other reds) now add a second rule for red Idols, because "Any gear" does not catch Idols.
+- A rule without any condition reads "All gear (not Idols or Runes)" instead of "All items".
+- Much more of the Guide, the start page, previews and dialogs is translated.
+
+### Fixed
+- Quick Setup no longer hides items with "+ Level of all Spell Skill Gems" or "+ Level of all Attack Skill Gems" when you pick Spells or Attacks (Leveling and Endgame). Uber Strict is unchanged here.
+- Quick Setup orders its rules so that beam rules are not overshadowed by plain highlights.
+- A single excluded affix now reads "not …".
+- Rule check reports level ranges that can never match.
+- "(not your picks)" no longer shows when you picked Life.
+- With the keyboard, focus stays on the affix search after you pick or remove an affix.
+- Affix names show "X" instead of "{n}".
+
 ## 2027-01-01 (17)
 
 ### Added

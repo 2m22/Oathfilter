@@ -7,7 +7,7 @@
      node tools/i18n.mjs glossary [--write]    rebuilds data/i18n-glossary.json from the game's own words (ui2 in every lang file)
      node tools/i18n.mjs harvest --lang de     opens the page (Playwright, same OF_* variables as tests/ui-smoke.mjs) and lists visible English text without a ui3 entry
    Reference: lang/de.json has every ui3 key (tests/run.mjs requires all languages except th to have the same keys).
-   Thai (th) stays English on purpose. Guide, About and help texts stay English (not translated, so harvest skips them).
+   Thai (th) stays English on purpose. About and help texts stay English (harvest skips them); the Guide is translated.
    Translations made with DeepL: give DeepL whole sentences, keep {n}-style placeholders, then run check; game terms come from the glossary,
    not from DeepL (DeepL turned "Drop" into "Tropfen" and "Item level" into "Artikelebene"). */
 import fs from "node:fs";
@@ -124,9 +124,9 @@ async function harvest(code){
   await page.addInitScript(c=>{try{localStorage.setItem("oathfilter-lang",c);}catch(e){}},code);
   await page.goto("http://127.0.0.1:"+server.address().port+"/index.html");await page.waitForTimeout(1200);
   const seen=new Set();
-  const collect=async()=>{const l=await page.evaluate(()=>{const out=[],SKIP=/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/,EN=/^(p-info|p-about)$/;
+  const collect=async()=>{const l=await page.evaluate(()=>{const out=[],SKIP=/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/,EN=/^p-about$/;
     const vis=el=>{for(let e=el;e;e=e.parentElement){if(e.hidden||e.id&&EN.test(e.id)||e.hasAttribute&&e.hasAttribute("data-noi18n")||e.classList&&e.classList.contains("helppop"))return false;}return true;};
-    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||SKIP.test(p.tagName)||!vis(p))continue;const t=n.nodeValue.replace(/\s+/g," ").trim();if(/[A-Za-z]{3}/.test(t)&&n.__t===undefined)out.push(t);}
+    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||SKIP.test(p.tagName)||!vis(p))continue;const t=n.nodeValue.replace(/\s+/g," ").trim();if(/[A-Za-z]{2}/.test(t)&&n.__t===undefined)out.push(t);}
     document.querySelectorAll("[title],[aria-label],[placeholder]").forEach(e=>{if(!vis(e))return;["title","aria-label","placeholder"].forEach(a=>{const v=e.getAttribute(a);if(v&&/[A-Za-z]{3}/.test(v)&&!(e.__a&&e.__a[a]))out.push(v.trim());});});return out;});
     l.forEach(t=>seen.add(t));};
   await collect();
@@ -134,13 +134,17 @@ async function harvest(code){
   /* states that only show after a click: Easy Mode, the Drop Test fold with drops, the rule check dialog */
   const step=async(sel,wait=350)=>{try{await page.click(sel,{timeout:800});await page.waitForTimeout(wait);await collect();}catch(e){}};
   await step("#t-edit");await step('#ezMode [data-ezm="easy"]',600);await step('#ezCtl [data-ez="arch,cold"]');await step('#ezMode [data-ezm="adv"]');
+  /* the Rule Editor with an open rule and its conditions (the labels only exist once a rule is open) */
+  await step("#t-edit");await step('#ezMode [data-ezm="adv"]');await step('#newRule');await step('#newDlg [data-tile="gear"]');
+  for(const k of ["level","tier","a","q","s","g","u","r"])await step('#editor [data-cadd="'+k+'"]',150);
   await step("#dtFold>summary");await step("#roll25",500);await step("#chkOrder",500);try{await page.keyboard.press("Escape");}catch(e){}
   await browser.close();server.close();
   /* text that is only a game name, a number or a rule summary is not page text */
   /* left out: text the dictionary already covers (also when the translation is the same word), game names, language names, rule summaries and codes */
   const j=readLang(code),u=j.ui3||{},{createI18n}=await import(pathToFileURL(path.join(ROOT,"js","i18n.js")).href),I=createI18n(()=>u);
   const {LANGS}=await import(pathToFileURL(path.join(ROOT,"js","display-lang.js")).href);
-  const known=new Set([...Object.values(j.ui||{}),...Object.values(j.ui2||{}),...Object.values(j.lines||{}),...Object.values(j.bases||{}),...Object.values(j.reds||{}),...LANGS.map(x=>x[1])]);
+  const {DATA}=await import(pathToFileURL(path.join(ROOT,"js","catalog.js")).href); /* affix, base and red names are the game's own texts (lines / bases / reds in the language file), not page text */
+  const known=new Set([...DATA.lines.map(x=>x[0]),...DATA.bases.map(x=>x[1]),...DATA.reds.map(x=>x[1]),...Object.values(j.ui||{}),...Object.values(j.ui2||{}),...Object.values(j.lines||{}),...Object.values(j.bases||{}),...Object.values(j.reds||{}),...LANGS.map(x=>x[1])]);
   return[...seen].filter(t=>!(t in u)&&I.lookup(t)===t&&!known.has(t)&&!/^BOFILTER:|^(Edit rule|Rule) \d+:|^(Normal|Magic|Rare|Unique) [A-ZÀ-ÿЀ-鿿]/.test(t)).sort();
 }
 

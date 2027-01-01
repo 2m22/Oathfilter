@@ -2,7 +2,7 @@
    virtual sections (a view on the flat rule array, no extra rules), style themes (look of existing highlight rules)
    and "Test a drop" (which rule catches a hand-picked item, and why the others do not). */
 import {goneIn} from "./patch-check.js";
-import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,RAR,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mval,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
+import {AFF,BASE_BY_ID,LINEN,LINEMAP,NEVER_HIDDEN,RAR,UNIQUES,CHASE,defOf,idolLineId,isGaRule,matches,mlist,mrng,mval,LEVEL,tierLvl,baseInType,redInType,impossible,RIVEN_IDS} from "./filter-engine.js";
 import {sectionKind} from "./section-kind.js";
 import {autoAt,covers,partialOverlap,hidesTogether,newkeysAbove} from "./modules.js";
 import {probeDrops,takenDrops,dropLabel} from "./rule-probe.js";
@@ -210,6 +210,8 @@ export function ruleIssues(rules,{maxRules=200}={}){
     if(reds.length&&mval(r,"nr")!=="1"&&[1,2,3,4].includes(r.rarity)){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"It names reds, but its rarity leaves out uniques, so it never matches.",fix:"off"});return;}
     if((mval(r,"nb")==="1"||mval(r,"nr")==="1")&&mval(r,"all")==="1"){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"\"None of these\" cannot be combined with \"All of them\" (game rule).",fix:"off"});return;}
     if(impossible(r)){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"It asks for more affixes than it names, or wants an affix it also excludes, so it never matches.",fix:"off"});return;}
+    {const[il,ih]=mrng(r,"i"),[ql,qh]=mrng(r,"q"),L=LEVEL[r.level]||LEVEL[0];
+      if(Math.max(il,L[0])>Math.min(ih||1e9,L[1])||(qh&&ql>qh)){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"Its lowest level is above its highest level, so it never matches.",fix:"off"});return;}}
     if(bases.length&&mval(r,"nb")!=="1"&&r.type!==0&&bases.every(id=>BASE_BY_ID[id]&&!baseInType(r.type,id,0,0))){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"None of its bases belongs to its item type, so it never matches.",fix:"off"});return;}
     if(reds.length&&mval(r,"nr")!=="1"&&r.type!==0&&reds.every(id=>UNIQUES.some(u=>u.id===id)&&!redInType(r.type,id,0,0))){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"None of its reds is of its item type, so it never matches.",fix:"off"});return;}
     if(r.rarity===1&&(r.line||r.quality||r.count||mlist(r,"a").length||mval(r,"t")||mval(r,"n"))){out.push({kind:"dead",sev:"warn",a:i,b:-1,why:"Normal items have no affixes, so its affix conditions can never be met. (How the page reads it; not checked in the game.)",fix:"off"});return;}

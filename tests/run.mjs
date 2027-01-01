@@ -548,7 +548,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   const e=ezPreset("endgame",ezSane({})),ex=ezSane(Object.assign({},e,{ex:{uniques:1,runes:1,tsw:1,bases:1}}));
   ok(!easyGen(e).look.includes("uniques")&&!easyGen(e).look.includes("runes"),"Look: Endgame without picks has no Uniques or Dwarven Runes highlight rule, so the cards are not offered");
   ok(["uniques","runes","tsw","bases"].every(k=>easyGen(ex).look.includes(k)),"Look: a group added as a rule is offered and has a rule");
-  eq(easyGen(ex).rules.length-easyGen(e).rules.length,4,"Look: each added group is one real rule");
+  eq(easyGen(ex).rules.length-easyGen(e).rules.length,3,"Look: each added group is one real rule (the Rune base highlight replaces the keep rule it covers)");
   eq(code(Object.assign({},e,{ex:{}})),code(e),"Look: no added group, same filter code as before");
   {const u=easyGen(ezSane(Object.assign({},e,{ex:{uniques:1}}))).rules.find(r=>r.name==="Uniques & reds");ok(u&&u.rarity===0&&u.type===0&&/:r=1/.test(encode({preset:"-1",rules:[u]})),"Look: the added Uniques rule uses the red list with Any rarity, not Rarity Rare and unique");}
   ok(easyGen(ezSane({arch:{fire:1}})).look.includes("gear")&&!easyGen(ezSane({})).look.includes("gear"),"Look: Gear highlights are offered only with a pick");
@@ -928,7 +928,7 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   /* property: at every item level the best droppable tier of every picked line is still shown */
   const pickIds=new Set();R.forEach(r=>mlist(r,"a").forEach(i=>pickIds.add(i)));
   let chk=0,hid=0;const untiered=new Set();
-  pickIds.delete("skill_level"); /* permanent exception, checked below */
+  pickIds.delete("skill_level");pickIds.delete("skill_level_attack"); /* permanent exception, checked below */
   pickIds.forEach(id=>{const t=LINEN[id];const as=AFF.filter(a=>!/^idol/i.test(a.id)&&LINEN[a.id]===t);if(!as.length)return;
     for(let n=1;n<=90;n++){let kb=99,top=0;as.forEach(a=>{top=Math.max(top,a.n);for(let k=1;k<=a.n;k++)if(tierLvl(a,k)<=n){kb=Math.min(kb,k);break;}});if(kb===99)continue;
       const hit=R.filter(r=>mlist(r,"a").includes(id)&&inLv(r,n));chk++;
@@ -942,8 +942,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   ok(chk>1000,"property check ran over many lines and levels ("+chk+")");ok(hid>0,"T8 is hidden on 8-tier lines at higher item levels");
   /* skill levels: one general rule, never tier- or level-limited, and not repeated inside the picks */
   const sk=R.filter(r=>mlist(r,"a").includes("skill_level"));
-  eq(sk.length,1,"skill_level is in exactly one rule");ok(sk[0]&&[1,30,74,75,90].every(n=>inLv(sk[0],n)),"skill levels stay on at every item level (permanent exception)");ok(sk[0]&&!mval(sk[0],"t")&&lvOf(sk[0])===0&&mlist(sk[0],"a").length===1,"the skill level rule has no tier or level limit");
-  ok(!gen({spell:1,bow:1,attack:1}).rules.filter(r=>mlist(r,"a").length>1).some(r=>mlist(r,"a").includes("skill_level")),"skill_level is not repeated inside pick rules");
+  eq(sk.length,1,"skill_level is in exactly one rule");ok(sk[0]&&[1,30,74,75,90].every(n=>inLv(sk[0],n)),"skill levels stay on at every item level (permanent exception)");ok(sk[0]&&!mval(sk[0],"t")&&lvOf(sk[0])===0&&mlist(sk[0],"a").join()==="skill_level,skill_level_attack","the skill level rule has no tier or level limit");
+  ok(!gen({spell:1,bow:1,attack:1}).rules.filter(r=>r.name!=="Skill levels"&&mlist(r,"a").length>1).some(r=>mlist(r,"a").includes("skill_level")),"skill_level is not repeated inside pick rules");
   /* no picks: no tier steps, no skill rule; endgame keeps one rule per pick part */
   ok(!gen({}).rules.some(r=>lvOf(r)&&r.type===0&&mlist(r,"a").length),"no picks: no tier steps");
   ok(!gen({}).rules.some(r=>mlist(r,"a").includes("skill_level")),"no picks: no skill level rule");
@@ -2058,6 +2058,14 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   no("1,0,3,0,0,1,0,0,0,255,3:n=1","1,0,3,0,0,1,0,0,0,255","'an affix' does not cover items without one");
   yes("1,0,4,0,0,3,4,0,0,255,3:a=life+fire_res;n=2","1,0,4,0,0,3,4,0,0,255,3:a=life+fire_res;all=1","two of Life/Fire covers Life and Fire");
   yes("1,0,4,0,0,3,4,0,0,255,3:a=life+fire_res","1,0,4,0,0,3,4,0,0,255,3:a=life","Life or Fire covers Life"); }
+
+/* tester round 01.01.2027: skill level lines, red Idols, impossible level range */
+{ const E=await import("../js/filter-engine.js"),M=await import("../js/modules.js"),G=await import("../js/ergo.js");
+  const has=(pre,pick,id)=>E.easyGen(E.ezSane(E.ezPreset(pre,E.ezSane({arch:{[pick]:1}})))).rules.some(r=>r.action>0&&E.mlist(r,"a").includes(id));
+  for(const [pick,id] of [["spell","skill_level_spell"],["attack","skill_level_attack"]]){
+    ok(has("leveling",pick,id)&&has("endgame",pick,id),id+" is shown with its pick");ok(!has("uber",pick,id),id+" stays out of Uber Strict"); }
+  for(const id of ["chase-beam","chase-gold","chase-p87","red-all"])ok(M.builtinRules(M.BUILTIN.find(m=>m.id===id)).rules.some(r=>r.type===14),id+" has an Idol rule");
+  ok(G.ruleIssues(E.decode("BOFILTER:1,-1|1,0,0,0,0,2,0,0,0,255,3:i=80-20").filter.rules).some(x=>x.kind==="dead"),"level 80 up to 20 is reported as never matching"); }
 
 console.log(passed+" passed, "+failed+" failed");
 process.exit(failed?1:0);

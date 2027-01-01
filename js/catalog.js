@@ -17,7 +17,7 @@ G.switchLines.forEach(([id,t,pick])=>{DATA.lid[id]=t;if(pick&&!DATA.lines.some(x
 function cleanLineText(t){
   let n=0;const L=["X","Y","Z","W"];
   return String(t).replace(/#\|plural\(one=([^,)]*),other=([^)]*)\)/g,(m,a,b)=>b.startsWith(a)?a+"("+b.slice(a.length)+")":a+"/"+b)
-    .replace(/#/g,()=>L[Math.min(n++,L.length-1)]);
+    .replace(/#|\{n\}/g,()=>L[Math.min(n++,L.length-1)]);
 }
 DATA.lines.forEach(x=>{x[0]=cleanLineText(x[0]);});
 Object.keys(DATA.lid).forEach(k=>{DATA.lid[k]=cleanLineText(DATA.lid[k]);});
