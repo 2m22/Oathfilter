@@ -43,12 +43,19 @@ To update a library: `npm pack <pkg>@<version>`, copy the file named in the tabl
 Sources: Vue `dist/vue.runtime.esm-browser.prod.js` (without the template compiler), Sortable `Sortable.min.js`, tesseract.js `dist/tesseract.min.js`. (tesseract still loads its worker, wasm core and language data from jsDelivr at first OCR use.)
 Run it with `timeout 115` if your shell has a time limit. A single flaky failure under load is possible: run it again before digging.
 
+## Where the code lives
+One file, one job. A change should touch one of them; two people can work on two files at the same time.
+- **Filter logic**, no page access: `js/filter-engine.js` is its front door (format, matching, presets, Quick Setup, build import). `modules.js`, `ergo.js`, `rule-probe.js` build on it. The page and the tests use the same files.
+- **Shared by all page parts**: `dom.js` (find, escape, icons, toast), `page-state.js` (state, Vue, the rule being edited), `page-flow.js` (redraw and save after a change, switch pages), `history.js` (undo, saving), `rule-text.js` and `rule-look.js` (a rule in words / on the ground).
+- **Page parts**: every `js/*-ui.js` is one area of the page. Code that runs at the start sits in its `init…()` function, and `js/app.js` calls these in a fixed order. Page parts import each other, so at the top level of such a file only define things, never call another part.
+- New, renamed or removed file in `js/`: run `node tools/importmap.mjs`. It writes the import map and the preload list in `index.html`. Merge conflict there: take either side, run it again.
+
 ## Rules the code must keep
 - `BOFILTER` export stays game-compatible: no filter, rule or author names in the in-game code (names live in `localStorage` and share data only).
 - Limit of 200 rules and the per-rule limits of patch 87. Mark unconfirmed game or format details as such (see "Real vs. guessed" in the Guide).
 - The page never calls `api.playbrokenoath.com` at runtime. Game data is built in. Data refresh: `version.json` first, ETag / `If-None-Match`, ladder at most every 15 min, builds and meta at most hourly, `game-data` only for a new `game_data.patch`.
 - Credit "Data: Broken Oath public API" and "A fan project, not official data" stay on the page.
-- UI: Vue only, no runtime CSS or icon library (both slowed every click). Icons: copy the Lucide shape into `LI` in `js/app.js`; respect `css/theme.css` and `css/fonts.css`.
+- UI: Vue only, no runtime CSS or icon library (both slowed every click). Icons: copy the Lucide shape into `LI` in `js/dom.js`; respect `css/theme.css` and `css/fonts.css`.
 
 ## Game data of a new patch
 `.github/workflows/patch-update.yml` looks at the public API every hour. New data goes through `tools/patch-auto.mjs` (API files -> `tools/import-gamefiles.mjs`), the logic tests and the browser test. All green and nothing to decide: it is pushed to `test`. Otherwise `test` stays as it is. Either way branch `patch-auto` holds the result and `patch-report.json` (`status` ready or hand, reasons, CHANGELOG draft); nothing on that branch is edited by hand. `main` is never touched.
