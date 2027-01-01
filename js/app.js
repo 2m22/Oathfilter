@@ -810,7 +810,7 @@ if(Vue){
   $("#mdOpen").onclick=()=>toast("The module organizer needs the Vue library, which could not be loaded. Check your connection and reload the page.",true);
 }
 $("#mdOpen .mdm-ei").innerHTML=li("layers");
-initAccount({filter:()=>EZ.m==="easy"?{preset:"-1",rules:easyGen(EZ.s).rules}:F,encode,decode,uid,toast,modules:MD,refreshModules:renderMD,
+initAccount({filter:()=>F,own:()=>ownFilter(),preview:()=>EZ.m==="easy"&&V.view==="edit"?{preset:"-1",rules:easyGen(EZ.s).rules}:null,encode,decode,uid,toast,modules:MD,refreshModules:renderMD,
   load:g=>{setFilter(g.filter);ezMode("adv");setView("edit");},
   community:api=>{openCommunity=initCommunity(api,{modules:MD,refreshModules:renderMD,uid,toast,caution:kinds=>askCaution(kinds)});if(mdUi)mdUi.refresh();}},$("#accHead"));
 /* ---- old local filters: read-only, copied into modules once ---- */

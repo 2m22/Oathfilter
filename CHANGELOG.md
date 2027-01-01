@@ -2,6 +2,39 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (14)
+
+### Fixed
+- Quick Setup with a build picked (Endgame and Uber Strict) no longer hides red Idols.
+- The Riven Lines rule now also keeps "% increased maximum Life", block chance and the two-handed minion lines.
+
+## 2027-01-01 (13)
+
+### Fixed
+- "Save current filter" could store the Quick Setup preview in your account instead of your own filter. It now saves your filter, asks in Quick Setup which one you mean, and shows the number of rules saved.
+
+## 2027-01-01 (12)
+
+### Added
+- The rule list shows a button to move a beam rule up when a rule above swallows it.
+
+### Changed
+- Copy and Share in Quick Setup ask which filter you mean and say what was copied.
+- A shared module or filter can be inserted from any mode.
+- Caster gear with "Hide" puts the Hide rule at the bottom, and modules no longer land above Core-touched.
+
+### Fixed
+- Rules with "Has a line" (Life, Spell, Skill levels and so on) work again in the Drop Tester, the rule check and the screenshot check.
+- Rule check finds Hide rules with named affixes that take drops away.
+- Your own modules keep their rule names everywhere.
+- Module cards show the rule's real colours, and the module search finds words like "ring".
+- Undo on the Modules page no longer takes back a later edit.
+- Saving to your account from Quick Setup saves what Quick Setup shows.
+- Translations stay after adding, undoing or fixing rules.
+- Quick Search jumps to rules from anywhere and no longer opens behind a window.
+- Switching off a rule in the rule check updates the open rule, and renaming a rule hides the outdated share link.
+- The Drop Tester no longer drops items above the chosen level.
+
 ## 2027-01-01 (11)
 
 ### Added
