@@ -46,7 +46,9 @@ const uniq=a=>[...new Set(a)];
 /* keep the previous order; drop what the files no longer have; append new keys in file order */
 function keepOrder(prevKeys,fileKeys){const fs_=new Set(fileKeys),ps=new Set(prevKeys);return prevKeys.filter(k=>fs_.has(k)).concat(fileKeys.filter(k=>!ps.has(k)));}
 /* line text of a new line: NewMeta words (affixes/<id>, {v} {w} -> #) when there are any, else built from the stat key like before */
-const textOf=a=>{const w=WORDS["affixes/"+a.Id];return w?w.replace(/\{[vw]2?\}|\{abs\}/g,"#").replace(/\s+/g," ").trim():genText(a.Mod);};
+/* the game's own template per stat, for an affix without words of its own (shield_damage): "{v}% increased {types}Damage of this Weapon | ..." */
+const VOCAB=(()=>{if(!NEWMETA)return{};const p=path.join(path.dirname(DIR),"Texts","_vocab_seen.json.nm");return fs.existsSync(p)?JSON.parse(fs.readFileSync(p,"utf8")):{};})();
+const textOf=a=>{const s=a.Line&&a.Line.Stat,w=WORDS["affixes/"+a.Id]||(VOCAB[s]||"").split("|")[0].replace("{types}","").trim();return w?w.replace(/\{[vw]2?\}|\{abs\}/g,"#").replace(/\s+/g," ").trim():a.Mod?genText(a.Mod):a.Id;};
 const BASE=new Map(F.bases.map(b=>[b.Id,b])),UNQ=new Map(F.uniques.map(u=>[u.Id,u]));
 const tagsOf=b=>uniq(b.Tags||[]);
 const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));

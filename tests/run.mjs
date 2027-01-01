@@ -1351,6 +1351,8 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   eq(patchNew(g(2,[["y","Y"]]),g(3,[["y","Y"]]),pn),null,"patchNew: nothing changed");
 }
 
+ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is called undefined");
+
 /* ---- 7C: rule budget breakdown (ergo.js ruleBudgetBreakdown / budgetText): groups always add up to the total ---- */
 { const E=await import("../js/ergo.js");
   const bd=rs=>E.ruleBudgetBreakdown(rs),g=b=>Object.fromEntries(b.groups.map(x=>[x.k,x.n])),sum=b=>b.groups.reduce((t,x)=>t+x.n,0);
