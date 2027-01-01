@@ -26,3 +26,4 @@ tools/.api-cache/
 
 # tools and report of tools/qa.mjs
 tools/.qa/
+tools/.i18n/

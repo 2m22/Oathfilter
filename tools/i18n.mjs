@@ -1,12 +1,16 @@
 /* Page translations (lang/<code>.json, "ui3": {"English text": "translation"}) and the game-term glossary.
-     node tools/i18n.mjs check [--verbose]     errors: missing / extra keys, placeholders, empty values; glossary hints (exit 1 on errors)
+     node tools/i18n.mjs check [--verbose]     errors: extra keys, placeholders, empty values; counts open translations; glossary hints (exit 1 on errors)
+     node tools/i18n.mjs check --strict        before a merge to main: an open translation is an error too
      node tools/i18n.mjs todo [--lang de,fr]   JSON of English keys without a translation, per language, with glossary hints
+     node tools/i18n.mjs split [--out dir]     the same, cut into job files of a few languages each, one per parallel translator (see CONTRIBUTING.md)
+     node tools/i18n.mjs fmt                   rewrites every lang file in the standard layout (one entry per line, so git can merge two branches)
      node tools/i18n.mjs unused [--delete]     ui3 keys whose text (or every fixed fragment around {n}-style placeholders) is nowhere in js/ or index.html; --delete removes them from every language
-     node tools/i18n.mjs apply <file.json>     adds or replaces translations: {"de": {"English": "Deutsch"}, ...}; refuses placeholder mismatches
+     node tools/i18n.mjs apply <file.json ...> adds or replaces translations: {"de": {"English": "Deutsch"}, ...}; refuses placeholder mismatches
      node tools/i18n.mjs align [--write]       lists (and writes) the mechanical game-word fixes in ALIGN (wrong spelling or machine word -> the game's word)
      node tools/i18n.mjs glossary [--write]    rebuilds data/i18n-glossary.json from the game's own words (ui2 in every lang file)
      node tools/i18n.mjs harvest --lang de     opens the page (Playwright, same OF_* variables as tests/ui-smoke.mjs) and lists visible English text without a ui3 entry
-   Reference: lang/de.json has every ui3 key (tests/run.mjs requires all languages except th to have the same keys).
+   Reference: lang/de.json has every ui3 key. On test the other languages may lag (the page shows English); main needs all of them
+   (.github/workflows/pages.yml runs check --strict there).
    Thai (th) stays English on purpose. About and help texts stay English (harvest skips them); the Guide is translated.
    Translations made with DeepL: give DeepL whole sentences, keep {n}-style placeholders, then run check; game terms come from the glossary,
    not from DeepL (DeepL turned "Drop" into "Tropfen" and "Item level" into "Artikelebene"). */
@@ -17,6 +21,8 @@ import {fileURLToPath,pathToFileURL} from "node:url";
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const LANG_DIR=path.join(ROOT,"lang"),GLOSSARY=path.join(ROOT,"data","i18n-glossary.json");
 const REF="de",SKIP_LANG=new Set(["th"]);
+/* one entry per line: two branches that add texts then merge in git without redoing the translations */
+export const langText=j=>JSON.stringify(j,null,1)+"\n";
 const args=process.argv.slice(2),cmd=args[0]||"check",opt=k=>{const i=args.indexOf(k);return i>=0?args[i+1]:null;},flag=k=>args.includes(k);
 
 export const langCodes=()=>fs.readdirSync(LANG_DIR).filter(f=>f.endsWith(".json")).map(f=>f.slice(0,-5)).sort();
@@ -57,13 +63,14 @@ export const ALIGN=[
 export function alignPlan(){const out=[];for(const [c,wrong,right] of ALIGN){const u=readLang(c).ui3||{};for(const [k,v] of Object.entries(u))if(v.includes(wrong))out.push([c,k,v,v.split(wrong).join(right)]);}return out;}
 
 /* ---- check ---- */
-export function check(){
-  const errors=[],warn=[],codes=langCodes(),ref=readLang(REF).ui3||{},refKeys=Object.keys(ref),gl=buildGlossary();
+export function check(strict=false){
+  const errors=[],warn=[],open=[],codes=langCodes(),ref=readLang(REF).ui3||{},refKeys=Object.keys(ref),gl=buildGlossary();
   for(const c of codes){
     let j;try{j=readLang(c);}catch(e){errors.push(c+": not valid JSON ("+e.message+")");continue;}
+    if(fs.readFileSync(path.join(LANG_DIR,c+".json"),"utf8").replace(/\r\n/g,"\n")!==langText(j))errors.push(c+": not in the standard layout (node tools/i18n.mjs fmt)");
     if(SKIP_LANG.has(c)){if(j.ui3&&Object.keys(j.ui3).length)errors.push(c+": has ui3 entries, but this language stays English");continue;}
     const u=j.ui3||{};
-    refKeys.filter(k=>!(k in u)).forEach(k=>errors.push(c+": missing \""+k+"\""));
+    refKeys.filter(k=>!(k in u)).forEach(k=>(strict?errors:open).push(c+": missing \""+k+"\""));
     Object.keys(u).filter(k=>!(k in ref)).forEach(k=>errors.push(c+": extra key \""+k+"\" (not in "+REF+")"));
     for(const [k,v] of Object.entries(u)){
       if(typeof v!=="string"||!v.trim())errors.push(c+": empty translation for \""+k+"\"");
@@ -71,34 +78,46 @@ export function check(){
       else glossaryMiss(k,v,c,gl).forEach(h=>warn.push({lang:c,key:k,val:v,term:h.en,game:h.game}));
     }
   }
-  return{errors,warn};
+  return{errors,warn,open};
 }
 
-/* ---- apply: raw edit, the file keeps its layout (one line, keys in place) ---- */
+/* ---- apply ---- */
+/* a new key goes in front of the first key that sorts after it: additions of two branches then land on different lines */
+function insert(obj,k,v){const e=Object.entries(obj),i=e.findIndex(([x])=>x>k);e.splice(i<0?e.length:i,0,[k,v]);return Object.fromEntries(e);}
 export function applyTranslations(data,dir=LANG_DIR){
   /* all languages are prepared and checked first; files are written only when every one is fine */
   const rl=c=>JSON.parse(fs.readFileSync(path.join(dir,c+".json"),"utf8")),ref=rl(REF).ui3||{},out=[],writes=[];
-  const same=(x,y)=>{const a=Object.keys(x),b=Object.keys(y);return a.length===b.length&&a.every(k=>y[k]===x[k]);};
   for(const [c,tr] of Object.entries(data)){
     if(SKIP_LANG.has(c))throw new Error(c+" stays English");
     const file=path.join(dir,c+".json");if(!fs.existsSync(file))throw new Error("no lang/"+c+".json");
-    let txt=fs.readFileSync(file,"utf8");const j=JSON.parse(txt);if(!j.ui3)throw new Error(c+": no ui3 block");
-    const start=txt.indexOf("\"ui3\":{");if(start<0||txt.indexOf("\"ui3\":{",start+1)>=0)throw new Error(c+": no single raw \"ui3\":{");
+    const j=rl(c);if(!j.ui3)throw new Error(c+": no ui3 block");
     for(const [k,v] of Object.entries(tr)){
       if(typeof v!=="string"||!v.trim())throw new Error(c+": empty translation for "+k);
       if(placeholders(k)!==placeholders(v))throw new Error(c+": placeholders differ in \""+k+"\"");
       if(c!==REF&&!(k in ref)&&!(data[REF]&&k in data[REF]))throw new Error(c+": \""+k+"\" is not a "+REF+" key; add it to "+REF+" in the same file");
-      const ek=JSON.stringify(k),ev=JSON.stringify(v),at=start+7;
-      /* only inside the ui3 block (ui2 or lines may hold the same pair) */
-      if(k in j.ui3){const old=ek+":"+JSON.stringify(j.ui3[k]);const i=txt.indexOf(old,at);if(i<0)throw new Error(c+": cannot find \""+k+"\" in the raw ui3 block");txt=txt.slice(0,i)+ek+":"+ev+txt.slice(i+old.length);}
-      else{const empty=txt[at]==="}";txt=txt.slice(0,at)+ek+":"+ev+(empty?"":",")+txt.slice(at);}
-      j.ui3[k]=v;out.push(c+": "+k);
+      if(Object.prototype.hasOwnProperty.call(j.ui3,k))j.ui3[k]=v;else j.ui3=insert(j.ui3,k,v);
+      out.push(c+": "+k);
     }
-    const back=JSON.parse(txt);if(!same(back.ui3,j.ui3)||["ui","ui2","lines","bases","reds"].some(x=>JSON.stringify(back[x])!==JSON.stringify(j[x])))throw new Error(c+": raw edit went wrong, nothing written");
-    writes.push([file,txt]);
+    writes.push([file,langText(j)]);
   }
   writes.forEach(([f,t])=>fs.writeFileSync(f,t));
   return out;
+}
+
+/* ---- todo / split ---- */
+function missing(codes){
+  const ref=readLang(REF).ui3,out={};
+  codes.filter(c=>!SKIP_LANG.has(c)).forEach(c=>{const u=readLang(c).ui3||{},m=Object.keys(ref).filter(k=>!(k in u));if(m.length)out[c]=m;});
+  return out;
+}
+/* job files for parallel translators: about 200 translations each, at most 7 jobs, every language in exactly one */
+export function jobs(miss,gl){
+  const codes=Object.keys(miss),total=codes.reduce((n,c)=>n+miss[c].length,0),count=Math.min(7,codes.length,Math.ceil(total/200));
+  return Array.from({length:count},(_,i)=>{
+    const langs=codes.filter((c,x)=>x%count===i),keys=[...new Set(langs.flatMap(c=>miss[c]))];
+    return{langs,texts:keys.map(k=>{const game={};langs.forEach(c=>hints(k,c,gl).forEach(h=>{(game[h.en]=game[h.en]||{})[c]=h.game;}));
+      return Object.keys(game).length?{en:k,game}:{en:k};})};
+  });
 }
 
 /* ---- harvest: English text the page shows in a language without a ui3 entry ---- */
@@ -150,16 +169,23 @@ async function harvest(code){
 
 /* ---- CLI ---- */
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  if(cmd==="check"){const {errors,warn}=check();errors.forEach(e=>console.error("ERROR "+e));
+  if(cmd==="check"){const {errors,warn,open}=check(flag("--strict"));errors.forEach(e=>console.error("ERROR "+e));
     const by={};warn.forEach(w=>{(by[w.lang]=by[w.lang]||[]).push(w);});
-    console.log("ui3: "+Object.keys(readLang(REF).ui3).length+" keys, "+langCodes().filter(c=>!SKIP_LANG.has(c)).length+" languages, "+errors.length+" errors");
+    console.log("ui3: "+Object.keys(readLang(REF).ui3).length+" keys, "+langCodes().filter(c=>!SKIP_LANG.has(c)).length+" languages, "+errors.length+" errors"+(open.length?", "+open.length+" translations open (needed before a merge to main)":""));
     console.log("glossary hints (translation does not use the game's word; often fine for plurals or kept English jargon): "+warn.length+" in "+Object.keys(by).length+" languages");
     if(flag("--verbose"))warn.forEach(w=>console.log("  "+w.lang+" | "+w.term+" -> "+w.game+" | "+w.key.slice(0,70)+" | "+w.val.slice(0,70)));
     process.exitCode=errors.length?1:0;}
-  else if(cmd==="todo"){const ref=readLang(REF).ui3,gl=buildGlossary(),want=opt("--lang")?opt("--lang").split(","):langCodes().filter(c=>!SKIP_LANG.has(c));
-    const out={};want.forEach(c=>{const u=readLang(c).ui3||{};const miss=Object.keys(ref).filter(k=>!(k in u));if(miss.length)out[c]=miss.map(k=>({en:k,hints:hints(k,c,gl)}));});
+  else if(cmd==="todo"){const gl=buildGlossary(),miss=missing(opt("--lang")?opt("--lang").split(","):langCodes());
+    const out={};for(const [c,keys] of Object.entries(miss))out[c]=keys.map(k=>({en:k,hints:hints(k,c,gl)}));
     console.log(JSON.stringify(out,null,1));}
-  else if(cmd==="apply"){const f=args[1];if(!f)throw new Error("usage: apply <file.json>");const done=applyTranslations(JSON.parse(fs.readFileSync(f,"utf8")));console.log(done.length+" translations written");const {errors}=check();errors.forEach(e=>console.error("ERROR "+e));process.exitCode=errors.length?1:0;}
+  else if(cmd==="split"){const dir=path.resolve(opt("--out")||path.join(ROOT,"tools",".i18n"));fs.mkdirSync(dir,{recursive:true});
+    const list=jobs(missing(langCodes()),buildGlossary());
+    list.forEach((job,i)=>{const f=path.join(dir,"job"+(i+1)+".json");fs.writeFileSync(f,JSON.stringify(job,null,1)+"\n");console.log(f+": "+job.langs.join(",")+", "+job.texts.length+" texts");});
+    if(!list.length)console.log("nothing to translate (new English texts need their "+REF+" entry first)");}
+  else if(cmd==="fmt"){let n=0;for(const c of langCodes()){const f=path.join(LANG_DIR,c+".json"),old=fs.readFileSync(f,"utf8"),t=langText(JSON.parse(old));if(t!==old){fs.writeFileSync(f,t);n++;}}console.log(n+" files rewritten");}
+  else if(cmd==="apply"){const files=args.slice(1);if(!files.length)throw new Error("usage: apply <file.json ...>");
+    const data={};files.forEach(f=>{for(const [c,tr] of Object.entries(JSON.parse(fs.readFileSync(f,"utf8"))))data[c]=Object.assign(data[c]||{},tr);});
+    const done=applyTranslations(data);console.log(done.length+" translations written");const {errors}=check();errors.forEach(e=>console.error("ERROR "+e));process.exitCode=errors.length?1:0;}
   else if(cmd==="align"){const plan=alignPlan();plan.forEach(([c,k,a,b])=>console.log(c+" | "+k.slice(0,60)+" | "+a.slice(0,60)+" -> "+b.slice(0,60)));
     if(flag("--write")&&plan.length){const data={};plan.forEach(([c,k,a,b])=>{(data[c]=data[c]||{})[k]=b;});applyTranslations(data);console.log(plan.length+" translations aligned to the game words");}}
   else if(cmd==="unused"){let src=fs.readdirSync(path.join(ROOT,"js")).filter(f=>f.endsWith(".js")).map(f=>fs.readFileSync(path.join(ROOT,"js",f),"utf8")).join("\n")+fs.readFileSync(path.join(ROOT,"index.html"),"utf8")+["data"].flatMap(d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).filter(f=>/\.(json|js)$/.test(f)&&!/glossary/.test(f)).map(f=>fs.readFileSync(path.join(ROOT,d,f),"utf8")):[]).join("\n");
@@ -167,7 +193,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
     const has=t=>{const x=t.replace(/\\/g,"");return src.includes(x)||src.includes(x.replace(/"/g,'\\"'))||src.includes(x.replace(/\u2019/g,"'"));};
     const used=k=>has(k)||has(k.replace(/[.…“”"]+$/,"").slice(0,Math.min(k.length,24)))&&k.length>26||k.split(/\{\w+\}/).map(f=>f.trim()).filter(f=>f.length>=3).every(has)&&/\{\w+\}/.test(k);
     const keys=Object.keys(readLang(REF).ui3).filter(k=>!used(k));keys.forEach(k=>console.log("  - "+k.slice(0,100)));console.log(keys.length+" unused ui3 keys (candidates: text composed at runtime from other pieces is not found)");
-    if(flag("--delete")){for(const c of langCodes()){if(SKIP_LANG.has(c))continue;const d=readLang(c),t=fs.readFileSync(path.join(LANG_DIR,c+".json"),"utf8");keys.forEach(k=>delete d.ui3[k]);fs.writeFileSync(path.join(LANG_DIR,c+".json"),JSON.stringify(d)+(t.endsWith("\n")?"\n":""));}console.log("deleted from every language");}}
+    if(flag("--delete")){for(const c of langCodes()){if(SKIP_LANG.has(c))continue;const d=readLang(c);keys.forEach(k=>delete d.ui3[k]);fs.writeFileSync(path.join(LANG_DIR,c+".json"),langText(d));}console.log("deleted from every language");}}
   else if(cmd==="glossary"){const t=glossaryText();if(flag("--write")){fs.writeFileSync(GLOSSARY,t);console.log("wrote data/i18n-glossary.json");}else process.stdout.write(t);}
   else if(cmd==="harvest"){const c=opt("--lang")||"de";const l=await harvest(c);console.log(l.length+" visible English texts without a translation ("+c+"):");l.forEach(t=>console.log("  "+t));}
   else{console.error("unknown command "+cmd);process.exitCode=2;}

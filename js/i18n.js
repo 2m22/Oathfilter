@@ -9,7 +9,9 @@ export function createI18n(getDict){
     if(tmplFor===d)return tmpl;
     tmplFor=d;tmpl=Object.keys(d).filter(k=>/\{\w+\}/.test(k)).map(k=>{
       const names=[];const re=new RegExp("^"+k.replace(/[.*+?^$()|[\]\\]/g,"\\$&").replace(/\{(\w+)\}/g,(m,n)=>{names.push(n);return "(.+?)";})+"$");
-      return{re,names,to:d[k]};});
+      return{re,names,to:d[k],fixed:k.replace(/\{\w+\}/g,"").length};})
+      /* the most specific template wins, wherever its key sits in the language file */
+      .sort((a,b)=>b.fixed-a.fixed);
     return tmpl;
   };
   /* each text is looked up once per language; most misses would otherwise try every template */

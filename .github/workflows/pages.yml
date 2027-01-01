@@ -21,7 +21,8 @@ jobs:
         with:
           node-version: 22
       - run: node tests/run.mjs
-      - run: node tools/i18n.mjs check
+      # test may lag behind in other languages; nothing untranslated goes to main
+      - run: node tools/i18n.mjs check ${{ github.ref == 'refs/heads/main' && '--strict' || '' }}
   build:
     needs: check
     runs-on: ubuntu-latest

@@ -41,12 +41,14 @@ Run it with `timeout 115` if your shell has a time limit. A single flaky failure
 - UI: Vue only, no runtime CSS or icon library (both slowed every click). Icons: copy the Lucide shape into `LI` in `js/app.js`; respect `css/theme.css` and `css/fonts.css`.
 
 ## Translations (`lang/*.json`)
-- Page texts are keys in `ui3`: the English text is the key, the value is the translation. Thai (`th`) stays English. Guide, About and help texts stay English.
-- New or changed English text → new key in every language:
-  1. `node tools/i18n.mjs todo` lists missing keys with glossary hints (the game's own words).
-  2. Translate whole sentences (DeepL is fine; it has no game context, so check game terms against the glossary). Keep `{n}`-style placeholders.
-  3. `node tools/i18n.mjs apply file.json` with `{"de": {"English text": "Deutsch"}, ...}`.
-  4. `node tools/i18n.mjs check` → 0 errors.
+- Page texts are keys in `ui3`: the English text is the key, the value is the translation. Thai (`th`) stays English. About and help texts stay English; the Guide is translated.
+- New or changed English text: on `test` add only the German entry (step 1). The other languages are translated in one go before the merge to `main` (steps 2 to 4). Until then the page shows English there. The deploy of `main` runs `check --strict` and stops if anything is missing. Only new and changed keys are translated.
+- A changed English text is a new key, so it counts as open in every other language until translated.
+  1. Add the German entry first (`node tools/i18n.mjs apply file.json` with `{"de": {"English text": "Deutsch"}}`). German is the list of what has to exist.
+  2. `node tools/i18n.mjs split` writes job files to `tools/.i18n/` (about 200 translations each, at most 7). Give every job to its own translator, all at the same time (for Claude: one subagent per job file). Each returns `{"<code>": {"English text": "translation"}}` for the languages in its job, uses the game's words listed under `game`, keeps `{n}`-style placeholders and translates whole sentences.
+  3. `node tools/i18n.mjs apply tools/.i18n/*.out.json` takes all answers at once (all or nothing).
+  4. `node tools/i18n.mjs check --strict` → 0 errors.
+- Language files hold one entry per line, so git merges additions from two branches. Never rewrite them by hand onto one line; `node tools/i18n.mjs fmt` restores the layout. A branch made before this layout: take the new files, then `apply` that branch's translations again.
 - `node tools/i18n.mjs harvest --lang de` lists visible English text that has no translation yet.
 - `node tools/i18n.mjs unused` lists `ui3` keys whose text is nowhere in `js/`, `index.html` or `data/` (candidates only: text built at runtime from pieces is reported too; check before deleting).
 - `index.html` carries a Content-Security-Policy meta. A new host (script, font, API) must be added there on purpose; `tests/run.mjs` lists the allowed hosts. `tests/ui-smoke.mjs` fails on CSP violations (they appear as console errors).
