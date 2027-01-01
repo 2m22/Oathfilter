@@ -362,7 +362,7 @@ async function run(name,mode){
 
   /* Language selector translates the page, also text the app renders later, and restores English */
   { const txt=()=>page.evaluate(()=>document.body.textContent);
-    await page.selectOption("#langSel","de");await page.waitForTimeout(700);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.selectOption("#langSel","de");await page.waitForTimeout(700);
     let d=await txt();
     ok(/Anleitung/.test(d)&&/Drop-Test/.test(d),"German replaces the tabs and the Drop Test fold title");
     await page.click('#ezCtl [data-ez="pre,endgame"]');await page.waitForTimeout(300);
@@ -371,7 +371,7 @@ async function run(name,mode){
     d=await txt();
     ok(/gewählt/.test(d),"text rendered after the switch (picked) is translated");
     await page.click('#ezCtl [data-ezact="clearall"]');await page.waitForTimeout(200);
-    await page.selectOption("#langSel","en");await page.waitForTimeout(700);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.selectOption("#langSel","en");await page.waitForTimeout(700);
     d=await txt();
     ok(/Strictness/.test(d)&&/Build focus/.test(d)&&/Guide/.test(d)&&!/Anleitung/.test(d),"switching back restores English");
     ok(await page.$eval("#langSel",e=>e.value)==="en","the selector shows English again");
@@ -749,13 +749,13 @@ async function runHero(){ passBox().name="hero";
   { const row=on=>"|"+on+",0,4,0,0,2,0,0,0,255",long="BOFILTER:1,-1"+row(0).repeat(40)+row(1).repeat(190),keepIn=await page.inputValue("#codeIn"),keepLang=await page.inputValue("#langSel");
     await page.click("[data-view=io]");await page.fill("#codeIn",long);await page.click("#load");await page.waitForTimeout(250);
     if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(600);
-    await page.selectOption("#langSel","de");await page.waitForTimeout(700);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.selectOption("#langSel","de");await page.waitForTimeout(700);
     await page.click("[data-view=edit]");await page.click('#ezMode [data-ezm="adv"]');await page.waitForTimeout(600);
     await page.click("#copyAdv");await page.waitForTimeout(500);
     const t=await page.textContent("#shr");
     ok(["Zu viele Regeln zum Kopieren","Dein Filter hat 230 Regeln","Weggelassen: 40. Übrig: 190.","Ausgeschaltete Regeln weglassen und kopieren","Regeln abschneiden"].every(x=>t.includes(x)),"export dialog is translated into German with the right numbers");
     ok(!/Too many rules|switched-off|Nothing is copied|would cut/.test(t),"export dialog has no English leftovers in German");
-    await page.click("#gateNo");await page.selectOption("#langSel",keepLang);await page.waitForTimeout(500);
+    await page.click("#gateNo");await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.selectOption("#langSel",keepLang);await page.waitForTimeout(500);
     await page.click("[data-view=io]");await page.fill("#codeIn",keepIn);await page.waitForTimeout(450);
   }
   /* a shared filter with 201 rules: the preview names the limit, Save as module is off, nothing is written */
@@ -767,7 +767,7 @@ async function runHero(){ passBox().name="hero";
     ok(await mods()===m0,"shared 201-rule filter: no module was written");
     await page.click("#shrNo");await page.waitForTimeout(200);await page.evaluate(()=>history.replaceState(null,"",location.pathname));
   }
-  await page.selectOption("#langSel","de");await page.waitForTimeout(700);
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.selectOption("#langSel","de");await page.waitForTimeout(700);
   ok((await page.textContent("#t-start")).trim().length>0,"the Start tab label is there after the language switch");
   ok(/201/.test(await page.textContent("#impLim"))&&!/This code has/.test(await page.textContent("#impLim")),"the Import tab note is translated: "+(await page.textContent("#impLim")).slice(0,60));
   ok(errors.length===0,"no script errors: "+errors.join(" | "));
@@ -885,11 +885,11 @@ async function runRules(mode){
    await page.click("#dcToBuild");await page.waitForTimeout(250);
    ok(await page.isVisible("#tdHost")&&await page.inputValue("#td-lvl")==="77"&&await page.inputValue("#td-cat")==="ring"&&await page.isVisible("#icCarry"),"Use in item builder takes the values over and says so");
    {const keep=await page.inputValue("#langSel"),chips=async t=>{await page.click('#icWays [data-icway="shot"]');await page.fill("#dcTxt",t);await page.waitForTimeout(800);return page.$$eval("#icRes .dcchip",l=>l.map(x=>x.textContent));};
-    await page.selectOption("#langSel","es-ES");await page.waitForTimeout(700);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.selectOption("#langSel","es-ES");await page.waitForTimeout(700);
     const rc=await chips("Fehu Rune\nTier 3"),gc=await chips("Fireball\nSkill Gem");
     ok(rc.includes("Runa T3"),"the rune chip is translated: "+rc.join(", "));
     ok(gc.includes("Gema"),"the gem chip is translated: "+gc.join(", "));
-    await page.selectOption("#langSel",keep);await page.waitForTimeout(500);}
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.selectOption("#langSel",keep);await page.waitForTimeout(500);}
    await page.click('#icWays [data-icway="shot"]');await page.click("#dcClear");ok(/Add a screenshot/.test(await page.textContent("#icRes")),"Clear empties the result");
    await page.click('#icWays [data-icway="build"]');}
   {const many="BOFILTER:1,-1"+"|1,0,4,0,0,3,0,0,0,255|1,0,1,0,0,0,0,0,0,255".repeat(100);
