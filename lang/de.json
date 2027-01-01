@@ -962,7 +962,7 @@
   "Which rules hit": "Welche Regeln treffen",
   "White beam + chime": "Weißer Lichtstrahl + Chime",
   "Your current filter and your modules are kept in this browser as you work. Nothing syncs by itself unless you turn it on in your account. To use them on another device, sign in with Discord and click Save to account.": "Dein aktueller Filter und deine Module werden beim Arbeiten in diesem Browser gespeichert. Nichts synchronisiert sich von selbst, außer du schaltest es in deinem Konto ein. Um sie auf einem anderen Gerät zu nutzen, melde dich mit Discord an und klick auf „Im Konto speichern“.",
-  "item level, drop mix and Riven Line chance. Past 200 it counts Riven Tiers (RT).": "Gegenstandsstufe, Drop-Mix und Chance auf Riven-Linien. Über 200 zählt er Riven Tiers (RT).",
+  "item level, drop mix and Riven Line chance. The upper third counts Riven Tiers (RT).": "Gegenstandsstufe, Drop-Mix und Chance auf Riven-Linien. Das obere Drittel zählt Riven Tiers (RT).",
   "{free} of {max} free": "{free} von {max} frei",
   "{over} over the limit of {max}": "{over} über dem Limit von {max}",
   "No rules": "Keine Regeln",
