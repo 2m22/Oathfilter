@@ -1,7 +1,7 @@
 /* Drop benchmark: how many drops does a filter show or highlight? Headless, seedable, parallel (worker_threads).
    node tools/sim-bench.mjs [--n 1000000] [--seed 7] [--ilvl 70-84] [--rl 200] [--workers 8]
         [--modes endgame,uber] [--picks "none;fire;fire+life"] [--code "BOFILTER:..."] [--vals tk=1,rl=84] [--legacy] [--specials] [--names]
-   Items come from genItem({real:true}): what falls and how rare from the game logs of patch 132 (js/drop-sim.js, DROPS: Idols, Dwarven Runes, Reds, gear 70 / 20 / 10), slots by scaling.json SlotWeights, rune sockets from runes.json, affix tiers by the
+   Items come from genItem({real:true}): what falls and how rare from the game logs of patch 132 (js/drop-sim.js, DROPS: Idols, Dwarven Runes, Reds, gear 74 / 17 / 9), slots by scaling.json SlotWeights, rune sockets from runes.json, affix tiers by the
    game tier weights (T1 250, T2 450, T3 700, the rest 1000, only tiers that fit the item level (and not past their highest item level); from level 10 T1 is 1.8 times as heavy and Rare gear has 4 / 5 / 6 lines). NOT from the game files, so only guesses:
    the item level spread (--ilvl, uniform). --rl sets the Rupture Level of the drops (tier odds, Riven Lines, Dwarven Runes); rl in --vals is only the preset's item level gate.
    Also guessed: The share of Ashen, Gnome-made,

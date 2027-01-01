@@ -1691,7 +1691,7 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   ok(o.every(i=>i.sock<=max(i)),"drop sim: sockets stay within MaxSockets per slot, none on gloves, boots, jewellery, quivers or Idols");
   ok(o.some(i=>i.sock===4)&&o.filter(i=>i.kind==="boots").length>0,"drop sim: four sockets and boots both occur");
   ok(o.filter(i=>i.kind==="idol"&&i.rar!=="U").every(i=>i.rar==="M"),"drop sim: Idols drop Magic");
-  ok(Math.abs(part(i=>i.kind==="idol")-.22)<.02&&Math.abs(part(i=>i.kind==="rune")-.08)<.01,"drop sim: about 22 % Idols and 8 % Dwarven Runes");
+  ok(Math.abs(part(i=>i.kind==="idol")-.25)<.02&&Math.abs(part(i=>i.kind==="rune")-.07)<.01,"drop sim: about 25 % Idols and 7 % Dwarven Runes");
   ok(part(i=>i.kind==="weapon")<.15,"drop sim: weapons are one slot among many");
   ok([...Array(4000)].every(()=>(i=>i.kind!=="rune"||i.rar==="U")(genItem({real:true,lvl:84,rl:50}))),"drop sim: no Dwarven Runes below Rupture Level 100"); }
 /* Riven T0 in the drop sim (game log 07.12.2026) */

@@ -113,7 +113,7 @@
   <div id="icRes" class="dcres" role="status" aria-live="polite"></div></section>
 <div class="cols">
   <aside class="plate dctl" aria-labelledby="h-ctl"><h2 id="h-ctl" class="coltitle">Drops</h2>
-    <div class="sub"><div class="dctlb"><button type="button" class="btn gold" id="roll1">Drop 1</button><button type="button" class="btn" id="roll25">Drop 25</button><button type="button" class="btn" id="roll1000">Drop 1000</button><button type="button" class="btn" id="auto" aria-pressed="false">Auto-drop: off</button><button type="button" class="btn danger" id="clear">Reset</button></div></div>
+    <div class="sub"><div class="dctlb"><button type="button" class="btn gold" id="roll1">Drop 1</button><button type="button" class="btn" id="roll25">Drop 25</button><button type="button" class="btn" id="roll1000">Drop 1000</button><button type="button" class="btn" id="rollMap">Open a map</button><button type="button" class="btn" id="auto" aria-pressed="false">Auto-drop: off</button><button type="button" class="btn danger" id="clear">Reset</button></div></div>
     <div class="sub qs" id="qs"><h3 class="subtitle">Quick spawn</h3><div class="qsb">
       <button type="button" class="btn" data-q="white">White</button><button type="button" class="btn" data-q="magicgood">Magic good</button><button type="button" class="btn" data-q="magicbad">Magic bad</button>
       <button type="button" class="btn gold" data-q="rarevaluable" id="qVal">Rare valuable 3×T1</button><button type="button" class="btn" data-q="raredecent">Rare decent</button><button type="button" class="btn" data-q="rarebad">Rare bad</button><button type="button" class="btn" data-q="raremid">Rare mid</button>
@@ -131,6 +131,7 @@
     <p class="hint simnote" id="simNote" role="status" aria-live="polite"></p>
     <p class="hint guardnote" id="guardNote" hidden><b>SHOW*</b> means a Hide rule matched, but the game never hides this item type, so it stays visible.</p>
     <div class="stats" id="stats"><div class="stat"><b id="nAll">0</b><span>Total samples</span></div><div class="stat"><b id="nShow" class="c-show">0</b><span>Shown</span></div><div class="stat"><b id="nHl" class="c-hl">0</b><span>Highlighted</span></div><div class="stat"><b id="nHide" class="c-hide">0</b><span>Hidden</span></div><div class="stat zero" id="stSell" hidden><b id="nSell" style="color:var(--sell-fg)">0</b><span>Sell</span><button type="button" class="hlp" data-help="dcSell" aria-label="Help: Sold samples" aria-expanded="false">?</button></div></div>
+    <p class="hint mapnote" id="mapNote" role="status" aria-live="polite" hidden></p>
     <div class="bar" aria-hidden="true"><i id="bHl" style="width:0"></i><i id="bShow" style="width:0"></i><i id="bHide" style="width:0"></i><i id="bSell" style="width:0"></i></div>
     <details id="ruleHits" class="rhits" hidden><summary>Which rules hit</summary><p class="hint"><span>Beams</span>: <b id="hitBeams">0</b></p><ul id="hitList"></ul><div id="idleBox" class="hint"><span>Rules with no hit in these drops</span> (<span id="idleCount">0</span>): <span id="idleList"></span></div></details></section>
   <section class="plate" aria-labelledby="h-gv"><h2 id="h-gv" class="coltitle">Ground view</h2>

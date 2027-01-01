@@ -72,8 +72,8 @@ const CLASSES={
   gem:{label:"Gem",rar:"X"},
   drune:{label:"Dwarven Rune",rar:""}
 };
-/* What falls, measured in the game logs of patch 132 (31.12.2026, about 470 item lines): Idols 22 % of all items and always Magic, Dwarven Runes 8 % (reward_clock.json pays them from Rupture Level 100), Reds about 1 %, gear Rare 70 / Normal 20 / Magic 10. Used by genItem({real:true,lvl}). Log shares, not a known game rule. */
-const DROPS={idol:.22,idolFrom:20,drune:.08,druneRL:100,druneRare:.13,red:.01,normal:.20,magic:.10,rareFrom:5};
+/* What falls, measured in the game logs of patches 131/132 (01.01.2027, 710 item lines at item level 84): Idols 25 % of all items and always Magic, Dwarven Runes 7 % (reward_clock.json pays them from Rupture Level 100), Reds about 1 %, gear Rare 74 / Normal 17 / Magic 9. Used by genItem({real:true,lvl}). Log shares, not a known game rule. */
+const DROPS={idol:.25,idolFrom:20,drune:.07,druneRL:100,druneRare:.13,red:.01,normal:.17,magic:.09,rareFrom:5};
 function rarPick(ml){const x=Math.random();return x<DROPS.normal||(ml<DROPS.rareFrom&&x>=DROPS.normal+DROPS.magic)?"N":x<DROPS.normal+DROPS.magic?"M":"R";}
 /* which gear slot drops: scaling.json Loot.SlotWeights; it lists no off hand, its weight is from the logs (about 6 %) */
 const SLOTW={weapon:12,helm:10,chest:10,gloves:10,boots:10,belt:7,amulet:6,ring:10,shield:2,tome:2,quiver:1};

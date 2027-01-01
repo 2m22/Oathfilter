@@ -628,6 +628,18 @@ function setStage(id){const s=STAGES[id];if(!s)return;sp.lv=s.lv;sp.rl=s.rl;$("#
 const realDrop=()=>({real:true,lvl:sp.lv||Math.min(84,sp.rl),rl:sp.rl});
 function addDrops(n,f){let last=null;for(let k=0;k<n;k++){last=genItem(f||realDrop());const sl=(S.slot=(S.slot||0)+1)*7%15;last.x=10+(sl%5)*20+(Math.random()*6-3);last.y=6+Math.floor(sl/5)*30+(Math.random()*6-3);S.items.unshift(last);}S.items=S.items.slice(0,LOG_KEPT);renderDrops(n===1?last.id:null);}
 
+/* Items on one map: gear, Idols and runes per map_clear in the game logs (LootLedger, patches 131/132), without gems, sigils and gold. Endgame: 30 clears at Rupture Level 200; leveling: 9 clears at Rupture Level 1 to 12. One map is drawn from these; between the two the border at 100 is our choice. */
+const MAPS={endgame:[1,2,2,3,3,3,3,4,5,5,5,5,9,10,11,12,13,13,14,15,17,18,19,19,21,23,24,24,24,28],leveling:[1,1,3,3,3,4,4,5,6]};
+function openMap(){
+  const sizes=sp.rl>=100?MAPS.endgame:MAPS.leveling,n=sizes[Math.floor(Math.random()*sizes.length)];
+  addDrops(n);
+  const ev=S.items.slice(0,n).map(it=>evalC(it)),beams=ev.filter(e=>e.v===3).length,hidden=ev.filter(e=>e.v===0).length;
+  /* the average comes from 100 maps' worth of extra samples that do not enter the log */
+  const avg=sizes.reduce((a,b)=>a+b,0)/sizes.length;let b=0;const N=Math.round(avg*100);for(let k=0;k<N;k++)if(evalC(genItem(realDrop())).v===3)b++;
+  const el=$("#mapNote");el.hidden=false;
+  el.innerHTML=`<span>Drops on this map</span>: <b>${n}</b> · <span>Beams</span>: <b>${beams}</b> · <span>Hidden</span>: <b>${hidden}</b> · <span>Beams per map on average</span>: <b>${(b/100).toFixed(1)}</b>`;
+}
+
 /* ---- export ---- */
 function renderOut(){$("#out").textContent=encode(F);if(window.shSync)window.shSync();}
 function toast(m,bad){const e=$("#gt");e.hidden=false;e.textContent=m;e.className="gt"+(bad?" bad":"");clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3600);}
@@ -952,7 +964,7 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
   const qsItem=s=>{openDropTest("#itemCheck");icShowWay("build");if(!tdUi.load(Object.assign({lvl:84,lines:[],red:"",sockets:0,truesworn:false,core:false,runebase:false},s)))toast("The item builder cannot show this item.",true);else icRender();};
   mountQuickSearch($("#qsHost"),{items:qsItems,go:qsGo,esc,catalog:()=>({data:{lines:DATA.lines,bases:DATA.bases,reds:DATA.reds.filter(r=>UNIQUES.some(u=>u.id===r[0]))},lineHay:LINE_HAY,redLab:REDLAB,presets:PRESETS}),placeholder:"Search pages, rules, Guide topics, affixes, bases, reds and presets"});
 }
-$("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#roll1000").onclick=()=>{addDrops(1000);$("#ruleHits").open=true;};$("#clear").onclick=()=>{S.items=[];renderDrops();};
+$("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#roll1000").onclick=()=>{addDrops(1000);$("#ruleHits").open=true;};$("#rollMap").onclick=openMap;$("#clear").onclick=()=>{S.items=[];$("#mapNote").hidden=true;renderDrops();};
 $("#auto").onclick=()=>{const b=$("#auto");if(timer){clearInterval(timer);timer=null;b.textContent="Auto-drop: off";b.setAttribute("aria-pressed","false");}else{timer=setInterval(()=>{if(!document.hidden&&dtOpen())addDrops(1);},1100);b.textContent="Auto-drop: on";b.setAttribute("aria-pressed","true");}};
 $("#preset").innerHTML=`<option value="" disabled selected>Game presets…</option>`+PRESETS.map((p,i)=>[i,p.label]).sort(ALPHA).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
 /* update check: the build step writes the commit id into <meta name="of-build"> and into version.json next to this page */
