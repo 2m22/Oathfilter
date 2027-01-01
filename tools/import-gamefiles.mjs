@@ -91,6 +91,7 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
       if(b.Level!==A.l[i])note("bases",id+": level "+b.Level+" in the game files, the armour table says "+A.l[i]);
       const want=[s[0].toUpperCase()+s.slice(1)].concat(o.tag.split(","),["Defences"]);if(!sameSet(tagsOf(b),want))note("bases",id+": game tags "+tagsOf(b).join(",")+", expected "+want.join(","));
       return b.Name;});});next.armour.families[f]=fam;});
+  next.dropWeights=Object.fromEntries(F.bases.filter(b=>b.DropWeight).map(b=>[b.Id,b.DropWeight]));
   const pv=new Map(PREV.variants.map(v=>[v[0],v]));
   next.variants=keepOrder([...pv.keys()],F.bases.filter(b=>/^(ct|ash)_/.test(b.Id)).map(b=>b.Id)).map(id=>{const b=BASE.get(id);used.add(id);
     let par=pv.has(id)?pv.get(id)[2]:null;
@@ -150,7 +151,7 @@ next.rivenLines=keepOrder(PREV.rivenLines,F.riven.map(a=>a.Id.replace(/^riven95_
 /* source block */
 const rel=f=>"Items/"+f;
 next.source={...PREV.source,build:+(opt("--build")||PREV.source.build),read:opt("--read")||PREV.source.read,files:FILES.map(f=>NEWMETA?"NewMeta/"+rel(f)+".nm":rel(f))};
-const ORDER=["_doc","source","data","rivenLines","switchLines","baseGroups","armour","variants","special","looseBases","uniques","chase","primal","affixes","tierWeights","idol","condLines"];
+const ORDER=["_doc","source","data","rivenLines","switchLines","baseGroups","armour","dropWeights","variants","special","looseBases","uniques","chase","primal","affixes","tierWeights","idol","condLines"];
 const OUTJ={};ORDER.forEach(k=>{OUTJ[k]=next[k];});
 
 /* ---- counts as js/catalog.js builds them ---- */

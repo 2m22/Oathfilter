@@ -46,6 +46,7 @@ const BASES=[],BASE_BY_ID={};
 function addBase(id,name,kind,sub,lvl,tags){const b={id,name,kind,sub,lvl,tags:tags.split(",").filter(Boolean)};BASES.push(b);BASE_BY_ID[id]=b;}
 G.baseGroups.forEach(({kind,sub,tags,rows})=>rows.forEach(p=>addBase(p[0],p[1],kind,sub,+p[2],tags.join(",")+(p[3]?","+p[3]:""))));
 Object.keys(ARM).forEach(f=>["chest","helm","gloves","boots"].forEach(s=>{const names=ARM[f][s].split("|");names.forEach((n,i)=>addBase(f+"_"+s+"_"+ARM_N[i],n,s,"",ARM_L[i],s[0].toUpperCase()+s.slice(1)+","+ARM[f].tag+",Defences"));}));
+Object.entries(G.dropWeights).forEach(([id,w])=>{if(BASE_BY_ID[id])BASE_BY_ID[id].w=w;});
 /* Ashen and Core Touched variants (id, name, base, level) are never picked as a base of their own: a normal drop sometimes becomes one.
    Special bases (Gnome-made jewellery) drop rarely. Loose bases (Dwarven Rune) are known by id but never drop as gear. */
 const VARIANTS={},VAR_IDS=[],SPECIAL=[];
