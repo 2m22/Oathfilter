@@ -2,6 +2,20 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-01 (20)
+
+### Added
+- The Rule Editor shows every rule and rule group as an in-game loot label on the ground, with its colour and beam. The preview and the hover card match.
+
+### Changed
+- One colour, one meaning in Quick Setup presets and modules: green for top finds, blue for your picks, white for Core-touched, red for uniques, cream for bases, grey for Ashen and Gnome-made. No highlighted item is yellow or orange anymore. Apply your preset again to get the new colours.
+- The module "Chase reds: gold beam + chime" is now "Chase reds: white beam + chime".
+- Leveling and Endgame no longer hide many good rares with newer affix lines when you use picks.
+- Leveling and Endgame only add the max resistances rule when you pick Resists or import a build.
+
+### Fixed
+- The module workshop showed some rule colours wrong.
+
 ## 2027-01-01 (19)
 
 ### Changed
