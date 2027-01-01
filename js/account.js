@@ -81,13 +81,20 @@ export function initAccount(ctx,host){
   async function saveFilter(name){
     name=name.trim().slice(0,ACCOUNT.nameMax);
     if(!name){say("Give the filter a name first.",true);return;}
-    const f=ctx.filter();if(!f.rules.length){say("Add at least one rule first.",true);return;}
+    let f=ctx.filter();const p=ctx.preview();
+    if(p){
+      /* Quick Setup shows a preview: an own filter is only left out if the player says so */
+      if(!ctx.own())f=p;
+      else{const v=await ask("Quick Setup shows a preview. Which filter do you want to save?",[["My filter ("+f.rules.length+" rules)","own","gold"],["Quick Setup preview ("+p.rules.length+" rules)","prev"]]);
+        if(!v)return;if(v==="prev")f=p;}
+    }
+    if(!f.rules.length){say("Add at least one rule first.",true);return;}
     await load();
     const old=live("filter").find(x=>x.name.toLowerCase()===name.toLowerCase());
     if(old&&!(await ask("“"+old.name+"” is already in your account, saved "+day(old.updated)+". Replace it?",[["Replace it",true,"danger"]])))return;
     lastName=name;
     await put("filter",old?old.id:"f"+Date.now().toString(36)+ctx.uid(),name,filterData(f,ctx.encode),old?old.rev:0);
-    await load();draw();say("Saved “"+name+"” to your account.");
+    await load();draw();say("Saved “"+name+"” to your account ("+f.rules.length+" rules).");
   }
   async function loadFilter(x){
     const g=readFilterData((await call("/items/filter/"+x.id)).data,ctx.decode);
