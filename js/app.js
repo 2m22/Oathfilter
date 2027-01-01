@@ -560,7 +560,7 @@ function usedFlags(){
 let DROPR=[];
 function dropHTML(it,e,anim){
   const hc=colOf(e.col)[2];
-  const mods=it.label?it.label:it.mods.length?it.mods.map(m=>`${m.lineLabel||m.group} ${m.t0?"Riven":"T"+m.tier}`).join(" · "):it.rar==="U"?"fixed mods":it.kind==="rune"?"affixes not simulated":"no mods";
+  const mods=it.label?it.label:it.mods.length?it.mods.map(m=>`${m.lineLabel||m.group} ${m.t0?"Riven":"T"+m.tier}`).join(" · "):it.rar==="U"?"fixed mods":"no mods";
   const uf=usedFlags(),fa=[];
   if(it.core&&uf.has("core"))fa.push("core-touched");if(it.sock&&uf.has("sock"))fa.push(it.sock+" sockets");if(it.kind!=="misc"&&it.grade&&uf.has("grade"))fa.push("base grade "+it.grade);
   if(it.unsworn&&uf.has("unsworn"))fa.push("unsworn");if(it.chase&&uf.has("chase"))fa.push("chase red");if(it.truesworn&&uf.has("truesworn"))fa.push("truesworn");if(it.runebase&&uf.has("runebase"))fa.push("rune base");
@@ -581,10 +581,11 @@ function renderSimNote(sr){
   el.textContent=m;el.classList.toggle("easysim",!!sr.easy&&!ezLinked());
 }
 function renderDrops(animId){
+  if(!sp.own)setStage(EZ.s.pre||"uber");
   const sr=simRules();DROPR=sr.rules;renderSimNote(sr);
   const t={all:S.items.length,hl:0,show:0,hide:0,sell:0},ev=S.items.map(it=>evalC(it));
   ev.forEach(e=>{if(e.v===0)t.hide++;else if(e.v===4||e.v===5)t.sell++;else if(isHl(e.v))t.hl++;else t.show++;});
-  $("#drops").innerHTML=S.items.map((it,k)=>dropHTML(it,ev[k],it.id===animId)).join("");
+  $("#drops").innerHTML=S.items.slice(0,LOG_SHOWN).map((it,k)=>dropHTML(it,ev[k],it.id===animId)).join("");
   /* hidden, sold and salvaged drops stay on the ground, faded and struck through, so they can be clicked and changed */
   const dps=S.items.slice(0,15).map((it,k)=>({it,e:ev[k]})).filter(o=>!S.hlOnly||isHl(o.e.v)).reverse().map(({it,e})=>{const col=isHl(e.v)?e.col:null,off=e.v===0||e.v>3,beam=e.v===3?lookOf(it.rar,col)[0]:off?"":beamOf(it.rar),art=artOf(it);
     return `<div class="dp${off?" off":""}" style="${lookVars(it.rar,col)}">${beam?`<span class="beam${e.v===3?"":" own"}" style="--c:${beam}"></span>`:""}${art?`<img class="dp-art" src="${art}" alt="" width="48" height="48">`:""}<button type="button" class="lbl glbl g-${glyphOf(it)}${off?" off":""}" data-drop="${it.id}">${esc(dItemName(it))}</button></div>`;}).join("");
@@ -593,17 +594,39 @@ function renderDrops(animId){
   $$("#sceneMode button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.sm==="hl")===S.hlOnly));
   const n=t.all||1;
   $("#nAll").textContent=t.all;$("#nHl").textContent=t.hl;$("#nShow").textContent=t.show;$("#nHide").textContent=t.hide;$("#nSell").textContent=t.sell;$("#stSell").classList.toggle("zero",!t.sell);{const g=$("#guardNote");if(g)g.hidden=!ev.some(e=>e.guard);}{const sr=sellRel(t.sell);$("#stSell").hidden=!sr;$("#stats").classList.toggle("has-sell",sr);}
+  renderHits(ev);
   $("#bHl").style.width=t.hl/n*100+"%";$("#bShow").style.width=t.show/n*100+"%";$("#bHide").style.width=t.hide/n*100+"%";$("#bSell").style.width=t.sell/n*100+"%";
 }
+/* how often each rule decided, over all samples in the log, and which rules never did */
+function renderHits(ev){
+  const box=$("#ruleHits");box.hidden=!ev.length;if(!ev.length)return;
+  const hits=DROPR.map(()=>0);let none=0,beams=0;
+  ev.forEach(e=>{if(e.v===3)beams++;if(e.i>=0)hits[e.i]++;else none++;});
+  const label=r=>(r.name||"").trim()?`<span translate="no">${esc(r.name.trim())}</span>`:`<span>${summary(r)}</span>`;
+  const rows=hits.map((n,i)=>({n,i})).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.i-b.i);
+  const idle=DROPR.map((r,i)=>({r,i})).filter(x=>x.r.on&&!hits[x.i]);
+  $("#hitList").innerHTML=(none?`<li><span>No rule matched</span><b>${none}</b></li>`:"")+rows.map(({n,i})=>`<li><button type="button" class="linkbtn" data-hit="${i}">#${i+1}</button> ${label(DROPR[i])}<b>${n}</b></li>`).join("");
+  $("#hitBeams").textContent=beams;
+  $("#idleBox").hidden=!idle.length;$("#idleCount").textContent=idle.length;
+  $("#idleList").innerHTML=idle.map(({i})=>`<button type="button" class="linkbtn" data-hit="${i}" title="${esc((DROPR[i].name||"").trim())}">#${i+1}</button>`).join(" ");
+}
+$("#ruleHits").addEventListener("click",e=>{const b=e.target.closest("[data-hit]");if(!b)return;const sr=simRules(),r=sr.rules[+b.dataset.hit];if(!r)return;
+  if(sr.easy)toast("These rules come from Quick Setup. Change them there.");else dcShowRule(r.id);});
 const dropEdit=mountDropEdit($("#dropDlg"),{
   item:id=>S.items.find(x=>String(x.id)===id),
   /* the rule that decided, as it is now; null rules = the Quick Setup preview, which cannot be edited here */
   result:it=>{const sr=simRules(),e=evalC(it);return{e,rule:e.i>=0?sr.rules[e.i]:null,preview:sr.easy};},
   changed:()=>{F.preset="-1";fullRender();},openRule:id=>dcShowRule(id),esc,li,summary,name:dItemName});
 /* Drop settings of the sliders. Drop 1 / 25 / Auto-drop roll with the real weights; item level "auto" follows the Rupture Level up to 84 */
-const sp={n:3,sz:1,c:1,lv:0,rl:200};
+const sp={n:3,sz:1,c:1,lv:0,rl:200,own:false};
+const LOG_SHOWN=60,LOG_KEPT=1000;
+/* item level (0 = follows the Rupture Level) and Rupture Level per stage of the game; the numbers are our choice, not a game rule. Until the person picks one, the stage follows the Quick Setup strictness. */
+const STAGES={leveling:{lv:40,rl:1},endgame:{lv:0,rl:120},uber:{lv:0,rl:200}};
+function sliderText(){$("#oN").textContent=sp.n;$("#oI").textContent=sp.sz;$("#oC").textContent=sp.c;$("#oL").textContent=sp.lv||"auto";$("#oR").textContent=sp.rl;$("#qVal").textContent="Rare valuable "+sp.n+"×T1";$("#qIdol").textContent="Idol size "+sp.sz;
+  $$("#stageSeg button").forEach(b=>{const s=STAGES[b.dataset.stage];b.setAttribute("aria-pressed",s.lv===sp.lv&&s.rl===sp.rl);});}
+function setStage(id){const s=STAGES[id];if(!s)return;sp.lv=s.lv;sp.rl=s.rl;$("#sL").value=s.lv;$("#sR").value=s.rl;sliderText();}
 const realDrop=()=>({real:true,lvl:sp.lv||Math.min(84,sp.rl),rl:sp.rl});
-function addDrops(n,f){let last=null;for(let k=0;k<n;k++){last=genItem(f||realDrop());const sl=(S.slot=(S.slot||0)+1)*7%15;last.x=10+(sl%5)*20+(Math.random()*6-3);last.y=6+Math.floor(sl/5)*30+(Math.random()*6-3);S.items.unshift(last);}S.items=S.items.slice(0,60);renderDrops(n===1?last.id:null);}
+function addDrops(n,f){let last=null;for(let k=0;k<n;k++){last=genItem(f||realDrop());const sl=(S.slot=(S.slot||0)+1)*7%15;last.x=10+(sl%5)*20+(Math.random()*6-3);last.y=6+Math.floor(sl/5)*30+(Math.random()*6-3);S.items.unshift(last);}S.items=S.items.slice(0,LOG_KEPT);renderDrops(n===1?last.id:null);}
 
 /* ---- export ---- */
 function renderOut(){$("#out").textContent=encode(F);if(window.shSync)window.shSync();}
@@ -878,8 +901,9 @@ $("#codeIn").addEventListener("input",()=>{$("#loadConf").hidden=true;pendingImp
 /* Import tab: name a code over the rule limit right away (Copy and Share still run the full check) */
 let impLimT=null;function impLimit(){const w=$("#impLim"),t=importLimitNote($("#codeIn").value);w.textContent=t;w.hidden=!t;}
 (function(){
-  const upd=()=>{$("#oN").textContent=sp.n;$("#oI").textContent=sp.sz;$("#oC").textContent=sp.c;$("#oL").textContent=sp.lv||"auto";$("#oR").textContent=sp.rl;$("#qVal").textContent="Rare valuable "+sp.n+"×T1";$("#qIdol").textContent="Idol size "+sp.sz;};
-  $("#sN").oninput=e=>{sp.n=+e.target.value;upd();};$("#sI").oninput=e=>{sp.sz=+e.target.value;upd();};$("#sC").oninput=e=>{sp.c=+e.target.value;upd();};$("#sL").oninput=e=>{sp.lv=+e.target.value;upd();};$("#sR").oninput=e=>{sp.rl=+e.target.value;upd();};
+  const upd=sliderText;
+  $("#sN").oninput=e=>{sp.n=+e.target.value;upd();};$("#sI").oninput=e=>{sp.sz=+e.target.value;upd();};$("#sC").oninput=e=>{sp.c=+e.target.value;upd();};$("#sL").oninput=e=>{sp.own=true;sp.lv=+e.target.value;upd();};$("#sR").oninput=e=>{sp.own=true;sp.rl=+e.target.value;upd();};
+  $("#stageSeg").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(b){sp.own=true;setStage(b.dataset.stage);}});
   $("#qs").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b)addDrops(sp.c,{cls:b.dataset.q,n:sp.n,size:sp.sz,lvl:sp.lv,rl:sp.rl});});
 })();
 /* Rule check dialog (js/check-ui.js): conflicts found from the rules alone, Jump to rule, one-click fixes */
@@ -928,7 +952,7 @@ function chkBadge(){if(chkTm)return;chkTm=setTimeout(()=>{chkTm=0;const b=$("#ch
   const qsItem=s=>{openDropTest("#itemCheck");icShowWay("build");if(!tdUi.load(Object.assign({lvl:84,lines:[],red:"",sockets:0,truesworn:false,core:false,runebase:false},s)))toast("The item builder cannot show this item.",true);else icRender();};
   mountQuickSearch($("#qsHost"),{items:qsItems,go:qsGo,esc,catalog:()=>({data:{lines:DATA.lines,bases:DATA.bases,reds:DATA.reds.filter(r=>UNIQUES.some(u=>u.id===r[0]))},lineHay:LINE_HAY,redLab:REDLAB,presets:PRESETS}),placeholder:"Search pages, rules, Guide topics, affixes, bases, reds and presets"});
 }
-$("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#clear").onclick=()=>{S.items=[];renderDrops();};
+$("#roll1").onclick=()=>addDrops(1);$("#roll25").onclick=()=>addDrops(25);$("#roll1000").onclick=()=>{addDrops(1000);$("#ruleHits").open=true;};$("#clear").onclick=()=>{S.items=[];renderDrops();};
 $("#auto").onclick=()=>{const b=$("#auto");if(timer){clearInterval(timer);timer=null;b.textContent="Auto-drop: off";b.setAttribute("aria-pressed","false");}else{timer=setInterval(()=>{if(!document.hidden&&dtOpen())addDrops(1);},1100);b.textContent="Auto-drop: on";b.setAttribute("aria-pressed","true");}};
 $("#preset").innerHTML=`<option value="" disabled selected>Game presets…</option>`+PRESETS.map((p,i)=>[i,p.label]).sort(ALPHA).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
 /* update check: the build step writes the commit id into <meta name="of-build"> and into version.json next to this page */

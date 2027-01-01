@@ -113,12 +113,13 @@
   <div id="icRes" class="dcres" role="status" aria-live="polite"></div></section>
 <div class="cols">
   <aside class="plate dctl" aria-labelledby="h-ctl"><h2 id="h-ctl" class="coltitle">Drops</h2>
-    <div class="sub"><div class="dctlb"><button type="button" class="btn gold" id="roll1">Drop 1</button><button type="button" class="btn" id="roll25">Drop 25</button><button type="button" class="btn" id="auto" aria-pressed="false">Auto-drop: off</button><button type="button" class="btn danger" id="clear">Reset</button></div></div>
+    <div class="sub"><div class="dctlb"><button type="button" class="btn gold" id="roll1">Drop 1</button><button type="button" class="btn" id="roll25">Drop 25</button><button type="button" class="btn" id="roll1000">Drop 1000</button><button type="button" class="btn" id="auto" aria-pressed="false">Auto-drop: off</button><button type="button" class="btn danger" id="clear">Reset</button></div></div>
     <div class="sub qs" id="qs"><h3 class="subtitle">Quick spawn</h3><div class="qsb">
       <button type="button" class="btn" data-q="white">White</button><button type="button" class="btn" data-q="magicgood">Magic good</button><button type="button" class="btn" data-q="magicbad">Magic bad</button>
       <button type="button" class="btn gold" data-q="rarevaluable" id="qVal">Rare valuable 3×T1</button><button type="button" class="btn" data-q="raredecent">Rare decent</button><button type="button" class="btn" data-q="rarebad">Rare bad</button><button type="button" class="btn" data-q="raremid">Rare mid</button>
       <button type="button" class="btn" data-q="unique">Unique / Red</button><button type="button" class="btn" data-q="idol" id="qIdol">Idol size 1</button>
       <button type="button" class="btn" data-q="gem">Gem</button><button type="button" class="btn" data-q="drune">Dwarven Rune</button></div>
+      <div class="seg sm u-margin-top-8px" role="group" aria-label="Game stage" id="stageSeg"><button type="button" data-stage="leveling" aria-pressed="false">Leveling</button><button type="button" data-stage="endgame" aria-pressed="false">Endgame</button><button type="button" data-stage="uber" aria-pressed="true">Uber Strict</button></div>
       <div class="qsr"><label for="sN">Affixes at T1<input id="sN" type="range" min="1" max="6" value="3"><output id="oN" aria-live="polite">3</output></label>
       <label for="sI">Idol size<input id="sI" type="range" min="1" max="4" value="1"><output id="oI" aria-live="polite">1</output></label>
       <label for="sL">Item level<input id="sL" type="range" min="0" max="90" value="0"><output id="oL" aria-live="polite">auto</output></label>
@@ -130,7 +131,8 @@
     <p class="hint simnote" id="simNote" role="status" aria-live="polite"></p>
     <p class="hint guardnote" id="guardNote" hidden><b>SHOW*</b> means a Hide rule matched, but the game never hides this item type, so it stays visible.</p>
     <div class="stats" id="stats"><div class="stat"><b id="nAll">0</b><span>Total samples</span></div><div class="stat"><b id="nShow" class="c-show">0</b><span>Shown</span></div><div class="stat"><b id="nHl" class="c-hl">0</b><span>Highlighted</span></div><div class="stat"><b id="nHide" class="c-hide">0</b><span>Hidden</span></div><div class="stat zero" id="stSell" hidden><b id="nSell" style="color:var(--sell-fg)">0</b><span>Sell</span><button type="button" class="hlp" data-help="dcSell" aria-label="Help: Sold samples" aria-expanded="false">?</button></div></div>
-    <div class="bar" aria-hidden="true"><i id="bHl" style="width:0"></i><i id="bShow" style="width:0"></i><i id="bHide" style="width:0"></i><i id="bSell" style="width:0"></i></div></section>
+    <div class="bar" aria-hidden="true"><i id="bHl" style="width:0"></i><i id="bShow" style="width:0"></i><i id="bHide" style="width:0"></i><i id="bSell" style="width:0"></i></div>
+    <details id="ruleHits" class="rhits" hidden><summary>Which rules hit</summary><p class="hint"><span>Beams</span>: <b id="hitBeams">0</b></p><ul id="hitList"></ul><div id="idleBox" class="hint"><span>Rules with no hit in these drops</span> (<span id="idleCount">0</span>): <span id="idleList"></span></div></details></section>
   <section class="plate" aria-labelledby="h-gv"><h2 id="h-gv" class="coltitle">Ground view</h2>
     <div class="seg u-max-width-360px-margin-bottom-10px" role="group" aria-label="Ground view" id="sceneMode"><button type="button" data-sm="all" aria-pressed="true">All items</button><button type="button" data-sm="hl" aria-pressed="false">Highlights and beams only</button></div>
     <p class="hint" id="sceneNote" hidden>Ground view shows the newest 15 drops.</p>
@@ -324,7 +326,7 @@
    </div>
    <h3 class="gsec">Controls</h3>
    <div class="g3">
-    <article class="gc t-a"><span class="glab">How it works</span><h3>Drop buttons</h3><p><b>Drop 1</b>, <b>Drop 25</b> and <b>Auto-drop</b> roll for the chosen Rupture Level. <b>Reset</b> clears the log and counters.</p></article>
+    <article class="gc t-a"><span class="glab">How it works</span><h3>Drop buttons</h3><p><b>Drop 1</b>, <b>Drop 25</b> and <b>Auto-drop</b> roll for the chosen Rupture Level. <b>Reset</b> clears the log and counters.</p><p>Drop 1000 fills the counters with a thousand samples. Which rules hit shows how often each rule decided. Leveling, Endgame and Uber Strict set the item level and Rupture Level of the drops.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>Quick spawn</h3><p>White, Magic good or bad, Rare valuable, decent, bad or mid, Unique / Red, Idol, Gem and Dwarven Rune. Great for rules that random drops rarely hit.</p></article>
     <article class="gc t-c"><span class="glab">Tip</span><h3>Sliders</h3><ul><li><b>Affixes at T1:</b> T1 affixes on Rare valuable (1–6).</li><li><b>Item level</b> and <b>Idol size</b> (1–4).</li><li><b>Rupture Level:</b> drop mix and Riven Line chance.</li><li><b>Per click:</b> items per press.</li></ul></article>
    </div>

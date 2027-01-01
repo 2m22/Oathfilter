@@ -1,6 +1,7 @@
 /* Drop simulation: tier levels and weights, mod rolls, sample drops (genItem).
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
 import {AFF,BASES,BASE_BY_ID,CATKEYS,CHASE,LINEN,SPECIAL,TIERDEPTH,UNIQUES,VARIANTS,idolLineId,RIVEN_IDS} from "./catalog.js";
+import {affixPool} from "./affix-pool.js";
 import {uid} from "./rule-format.js";
 import {LINEMAP,defOf} from "./rule-match.js";
 /* sample drops: real names, levels, tags and affix groups come from the game catalog (js/catalog.js, data/game.json from the local game files).
@@ -52,6 +53,11 @@ function rollMods(tags,lvl,want,maxEach,tp,best,depth){
   for(let k=0;k<want*6&&mods.length<want&&pool.length;k++){const a=wpick(pool,x=>x.w);if(!full(a))add(a,tp.rest||"any");}
   return mods;
 }
+/* Dwarven Rune affixes (affix-pool.js, from the game files): none on Normal, one on Magic, a prefix and a suffix on Rare. Tier weights from the game files at item level 84: T3 120, T4 400, T5 1000. */
+function runeMods(rar){const P=affixPool(33),out=[];
+  for(let k=0;k<({M:1,R:2}[rar]||0);k++){const a=pick(P.filter(y=>!k||y.pre!==out[0].pre)),w=Math.random()*1520;
+    out.push({id:a.id,pre:a.pre,lineLabel:a.text,group:"",tier:w<120?3:w<520?4:5,tiers:5,lines:[]});}
+  return out;}
 /* quick-spawn classes: rarity, how the lines are rolled, how many lines are forced good */
 const CLASSES={
   white:{label:"White",rar:"N"},
@@ -83,11 +89,11 @@ function genItem(f){
   /* a real drop at a level first picks what kind of thing falls */
   let idolDrop=false;
   if(f.real&&f.lvl&&!cl&&!f.forceRar){const x=Math.random(),drune=(f.rl||0)>=DROPS.druneRL?DROPS.drune:0;
-    if(x<drune){const b=BASE_BY_ID.dwarven_rune,rar=Math.random()<DROPS.druneRare?"R":"M";return{id:uid(),name:{M:"Magic",R:"Rare"}[rar]+" "+b.name,gem:false,rune:false,baseId:b.id,kind:"rune",sub:"",rar,lvl:f.lvl,mods:[],core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,def:0,unsworn:false,label:""};}
+    if(x<drune){const b=BASE_BY_ID.dwarven_rune,rar=Math.random()<DROPS.druneRare?"R":"M";return{id:uid(),name:{M:"Magic",R:"Rare"}[rar]+" "+b.name,gem:false,rune:false,baseId:b.id,kind:"rune",sub:"",rar,lvl:f.lvl,mods:runeMods(rar),core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,def:0,unsworn:false,label:""};}
     idolDrop=f.lvl>=DROPS.idolFrom&&x<drune+DROPS.idol;}
   if(f.cls==="gem"||f.cls==="drune"){
     const gem=f.cls==="gem",rar=gem?"X":pick(["N","M","R"]),b=gem?null:BASE_BY_ID.dwarven_rune;
-    return{id:uid(),name:gem?pick(["Skill Gem","Support Gem"]):{N:"Normal",M:"Magic",R:"Rare"}[rar]+" "+b.name,gem,rune:false,baseId:gem?undefined:b.id,kind:gem?"misc":"rune",sub:"",rar,lvl:gem?1:f.lvl||84,mods:[],core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,def:0,unsworn:false,cls:cl.label};
+    return{id:uid(),name:gem?pick(["Skill Gem","Support Gem"]):{N:"Normal",M:"Magic",R:"Rare"}[rar]+" "+b.name,gem,rune:false,baseId:gem?undefined:b.id,kind:gem?"misc":"rune",sub:"",rar,lvl:gem?1:f.lvl||84,mods:gem?[]:runeMods(rar),core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,def:0,unsworn:false,cls:cl.label};
   }
   const x=Math.random()*100;
   if(!cl&&!f.real&&x<10){const mn=pick(MISC),rune=mn==="Rune of Reid",rt=1+rnd(6);return{id:uid(),name:rune?"Rune of Reid (tier "+rt+")":mn,gem:/ Gem$/.test(mn),rune,rtier:rt,kind:"misc",rar:"X",lvl:1,mods:[],sub:"",core:false,sockets4Plus:false,truesworn:false,runebase:false,sock:0,grade:0,req:1,label:rune?"rune · tier "+rt:/ Gem$/.test(mn)?"gem":"never hidden"};}
@@ -118,4 +124,4 @@ function genItem(f){
   return{id:uid(),name:nm+" "+b.name,def:defOf(b.tags),baseId:b.id,kind:b.kind,sub:b.sub,rar,lvl:il,mods,core:b.variant==="ct"||(!f.plain&&Math.random()<.04),cls:cl?(cl.rar==='I'?'Idol size '+f.size:cl.label+(cl.top==='n'?' '+mods.filter(m=>m.tier===1).length+'×T1'+(mods.filter(m=>m.tier===1).length<f.n?' (asked '+f.n+')':''):'')):'',sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90+rnd(11):1+rnd(89),req:Math.max(1,Math.round(il*.8)),unsworn:rar==="R"&&Math.random()<.12,runebase:rar==="N"&&sock>0,label:""}; /* Rune base = a white item with sockets (assumed: the game files do not define the filter type) */
 }
 
-export {rnd,pick,wpick,MISC,tierLvl,TIERW_DEF,tierW,tierPick,rollMods,CLASSES,genItem,t0Chance};
+export {rnd,pick,wpick,MISC,tierLvl,TIERW_DEF,tierW,tierPick,rollMods,runeMods,CLASSES,genItem,t0Chance};

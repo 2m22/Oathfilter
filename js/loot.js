@@ -1,8 +1,8 @@
 /* Loot view, the logic without DOM: an item type's affixes are sorted into lanes (Beam, Highlight, Show) and every lane is one normal filter rule.
    Nothing extra is stored: a rule is a lane because of what it says (item type, rarity, action, named affixes with at most a tier), so it survives reload, share links and codes from the game.
    Rules the user wrote are never deleted here. Only rules this view named itself (LOOT_NAME) are removed when they become empty; others are switched off. */
-import {affixPool} from "./affix-pool.js";
 import {LINEN} from "./catalog.js";
+import {runeMods} from "./drop-sim.js";
 import {MAXL,MAX_RULES} from "./config.js";
 import {CLR,T,mlist,mset,msetList,mval,nameOf,newRule,uid} from "./rule-format.js";
 export const LOOT_NAME="Loot: ";
@@ -73,14 +73,12 @@ export function setRest(rules,t,k,act,colour){
     rules.splice((plainType(t)&&!hides(+act))||(colourType(t)&&+act>1)?0:slot(rules,t,k,+act),0,r);}
   return off?"off":"";
 }
-/* test Dwarven Runes: affixes from the game files, tiers by their weights at item level 84 (T3 120, T4 400, T5 1000). How often each rarity drops is a guess. */
+/* test Dwarven Runes for this view (affixes: drop-sim.js). How often each rarity drops is a guess. */
 export function testRunes(n){
-  const P=affixPool(33),out=[];
+  const out=[];
   for(let i=0;i<n;i++){
-    const x=Math.random(),rar=x<.3?"N":x<.8?"M":"R",mods=[];
-    for(let k=0;k<({N:0,M:1,R:2})[rar];k++){const l=P.filter(y=>!k||y.pre!==mods[0].pre),a=l[Math.floor(Math.random()*l.length)],w=Math.random()*1520;
-      mods.push({id:a.id,pre:a.pre,lineLabel:a.text,group:"",tier:w<120?3:w<520?4:5,tiers:5,lines:[]});}
-    out.push({kind:"rune",baseId:"dwarven_rune",sub:"",name:{N:"",M:"Magic ",R:"Rare "}[rar]+"Dwarven Rune",rar,lvl:84,mods,sock:0,grade:0,req:1,def:0});
+    const x=Math.random(),rar=x<.3?"N":x<.8?"M":"R";
+    out.push({kind:"rune",baseId:"dwarven_rune",sub:"",name:{N:"",M:"Magic ",R:"Rare "}[rar]+"Dwarven Rune",rar,lvl:84,mods:runeMods(rar),sock:0,grade:0,req:1,def:0});
   }
   return out;
 }

@@ -1581,3 +1581,9 @@ body.scrolled #copyTop{display:inline-flex;position:absolute;right:0;top:50%;tra
 [hidden]:where(:not([hidden="until-found"])){display:none!important}
 .grid{display:grid}.gap-3{gap:.75rem}.max-w-md{max-width:28rem}.w-full{width:100%}
 @layer base{::placeholder{opacity:1;color:color-mix(in oklab,currentcolor 50%,transparent)}}
+
+/* Drop Tester: hits per rule */
+.rhits{margin-top:10px}.rhits summary{cursor:pointer;font-weight:700;color:var(--accent-gold)}
+.rhits ul{list-style:none;margin:6px 0 10px;padding:0;max-height:260px;overflow-y:auto}
+.rhits li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px solid var(--border);font-size:.8125rem}
+.rhits li b{margin-left:auto;font-variant-numeric:tabular-nums}
