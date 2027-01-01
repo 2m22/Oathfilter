@@ -9,13 +9,18 @@ A fan project for Broken Oath, not official data. Site texts are English; the ga
 - Do not touch the legal pages (Impressum, Privacy, Legal).
 
 ## Checks before every push
+One command runs them all (plus lint, secret scan, dead-code and HTML hints) and prints a short summary:
+```
+node tools/qa.mjs           # --fast skips the browser test; full report: tools/.qa/report.md
+```
+The single checks:
 ```
 node tests/run.mjs          # engine and data logic
 node tests/bz-measure.mjs   # build import measurement over all fixtures (SEED=, N=); run.mjs runs a small seeded version of it
 node tests/ui-smoke.mjs     # browser smoke tests (Playwright)
 node tools/i18n.mjs check   # translations: must report 0 errors
 ```
-The checks are not run in CI yet, so run all three yourself.
+CI runs only the logic tests and the translation check, so run the rest yourself.
 
 Optional: `node tools/sim-bench.mjs` (drop benchmark: how many drops a filter shows or highlights; options in the file header, e.g. `--n 100000 --workers 4`).
 

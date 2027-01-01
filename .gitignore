@@ -23,3 +23,6 @@ docs/
 
 # Broken Oath API check cache (tools/api-check.mjs): local only
 tools/.api-cache/
+
+# tools and report of tools/qa.mjs
+tools/.qa/
