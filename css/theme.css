@@ -209,7 +209,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 
 /* editor */
 .flag{margin-top:14px;padding:8px 12px;border-left:3px solid var(--accent-gold);background:var(--accent-gold-soft);border-radius:0 8px 8px 0;font-size:.8125rem;color:var(--text-main)}
-.ground{position:relative;min-height:100px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);border-radius:8px;background:radial-gradient(ellipse at 50% 120%,#2a303b,#161b22 60%)}
+.ground{position:relative;min-height:100px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);border-radius:8px;background:#2a2d36 url("../img/loot-ground.jpg") center/cover;box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
 .lbl{padding:3px 12px;border:1px solid rgba(0,0,0,.7);border-radius:3px;background:rgba(8,10,14,.86);color:var(--c,#d9d2c0);box-shadow:0 0 0 1px var(--c,#d9d2c0);font-weight:600;font-size:1.25rem;line-height:1.2;text-shadow:0 1px 0 #000}
 .beam{width:3px;height:70px;background:linear-gradient(180deg,rgba(255,255,255,0),var(--c,#d9d2c0));box-shadow:0 0 12px var(--c,#d9d2c0)}
 
@@ -224,7 +224,8 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .stat span{font-size:.75rem;color:var(--text-muted)}
 .bar{display:flex;height:6px;border-radius:999px;overflow:hidden;background:var(--bg-subtle);margin-bottom:12px}
 .bar i{display:block;transition:width .35s}
-.scene{position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;align-content:safe flex-end;justify-content:center;align-items:flex-end;gap:10px 16px;padding:10px 12px;min-height:200px;max-height:420px;overflow-x:hidden;overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:radial-gradient(ellipse at 50% 100%,#2a303b,#161b22 60%,#0f1217)}
+.scene{position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;align-content:safe flex-end;justify-content:center;align-items:flex-end;gap:10px 16px;padding:10px 12px;min-height:200px;max-height:420px;overflow-x:hidden;overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:#2a2d36 url("../img/loot-ground.jpg") center/cover;box-shadow:inset 0 0 60px rgba(0,0,0,.65)}
+.scene>.empty{padding:6px 12px;border-radius:8px;background:rgba(6,7,10,.85)}
 .dp{position:relative;display:flex;flex-direction:column;align-items:center;max-width:100%;min-width:0}
 .dp .beam{height:48px}.dp .lbl{font-size:.95rem;padding:2px 10px;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
 .empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--text-muted)}
@@ -1016,6 +1017,13 @@ body.dtlock{overflow:hidden}
 /* single item check */
 .iccheck{display:flex;flex-direction:column;gap:10px;margin-bottom:var(--gap-card)}
 .icways{max-width:420px}
+/* screenshot check: picture on the left, its text on the right */
+.icshot:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:var(--gap-card)}
+.iccol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.iccol .dcz{justify-content:center;min-height:190px}
+.iccol>p{margin:0}.iccol>p.hrow{flex-wrap:nowrap}
+.icshot textarea{flex:1}
+.icshot .dctlb{display:flex;flex-wrap:wrap}.icshot .dctlb .btn{padding:0 16px}
 .icnote{margin:0}
 .ichit .btn{display:block}.ichit.none{border-style:dashed;border-color:var(--border-strong)}
 .icstated p{margin:0}
@@ -1178,7 +1186,8 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .lt-drop{display:grid;gap:8px}
 .lt-grp,.lt-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .lt-gn{flex:0 0 74px;font-size:.75rem;color:var(--text-muted)}
-.lt-side{display:flex;align-items:center;gap:10px}
+.lt-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.lt-tr{display:flex;align-items:center;gap:10px}
 .lt-side .hint{white-space:nowrap;font-variant-numeric:tabular-nums}
 .lt-af{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:4px 11px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg-panel);color:var(--text-main);text-align:left;cursor:grab}
 .lt-af:hover{border-color:var(--accent-gold)}
@@ -1196,12 +1205,12 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .lt-rest .seg button{padding:0 14px}
 .lt-sw{display:flex;flex-wrap:wrap;gap:8px}
 .lt-sw .swc{width:24px;height:24px;padding:0;cursor:pointer}
-.lt-lane .lt-sw{grid-column:2 / -1}
+.lt-lane .lt-sw{flex-wrap:nowrap;gap:6px}.lt-lane .lt-sw .swc{width:20px;height:20px}
 .lt-rest .lt-sw{grid-column:2}
 /* the Loot view uses 15% more width than the other views */
 #p-edit:has(#lootBox:not([hidden])){max-width:calc(var(--w-page)*1.15)}
 .lt-big{margin:0 0 8px;font-size:1.05rem;font-weight:600}
-.lt-ground{display:flex;flex-wrap:wrap;gap:12px;padding:16px;border-radius:10px;background:var(--bg-subtle)}
+.lt-ground{display:flex;flex-wrap:wrap;gap:12px;padding:16px;border-radius:10px;background:#2a2d36 url("../img/loot-ground.jpg") center/cover;box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
 .lt-ground .lbl{font-size:1rem}
 .lt-ground .lt-beam{box-shadow:0 0 0 1px var(--c),0 0 16px var(--c)}
 .lt-ground .lt-hid{opacity:.4;text-decoration:line-through}
@@ -1321,7 +1330,7 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .secnav button:hover{border-color:var(--accent-gold)}
 .secc{color:var(--text-muted);font-variant-numeric:tabular-nums}
 #rows .sech{scroll-margin-top:12px}
-.rg{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:190px;min-height:40px;padding:4px 6px;overflow:hidden;border-radius:8px;background:#07090c}
+.rg{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:190px;min-height:40px;padding:4px 6px;overflow:hidden;border-radius:8px;background:#2a2d36 url("../img/loot-ground.jpg") center/cover;box-shadow:inset 0 0 18px rgba(0,0,0,.75)}
 .rgl{position:relative;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 9px;border:1px solid var(--c,#555);border-radius:3px;background:rgba(0,0,0,.8);color:var(--c,#d9d2c0);box-shadow:0 0 10px color-mix(in srgb,var(--c,transparent) 40%,transparent);font-weight:600;font-size:.84rem}
 .rgbeam{position:absolute;top:0;bottom:50%;left:50%;width:4px;margin-left:-2px;background:linear-gradient(transparent,var(--c));filter:blur(1px)}
 .rg.gone .rgl{border-style:dashed;border-color:#555;color:#777;text-decoration:line-through;box-shadow:none}

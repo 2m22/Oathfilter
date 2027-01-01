@@ -38,7 +38,7 @@ export function mountLoot(host,o){
     const group=(k,name)=>{const g=items.filter(x=>pre(x)===k).sort(byLabel);return g.length?`<div class="lt-grp"><span class="lt-gn">${name}</span>${g.map(x=>chip(x.id,l[0],"")).join("")}</div>`:"";};
     return `<div class="lt-lane" data-ltlane="${l[0]}" style="--c:${c}"><button type="button" class="lt-pick" id="lt-pick-${l[0]}" data-ltpick="${l[0]}" aria-pressed="${st.lane===l[0]}">${l[1]}</button>
       <div class="lt-drop">${items.length?group(1,"Prefixes")+group(2,"Suffixes")+group(3,"Prefix or suffix")+group(0,""):`<span class="hint">${EMPTY[l[0]]}</span>`}</div>
-      ${r?`<div class="lt-side"><span class="hint">${mlist(r,"a").length} / ${MAXL.a}</span><div class="selwrap"><select id="lt-tier-${l[0]}" data-lttier="${l[0]}" aria-label="Tier">${TIERS.map(([v,n])=>`<option value="${v}"${v===mval(r,"t")?" selected":""}>${n}</option>`).join("")}</select></div></div>`:""}${l[0]==="show"?"":swatches(l[0],l[3],l[1])}</div>`;
+      <div class="lt-side">${r?`<div class="lt-tr"><span class="hint">${mlist(r,"a").length} / ${MAXL.a}</span><div class="selwrap"><select id="lt-tier-${l[0]}" data-lttier="${l[0]}" aria-label="Tier">${TIERS.map(([v,n])=>`<option value="${v}"${v===mval(r,"t")?" selected":""}>${n}</option>`).join("")}</select></div></div>`:""}${l[0]==="show"?"":swatches(l[0],l[3],l[1])}</div></div>`;
   }
   function poolHtml(){
     const taken=new Set(LANES.flatMap(l=>{const r=laneRule(o.rules(),st.t,l[0]);return r?mlist(r,"a").map(id=>LINEN[id]):[];}));
