@@ -947,11 +947,12 @@ eq(encode(decode("BOFILTER:1,-1|1,0,1,0,27,0,0,0,0,255").filter),"BOFILTER:1,-1|
   /* no picks: no tier steps, no skill rule; endgame keeps one rule per pick part */
   ok(!gen({}).rules.some(r=>lvOf(r)&&r.type===0&&mlist(r,"a").length),"no picks: no tier steps");
   ok(!gen({}).rules.some(r=>mlist(r,"a").includes("skill_level")),"no picks: no skill level rule");
-  /* maximum resistances: always shown with any pick, in their own rule, never tier- or level-limited, not repeated in the picks; the Resists pick keeps no Idols */
-  { const mr=gen({attack:1}).rules.filter(x=>/^Max res/.test(x.name));
+  /* maximum resistances: shown with the Resists pick only (01.01.2027), in their own rule, never tier- or level-limited, not repeated in the picks; the Resists pick keeps no Idols */
+  { const mr=gen({res:1}).rules.filter(x=>/^Max res/.test(x.name));
     ok(mr.length===1&&mlist(mr[0],"a").length===4&&!mval(mr[0],"t")&&!mr[0].level,"Max resistances: one rule with all four lines, no tier or level limit");
     ok(!gen({res:1,attack:1}).rules.some(x=>!/^Max res/.test(x.name)&&mlist(x,"a").some(i=>/^max_/.test(i))),"Max resistances are not repeated inside the picks");
     ok(gen({}).rules.every(x=>!/^Max res/.test(x.name)),"no picks: no Max resistances rule");
+    ok([0,1].every(st=>gen({attack:1,armour:1},{st}).rules.every(x=>!/^Max res/.test(x.name))),"without the Resists pick: no Max resistances rule");
     ok(gen({armour:1},{st:2}).rules.every(x=>!/^Max res/.test(x.name)),"Uber Strict with only Armour: no Max resistances rule");
     ok(gen({res:1},{st:2}).rules.filter(x=>/^Max res/.test(x.name)).length===1,"Uber Strict with the Resists pick: Max resistances rule stays");
     ok(!gen({res:1}).rules.some(x=>x.type===14&&/Resists/.test(x.name)),"the Resists pick writes no Idol rule"); }
@@ -1364,8 +1365,8 @@ ok(Object.values(DATA.lid).every(t=>!/undefined/.test(t)),"no affix line is call
   const pk=a=>{const arch={};a.forEach(k=>arch[k]=1);return easyGen(ezPreset("leveling",ezSane({arch}))).rules;};
   let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'19:{"gear":0,"idols":2,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling without picks: 19 = Idols 2, Ashen 9, Bases 5 (with Show T0 lines), Hide 3");
   eq(E.budgetText(b),"Idols 2 · Ashen 9 · Bases 5 · Hide 3","empty groups are left out of the text");
-  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'47:{"gear":17,"idols":14,"ashen":9,"bases":5,"hide":2,"other":0}',"Leveling with 5 picks: 47 = Gear 17, Idols 14 (with Keep other T1 Idols), Ashen 9, Bases 5, Hide 3");
-  eq(b.free,153,"free rules to the limit of 200");
+  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'46:{"gear":16,"idols":14,"ashen":9,"bases":5,"hide":2,"other":0}',"Leveling with 5 picks: 46 = Gear 16, Idols 14 (with Keep other T1 Idols), Ashen 9, Bases 5, Hide 3");
+  eq(b.free,154,"free rules to the limit of 200");
   for(const id of EZ_PRE_IDS){const x=bd(easyGen(ezPreset(id,ezSane({}))).rules);eq(sum(x),x.total,"the groups add up to the total: "+id);}
   b=bd(easyGen(ezPreset("uber",ezSane({}))).rules);ok(g(b).other>0&&sum(b)===b.total,"Uber: uniques and Dwarven Runes land in Other, the sum still holds");
   b=bd([]);eq(b.total+":"+sum(b)+":"+b.free+":"+E.budgetText(b),"0:0:200:","0 rules: all zero, 200 free, empty text");

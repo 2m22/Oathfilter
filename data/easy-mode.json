@@ -1,5 +1,5 @@
 {
- "_doc": "Easy Mode data, the one source for the Quick Filter. groups: k = id, n = label, el = 1 for element groups, col = column, ids = gear line ids, idol = Idol line ids. Lines match by their text, so a line also covers every line with the same text (variants such as _2h or ring_, and the same line on Idols). A line that several groups list (Increased Defences, all Attributes) is used once, under the first picked group. st = style-bound lines: a line tagged attack or spell only stays when that style is picked (or none is). excluded = lines that are deliberately in no group (on-kill, cooldown recovery, attribute requirements); they are dropped from every group even if someone adds them. Unknown ids are ignored with a console warning. Run node tests/run.mjs after changes. layout = the chip picker: sections (k, n) with rows (n = row label, chips = group ids in order); every group needs exactly one chip. more = chips that sit behind \"More\" (a picked one stays visible). presets = the strictness cards (id: name, short text, vals = the settings a preset sets). Ids must stay stable: saved filters and share links store them.",
+ "_doc": "Easy Mode data, the one source for the Quick Filter. groups: k = id, n = label, el = 1 for element groups, col = column, ids = gear line ids, idol = Idol line ids. Lines match by their text, so a line also covers every line with the same text (variants such as _2h or ring_, and the same line on Idols). A line that several groups list (Increased Defences, all Attributes) is used once, under the first picked group. st = style-bound lines: a line tagged attack or spell only stays when that style is picked (or none is). notUber = lines a pick keeps on Leveling and Endgame only, Uber Strict leaves them out (01.01.2027). excluded = lines that are deliberately in no group (on-kill, cooldown recovery, attribute requirements); they are dropped from every group even if someone adds them. Unknown ids are ignored with a console warning. Run node tests/run.mjs after changes. layout = the chip picker: sections (k, n) with rows (n = row label, chips = group ids in order); every group needs exactly one chip. more = chips that sit behind \"More\" (a picked one stays visible). presets = the strictness cards (id: name, short text, vals = the settings a preset sets). Ids must stay stable: saved filters and share links store them.",
  "groups": [
   {
    "k": "attack",
@@ -9,7 +9,8 @@
     "attack_speed",
     "crit_global",
     "crit_multi",
-    "skill_level_attack"
+    "skill_level_attack",
+    "attack_inc"
    ],
    "idol": []
   },
@@ -23,7 +24,9 @@
     "skill_level",
     "skill_level_spell",
     "crit_global",
-    "crit_multi"
+    "crit_multi",
+    "spell_mana_cold114",
+    "spell_mana_fire114"
    ],
    "idol": [
     "idol_grand_eng_brand",
@@ -39,7 +42,15 @@
     "minion_life",
     "minion_speed",
     "minion_crit",
-    "minion_crit_multi"
+    "minion_crit_multi",
+    "minion_added_phys",
+    "minion_added_cold",
+    "minion_added_fire",
+    "minion_added_lightning",
+    "minion_pen",
+    "half_minion_speed",
+    "half_minion_crit",
+    "half_minion_crit_multi"
    ],
    "idol": [
     "idol_grand_skeleton_plus",
@@ -54,7 +65,9 @@
    "ids": [
     "phys_inc_local",
     "phys_added_local",
-    "attack_added_phys"
+    "attack_added_phys",
+    "phys_added_local_2h",
+    "phys_pen85_1h"
    ],
    "idol": [
     "idol_grand_phys_as_fire"
@@ -69,7 +82,8 @@
     "fire_dmg_inc",
     "fire_pen95_1h",
     "fire_added_local",
-    "attack_added_fire"
+    "attack_added_fire",
+    "fire_added_local_2h"
    ],
    "idol": [
     "idol_elemental_l",
@@ -86,7 +100,8 @@
     "cold_pen95_1h",
     "chill_effect",
     "cold_added_local",
-    "attack_added_cold"
+    "attack_added_cold",
+    "cold_added_local_2h"
    ],
    "idol": []
   },
@@ -101,7 +116,8 @@
     "shock_chance",
     "shock_effect",
     "lightning_added_local",
-    "attack_added_lightning"
+    "attack_added_lightning",
+    "lightning_added_local_2h"
    ],
    "idol": []
   },
@@ -123,7 +139,11 @@
    "ids": [
     "poison_dmg_inc",
     "poison_pen85_2h",
-    "dot_multi"
+    "dot_multi",
+    "attack_added_poison",
+    "poison_added_local",
+    "poison_chance",
+    "dot_multi_2h"
    ],
    "idol": []
   },
@@ -134,7 +154,8 @@
    "col": 7,
    "ids": [
     "bleed_chance",
-    "dot_multi"
+    "dot_multi",
+    "dot_multi_2h"
    ],
    "idol": []
   },
@@ -145,7 +166,8 @@
    "col": 7,
    "ids": [
     "ignite_chance",
-    "dot_multi"
+    "dot_multi",
+    "dot_multi_2h"
    ],
    "idol": []
   },
@@ -313,7 +335,8 @@
     "life_leech",
     "mana_leech",
     "es_leech",
-    "life_regen"
+    "life_regen",
+    "recoup"
    ],
    "idol": []
   },
@@ -343,7 +366,8 @@
     "flat_armour",
     "defence_inc",
     "str_flat",
-    "all_attr"
+    "all_attr",
+    "defence_inc_armour"
    ],
    "idol": [
     "idol_armour_s"
@@ -357,7 +381,8 @@
     "flat_evasion",
     "defence_inc",
     "dex_flat",
-    "all_attr"
+    "all_attr",
+    "defence_inc_armour"
    ],
    "idol": [
     "idol_evasion_s"
@@ -372,7 +397,8 @@
     "es_recharge",
     "defence_inc",
     "int_flat",
-    "all_attr"
+    "all_attr",
+    "defence_inc_armour"
    ],
    "idol": []
   }
@@ -386,8 +412,38 @@
   "lightning_added_local": "attack",
   "attack_added_lightning": "attack",
   "attack_added_fire": "attack",
-  "attack_added_cold": "attack"
+  "attack_added_cold": "attack",
+  "phys_added_local_2h": "attack",
+  "fire_added_local_2h": "attack",
+  "cold_added_local_2h": "attack",
+  "lightning_added_local_2h": "attack",
+  "attack_added_poison": "attack",
+  "poison_added_local": "attack"
  },
+ "notUber": [
+  "attack_added_poison",
+  "attack_inc",
+  "cold_added_local_2h",
+  "defence_inc_armour",
+  "dot_multi_2h",
+  "fire_added_local_2h",
+  "half_minion_crit",
+  "half_minion_crit_multi",
+  "half_minion_speed",
+  "lightning_added_local_2h",
+  "minion_added_cold",
+  "minion_added_fire",
+  "minion_added_lightning",
+  "minion_added_phys",
+  "minion_pen",
+  "phys_added_local_2h",
+  "phys_pen85_1h",
+  "poison_added_local",
+  "poison_chance",
+  "recoup",
+  "spell_mana_cold114",
+  "spell_mana_fire114"
+ ],
  "excluded": [
   "life_on_kill132",
   "mana_on_kill132",

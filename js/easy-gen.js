@@ -14,6 +14,7 @@ import {COLOURS,EASY_PACK_LIMIT,mset,msetList,msetRng,newRule} from "./rule-form
 const EZ_KEY="oathfilter-easy";
 /* Style-bound element lines. A line tagged "spell" or "attack" only stays when that style is picked (or no style is picked). Everything else of a picked element stays. */
 const EZ_ST=EZ_DATA.st;
+const EZ_NOTUBER=new Set(EZ_DATA.notUber||[]);
 const EZ_ATK=["attack","melee","slam","bow"];
 const EZ_GRP=EZ_DATA.layout.map(x=>[x.n,x.k,x.rows.map(r=>[r.n,r.chips])]); /* [section label, id, [[row label, chip ids]]], from layout in data/easy-mode.json */
 const EZ_RL=[["0","Any"]].concat(LVSTEPS.filter(v=>v<=84).map(v=>[String(v),String(v)])); /* Rupture Level = monster level = drop (item) level; it decides which affix tiers can drop */
@@ -101,10 +102,11 @@ function ezLines(ids,only){
 const EZ_SKILLTY=new Set(["skill_level_attack","skill_level_spell"]);
 /* the gear lines one pick really contributes, given all picks: an element pick drops its style-bound lines of a style that was not picked; Attacks / Spells bring their style-bound element lines only while no element is picked */
 function ezEff(a,s){
+  if(s.st===2)a={...a,ids:a.ids.filter(id=>!EZ_NOTUBER.has(id))}; /* lines added for Leveling and Endgame only (01.01.2027, Mathies: Uber Strict stays as it is) */
   if(s.st===2&&(a.k==="attack"||a.k==="spell"))a={...a,ids:a.ids.filter(id=>!EZ_SKILLTY.has(id))}; /* Uber Strict: one skill level line alone is not enough there */
   const S=[];if(s.arch.spell)S.push("spell");if(EZ_ATK.some(k=>s.arch[k]))S.push("attack");
   if(a.el)return a.ids.filter(id=>!EZ_ST[id]||!S.length||S.includes(EZ_ST[id]));
-  if((a.k==="attack"||a.k==="spell")&&!EZ_ARCH.some(x=>x.el&&s.arch[x.k]))return a.ids.concat(EZ_ARCH.filter(x=>x.el).flatMap(x=>x.ids.filter(id=>EZ_ST[id]===a.k)));
+  if((a.k==="attack"||a.k==="spell")&&!EZ_ARCH.some(x=>x.el&&s.arch[x.k]))return a.ids.concat(EZ_ARCH.filter(x=>x.el).flatMap(x=>x.ids.filter(id=>EZ_ST[id]===a.k&&!(s.st===2&&EZ_NOTUBER.has(id)))));
   return a.ids;
 }
 const ezGearIds=(a,s)=>ezLines(ezEff(a,s),(id,t)=>EZ_GEARTXT.has(t));
@@ -146,8 +148,8 @@ function easyGen(s,pack,merge){
   const skills=s.lv?[...EZ_SKILLTY].filter(id=>LINEN[id]&&act.some(a=>a.ids.includes(id))):[];
   if(s.lv&&LINEN[SKILL])og(SKILL);
   skills.forEach(og);
-  const MAXTX=new Set(MAXRES.map(i=>LINEN[i])); /* Uber Strict shows only what is picked: the max resistance rule needs a pick that holds one of those lines */
-  const MAXON=s.st!==2||act.some(a=>ezGearIds(a,s).some(id=>MAXTX.has(LINEN[id])));
+  const MAXTX=new Set(MAXRES.map(i=>LINEN[i])); /* the max resistance rule needs a pick that holds one of those lines (Resists): the presets are general filters (01.01.2027, Mathies). An imported build keeps it outside Uber Strict, its own rules leave these lines out */
+  const MAXON=(s.st!==2&&hasB)||act.some(a=>ezGearIds(a,s).some(id=>MAXTX.has(LINEN[id])));
   if(MAXON&&(act.length||hasB))MAXRES.forEach(i=>og(i));
   /* Rupture Level -> tier: per line, the best tier that can drop at that level (tier item levels from the game data) plus how many tiers to keep. Lines are sorted by limit and grouped 6 per rule. */
   const gearA=act.map(a=>{const ids=ezGearIds(a,s).filter(og).map(id=>({id,t:ezThr(id,rl,s.tk)||99,top:ezTop(id),c:s.lv?LV_STEPS.map(z=>ezThr(id,z.lo,s.tk)||99):null})).sort((x,y)=>x.t-y.t);
