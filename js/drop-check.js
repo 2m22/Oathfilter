@@ -104,9 +104,10 @@ function dcLocalize(text){
       return m[1]+eng+ln.slice(m[0].length);}
     return ln;
   }).join("\n");
-  R.names.forEach(x=>{if(x.re)t=t.replace(x.re,x.en);});
+  /* a found name is held as one private character until the end: a shorter name or a tooltip word must not change it again (German "rot" in "The Clinging Rot") */
+  R.names.forEach((x,i)=>{if(x.re)t=t.replace(x.re,String.fromCharCode(0xE000+i));});
   R.terms.forEach(x=>{if(x.re)t=t.replace(x.re,x.en);});
-  return t;
+  return t.replace(/[\uE000-\uF8FF]/g,c=>(R.names[c.charCodeAt(0)-0xE000]||{en:""}).en);
 }
 function dcParse(text){
   text=dcLocalize(text);

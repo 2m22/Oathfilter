@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const API_ITEM_FILES=["item_bases","uniques","affixes","affixes_riven","stat_text"];
-const SECRET=/^hidden$|^a secret\b/i;
+export const SECRET=/^hidden$|^a secret\b/i;
 const need=(ok,msg)=>{if(!ok)throw new Error("API format: "+msg);};
 
 /* the kind of line: everything in it but the rolled value. Two lines with the same kind say the same, so a known id whose kind changed needs a new text */

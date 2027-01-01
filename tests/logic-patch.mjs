@@ -35,6 +35,23 @@ import {ok,eq} from "./lib.mjs";
   eq(mv.join(";"),"old_cold,new_cold","patch update: a renamed affix is found only when one new line fits");
   ok(P.reasons({...d,lines:{added:[],gone:["old_cold"]}},g1,{},mv).some(x=>/new_cold.*OLD_ID/.test(x)),"patch update: the report names the new id of a renamed affix");
 }
+/* ---- item names in the page languages: tools/names-from-api.mjs ---- */
+{ const {mergeNames}=await import("../tools/names-from-api.mjs"),names=(b,u)=>({text:{item_bases:Object.fromEntries(Object.entries(b).map(([i,n])=>["bases."+i+".Name",n])),uniques:Object.fromEntries(Object.entries(u).map(([i,n])=>["uniques."+i+".Name",n]))}});
+  const data={bases:[["b1","Bow"],["b2","Rune Dagger"],["b3","Katana"],["b4","Ring"]],reds:[["r1","Old Red"],["r2","New Red"]]};
+  const lang={ui3:{a:"b"},bases:{b1:"Bogen",b2:"Runendolch",b4:"Ring alt"},reds:{r1:"Alter Roter",r0:"Weg"}};
+  const r=mergeNames(lang,names({b1:"Bogen",b2:"ein Geheimnis",b3:"Katana",b4:"<b>Ring</b>"},{r1:"Alte Rote",r2:"Neue Rote"}),names({b1:"Bow",b2:"a secret recipe Dagger",b3:"Katana",b4:"Ring"},{r1:"Old Red",r2:"New Red"}),data);
+  eq(JSON.stringify(r.reds),'{"r1":"Alte Rote","r2":"Neue Rote"}',"item names: missing ones are added, outdated ones replaced, removed items go");
+  eq(JSON.stringify(r.bases),'{"b1":"Bogen","b2":"Runendolch","b4":"Ring alt"}',"item names: a secret or odd name from the API is not taken, one equal to English is left out");
+  eq([r.added,r.changed.length,r.gone].join(),"1,1,1","item names: the counts for the report");
+}
+/* the screenshot reader knows an item by its name in the language of the game */
+{ const {LX,setLangId,setDcRev}=await import("../js/display-lang.js"),{dcParse}=await import("../js/drop-check.js"),{UNIQUES}=await import("../js/catalog.js"),{readLang}=await import("../tools/i18n.mjs"),was={...LX},L=readLang("de");
+  setLangId("de");Object.assign(LX,{ui2:L.ui2,raw:L.lines,bases:L.bases,reds:L.reds});setDcRev(null);
+  const miss=UNIQUES.filter(u=>L.reds[u.id]&&dcParse("Unique\n"+L.reds[u.id]+"\nItem Level 75").redName!==u.name);
+  setLangId("en");Object.assign(LX,was);setDcRev(null);
+  ok(miss.length<UNIQUES.length*.02&&!miss.some(u=>/\bRot\b/.test(u.name)),"screenshot reader: German unique names are recognised, also with an English word that is a German one ("+miss.map(u=>u.name).join(", ")+")");
+  ok(UNIQUES.filter(u=>L.reds[u.id]).length>UNIQUES.length*.9,"nearly every unique has a German name");
+}
 /* ---- worn gear test: tools/hero-test.mjs (the run itself needs the API) ---- */
 { const H=await import("../tools/hero-test.mjs"),{OLD_ID}=await import("../js/patch-check.js"),{LINEN}=await import("../js/catalog.js");
   const row=(name,a,b)=>({name,a:a.flatMap(([v,n])=>Array(n).fill(v)),b:b.flatMap(([v,n])=>Array(n).fill(v))});

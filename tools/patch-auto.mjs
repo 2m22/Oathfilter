@@ -3,7 +3,7 @@
            node tools/patch-auto.mjs --fail "<reason>"   a check after the import failed: the report becomes "hand"
    --last   the report of the previous run: the same data_hash is never worked on twice (--force does it anyway)
    --out    where the new report goes (default tools/.patch/report.json)
-   Writes data/game.json, data/patch-new.json, data/tier-ranges.json (all through tools/import-gamefiles.mjs), tools/line-kinds.json (what every affix means, to notice when a known id changes its meaning), the patch number in js/config.js and index.html, and the report.
+   Writes data/game.json, data/patch-new.json, data/tier-ranges.json (all through tools/import-gamefiles.mjs), tools/line-kinds.json (what every affix means, to notice when a known id changes its meaning), the patch number in js/config.js and index.html, the item names in lang/*.json (tools/names-from-api.mjs), and the report.
    Report status:  "none" nothing new (no files written) · "ready" may go to test · "hand" a person has to look first (reasons in "hand")
    Exit code 0 for all three, 1 when the API or the importer failed (nothing is marked as done, the next run tries again). */
 import fs from "node:fs";
@@ -13,6 +13,7 @@ import {spawnSync} from "node:child_process";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {API_BASE,getCached,checkIndex} from "./api-check.mjs";
 import {API_ITEM_FILES,convert,kindChanges,lineKinds,oddValues,renamedAffixes,writeGameFolder} from "./api-to-gamefiles.mjs";
+import {updateNames} from "./names-from-api.mjs";
 
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.join(HERE,"..");
 const rd=f=>fs.readFileSync(path.join(ROOT,f),"utf8"),wr=(f,t)=>fs.writeFileSync(path.join(ROOT,f),t);
@@ -107,8 +108,11 @@ export async function main(argv,f=fetch){
     wr(KINDS,fmtKinds(kinds));
     const after=JSON.parse(rd("data/game.json")),cmp=compare(before,after);
     const moved=[...ranges()].filter(([i,v])=>r0.has(i)&&r0.get(i)!==v).length;
+    /* item names in the other languages; without them the patch still works, the page shows the old name or the English one */
+    let names={added:0,changed:0,gone:0},noNames="";
+    try{names=await updateNames(get,{build,hash,data:after.data,write:true});}catch(e){noNames=e.message;}
     /* same patch, same values: the API only packed its files again */
-    if(build===from&&cmp.same&&!moved&&!meaning.length){WRITTEN.forEach(n=>wr(n,kept[n]));return finish({status:"none",patch:build,from,hash,at:new Date().toISOString()});}
+    if(build===from&&cmp.same&&!moved&&!meaning.length&&!(names.added+names.changed+names.gone)){if(noNames)throw new Error("item names: "+noNames);WRITTEN.forEach(n=>wr(n,kept[n]));return finish({status:"none",patch:build,from,hash,at:new Date().toISOString()});}
     const texts=Object.fromEntries(["lang","js"].flatMap(d=>fs.readdirSync(path.join(ROOT,d)).filter(n=>/\.(json|js)$/.test(n)).map(n=>[d+"/"+n,rd(d+"/"+n)])).concat([["index.html",rd("index.html")],["data/easy-mode.json",rd("data/easy-mode.json")]]));
     /* an importer note about an affix that "reasons" names already says nothing new */
     const own=oddValues(api).slice(0,10).concat(meaning,reasons(cmp,before,texts,was?renamedAffixes(was.affixes.affixes,api.affixes.affixes):[])),hand=own.concat(handNotes(notes,known).filter(n=>!/^lines: new (line|picker line)/.test(n)||!cmp.lines.added.length));
@@ -120,10 +124,11 @@ export async function main(argv,f=fetch){
     }
     const said=(index.notes||[]).filter(n=>FILTER_WORDS.test(n));
     if(said.length)look.push("the API notes name the filter: "+said[0].slice(0,200));
+    if(noNames)look.push("item names in other languages not updated ("+noNames+"): run node tools/names-from-api.mjs --write");
     if(c.secret.length)look.push(c.secret.length+" secret entries left out");
     if(cmp.reds.added.length||cmp.bases.added.length)look.push("new items have no game picture yet");
     return finish({status:hand.length?"hand":"ready",patch:build,from,hash,read:date,at:new Date().toISOString(),same:cmp.same,
-      count:{newReds:cmp.reds.added.length,newBases:cmp.bases.added.length,newLines:cmp.lines.added.length,gone:cmp.reds.gone.length+cmp.bases.gone.length+cmp.lines.gone.length,changedReds:cmp.uniques,changedAffixes:cmp.affixes,changedRanges:moved},
+      count:{newReds:cmp.reds.added.length,newBases:cmp.bases.added.length,newLines:cmp.lines.added.length,gone:cmp.reds.gone.length+cmp.bases.gone.length+cmp.lines.gone.length,changedReds:cmp.uniques,changedAffixes:cmp.affixes,changedRanges:moved,newNames:names.added,changedNames:names.changed},
       hand,look,changelog:changelogDraft(build,cmp)});
   }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 }
