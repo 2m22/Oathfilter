@@ -56,14 +56,14 @@ export function initCommunity(api,ctx){
     li.append(row);why.focus();
   }
   async function remove(x,b){
-    if(b.textContent!=="Really remove?"){b.textContent="Really remove?";return;}
+    if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Really remove?";return;} /* a flag, not the text: the text gets translated */
     await api.call("/community/"+encodeURIComponent(x.id),"DELETE");await load();say("Removed from the community.");
   }
 
   function draw(){
     const user=api.user(),local=ctx.modules.all().map(cleanModule).filter(Boolean);
     const cards=list.map(x=>{
-      const li=el("li",{},el("span",{className:"acc-what"},theirs(String(x.name)),theirs("by "+x.author+(x.desc?" · "+x.desc:""),"hint")),btn("+ Add",run(()=>add(x)),"gold"));
+      const li=el("li",{},el("span",{className:"acc-what"},theirs(String(x.name)),el("span",{className:"hint"},el("span",{textContent:"by"})," ",theirs(String(x.author)+(x.desc?" · "+x.desc:""),""))),btn("+ Add",run(()=>add(x)),"gold"));
       if(user)li.append(btn("Report",()=>report(x,li)));
       return li;
     });
@@ -77,7 +77,7 @@ export function initCommunity(api,ctx){
           :el("p",{className:"hint",textContent:"No own modules yet."}));
       if(mine.length)parts.push(el("h4",{textContent:"My submissions"}),el("ul",{className:"acc-list"},...mine.map(x=>{
         const b=btn("Remove",null,"danger");b.onclick=run(()=>remove(x,b));
-        return el("li",{},el("span",{className:"acc-what"},theirs(String(x.name)),el("span",{className:"hint",textContent:(STATE[x.status]||String(x.status))+(x.status!=="live"&&x.live?" · the old version stays online":"")}),x.note?theirs(String(x.note),"hint"):null),b);
+        return el("li",{},el("span",{className:"acc-what"},theirs(String(x.name)),el("span",{className:"hint"},el("span",{textContent:STATE[x.status]||String(x.status)}),x.status!=="live"&&x.live?" · ":null,x.status!=="live"&&x.live?el("span",{textContent:"the old version stays online"}):null),x.note?theirs(String(x.note),"hint"):null),b);
       })));
     }
     bodyEl.replaceChildren(...parts);
