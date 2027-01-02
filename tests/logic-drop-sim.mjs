@@ -42,7 +42,7 @@ import {ok} from "./lib.mjs";
 { let high=0,bad=0,low=0,gw=0;const old=new Set(["belt","ring","amulet"]),jew=[];
   for(const rl of [12,45,90,130,200])for(let i=0;i<4000;i++){const it=genItem({real:true,rl});if(it.kind==="rune")continue;const b=BASE_BY_ID[it.baseId];
     if(it.rar!=="U"&&b.lvl>it.lvl)high++;if(it.rar!=="U"&&(it.sub==="dual"||it.sub==="macesh"||it.baseId==="idol_great"))gw++;
-    if(rl===200&&it.rar!=="U"){if(it.kind==="weapon"&&b.lvl<63)low++;if(["chest","helm","gloves","boots"].includes(it.kind)&&b.lvl<54)bad++;if(old.has(it.kind))jew.push(b.lvl);}}
+    if(rl===200&&it.rar!=="U"&&!/^ash_/.test(it.baseId)){ /* an Ashen item takes an Ashen base, which can sit one rung lower (1 of 60,000) */if(it.kind==="weapon"&&b.lvl<63)low++;if(["chest","helm","gloves","boots"].includes(it.kind)&&b.lvl<54)bad++;if(old.has(it.kind))jew.push(b.lvl);}}
   ok(high===0,"drop sim: no base above its item level");ok(gw===0,"drop sim: bases with drop weight 0 do not drop");
   ok(low===0&&bad===0,"drop sim: at item level 84 only the best three rungs of weapons and armour");
   const share=jew.filter(l=>l<49).length/jew.length;ok(share>.5&&share<.8,"drop sim: belts, rings and amulets of every level drop (game log: 27 of 42 below base level 49)");

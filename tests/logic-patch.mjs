@@ -35,6 +35,48 @@ import {ok,eq} from "./lib.mjs";
   eq(mv.join(";"),"old_cold,new_cold","patch update: a renamed affix is found only when one new line fits");
   ok(P.reasons({...d,lines:{added:[],gone:["old_cold"]}},g1,{},mv).some(x=>/new_cold.*OLD_ID/.test(x)),"patch update: the report names the new id of a renamed affix");
 }
+/* ---- new data against the data before: tools/patch-safe.mjs, on the real files in tools/api-raw/ ---- */
+{ const {breaks,readRaw,safePart,rawTexts}=await import("../tools/patch-safe.mjs"),{readFileSync}=await import("node:fs"),{fileURLToPath}=await import("node:url");
+  const ROOT=fileURLToPath(new URL("../",import.meta.url)),was=readRaw(ROOT),game=JSON.parse(readFileSync(ROOT+"data/game.json","utf8"));
+  const B=s=>s.item_bases.bases,U=s=>s.uniques.uniques,A=s=>s.affixes.affixes,by=(l,id)=>l.find(x=>x.Id===id);
+  const run=(change,texts)=>{const now=structuredClone(was);change(now);const stop=breaks(was,now),{held,set}=safePart(was,now,game,texts);return{stop,held,set,now};};
+  eq(was.index.game_build,game.source.build,"raw API files: the same patch as data/game.json");
+  ok(Object.keys(game.data.lid).every(i=>by(A(was),i)),"raw API files: every affix of the page is in them");
+  eq(Object.entries(rawTexts(was.index,was)).filter(([f,t])=>readFileSync(ROOT+f,"utf8")!==t).map(x=>x[0]).join(),"","raw API files: written the way the tool writes them");
+  { const r=run(()=>{});eq(r.stop.length+r.held.length,0,"patch check: the same data is no finding");eq(JSON.stringify(r.set.affixes),JSON.stringify(was.affixes),"patch check: and stays the same"); }
+  const bow=B(was).find(b=>/^bow_\d+$/.test(b.Id)),chase=U(was).find(u=>u.Chase).Id;
+  /* faults that once passed as "ready": each one stops everything ... */
+  for(const [n,f,re] of [["a flag with a new name",s=>U(s).forEach(u=>{if(u.Chase){u.Hunt=true;delete u.Chase;}}),/uniques\.Chase/],["drop weights with a new name",s=>B(s).forEach(b=>{b.Weight=b.DropWeight;delete b.DropWeight;}),/item_bases\.DropWeight/],
+    ["the drop table is gone",s=>{delete s.affixes.Drop;},/"Drop" is gone/],["a flag nobody knows",s=>{U(s)[3].Mythic=true;},/uniques\.Mythic is new/],["item level 999",s=>{by(B(s),bow.Id).Level=999;},/level 999/],
+    ["half a file",s=>{s.uniques.uniques=U(s).slice(0,200);},/gone at once/],["another API format",s=>{s.index.rules_version=99;},/rules_version/],["a tier field is gone",s=>A(s).forEach(a=>a.Tiers.forEach(t=>{delete t.ILvlMax;})),/tiers\.ILvlMax/]])ok(run(f).stop.some(x=>re.test(x)),"patch check stops: "+n);
+  /* ... or keeps its old entry and waits */
+  const keeps=(n,f,re,same)=>{const r=run(f);ok(!r.stop.length&&r.held.length===1&&re.test(r.held[0]),"patch check holds back: "+n+" ("+r.stop.concat(r.held).join(" / ").slice(0,200)+")");ok(same(r.set),"patch check keeps the old entry: "+n);};
+  const eqTo=(l,id)=>s=>JSON.stringify(by(l(s),id))===JSON.stringify(by(l(was),id));
+  keeps("an affix with a new meaning",s=>{by(A(s),"life").Line={Stat:"life_inc"};},/^affix life means/,eqTo(A,"life"));
+  keeps("a crossbow with a bow id",s=>B(s).push({...bow,Id:"bow_977",Name:"Test Crossbow",Class:"Crossbow"}),/bow_977/,s=>!by(B(s),"bow_977"));
+  keeps("one lost Chase mark",s=>{delete by(U(s),chase).Chase;by(U(s),chase).DropWeight=77;},/lost its Chase/,s=>by(U(s),chase).Chase&&by(U(s),chase).DropWeight===77);
+  keeps("a merged base",s=>{by(B(s),bow.Id).MergedInto="bow_9";},/part of another/,eqTo(B,bow.Id));
+  keeps("a new affix",s=>A(s).push({...A(s)[0],Id:"zz_new"}),/zz_new/,s=>!by(A(s),"zz_new"));
+  { const g=A(was).filter(a=>/^idol_grand_/.test(a.Id)).sort((a,b)=>a.Weight-b.Weight)[0].Id;keeps("a rare Grand Idol line that got common",s=>{by(A(s),g).Weight=60;},/the rarest/,eqTo(A,g));keeps("a Grand Idol line below the lowest weight",s=>{by(A(s),g).Weight=0;},/the rarest/,eqTo(A,g)); }
+  keeps("a lost affix",s=>A(s).splice(A(s).findIndex(a=>a.Id==="life"),1),/affix gone/,eqTo(A,"life"));
+  keeps("a lost base",s=>B(s).splice(B(s).indexOf(by(B(s),bow.Id)),1),/base gone/,eqTo(B,bow.Id));
+  /* what goes on alone */
+  { const r=run(s=>{by(A(s),"life").Weight=5;by(B(s),bow.Id).DropWeight=5;B(s).push({...bow,Id:"bow_978",Name:"Test Bow"});U(s).push({...U(s)[3],Id:"zz_red",Name:"Test Red"});});
+    eq(r.stop.concat(r.held).join(),"","patch check: new values, a new Unique and a new bow need nobody");eq(JSON.stringify(r.set.item_bases)+JSON.stringify(r.set.uniques)+JSON.stringify(r.set.affixes),JSON.stringify(r.now.item_bases)+JSON.stringify(r.now.uniques)+JSON.stringify(r.now.affixes),"patch check: and all of it is taken"); }
+  { const ren=s=>{by(B(s),bow.Id).Name="Other Bow";};eq(by(B(run(ren).set),bow.Id).Name,"Other Bow","patch check: a new name is taken");eq(by(B(run(ren,o=>o===bow.Name?["js/x.js"]:[]).set),bow.Id).Name,bow.Name,"patch check: unless our texts still use the old one"); }
+}
+/* ---- going live without a click: tools/patch-trials.json ---- */
+{ const P=await import("../tools/patch-auto.mjs"),t0={need:2,passed:[]},r=(patch,from)=>({patch,from}),t1=P.addTrial(t0,r(135,134),"d"),t2=P.addTrial(t1,r(136,135),"d");
+  eq([t0,t1,t2].map(P.mayGoLive).join(),"false,false,true","patch live: only after two trial patches");
+  eq(P.mayGoLive(P.addTrial(P.addTrial(t1,r(135,134),"d"),r(135,135),"d")),false,"patch live: the same patch or its repair does not count twice");
+  eq([{},{need:0,passed:[]},{need:"x",passed:[]},{need:1}].some(P.mayGoLive),false,"patch live: a broken file means no");
+  const c="# Changelog\n\nText.\n\n## 2027-01-02\n\n### Fixed\n- x\n",c2=P.addChangelog(c,["A","B"],"2027-01-02");
+  ok(c2.startsWith("# Changelog\n\nText.\n\n## 2027-01-02 (2)\n\n### Changed\n- A\n- B\n\n## 2027-01-02\n")&&P.addChangelog(c2,["C"],"2027-01-02").includes("## 2027-01-02 (3)\n")&&P.addChangelog(c,["C"],"2027-01-03").includes("## 2027-01-03\n"),"patch live: the CHANGELOG entry is the newest one, counted per day");
+  { const g=(...n)=>{const b=Buffer.alloc(2);n.forEach(i=>{b[i>>3]|=1<<(i&7);});return " | gone:"+b.toString("base64");},c=(x,y)=>P.compareAnswers([x],[y]).worse.length;
+    eq([c("Q: a | H2 #1"+g(1,9),"Q: a | H1 #2"+g(9)),c("Q: a | H2 #1"+g(1,9),"Q: a | H2 #2"+g(1,8)),c("Q: a | H1"+g(1),"Q: b | H1 #2"+g(1)),c("R: a | 5 #1","R: a | 6 #2")].join(),"0,1,1,1","patch live: fewer hidden items are fine, a newly hidden one or another answer is not");
+    eq([c("The pinned drops, one by one (x): HLB | Bow | m","The pinned drops, one by one (x): LLS | Bow | m"),c("The pinned drops, one by one (x): HLB | Bow | m","The pinned drops, one by one (x): HL$ | Bow | m")].join(),"0,1","patch live: no example drop may turn to Hide, Sell or Salvage"); }
+  eq(P.answers("\n## Quick Setup\na | 1\n  rule\n## Imported builds\nb | suggested picks: bow 3\nb | 2 rules\n").join(),"Quick Setup: a | 1,Imported builds: b | 2 rules","patch live: the filter comparison takes decisions, not wording or scores");
+}
 /* ---- item names in the page languages: tools/names-from-api.mjs ---- */
 { const {mergeNames}=await import("../tools/names-from-api.mjs"),names=(b,u)=>({text:{item_bases:Object.fromEntries(Object.entries(b).map(([i,n])=>["bases."+i+".Name",n])),uniques:Object.fromEntries(Object.entries(u).map(([i,n])=>["uniques."+i+".Name",n]))}});
   const data={bases:[["b1","Bow"],["b2","Rune Dagger"],["b3","Katana"],["b4","Ring"]],reds:[["r1","Old Red"],["r2","New Red"]]};

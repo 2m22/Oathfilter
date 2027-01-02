@@ -6,3 +6,5 @@ useDefault = true
 regexTarget = "line"
 # and item names in lang/id.json and lang/ms.json: "Api" is the word for fire there (letters only, a key has digits)
 regexes = ['''data-cf-beacon''', '''"[a-z0-9_]+": "[\p{L}' -]*\bApi\b[\p{L}' -]*"''']
+# and the public API files of the game ("Key" is a field name there), written by the patch run
+paths = ['''^tools/api-raw/[a-z_]+\.json$''']

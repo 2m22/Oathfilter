@@ -1,3 +1,6 @@
 data/game.json text eol=lf
 data/i18n-glossary.json text eol=lf
 lang/*.json text eol=lf
+# the API files the page is built on: kept in the repo, not published with the site
+tools/api-raw export-ignore
+tools/api-raw/*.json text eol=lf

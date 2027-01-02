@@ -21,7 +21,8 @@ import {ok,eq} from "./lib.mjs";
   ok(o.every(i=>i.sock<=max(i)),"drop sim: sockets stay within MaxSockets per slot, none on gloves, boots, jewellery, quivers or Idols");
   ok(o.some(i=>i.sock===4)&&o.filter(i=>i.kind==="boots").length>0,"drop sim: four sockets and boots both occur");
   const ri=o.filter(i=>i.kind==="idol"&&i.rar!=="U");ok(ri.every(i=>i.rar==="M"||i.rar==="R")&&Math.abs(ri.filter(i=>i.rar==="R").length/ri.length-.17)<.02,"drop sim: from RL 200 about 17 % of the Idols are Rare, the rest Magic");
-  {const w=o.filter(i=>i.rar==="N"&&i.sock&&max(i)===4),s=n=>w.filter(i=>i.sock===n).length/w.length;ok([.1,.25,.35,.3].every((x,i)=>Math.abs(s(i+1)-x)<.05),"drop sim: 1 to 4 sockets at about 10/25/35/30");}
+  {/* seldom among drops: a small sample would fail by chance after every patch, because new weights change the row of random numbers */
+   const big=i=>i.rar==="N"&&i.sock&&max(i)===4,w=o.filter(big);while(w.length<2500){const i=genItem({real:true,rl:300,map:"core"});if(big(i))w.push(i);}const s=n=>w.filter(i=>i.sock===n).length/w.length;ok([.1,.25,.35,.3].every((x,i)=>Math.abs(s(i+1)-x)<.05),"drop sim: 1 to 4 sockets at about 10/25/35/30");}
   ok([...Array(4000)].every(()=>genItem({cls:"white",lvl:34}).sock<=2&&genItem({cls:"white",lvl:59}).sock<=3),"drop sim: at most 2 sockets below item level 35, 3 below 60");
   ok(Math.abs(part(i=>i.kind==="idol"&&i.rar==="M")*28.8-6.4)<.5&&Math.abs(part(i=>i.kind==="rune")*28.8-2.4)<.3,"drop sim: a Core map has about 6.4 Magic Idols and 2.4 Dwarven Runes");
   {const q=[];for(let i=0;i<N;i++)q.push(genItem({real:true,rl:150}));ok(Math.abs(q.filter(i=>i.kind==="idol"&&i.rar==="M").length/N*5.9-.5)<.06&&Math.abs(q.filter(i=>i.kind==="rune").length/N*5.9-.165)<.03,"drop sim: a normal map at RL 150 has about 0.5 Magic Idols and 0.17 Dwarven Runes");}

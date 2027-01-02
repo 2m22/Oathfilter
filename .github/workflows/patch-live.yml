@@ -1,0 +1,15 @@
+# One click: the checked data of a new patch goes live. Everything is checked once more on the way; unfinished work on test stays there.
+# Counts as a trial patch (tools/patch-trials.json), so look at branch patch-auto, patch-report.json, before you click.
+name: Patch data live
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh workflow run patch-update.yml --repo "$GITHUB_REPOSITORY" --ref main -f live=true
+        env:
+          GH_TOKEN: ${{ github.token }}

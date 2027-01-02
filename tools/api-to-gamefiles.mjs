@@ -10,7 +10,7 @@ const need=(ok,msg)=>{if(!ok)throw new Error("API format: "+msg);};
 
 /* the kind of line: everything in it but the rolled value. Two lines with the same kind say the same, so a known id whose kind changed needs a new text */
 export const sig=l=>JSON.stringify(l,(k,v)=>k==="V"||k==="V2"||k==="v"?undefined:v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
-/* what the texts on the page were checked against (tools/line-kinds.json): the API format and the kind of every affix */
+/* what the texts on the page were checked against (the files in tools/api-raw/): the API format and the kind of every affix */
 export const lineKinds=(index,api)=>({schema:index.schema??null,rules_version:index.rules_version??null,lines:Object.fromEntries(api.affixes.affixes.concat(api.affixes_riven.affixes).map(a=>[a.Id,sig(a.Line)]))});
 /* reasons for a person to look: a known id that now says something else, or a new API format */
 export function kindChanges(was,now,lid={}){
@@ -63,6 +63,7 @@ export function oddValues(api){
       if(!num(t.Min)||!num(t.Max))add(n,"has no numbers");else if(t.Min>t.Max)add(n,"goes from "+t.Min+" to "+t.Max);
       if(t.ILvl!==undefined&&!(num(t.ILvl)&&t.ILvl>=0&&t.ILvl<=200))add(n,"item level "+t.ILvl);
       if(t.Weight!==undefined&&!(num(t.Weight)&&t.Weight>=0))add(n,"weight "+t.Weight);});});
+  api.item_bases.bases.concat(api.uniques.uniques).forEach(x=>{if(num(x.Level)&&x.Level>120)add(x.Id,"level "+x.Level);});
   for(const l of [api.item_bases.bases,api.uniques.uniques,api.affixes.affixes,api.affixes_riven.affixes]){const seen=new Set();l.forEach(x=>{if(x.Id!=="hidden"&&seen.has(x.Id))add(x.Id,"is listed twice");seen.add(x.Id);});}
   return r;
 }

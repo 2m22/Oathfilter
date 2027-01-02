@@ -1,4 +1,5 @@
-# New game data: public API -> checks -> test branch. Never touches main. How it decides: tools/patch-auto.mjs, CONTRIBUTING.md "Game data of a new patch".
+# New game data: public API -> safe part on top of main -> checks -> test. To main only after a click (patch-live.yml), or on its own once enough
+# trial patches passed (tools/patch-trials.json). How it decides: tools/patch-auto.mjs, CONTRIBUTING.md "Game data of a new patch".
 name: Patch update
 on:
   schedule:
@@ -7,6 +8,10 @@ on:
     inputs:
       force:
         description: Work on the current data again
+        type: boolean
+        default: false
+      live:
+        description: Publish the patch that was checked last
         type: boolean
         default: false
 permissions:
@@ -21,35 +26,45 @@ jobs:
       contents: write
     outputs:
       candidate: ${{ steps.save.outputs.candidate }}
+      live: ${{ steps.import.outputs.live }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: test
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Fetch and import
+        id: import
         env:
-          FORCE: ${{ inputs.force && '--force' || '' }}
+          FORCE: ${{ (inputs.force || inputs.live) && '--force' || '' }}
+          CLICK: ${{ inputs.live && 'yes' || '' }}
         run: |
           mkdir -p tools/.patch
           git show origin/patch-auto:patch-report.json > tools/.patch/last.json 2>/dev/null || echo '{}' > tools/.patch/last.json
           node tools/patch-auto.mjs --last tools/.patch/last.json $FORCE
+          LIVE=$(node tools/patch-auto.mjs --may-live)
+          # a click publishes only what a person could look at: the same data as in the last report
+          if [ -n "$CLICK" ] && [ "$LIVE" != auto ]; then
+            if [ "$(jq -r '.status+" "+(.seen//"")' tools/.patch/last.json)" = "ready $(jq -r .seen tools/.patch/report.json)" ]; then LIVE=click
+            else LIVE=no; echo "::warning::not live: the data is not the one of the last report, look at the new report and click again"; fi
+          fi
+          echo "live=$LIVE" >> "$GITHUB_OUTPUT"
       - name: Logic tests
         run: |
           [ "$(jq -r .status tools/.patch/report.json)" = none ] && exit 0
           node tests/run.mjs > tools/.patch/tests.log 2>&1 || node tools/patch-auto.mjs --fail "logic tests: $(grep -m3 '^FAIL' tools/.patch/tests.log | tr '\n' ' ')"
-          node tools/i18n.mjs check > tools/.patch/i18n.log 2>&1 || node tools/patch-auto.mjs --fail "translation check"
+          node tools/i18n.mjs check --strict > tools/.patch/i18n.log 2>&1 || node tools/patch-auto.mjs --fail "translation check"
       - name: Save on branch patch-auto
         id: save
         run: |
           R=tools/.patch/report.json
           # the same data as last time: nothing to save
-          [ "$(jq -r .hash $R)" = "$(jq -r .hash tools/.patch/last.json)" ] && [ -z "${{ inputs.force && 'x' || '' }}" ] && exit 0
+          [ "$(jq -r .seen $R)" = "$(jq -r .seen tools/.patch/last.json)" ] && [ -z "${{ (inputs.force || inputs.live) && 'x' || '' }}" ] && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # one commit with the data (that one goes to test), one on top with the report; "checking" until the browser test is through
+          # one commit with the data (that one goes on), one on top with the report; "checking" until the browser test is through
           git add -A
           git diff --cached --quiet || git commit -qm "Game data updated to patch $(jq -r .patch $R) (public API)"
           DATA=$(git rev-parse HEAD)
@@ -64,11 +79,17 @@ jobs:
     uses: ./.github/workflows/browser-test.yml
     with:
       ref: ${{ needs.data.outputs.candidate }}
+  visual:
+    needs: data
+    if: needs.data.outputs.candidate != ''
+    uses: ./.github/workflows/visual-test.yml
+    with:
+      ref: ${{ needs.data.outputs.candidate }}
   publish:
-    needs: [data, smoke]
+    needs: [data, smoke, visual]
     if: always() && needs.data.outputs.candidate != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
       actions: write
@@ -77,25 +98,13 @@ jobs:
         with:
           ref: patch-auto
           fetch-depth: 0
-      - name: To test, or back to a person
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: To test, live, or back to a person
+        run: bash tools/patch-publish.sh
         env:
           GH_TOKEN: ${{ github.token }}
           DATA: ${{ needs.data.outputs.candidate }}
-          SMOKE: ${{ needs.smoke.result }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          say() { jq "$@" patch-report.json > /tmp/r.json && mv /tmp/r.json patch-report.json; }
-          if [ "$SMOKE" != success ]; then
-            say '.status="hand" | .hand+=["browser test failed"]'
-          # no force: when test moved on meanwhile, this push is refused
-          elif git push origin "$DATA:refs/heads/test"; then
-            say '.status="ready"'
-            # a push with this token starts no other workflow
-            gh workflow run pages.yml --ref test
-          else
-            # an empty hash makes the next hourly run start over
-            say '.status="retry" | .hash=""'
-          fi
-          git commit -qam "Patch report: $(jq -r .status patch-report.json)"
-          git push -q origin HEAD:refs/heads/patch-auto
+          CHECKS: ${{ needs.smoke.result == 'success' && needs.visual.result == 'success' && 'success' || 'failure' }}
+          LIVE: ${{ needs.data.outputs.live }}

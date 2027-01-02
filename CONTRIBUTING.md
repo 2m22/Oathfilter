@@ -78,11 +78,24 @@ One file, one job. A change should touch one of them; two people can work on two
 - UI: Vue only, no runtime CSS or icon library (both slowed every click). Icons: copy the Lucide shape into `LI` in `js/dom.js`; respect `css/theme.css` and `css/fonts.css`.
 
 ## Game data of a new patch
-`.github/workflows/patch-update.yml` looks at the public API every hour. New data goes through `tools/patch-auto.mjs` (API files -> `tools/import-gamefiles.mjs`), the logic tests and the browser test. All green and nothing to decide: it is pushed to `test`. Otherwise `test` stays as it is. Either way branch `patch-auto` holds the result and `patch-report.json` (`status` ready or hand, reasons, CHANGELOG draft); nothing on that branch is edited by hand. `main` is never touched.
-New affix lines always stop for a person: their text and the Quick Setup picks (`EZ_ARCH`) are a decision. To run it by hand: `node tools/patch-auto.mjs --force`, or start the workflow on GitHub. Tests must not write down a patch number, drop weight or exact item count, or every patch stops there.
+`.github/workflows/patch-update.yml` looks at the public API every hour. New data has its own lane, built on `main`, so it never waits for unfinished work on `test`:
+1. `tools/patch-auto.mjs` compares the API files with the ones the page is built on (`tools/api-raw/`, kept in the repo, not published) and takes the **safe part**: values, weights, flags, new Uniques, new bases of a known group. The rules are in `tools/patch-safe.mjs`.
+2. What a person has to decide keeps its old entry and is listed in `held`: new, lost or redefined affixes, lost or merged bases, lost marks, a renamed item whose old name is in our texts.
+3. Something odd in the files (a field gone or new, a new `schema` or `rules_version`, impossible values, many entries gone) or a changed filter decision stops the whole patch (`hand`, nothing is taken).
+4. Logic tests, strict translation check, browser test, visual check. Then the data is merged into `test`. It goes to `main` only as described below.
+
+Branch `patch-auto` holds the candidate and `patch-report.json` (`status` ready, live or hand, `hand`, `held`, CHANGELOG draft). Nothing on that branch is edited by hand.
+
+**Going live.** `tools/patch-trials.json` counts the patches a person checked and started (Actions > "Patch data live" > Run workflow). After two of them the safe part goes live on its own. A trial turned out bad: delete its line. Automatic off: set `need` to a high number. Undo a patch: `git revert` its two commits on `main` and set `need` high, or the next hourly run brings it back. `main` is merged back into `test` each time; when that fails, the report says so and it has to be merged by hand.
+
+**What waits for a person** (`held` or `hand`): on `test`, run `node tools/patch-auto.mjs --all`. It takes everything and lists what to look at. Then:
+- New affix: its text (`data/game.json`: `data.lid`, and its row in `data.lines`; one row per text) and the Quick Setup picks (`EZ_ARCH`). A known affix that says something else: the same. Take the game's wording from a Unique or passive with the same line (`lang/<code>.json` of the API has it in every language).
+- Renamed affix: the report names the new id, add the pair to `OLD_ID` in `js/patch-check.js`.
+- Commit the changed `tools/api-raw/` too: it says what the page is built on. The next run sees that nothing waits any more.
+
+Tests must not write down a patch number, drop weight or exact item count, and a test with random drops needs a sample big enough for other random numbers, or patches stop there for nothing.
 Item names in the page languages (`lang/*.json`, sections `bases` and `reds`) are the game's own, from the API's `lang/<code>.json`. The same run updates them; by hand: `node tools/names-from-api.mjs` (counts) and `--write`. Do not translate or edit them yourself, the next patch would overwrite it.
-A known affix that says something else now goes to hand too, and so does a new `schema` or `rules_version` of the API: `tools/line-kinds.json` holds what every affix meant when its text was checked. Then change the text in `data/game.json` (`data.lid`, and its row in `data.lines`; one row per text), look at the Quick Setup picks, and take the game's wording from a Unique or passive with the same line (`lang/<code>.json` of the API has it in every language).
-The report goes to hand as well when a value cannot be right (a negative weight, a turned range, a double id), and it names the new id of a renamed affix. The API keeps the files of old patches (`static/b<build>/`), so this repo stores no copies.
+If the API ever closes, the page keeps working, and `tools/api-raw/` holds the last state.
 
 ## Worn gear test
 `.github/workflows/hero-test.yml` runs `tools/hero-test.mjs` every night: it takes the gear of the heroes on the public ladder and compares what the filters of `test` and of `main` do with it. It turns red when more than 2 % of the items are newly hidden or more than 5 % lose their highlight. For a wanted change that is fine: it is quiet again once the change is on `main`. By hand: `node tools/hero-test.mjs`, with `--list` for the items the Leveling filter hides. It prints no hero names and stores nothing.

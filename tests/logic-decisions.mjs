@@ -4,6 +4,7 @@
      node tests/logic-decisions.mjs            compare; a difference is a failure and prints the old and the new lines
      node tests/logic-decisions.mjs --accept   the change is wanted: write it down, look at the git diff, commit it together with the code
      node tests/logic-decisions.mjs --pin      also take today's game data (only when data/easy-mode.json uses lines the pinned data does not have, or the data layout changed)
+     node tests/logic-decisions.mjs --on <folder>   the answers on the game.json and patch-new.json in that folder, printed and not compared, without the Drop Tester (tools/patch-auto.mjs)
    It runs on pinned game data (game.json, patch-new.json in the same folder) and pinned example drops, so a game patch alone never changes a line. */
 import fs from "node:fs";
 import os from "node:os";
@@ -13,19 +14,20 @@ import {fileURLToPath,pathToFileURL} from "node:url";
 import {ok} from "./lib.mjs";
 
 const ROOT=fileURLToPath(new URL("../",import.meta.url)),DIR=path.join(ROOT,"tests/fixtures/decisions"),PINNED=["game.json","patch-new.json"];
+const ON=process.argv.includes("--on")?path.resolve(process.argv[process.argv.indexOf("--on")+1]):"",FROM=ON||DIR;
 const PIN=process.argv.includes("--pin"),ACCEPT=PIN||process.argv.includes("--accept"),OUT=path.join(DIR,"approved.txt"),DROPS=path.join(DIR,"drops.json");
 if(PIN)for(const f of PINNED)fs.copyFileSync(path.join(ROOT,"data",f),path.join(DIR,f));
 
 /* the page's own code next to the pinned data */
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"of-decisions-"));process.on("exit",()=>fs.rmSync(tmp,{recursive:true,force:true}));
 fs.cpSync(path.join(ROOT,"js"),path.join(tmp,"js"),{recursive:true});fs.cpSync(path.join(ROOT,"data"),path.join(tmp,"data"),{recursive:true});
-for(const f of PINNED)fs.copyFileSync(path.join(DIR,f),path.join(tmp,"data",f));
+for(const f of PINNED)fs.copyFileSync(path.join(FROM,f),path.join(tmp,"data",f));
 fs.writeFileSync(path.join(tmp,"package.json"),'{"type":"module"}');
 const warned=[],warn=console.warn;console.warn=m=>warned.push(m);
 const load=f=>import(pathToFileURL(path.join(tmp,"js",f)).href);
 const E=await load("filter-engine.js"),M=await load("modules.js"),G=await load("ergo.js");
 console.warn=warn;
-ok(!warned.length,"data/easy-mode.json fits the pinned game data (else: node tests/logic-decisions.mjs --pin): "+warned.join("; "));
+if(!ON)ok(!warned.length,"data/easy-mode.json fits the pinned game data (else: node tests/logic-decisions.mjs --pin): "+warned.join("; "));
 
 const lines=[],say=(...x)=>lines.push(x.join(" | ")),hash=x=>createHash("md5").update(x).digest("hex").slice(0,8);
 const head=t=>lines.push("","## "+t);
@@ -60,8 +62,10 @@ function decide(rs){const v=new Int16Array(N).fill(-1);let left=Int32Array.from(
   for(const r of rs){if(!r.on)continue;const h=hits(r),c=r.action*10+r.colour;let n=0;for(let j=0;j<left.length;j++){const i=left[j];if(h[i])v[i]=c;else left[n++]=i;}left=left.subarray(0,n);}
   return v;}
 const letter=c=>c<0?".":ACT[Math.floor(c/10)];
+/* only for --on: which of the items are hidden, sold or salvaged, one bit each */
+const goneBits=v=>{const b=Buffer.alloc((N>>3)+1);v.forEach((c,i)=>{if("H$V".includes(letter(c)))b[i>>3]|=1<<(i&7);});return b.toString("base64");};
 /* "Rares L211 H3014 #1a2b3c4d": how many are highlighted, hidden ...; the last part changes when other items are, or the colour */
-const sum=rs=>{const v=decide(rs);return PARTS.map(([n,a,b])=>{const c={},p=v.subarray(a,b);p.forEach(x=>{const k=letter(x);c[k]=(c[k]||0)+1;});return n+" "+[...ACT+"."].filter(k=>c[k]).map(k=>k+c[k]).join(" ")+" #"+hash(p.join());}).join(" | ");};
+const sum=rs=>{const v=decide(rs);return PARTS.map(([n,a,b])=>{const c={},p=v.subarray(a,b);p.forEach(x=>{const k=letter(x);c[k]=(c[k]||0)+1;});return n+" "+[...ACT+"."].filter(k=>c[k]).map(k=>k+c[k]).join(" ")+" #"+hash(p.join());}).join(" | ")+(ON?" | gone:"+goneBits(v):"");};
 
 const word=(k,v)=>{const x=E.T[k].find(o=>o[0]===v);return x?x[1]:k+" "+v;};
 const rule=r=>[r.name||"-",(r.on?"":"OFF ")+word("action",r.action)+(r.action===2||r.action===3?" "+E.colOf(r.colour)[1]:"")+(r.sound===255?"":", sound "+word("sound",r.sound)),word("type",r.type),word("rarity",r.rarity)]
@@ -81,7 +85,7 @@ head("Quick Setup, every pick at once (separate, shared by colour, one list)");f
 head("Quick Setup, every option: what it changes");
 { const O={lv:[0,1],rl:[0,50,75,84],tk:[1,2,3],hl:[0,1],idol:["match","all","none"],hn:[0,1],hm:[0,1],hs:[0,1],gems:[0,1,2],ga:[0,1],hr:[0,1],st:[0,1,2],isz:[["1"],["g","2"]],ia:[[],["mana"],[E.EZ_IDOLG[0].id]],t0:[E.EZ_T0.slice(0,2)],
     keep:[{core:0,runes:0},{core:1,runes:1}],ex:E.EZ_EXKEYS.map(k=>({[k]:1})),sc:E.EZ_COLKEYS.map(k=>({[k]:4})),sm:E.EZ_COLKEYS.map(k=>({[k]:"show"})),pk:[{fire:{c:4,m:"beam"}}]};
-  for(const p of E.EZ_PRE_IDS)for(const ks of [[],["fire","life"]]){const base=gen(p,ks);for(const [k,vs] of Object.entries(O))for(const v of vs){const rs=gen(p,ks,{[k]:v});if(code(rs)!==code(base))versus([p,...ks].join(" + ")+", "+k+"="+JSON.stringify(v),rs,base);}} }
+  for(const p of E.EZ_PRE_IDS)for(const ks of [[],["fire","life"]]){const base=gen(p,ks);for(const [k,vs] of Object.entries(O))for(const v of vs){const rs=gen(p,ks,{[k]:v});if(ON||code(rs)!==code(base))versus([p,...ks].join(" + ")+", "+k+"="+JSON.stringify(v),rs,base);}} }
 head("Imported builds");
 { const B=path.join(ROOT,"tests/fixtures/builds");for(const f of fs.readdirSync(B).filter(x=>x.endsWith(".json")).sort()){const b=JSON.parse(fs.readFileSync(path.join(B,f),"utf8"));
     say(f,"suggested picks: "+(E.bzPicks(b).map(x=>x.k+" "+x.score+(x.rare?" rare":"")).join(", ")||"none"));
@@ -106,14 +110,15 @@ head("Rule check");
 head("The pinned drops, one by one ("+[...E.EZ_PRE_IDS,"the same with fire + life",...E.GAME_PRESETS.map(p=>p[0])].join(", ")+")");
 { const f=[...E.EZ_PRE_IDS.map(p=>bare[p]),...E.EZ_PRE_IDS.map(p=>gen(p,["fire","life"])),...E.GAME_PRESETS.map(p=>E.decode(p[1]).filter.rules)].map(decide);
   drops.forEach((it,i)=>say(f.map(v=>letter(v[i])).join("").replace(/^(.{3})(.{3})/,"$1 $2 "),it.name+", level "+it.lvl,(it.mods||[]).map(m=>m.id+" T"+(m.t0?0:m.tier)).join(", "))); }
-head("Drop Tester: 200 drops per setting");
-for(const f of [{},{real:true,rl:10},{real:true,rl:60},{real:true,rl:150},{real:true,rl:300},{real:true,rl:200,map:"core"},{real:true,rl:150,map:"gnome"},{real:true,rl:150,guardian:1,hero:"Mage"},{cls:"rarevaluable",n:3,lvl:84},{cls:"raredecent",n:3,lvl:84},{cls:"unique",n:3,lvl:84},{cls:"idol",n:3,lvl:84,size:4}]){
+if(!ON)head("Drop Tester: 200 drops per setting");
+for(const f of ON?[]:[{},{real:true,rl:10},{real:true,rl:60},{real:true,rl:150},{real:true,rl:300},{real:true,rl:200,map:"core"},{real:true,rl:150,map:"gnome"},{real:true,rl:150,guardian:1,hero:"Mage"},{cls:"rarevaluable",n:3,lvl:84},{cls:"raredecent",n:3,lvl:84},{cls:"unique",n:3,lvl:84},{cls:"idol",n:3,lvl:84,size:4}]){
   /* each setting starts at the same random number, so a change shows only where it acts */
   let seed=4;Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
   const l=Array.from({length:200},()=>{const {id,...x}=E.genItem(f);return x;}),c={};l.forEach(x=>{const k=x.rar+" "+x.kind;c[k]=(c[k]||0)+1;});
   say(JSON.stringify(f),Object.keys(c).sort().map(k=>k+" "+c[k]).join(", "),"#"+hash(JSON.stringify(l))); }
 
 /* ---- compare ---- */
+if(ON){process.stdout.write(lines.slice(1).join("\n")+"\n",()=>process.exit(0));await new Promise(()=>{});}
 const now=lines.slice(1),before=fs.existsSync(OUT)?fs.readFileSync(OUT,"utf8").split("\n").slice(0,-1):[];
 if(ACCEPT){fs.writeFileSync(OUT,now.join("\n")+"\n");console.log("written: tests/fixtures/decisions/approved.txt ("+now.length+" lines). Look at its git diff before you commit it.");}
 /* by section and entry, so an inserted line does not shift the rest */
