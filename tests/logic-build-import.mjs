@@ -111,6 +111,13 @@ import {ok,eq} from "./lib.mjs";
     const low=JSON.parse(JSON.stringify(fx).toLowerCase());
     ok(JSON.stringify(bzParse(api).bld?.g)===JSON.stringify(bzParse(low).bld?.g)&&JSON.stringify(bzParse(api).bld?.u)===JSON.stringify(bzParse(low).bld?.u)&&JSON.stringify(bzParse(api).bld?.b)===JSON.stringify(bzParse(low).bld?.b)&&JSON.stringify(bzPicks(api))===JSON.stringify(bzPicks(low)),"build import: API spelling, Idols and Runes change nothing ("+f+")");}
 
+/* penetration names a resistance, but it is a damage line: it stays in the build's rules and counts for the pills */
+{
+  const pen={items:[1,2].map(i=>({slot:"Ring"+i,rarity:"Rare",base:"iron_ring",affixes:[{id:"cold_pen95_1h",tier:1},{id:"cold_dmg_inc",tier:1},{id:"cold_res",tier:1}]}))};
+  for(const md of ["leveling","endgame","uber"]){const a=bzRules(pen,{mode:md}).rules.flatMap(r=>mlist(r,"a"));
+    ok(a.includes("cold_pen95_1h")&&!a.includes("cold_res"),md+": penetration is a build line, plain resistance is not");}
+  ok(bzPicks(pen).some(x=>x.k==="cold"),"penetration counts for the Build focus pills");
+}
 /* a saved imported build must not break the page start; the page hands its storage to the engine (ezUseStorage) */
 {
   const saved={getItem:()=>JSON.stringify({s:{bld:{n:"x",ou:1,g:[[10,[["life",1,3]]]],u:[],b:[]}},h:"",m:"adv",r:0}),setItem(){}};

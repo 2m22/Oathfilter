@@ -10,7 +10,7 @@ import * as m from "../js/filter-engine.js";
 const {bzParse,LINEN,LINE_IDS,bzType,bzRules,easyGen,ezPreset,matches,genItem,ezThr,bzPicks,EZ_IDOLRARE,rulesIssues}=m;
 export const MODES=["leveling","endgame","uber"];
 export const RL={leveling:0,endgame:75,uber:84};
-const FILL=/\b(strength|dexterity|intelligence|attributes?|resistances?|regenerat)/i;
+const FILL=/^(?!.*penetrat).*\b(strength|dexterity|intelligence|attributes?|resistances?|regenerat)/i;
 const OWN=lv=>/maximum .*resistance|skill level/i; /* max resistances and skill levels have rules of their own */
 export const seed=n=>{let s=(+n)>>>0;Math.random=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};};
 const lab=raw=>LINEN[raw]||LINEN[raw.replace(/^riven95_/,"")];

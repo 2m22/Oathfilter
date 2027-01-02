@@ -51,7 +51,7 @@ const BZ_TN={0:"Any gear",1:"Weapons",5:"Helms",6:"Body armour",7:"Gloves",8:"Bo
 /* tier cap (T{n} or better, 0 = none) of one line at item level lo: the line's own tier curve (best droppable tier + keep-1), and in the last step never looser than the tier the build has on it (+keep-1) */
 /* ---- simulator build (#buildz=): the build's gear lines per item type, kept in the Easy Mode state (s.bld) and written by easyGen ----
    Stored: the source line id (riven95_ prefix removed), the best tier the build wears on that item type and how often it appears. Names are looked up when the rules are written, so after a game patch only the lines the data no longer knows drop out (with a note). */
-const BZ_FILL=/\b(strength|dexterity|intelligence|attributes?|resistances?|regenerat)/i; /* filler: attributes, resistances, regeneration are on almost every Rare, so they never count as build lines (the max resistances have their own rule) */
+const BZ_FILL=/^(?!.*penetrat).*\b(strength|dexterity|intelligence|attributes?|resistances?|regenerat)/i; /* filler: attributes, resistances, regeneration are on almost every Rare, so they never count as build lines (the max resistances have their own rule). Penetration names a resistance but is a damage line (Mathies, 02.01.2027) */
 const bzLab=raw=>LINEN[raw]||LINEN[String(raw).replace(/^riven95_/,"")];
 const BZ_TYPES=new Set(BZ_ORDER.concat([0]));
 /* a build saved before a patch keeps its lines: renamed ids are read as the id the game uses now */
