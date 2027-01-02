@@ -1319,6 +1319,7 @@
   "Rules with no hit in these drops": "Bu düşüşlerde hiç tutmayan kurallar",
   "Shown in the Discord preview": "Discord önizlemesinde gösterilir",
   "Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.": "Filtreleri ve modülleri hesabınıza kaydedip başka bir cihazda yüklemek için giriş yapın. Giriş yapmak isteğe bağlı. Kaydet'e tıklamadıkça veya eşitlemeyi açmadıkça hiçbir şey yüklenmez.",
+  "Some of your saved lists could not be read. The old text was kept in this browser.": "Kayıtlı listelerinizden bazıları okunamadı. Eski metin bu tarayıcıda saklandı.",
   "Syncing is off. Nothing was changed.": "Eşitleme kapalı. Hiçbir şey değiştirilmedi.",
   "Syncing is off. The filter stays in your account and in this browser.": "Eşitleme kapalı. Filtre hesabınızda ve bu tarayıcıda kalır.",
   "Test your filter": "Filtreni test et",

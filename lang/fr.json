@@ -1318,6 +1318,7 @@
   "Rules with no hit in these drops": "Règles sans effet sur ces drops",
   "Shown in the Discord preview": "Affiché dans l'aperçu Discord",
   "Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.": "Connectez-vous pour enregistrer des filtres et des modules dans votre compte et les charger sur un autre appareil. La connexion est facultative. Rien n'est envoyé tant que vous ne cliquez pas sur Enregistrer ou n'activez pas la synchronisation.",
+  "Some of your saved lists could not be read. The old text was kept in this browser.": "Certaines de vos listes enregistrées n'ont pas pu être lues. L'ancien texte a été conservé dans ce navigateur.",
   "Syncing is off. Nothing was changed.": "La synchronisation est désactivée. Rien n'a été modifié.",
   "Syncing is off. The filter stays in your account and in this browser.": "La synchronisation est désactivée. Le filtre reste dans votre compte et dans ce navigateur.",
   "Test your filter": "Teste ton filtre",

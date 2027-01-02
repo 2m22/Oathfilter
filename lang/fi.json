@@ -1317,6 +1317,7 @@
   "Rules with no hit in these drops": "Säännöt ilman osumaa näissä pudotuksissa",
   "Shown in the Discord preview": "Näkyy Discordin esikatselussa",
   "Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.": "Kirjaudu sisään, niin voit tallentaa suodattimia ja moduuleja tilillesi ja ladata ne toisella laitteella. Kirjautuminen on vapaaehtoista. Mitään ei lähetetä, ellet napsauta Tallenna tai ota synkronointia käyttöön.",
+  "Some of your saved lists could not be read. The old text was kept in this browser.": "Joitakin tallennettuja listojasi ei voitu lukea. Vanha teksti säilytettiin tässä selaimessa.",
   "Syncing is off. Nothing was changed.": "Synkronointi on pois päältä. Mitään ei muutettu.",
   "Syncing is off. The filter stays in your account and in this browser.": "Synkronointi on pois päältä. Suodatin jää tilillesi ja tähän selaimeen.",
   "Test your filter": "Testaa suodattimesi",

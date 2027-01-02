@@ -1,5 +1,6 @@
 /* Pick lists of the rule editor: bases, affixes, reds, saved lists. */
 import {redInType,baseInType,baseLines,lineFit,MAXL,AFF,ALPHA,BASED,BASEN,BASES,COND_LINE,DATA,LANG,LINED,LINEN,LINE_HAY,LINE_IDS,LX,REDD,REDN,SPECIAL,UNIQUES,VAR_IDS,dl,mlist,mval} from "./filter-engine.js";
+import {validLists} from "./backup.js";
 import {li,$} from "./dom.js";
 import {esc} from "./texts.js";
 import {S,curRule} from "./page-state.js";
@@ -14,7 +15,10 @@ const PK={b:{title:"Base",list:()=>DATA.bases,name:BASEN,disp:BASED,ph:"Type a b
 /* what the sample drops can produce: other bases and reds still go into the code, but the drop test never shows them */
 const SAMPLE={b:new Set(BASES.map(b=>b.id).concat(VAR_IDS,SPECIAL.map(b=>b.id),["dwarven_rune"])),rn:new Set(UNIQUES.map(u=>u.id))};
 /* saved pick lists: only in this browser, not part of the filter code; applying one copies its ids into the rule (max 12 lines, 12 bases, 12 reds) */
-const PL={load(){try{const raw=JSON.parse(localStorage.getItem("oathfilter-lists")||"{}");if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};const out={};for(const [k,v] of Object.entries(raw)){if(!Array.isArray(v))continue;out[k]=v.filter(x=>x&&typeof x==="object"&&typeof x.n==="string"&&Array.isArray(x.ids)&&x.ids.every(id=>typeof id==="string"));}return out;}catch(e){return {};}},save(o){try{localStorage.setItem("oathfilter-lists",JSON.stringify(o));}catch(e){}}};
+const PL={load(){try{const raw=JSON.parse(localStorage.getItem("oathfilter-lists")||"{}");if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};const out={};for(const [k,v] of Object.entries(raw)){if(!Array.isArray(v))continue;out[k]=v.filter(x=>x&&typeof x==="object"&&typeof x.n==="string"&&Array.isArray(x.ids)&&x.ids.every(id=>typeof id==="string"));}return out;}catch(e){return {};}},save(o){try{localStorage.setItem("oathfilter-lists",JSON.stringify(o));}catch(e){}},
+  /* once at the start: lists that cannot be read are left out by load() and would be gone with the next save, so their text is kept first. true: something was unreadable */
+  salvage(){let raw=null,v;try{raw=localStorage.getItem("oathfilter-lists");}catch(e){}if(!raw)return false;try{v=JSON.parse(raw);}catch(e){}
+    if(validLists(v))return false;try{localStorage.setItem("oathfilter-lists-unreadable",raw);this.save(this.load());}catch(e){} /* no room for the copy: nothing is changed */return true;}};
 /* Patch 87: "Any of them / All of them / Any N of them" for named lines; "In this list / None of these" for bases and reds (nb, nr). nb/nr cannot be combined with All or Any N (game rule). */
 function anyAllHTML(r){
   const all=mval(r,"all")==="1",an=+mval(r,"an")||0,n=mlist(r,"a").length,mode=all?"all":an?"an":"any";

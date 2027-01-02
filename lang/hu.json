@@ -1321,6 +1321,7 @@
   "Rules with no hit in these drops": "Szabályok találat nélkül ezekben a dropokban",
   "Shown in the Discord preview": "Megjelenik a Discord előnézetében",
   "Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.": "Jelentkezz be, hogy szűrőket és modulokat menthess a fiókodba, és betölthesd őket egy másik eszközön. A bejelentkezés nem kötelező. Semmi sem töltődik fel, amíg a Mentés gombra nem kattintasz, vagy be nem kapcsolod a szinkronizálást.",
+  "Some of your saved lists could not be read. The old text was kept in this browser.": "Néhány mentett listádat nem sikerült beolvasni. A régi szöveg megmaradt ebben a böngészőben.",
   "Syncing is off. Nothing was changed.": "A szinkronizálás ki van kapcsolva. Semmi sem változott.",
   "Syncing is off. The filter stays in your account and in this browser.": "A szinkronizálás ki van kapcsolva. A szűrő megmarad a fiókodban és ebben a böngészőben.",
   "Test your filter": "Teszteld a szűrődet",

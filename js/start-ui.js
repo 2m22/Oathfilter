@@ -6,6 +6,7 @@ import {EZ,F,NAME_MAX,clip,EZ_PRESETS,ezPreset,PRESETS,decode,easyGen,ezHashF,ez
 import {li,$,toast} from "./dom.js";
 import {esc} from "./texts.js";
 import {S} from "./page-state.js";
+import {PL} from "./rule-pick-ui.js";
 import {openDropTest,renderDrops} from "./drop-test-ui.js";
 import {setView,fullRender} from "./page-flow.js";
 import {bzAsk,shOpenFromHash} from "./share-open-ui.js";
@@ -38,6 +39,7 @@ export function initStart(){
   fullRender();setView("start");
   try{performance.mark("of:ready");performance.measure("of:init","of:app","of:ready");performance.measure("of:boot",{start:0,end:"of:ready"});}catch(e){}
   if(initWarn)toast(initWarn,true);
+  if(PL.salvage())setTimeout(toast,initWarn?3700:0,"Some of your saved lists could not be read. The old text was kept in this browser.",true); /* after the other message, not over it */
   setTimeout(shOpenFromHash,0);
 })();
 

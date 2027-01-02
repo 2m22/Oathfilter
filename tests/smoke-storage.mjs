@@ -38,6 +38,21 @@ async function runFull(){
   ok(!(await shown(p)),"the notice goes away once saving works");eq(await rules(p),4,"and everything is saved");
   eq(s.errors.join(" | "),"","no script error");await s.browser.close();
 }
+/* saved pick lists that cannot be read: said once, the readable ones stay, the old text is kept */
+async function runLists(){
+  passBox().name="damaged pick lists";
+  const good={n:"Mine",ids:["life"]},MSG="Some of your saved lists could not be read. The old text was kept in this browser.";
+  for(const [what,raw,left,said] of [["one broken list",JSON.stringify({a:[good,{n:5}]}),{a:[good]},true],["cut off text",'{"a":[{"n":"Mi',{},true],["healthy lists",JSON.stringify({a:[good]}),{a:[good]},false],["no lists",null,null,false]]){
+    const s=await start(),p=await s.ctx.newPage();await p.goto(BASE);await ready(p);
+    await p.evaluate(r=>{if(r!==null)localStorage.setItem("oathfilter-lists",r);},raw);await p.reload();await ready(p);
+    const note=()=>p.evaluate(()=>{const t=document.getElementById("gt");return t.hidden?"":t.textContent;}),get=k=>p.evaluate(x=>localStorage.getItem(x),k);
+    eq(await note(),said?MSG:"",what+": "+(said?"the page says so":"no notice"));
+    eq(await get("oathfilter-lists-unreadable"),said?raw:null,what+": "+(said?"the old text is kept":"no copy"));
+    eq(JSON.stringify(JSON.parse(await get("oathfilter-lists"))),JSON.stringify(left),what+": the readable lists stay");
+    await p.reload();await ready(p);eq(await note(),"",what+": quiet on the next visit");eq(await get("oathfilter-lists-unreadable"),said?raw:null,what+": the copy stays");
+    eq(s.errors.join(" | "),"","no script error");await s.browser.close();
+  }
+}
 async function runLanguage(){
   passBox().name="language file missing";
   const s=await start(()=>{if(!localStorage.getItem("oathfilter-lang"))localStorage.setItem("oathfilter-lang","de");});let gone=true;
@@ -82,5 +97,5 @@ const runRescue=list=>async()=>{
     ok(await p.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0,null,{timeout:14000}).then(()=>true,()=>false),name+": Reload starts the page once the file is back");
     await p.waitForTimeout(300);eq(await p.$$eval("#rescue",l=>l.length),0,name+": no notice on a page that works");eq(await rules(p),2,name+": the filter is unchanged");await browser.close();}
 };
-export const PASSES=[["site data blocked",runBlocked],["storage full",runFull,6],["language file missing",runLanguage],["two tabs",runTabs,6],["file of the page missing",runRescue([["js/stats.js","missing",12000],["data/game.json","missing",12000],["js/app.js","missing",12000]]),12],
+export const PASSES=[["site data blocked",runBlocked],["storage full",runFull,6],["damaged pick lists",runLists,6],["language file missing",runLanguage],["two tabs",runTabs,6],["file of the page missing",runRescue([["js/stats.js","missing",12000],["data/game.json","missing",12000],["js/app.js","missing",12000]]),12],
   ["file of the page damaged",runRescue([["data/easy-mode.json","damaged",12000],["js/share-ui.js","crashing",12000]]),12],["file of the page never arrives",runRescue([["js/stats.js","hanging",35000]]),35]];

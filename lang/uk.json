@@ -1321,6 +1321,7 @@
   "Rules with no hit in these drops": "Правила без спрацювань на цих дропах",
   "Shown in the Discord preview": "Показується в попередньому перегляді Discord",
   "Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.": "Увійдіть, щоб зберігати фільтри та модулі в акаунті й завантажувати їх на іншому пристрої. Вхід необов’язковий. Нічого не надсилається, доки ви не натиснете «Зберегти» або не ввімкнете синхронізацію.",
+  "Some of your saved lists could not be read. The old text was kept in this browser.": "Не вдалося прочитати деякі збережені списки. Старий текст збережено в цьому браузері.",
   "Syncing is off. Nothing was changed.": "Синхронізацію вимкнено. Нічого не змінено.",
   "Syncing is off. The filter stays in your account and in this browser.": "Синхронізацію вимкнено. Фільтр залишається в акаунті та в цьому браузері.",
   "Test your filter": "Перевір свій фільтр",

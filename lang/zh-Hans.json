@@ -1321,6 +1321,7 @@
   "Rules with no hit in these drops": "这些掉落中未命中的规则",
   "Shown in the Discord preview": "显示在 Discord 预览中",
   "Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.": "登录后可将过滤器和模块保存到账户，并在其他设备上加载。登录是可选的。除非你点击“保存”或开启同步，否则不会上传任何内容。",
+  "Some of your saved lists could not be read. The old text was kept in this browser.": "无法读取你保存的部分列表。旧文本仍保留在此浏览器中。",
   "Syncing is off. Nothing was changed.": "同步已关闭。未做任何更改。",
   "Syncing is off. The filter stays in your account and in this browser.": "同步已关闭。过滤器仍保留在你的账户和此浏览器中。",
   "Test your filter": "测试你的过滤器",

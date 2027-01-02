@@ -1319,6 +1319,7 @@
   "Rules with no hit in these drops": "Pravidla bez zásahu v těchto dropech",
   "Shown in the Discord preview": "Zobrazí se v náhledu na Discordu",
   "Sign in to save filters and modules to your account and load them on another device. Signing in is optional. Nothing is uploaded unless you click Save or turn on syncing.": "Přihlaste se, abyste mohli ukládat filtry a moduly na účet a načítat je na jiném zařízení. Přihlášení je nepovinné. Nic se nenahraje, dokud nekliknete na Uložit nebo nezapnete synchronizaci.",
+  "Some of your saved lists could not be read. The old text was kept in this browser.": "Některé z uložených seznamů se nepodařilo načíst. Starý text zůstal uložen v tomto prohlížeči.",
   "Syncing is off. Nothing was changed.": "Synchronizace je vypnutá. Nic se nezměnilo.",
   "Syncing is off. The filter stays in your account and in this browser.": "Synchronizace je vypnutá. Filtr zůstává na vašem účtu i v tomto prohlížeči.",
   "Test your filter": "Otestuj svůj filtr",
