@@ -115,7 +115,7 @@ import {ok,eq} from "./lib.mjs";
   const named=[E.newRule({rarity:4,action:2}),E.newRule({rarity:4,action:0})];named[0].name="Keep me";named[1].name="Hide me";
   const own={name:"x",c:E.encode({preset:"-1",rules:named}),n:named.map(r=>r.name)};
   eq(MOD.moduleRules(own).map(r=>r.name).join(),"Keep me,Hide me","an own module keeps its rule names");
-  const card=o=>MOD.cardModule(MOD.CARDS.find(c=>c.id==="caster"),o),attack=()=>MOD.builtinRules(MOD.BUILTIN.find(m=>m.id==="melee-lines")).rules;
+  const CL=await import("../js/module-card-list.js"),card=([el,flat])=>CL.cardModule(CL.CARDS.find(c=>c.id==="rare"),[1,0,0,0,0,el,flat,0,0]),attack=()=>MOD.builtinRules(MOD.BUILTIN.find(m=>m.id==="melee-lines")).rules;
   const fire=card([1,1]),bad=MOD.builtinRules({build:()=>fire.rules}).rules.concat(attack());
   ok(G.ruleIssues(bad).some(x=>x.a===1&&(x.kind==="partial"||x.kind==="blocks")||x.b===1||x.a===1&&x.kind==="blocks"),"rule check finds an affix Hide that takes drops a rule below shows");
   for(const p of E.PRESETS){

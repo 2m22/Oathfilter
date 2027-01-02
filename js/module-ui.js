@@ -6,10 +6,11 @@
          store:{all(),put(list),max}, storageMsg, copyBlocked, icon(name) -> html, opener() -> element to focus after closing}
    Look: .lc* (loot card: ground scene with item labels) is meant to be reused for other hover cards; .mx* is this view. Both in css/theme.css. */
 import {MAX_RULES} from "./filter-engine.js";
-import {CARDS} from "./modules.js";
+import {CARDS} from "./module-card-list.js";
+import {MAXL} from "./config.js";
 import {moduleView} from "./templates.js";
 import {focusables} from "./focus.js";
-import {MINE} from "./module-look.js";
+import {MINE,COMMUNITY} from "./module-look.js";
 import {moduleCards} from "./module-cards.js";
 import {ownModules} from "./module-own.js";
 
@@ -19,7 +20,7 @@ export function mountModuleUi(Vue,ctx,el){
   const app=createApp({
     render:moduleView(Vue),
     setup(){
-      const open=ref(false),page=ref(false),q=ref(""),group=ref("All"),msg=ref(""),bad=ref(false),sel=ref(""),mode=ref(""),shareUrl=ref(""),imp=ref(""),dlgKind=ref(""),tick=ref(0);
+      const open=ref(false),page=ref(false),q=ref(""),aq=ref(""),group=ref("All"),msg=ref(""),bad=ref(false),sel=ref(""),mode=ref(""),shareUrl=ref(""),imp=ref(""),dlgKind=ref(""),tick=ref(0);
       const dlg=ref(null),drawer=ref(null),search=ref(null);
       const picks=reactive({}),undoSig=ref("");
       const form=reactive({name:"",sel:[],desc:"",cat:"",tags:"",over:""});
@@ -34,10 +35,10 @@ export function mountModuleUi(Vue,ctx,el){
       const sig=()=>rulesNow().map(r=>r.id+" "+codeOf(r)+" "+(r.name||"")).join("|");
       const canUndo=computed(()=>{tick.value;return !!undoSig.value&&undoSig.value===sig();});
 
-      const cards=moduleCards(Vue,ctx,{tick,q,group,sel,picks,rulesNow}),{codeOf,picksOf,moduleOf,chips,sections,checkOf,D}=cards;
+      const cards=moduleCards(Vue,ctx,{tick,q,aq,group,sel,picks,rulesNow}),{codeOf,picksOf,moduleOf,chips,sections,checkOf,D}=cards;
 
       /* ---- drawer ---- */
-      const reset=()=>{mode.value="";shareUrl.value="";};
+      const reset=()=>{mode.value="";shareUrl.value="";aq.value="";};
       const show=(key,e)=>{
         if(e&&e.target.closest&&e.target.closest("button"))return;
         cardOpener=document.activeElement;sel.value=key;reset();say("");
@@ -47,6 +48,10 @@ export function mountModuleUi(Vue,ctx,el){
       /* a multi choice toggles entries; 0 is All and clears them */
       const choose=(i,j)=>{const c=CARDS.find(x=>x.id===sel.value.slice(2)),o=picksOf(c).slice();
         if(c.opts[i][2]&&j){const l=[o[i]].flat().filter(Boolean),n=l.includes(j)?l.filter(x=>x!==j):[...l,j];o[i]=n.length?n.sort((a,b)=>a-b):0;}else o[i]=j;picks[c.id]=o;shareUrl.value="";say("");};
+
+      const pickAffix=(i,text)=>{const c=CARDS.find(x=>x.id===sel.value.slice(2)),o=picksOf(c).slice(),got=[o[i]||[]].flat().filter(v=>typeof v==="string");
+        if(!got.includes(text)&&got.length>=MAXL.a){say("A rule takes at most "+MAXL.a+" affixes.",true);return;}
+        o[i]=got.includes(text)?got.filter(x=>x!==text):[...got,text];picks[c.id]=o;shareUrl.value="";say("");};
 
       /* ---- add, undo ---- */
       const add=async key=>{
@@ -65,7 +70,8 @@ export function mountModuleUi(Vue,ctx,el){
       const toEditor=()=>{sel.value="";reset();close();ctx.go("edit");};
       const workshop=id=>{sel.value="";reset();close();ctx.workshop(id);};
       const community=computed(()=>{tick.value;return !!(ctx.community&&ctx.community());});
-      const openCommunity=()=>{const o=ctx.community();close();o();};
+      const comHost=ref(null);
+      watch([group,page,open],()=>{if(group.value===COMMUNITY&&(page.value||open.value))nextTick(()=>{const o=ctx.community&&ctx.community();if(o&&comHost.value)o(comHost.value);});});
       const hasDraft=computed(()=>{tick.value;return ctx.hasDraft();});
 
       const {askReplace,replace,openForm,picklist,save,del,dup,fileOf,copy,share,doImport}=ownModules(Vue,ctx,{tick,sel,mode,shareUrl,imp,dlgKind,dlg,n,form,rulesNow,say,reset},cards);
@@ -103,7 +109,7 @@ export function mountModuleUi(Vue,ctx,el){
       };
       vmRef={open:doOpen,close,setPage,refresh:()=>{tick.value++;},isOpen:()=>open.value};
       return {open,page,q,group,msg,bad,sel,mode,shareUrl,imp,dlgKind,form,dlg,drawer,search,mineName:MINE,max:MAX_RULES,n,easy,canUndo,chips,sections,D,icon,
-        show,shut,choose,add,undo,toEditor,toRules,askReplace,replace,openForm,save,workshop,hasDraft,community,openCommunity,picklist,del,dup,fileOf,copy,share,doImport,close,onKey};
+        show,shut,choose,add,undo,toEditor,toRules,askReplace,replace,openForm,save,workshop,hasDraft,community,comHost,comName:COMMUNITY,aq,pickAffix,picklist,del,dup,fileOf,copy,share,doImport,close,onKey};
     }
   });
   app.config.errorHandler=e=>reportError(e); /* Vue swallows errors otherwise: js/errors.js must see them */

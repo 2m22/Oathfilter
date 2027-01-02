@@ -13,3 +13,4 @@ A wanted change: `node tests/visual.mjs --accept "why"` adds the line, commit it
 - 2027-01-02 [guide] five videos at the top of the Guide (asked for by Mathies)
 - 2027-01-02 [start, wizard-4, easy] Quick Setup sells Normal and Magic and salvages Rares by default, Rune bases off in Uber Strict (asked for by Mathies)
 - 2027-01-02 [modules, module-open] module cards: Customize button instead of Add, new base cards, group Bases
+- 2027-01-02 [modules, module-open] module page: 12 cards in three groups, Community tab

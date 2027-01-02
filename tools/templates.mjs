@@ -16,7 +16,6 @@ const moduleView=`
     <button type="button" class="btn gold" id="mxBuild" @click="workshop('')">Build a module</button>
     <button type="button" class="btn" v-if="hasDraft" @click="workshop(null)">Continue draft</button>
     <button type="button" class="btn" id="mxSaveOpen" @click="openForm('save')">Save rules as module</button>
-    <button type="button" class="btn" id="mxCommunity" v-if="community" @click="openCommunity">Community</button>
     <button type="button" class="btn" id="mxPasteOpen" @click="openForm('paste')">Paste a module</button>
     <button type="button" class="btn mx-x" v-if="!page" @click="close" aria-label="Close organizer (Escape)"><span v-html="icon('x')"></span><span>Close</span></button>
    </header>
@@ -24,7 +23,8 @@ const moduleView=`
    <div class="mx-cats" role="group" aria-label="Category">
     <button v-for="c in chips" :key="c.name" type="button" class="mx-cat" :style="{'--k':c.rgb}" :aria-pressed="group===c.name" @click="group=c.name"><span v-html="c.svg"></span><span>{{ c.name }}</span><b>{{ c.n }}</b></button>
    </div>
-   <p v-if="!sections.length" class="hint">No module matches your search or filters.</p>
+   <div v-show="group===comName" ref="comHost" class="mx-com"></div>
+    <p v-if="!sections.length&&group!==comName" class="hint">No module matches your search or filters.</p>
    <section v-for="s in sections" :key="s.name" class="mx-sec" :style="{'--k':s.rgb}">
     <h3 class="mx-h"><span v-html="s.svg"></span><span>{{ s.name }}</span></h3>
     <p v-if="s.name===mineName&&!s.items.length" class="hint">No own modules yet. Save rules of your filter or paste one.</p>
@@ -60,8 +60,10 @@ const moduleView=`
      <div class="mx-in">
       <div class="mx-line"><h3 class="lc-name">{{ D.name }}</h3><button type="button" class="btn mx-shut" @click="shut">Close</button></div>
       <p class="lc-desc">{{ D.desc }}</p>
-      <div v-for="(o,i) in D.opts" :key="o[0]" class="mx-opt"><span class="lab">{{ o[0] }} <small v-if="o[2]" class="hint">pick one or more</small></span>
-       <div class="seg" role="group" :aria-label="o[0]"><button v-for="(v,j) in o[1]" :key="v" type="button" :aria-pressed="[D.o[i]].flat().includes(j)" @click="choose(i,j)">{{ v }}</button></div></div>
+      <template v-for="(o,i) in D.opts" :key="o[0]"><div v-if="D.shown[i]" class="mx-opt"><span class="lab">{{ o[0] }} <small v-if="o[2]" class="hint">pick one or more</small></span>
+       <template v-if="o[2]==='affix'"><input class="field mx-aq" type="search" v-model="aq" placeholder="Search all affixes..." aria-label="Search all affixes...">
+        <div class="seg" role="group" :aria-label="o[0]"><button v-for="t in D.affix[i].list" :key="t" type="button" :aria-pressed="D.affix[i].got.includes(t)" @click="pickAffix(i,t)">{{ t }}</button></div></template>
+       <div v-else class="seg" role="group" :aria-label="o[0]"><button v-for="(v,j) in o[1]" :key="v" type="button" :aria-pressed="[D.o[i]].flat().includes(j)" @click="choose(i,j)">{{ v }}</button></div></div></template>
       <div class="mx-opt"><span class="lab">What it does</span>
        <ul class="mx-rules"><li v-for="(r,i) in D.rules" :key="i"><span>{{ r.name }}<small v-if="r.aff" class="hint"> · {{ r.aff }}</small></span><b class="mx-act" :class="'lc-'+r.kind">{{ r.act }}</b></li></ul></div>
       <ul class="mx-checks">

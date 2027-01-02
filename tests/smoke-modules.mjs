@@ -9,25 +9,26 @@ async function runModules(){
   await page.click("#ezMode button:last-child");await page.waitForTimeout(400); /* Advanced Mode: the Modules button lives there */
   await page.click("#mdOpen");await page.waitForTimeout(700);
   await icons(page,"modules overlay, opened");
-  eq(await page.$$eval(".mx-back .lc[data-md^='c:']",c=>c.length),15,"modules: fifteen built-in cards");
+  eq(await page.$$eval(".mx-back .lc[data-md^='c:']",c=>c.length),12,"modules: twelve built-in cards");
   {const rules=()=>page.$$eval("#rows [data-id], #rows .rrow",r=>r.length);
    const count=async()=>parseInt(await page.textContent(".mx-count"),10);
    const before=await count();
-   await page.click('[data-md="c:caster"] .lc-scene');await page.waitForTimeout(400);
+   await page.click('[data-md="c:rare"] .lc-scene');await page.waitForTimeout(400);
    ok(await page.isVisible(".mx-drawer"),"modules: a card opens its drawer");
+   await page.click('.mx-drawer .seg button:has-text("Caster")');await page.waitForTimeout(150);
    await page.click('.mx-drawer .seg button:has-text("Cold")');await page.waitForTimeout(150);
    await page.click('.mx-drawer .seg button:has-text("Hide")');await page.waitForTimeout(150);
    eq(await page.$$eval(".mx-drawer .mx-rules li",r=>r.length),2,"modules: the choices decide the rules");
    await page.click(".mx-drawer .mx-add");await page.waitForTimeout(500);
    eq(await count(),before+2,"modules: Add puts both rules into the filter");
-   ok(/In your filter/.test(await page.textContent('[data-md="c:caster"]')),"modules: the card says it is in the filter");
+   ok(/In your filter/.test(await page.textContent('[data-md="c:rare"]')),"modules: the card says it is in the filter");
    await page.keyboard.press("Escape");await page.waitForTimeout(200);
    ok(!(await page.isVisible(".mx-drawer"))&&await page.isVisible(".mx-back"),"Esc closes the drawer first");
    await page.click(".mx-bar .mx-undo");await page.waitForTimeout(400);
    eq(await count(),before,"modules: Undo removes them again");
-   ok(!/In your filter/.test(await page.textContent('[data-md="c:caster"]')),"modules: the card can be added again after Undo");
+   ok(!/In your filter/.test(await page.textContent('[data-md="c:rare"]')),"modules: the card can be added again after Undo");
    await page.fill(".mx-q","gem");await page.waitForTimeout(300);
-   ok(await page.isVisible('[data-md="c:gems"]')&&!(await page.isVisible('[data-md="c:chase"]')),"modules: search filters the cards");
+   ok(await page.isVisible('[data-md="c:gems"]')&&!(await page.isVisible('[data-md="c:riven"]')),"modules: search filters the cards");
    await page.fill(".mx-q","");await page.waitForTimeout(200);
    /* an own module: save, see it, delete it */
    await page.click("#mxSaveOpen");await page.fill("#mdName","Smoke own");

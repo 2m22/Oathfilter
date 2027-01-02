@@ -30,10 +30,7 @@ export function initCommunity(api,ctx){
     let rules;try{rules=rec&&moduleRules(rec);}catch(e){}
     if(!rules||!rules.length){say("This module could not be read.",true);return;}
     const sell=sellCaution(rules);
-    if(sell.length){
-      dlg.close(); /* the Sell confirm would sit behind a modal dialog */
-      const ok=await ctx.caution(sell.map(s=>s.kind));dlg.showModal();if(!ok)return;
-    }
+    if(sell.length&&!(await ctx.caution(sell.map(s=>s.kind))))return;
     if(!ctx.modules.put([rec,...ctx.modules.all()])){say("The browser storage is full. Nothing was changed.",true);return;}
     ctx.refreshModules();draw();say("“"+rec.name+"” is now in your modules.");
   }
@@ -83,14 +80,13 @@ export function initCommunity(api,ctx){
     bodyEl.replaceChildren(...parts);
   }
 
-  return function open(){
+  /* the Community tab of the module page: drawn into the host it is given, loaded when the tab is opened */
+  return function open(host){
     if(!dlg){
       msgEl=el("p",{className:"hint acc-msg"});msgEl.setAttribute("role","status");bodyEl=el("div",{className:"acc-body"});
-      dlg=el("dialog",{className:"acc",id:"comDlg"},el("div",{className:"acc-head"},el("h3",{textContent:"Community modules"}),btn("Close",()=>dlg.close())),msgEl,bodyEl);
-      dlg.addEventListener("keydown",e=>e.stopPropagation());
-      document.body.append(dlg);
+      dlg=el("div",{className:"acc-inline",id:"comDlg"},msgEl,bodyEl);
     }
-    say("");bodyEl.replaceChildren(el("p",{className:"hint",textContent:"Loading…"}));dlg.showModal();
+    host.replaceChildren(dlg);say("");bodyEl.replaceChildren(el("p",{className:"hint",textContent:"Loading…"}));
     run(load)();
   };
 }

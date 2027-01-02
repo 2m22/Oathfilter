@@ -3,7 +3,7 @@
 import {LOAD_RULES,MODULE_MAX as CUSTOM_MAX} from "./config.js";
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
 import {fixOldIds} from "./patch-check.js";
-import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,BASES,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,CLR,newRule,mset,mval,mlist,msetList,mrng,hasRaw,clip,encode,decode,uid} from "./filter-engine.js";
+import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,BASES,AFF,LINE_IDS,RIVEN_IDS,GA_GM,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,CLR,newRule,mset,mval,mlist,msetList,mrng,hasRaw,clip,encode,decode,uid} from "./filter-engine.js";
 
 /* does an earlier active rule catch at least everything this rule catches? (same reading as the drop test) */
 export const TYPE_KIDS={1:[18,19,20,21,22,23,24,25,26,27,28,29,30,31,32],2:[5,6,7,8],3:[10,11,12],9:[34]};
@@ -263,11 +263,11 @@ export function insertCheck(existing,incoming,pos="end",curId=null){
 }
 
 /* ---------- built-in modules ---------- */
-const R=(o,more,name)=>{const r=newRule(o);r.name=(name||"").slice(0,NAME_MAX);Object.keys(more||{}).forEach(k=>{if(Array.isArray(more[k]))msetList(r,k,more[k]);else mset(r,k,String(more[k]));});return r;};
-const SLOTS=[["chest","Body armour"],["helm","Helms"],["gloves","Gloves"],["boots","Boots"]];
-const FAMS=[["plate","Armour"],["leather","Evasion"],["silk","Energy Shield"],["brigandine","Armour + Evasion"],["chain","Armour + Energy Shield"],["ritual","Evasion + Energy Shield"]];
-const armIds=(tiers,slots,fams)=>{const o=[];fams.forEach(([f])=>slots.forEach(([s])=>tiers.forEach(t=>{const id=f+"_"+s+"_"+ARM_N[t];if(BASE_BY_ID[id])o.push(id);})));return o;};
-const TIER_IDX={t1:[8],t2:[7],t12:[8,7]}; /* ARM_N index: 8 = highest base (item level 82), 7 = next (68) */
+export const R=(o,more,name)=>{const r=newRule(o);r.name=(name||"").slice(0,NAME_MAX);Object.keys(more||{}).forEach(k=>{if(Array.isArray(more[k]))msetList(r,k,more[k]);else mset(r,k,String(more[k]));});return r;};
+export const SLOTS=[["chest","Body armour"],["helm","Helms"],["gloves","Gloves"],["boots","Boots"]];
+export const FAMS=[["plate","Armour"],["leather","Evasion"],["silk","Energy Shield"],["brigandine","Armour + Evasion"],["chain","Armour + Energy Shield"],["ritual","Evasion + Energy Shield"]];
+export const armIds=(tiers,slots,fams)=>{const o=[];fams.forEach(([f])=>slots.forEach(([s])=>tiers.forEach(t=>{const id=f+"_"+s+"_"+ARM_N[t];if(BASE_BY_ID[id])o.push(id);})));return o;};
+export const TIER_IDX={t1:[8],t2:[7],t12:[8,7]}; /* ARM_N index: 8 = highest base (item level 82), 7 = next (68) */
 const TIER_TXT={t1:"T1 (highest, item level 82)",t2:"T2 (item level 68)",t12:"T1 + T2 (item level 68 and 82)"};
 const mods=[];
 const add=(m)=>mods.push(m);
@@ -317,7 +317,7 @@ add({id:"quiver-hide-nm",name:"Quivers: hide Normal and Magic",cat:"Runes & quiv
 add({id:"gems-hide",name:"Gems: hide all",cat:"Gems",tags:["gem","hide"],pos:"end",desc:"Hides every gem (Type Gems, Rarity Any). The game only allows Gems rules with Rarity Any and no other condition.",build:()=>[R({type:17,action:0},{},"Hide gems")]});
 add({id:"gems-sell",name:"Gems: sell all",cat:"Gems",tags:["gem","sell"],pos:"end",desc:"Sells every gem when it lands. Caution: a sold gem is gone.",build:()=>[R({type:17,action:4},{},"Sell gems")]});
 /* Ashen bases (ash_*): any rarity, same colour as the Easy Mode block. Gnome-made (Rare only) is not part of these modules. The list is cut to MAXL.b bases per rule by fitRules. */
-const ashRules=(action,sound)=>{const n=Math.ceil(GA_ASH.length/MAXL.b),o=[];for(let i=0;i<GA_ASH.length;i+=MAXL.b)o.push(R(Object.assign({type:0,rarity:0,action,colour:GA_COLOUR},sound?{sound}:{}),{b:GA_ASH.slice(i,i+MAXL.b)},"Ashen bases "+(i/MAXL.b+1)+"/"+n));return o;};
+export const ashRules=(action,sound)=>{const n=Math.ceil(GA_ASH.length/MAXL.b),o=[];for(let i=0;i<GA_ASH.length;i+=MAXL.b)o.push(R(Object.assign({type:0,rarity:0,action,colour:GA_COLOUR},sound?{sound}:{}),{b:GA_ASH.slice(i,i+MAXL.b)},"Ashen bases "+(i/MAXL.b+1)+"/"+n));return o;};
 add({id:"ashen-hl",name:"Ashen bases: highlight",cat:"Ashen bases",tags:["ashen","ash","base","highlight"],pos:"top",desc:"Highlights every Ashen base at any rarity (Normal, Magic, Rare). Gnome-made bases are not included. Put it below your tier and affix highlights and above every Hide.",build:()=>ashRules(2)});
 add({id:"ashen-beam",name:"Ashen bases: beam",cat:"Ashen bases",tags:["ashen","ash","base","beam"],pos:"top",desc:"Every Ashen base at any rarity with the beam and the Soft sound. Gnome-made bases are not included.",build:()=>ashRules(3,2)});
 const KEEP=()=>[R({type:13,action:3,colour:CLR.core},{},"Core-touched"),R({type:4,rarity:1,action:1},{},"Rune bases")];
@@ -330,78 +330,6 @@ export const BUILTIN=mods.map(m=>Object.assign({builtin:true},m));
 export const builtinRules=m=>{const r=fitRules(m.build());r.rules.forEach(x=>{x.id=uid();});return r;};
 export const moduleCode=rules=>encode({preset:"-1",rules});
 
-/* ---------- module cards: the built-in modules grouped into one card each, with choices ----------
-   A card only picks which built-in rules to take; armour and caster choices that have no built-in module are generated the same way. */
-export const CARD_GROUPS=["Chase & reds","Bases","Affixes","Runes, quivers, gems","Cleanup"];
-const bi=id=>mods.find(m=>m.id===id);
-const pick=(id,o)=>({rules:bi(id).build(),pos:bi(id).pos,...o});
-const L=(text,rule,kind)=>({text,colour:rule.colour,kind:kind||["hide","show","hl","beam","sell","hide"][rule.action]||"show"});
-const cards=[];
-const card=c=>cards.push(Object.assign({opts:[]},c));
-card({id:"chase",group:"Chase & reds",name:"Chase reds",desc:"The rarest uniques get a beam, so you never miss one.",opts:[["Look",["Red beam","White beam + chime","Only Fourth Spark"]]],
-  build:o=>pick(["chase-beam","chase-gold","chase-p87"][o[0]]),prev:(o,r)=>[L("Chase unique",r[0])]});
-card({id:"reds",group:"Chase & reds",name:"All other reds",desc:"Highlights every red that is not Chase. Lands below your other highlights.",build:()=>pick("red-all"),prev:(o,r)=>[L("Named unique",r[0])]});
-const AT=["t1","t2","t12"],TN=["T1","T2","T1 + T2"];
-/* a multi choice: 0 = All, a number = one entry, an array = several (1-based positions in list) */
-const chosen=(v,list)=>{const l=[v].flat().filter(Boolean).sort((a,b)=>a-b);return l.length?l.map(j=>list[j-1]):list;};
-const basePrev=(o,r)=>mlist(r[0],"b").slice(0,2).map(id=>L(BASE_BY_ID[id].name,r[0]));
-const baseRule=(ids,name)=>({rules:[R({action:2,colour:CLR.base},{b:ids},name)],pos:"top"});
-const armPick=o=>{
-  const tk=AT[o[0]],slots=chosen(o[1],SLOTS),fams=chosen(o[2],FAMS);
-  const s=slots.length===1?slots[0]:null,f=fams.length===1?fams[0]:null;
-  const id=slots===SLOTS&&fams===FAMS?"arm-"+tk+"-all":tk==="t1"&&s&&fams===FAMS?"arm-t1-"+s[0]:tk==="t1"&&f&&slots===SLOTS?"arm-t1-"+f[0]:"";
-  if(id)return pick(id);
-  const nm=[fams===FAMS?"":fams.map(x=>x[1]).join(", "),slots===SLOTS?"Armour":slots.map(x=>x[1]).join(", "),"bases",TN[o[0]]].filter(Boolean).join(" ");
-  return baseRule(armIds(TIER_IDX[tk],slots,fams),nm);
-};
-card({id:"arm",group:"Bases",name:"Best armour bases",desc:"Highlights the highest armour bases, for the slots and defence types you pick.",
-  opts:[["Base tier",TN],["Slot",["All",...SLOTS.map(x=>x[1])],true],["Defence",["All",...FAMS.slice(0,3).map(x=>x[1]),"Armour/Evasion hybrid","Armour/Energy Shield hybrid","Evasion/Energy Shield hybrid"],true]],
-  build:armPick,prev:basePrev});
-/* Other bases: T1 is the highest item level of a type, T2 the next one. Shields count per defence type, as armour does. */
-const topIds=(keys,tiers)=>keys.flatMap(([k])=>{
-  const groups={};BASES.filter(b=>(b.sub||b.kind)===k).forEach(b=>{const g=k==="shield"?b.tags[b.tags.length-1]:"";(groups[g]=groups[g]||[]).push(b);});
-  return Object.values(groups).flatMap(l=>{const lv=[...new Set(l.map(b=>b.lvl))].sort((a,b)=>b-a);return l.filter(b=>tiers.some(t=>b.lvl===lv[t])).map(b=>b.id);});
-});
-/** @type {[string,string,string,string,string[][]][]} */
-const BASE_CARDS=[
-  ["weapon","Best weapon bases","Highlights the highest weapon bases, for the weapon types you pick.","Weapon type",
-    [["bow","Bows"],["claw","Claws"],["dagger","Daggers"],["dual","Dual blades"],["fist","Fist weapons"],["axe2h","Great axes"],["mace2h","Great maces"],["sword2h","Greatswords & spears"],["macesh","Mace & shield"],["axe1h","One-hand axes"],["mace1h","One-hand maces"],["sword1h","One-hand swords"],["scythe","Scythes"],["staff","Staves"],["wand","Wands"]]],
-  ["offhand","Best off-hand bases","Highlights the highest shield, tome and quiver bases.","Off-hand",[["quiver","Quivers"],["shield","Shields"],["tome","Tomes"]]],
-  ["jewel","Best jewellery bases","Highlights the ring, amulet and belt bases with the highest item level.","Jewellery",[["amulet","Amulets"],["belt","Belts"],["ring","Rings"]]]
-];
-BASE_CARDS.forEach(([id,name,desc,label,types])=>card({id,group:"Bases",name,desc,
-  opts:[["Base tier",TN],[label,["All",...types.map(x=>x[1])],true]],
-  build:o=>{const t=chosen(o[1],types);return baseRule(topIds(t,[[0],[1],[0,1]][o[0]]),(t===types?name.replace("Best ",""):t.map(x=>x[1]).join(", ")+" bases")+" "+TN[o[0]]);},
-  prev:basePrev}));
-card({id:"def",group:"Bases",name:"One defence type",desc:"Highlights Rare armour of one defence type.",opts:[["Defence",FAMS.map(x=>x[1])]],
-  build:o=>pick("def-"+FAMS[o[0]][0]),prev:(o,r)=>[L("Rare piece: "+FAMS[o[0]][1],r[0])]});
-card({id:"ashen",group:"Bases",name:"Ashen bases",desc:"Keeps every Ashen base visible, at any rarity.",opts:[["Look",["Highlight","Beam + sound"]]],
-  build:o=>pick(["ashen-hl","ashen-beam"][o[0]]),prev:(o,r)=>[L("Ashen base",r[0])]});
-card({id:"caster",group:"Affixes",name:"Caster gear",desc:"Highlights Rare gear with spell affixes.",opts:[["Element",["All spells","Fire","Cold","Lightning"]],["Flat attack damage",["Keep","Hide"]]],
-  build:o=>{const pair=bi("caster-hide-attack").build(),el=o[0]?pick(["caster-fire","caster-cold","caster-lightning"][o[0]-1]).rules:[pair[0]];return {rules:o[1]?[...el,pair[1]]:el,pos:"top",split:!!o[1]};},
-  prev:(o,r)=>[L(["Rare Ruby Ring","Rare Ember Wand","Rare Hoarfrost Staff","Rare Storm Amulet"][o[0]],r[0]),...(r[1]?[L("Rare attack ring",r[1])]:[])]});
-card({id:"tier",group:"Affixes",name:"Top tier rolls",desc:"Highlights Rare gear with several high affixes.",opts:[["Wanted",["Two T1 prefixes","Two T1 suffixes","Three T1-T2"]]],
-  build:o=>pick(["focus-t1-prefix","focus-t1-suffix","focus-high-tier"][o[0]]),prev:(o,r)=>[L("Rare Ruby Ring",r[0])]});
-card({id:"attack",group:"Affixes",name:"Attack weapons",desc:"Highlights Rare weapons with attack affixes.",opts:[["Weapon",["Melee","Bow & quiver"]]],
-  build:o=>pick(["melee-lines","bow-lines"][o[0]]),prev:(o,r)=>o[0]?[L("Rare Gravewind Bow",r[0]),L("Rare Quiver",r[1])]:[L("Rare Cinder Greatsword",r[0])]});
-card({id:"runes",group:"Runes, quivers, gems",name:"Dwarven Runes",desc:"Highlights every Dwarven Rune.",opts:[["Look",["Highlight","Beam + sound"]]],
-  build:o=>pick(["runes-dwarven-hl","runes-dwarven-beam"][o[0]]),prev:(o,r)=>[L("Dwarven Rune",r[0])]});
-card({id:"quivers",group:"Runes, quivers, gems",name:"Quivers",desc:"Shows Rare quivers, hides weak ones, or both.",opts:[["Do",["Highlight Rare","Highlight Rare, hide Normal and Magic","Only hide Normal and Magic"]]],
-  build:o=>o[0]===0?pick("quiver-rare"):o[0]===2?pick("quiver-hide-nm"):{rules:[...bi("quiver-rare").build(),...bi("quiver-hide-nm").build()]},
-  prev:(o,r)=>r.map(x=>L(x.action?"Rare Quiver":"Magic Quiver",x))});
-card({id:"gems",group:"Runes, quivers, gems",name:"Gems",desc:"Hides or sells every gem.",opts:[["Gems",["Hide","Sell"]]],
-  build:o=>pick(["gems-hide","gems-sell"][o[0]]),prev:(o,r)=>[L("Gem",r[0])]});
-card({id:"cleanup",group:"Cleanup",name:"Hide weak gear",desc:"One card for every strictness. Core-touched and Rune bases stay visible.",opts:[["How strict",["Normal","Normal + Magic","Leveling","Mapping","Endgame"]]],
-  build:o=>pick(["trash-normal","trash-nm","trash-leveling","trash-mid","trash-endgame"][o[0]]),
-  prev:(o,r)=>[L("Normal Ring",r[2]),...(o[0]?[L("Magic Bow",r[2])]:[]),...(o[0]>2?[L(o[0]>3?"Rare, level 74":"Rare, level 59",r[r.length-1])]:[])]});
-export const CARDS=cards;
-/* the rules of a card with the chosen options o (one index per option), split to the list limits; pos is where the module wants to sit */
-export function cardModule(c,o){
-  const b=c.build(o),f=fitRules(b.rules);f.rules.forEach(r=>{r.id=uid();});
-  const label=c.opts.map(([,v],i)=>[o[i]].flat().map(j=>v[j]).join(", ")).join(", ");
-  return {name:c.name+(label?": "+label:""),rules:f.rules,notes:f.notes,pos:b.pos,split:b.split};
-}
-export const cardPreview=(c,o)=>c.prev(o,c.build(o).rules);
 /* where a module goes without asking: hide-only at the end; "top" modules first; "end" modules that hide at the end;
    everything else (highlights that belong under others, own modules with hides) right above the first Hide or Sell of the filter. */
 export function autoAt(existing,rules,pos){

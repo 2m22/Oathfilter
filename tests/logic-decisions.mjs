@@ -25,7 +25,7 @@ for(const f of PINNED)fs.copyFileSync(path.join(FROM,f),path.join(tmp,"data",f))
 fs.writeFileSync(path.join(tmp,"package.json"),'{"type":"module"}');
 const warned=[],warn=console.warn;console.warn=m=>warned.push(m);
 const load=f=>import(pathToFileURL(path.join(tmp,"js",f)).href);
-const E=await load("filter-engine.js"),M=await load("modules.js"),G=await load("ergo.js");
+const E=await load("filter-engine.js"),M=await load("modules.js"),C=await load("module-card-list.js"),G=await load("ergo.js");
 console.warn=warn;
 if(!ON)ok(!warned.length,"data/easy-mode.json fits the pinned game data (else: node tests/logic-decisions.mjs --pin): "+warned.join("; "));
 
@@ -95,7 +95,7 @@ head("Imported builds");
   for(const p of E.EZ_PRE_IDS)versus("red Idol, red rune, old line ids "+p,gen(p,[],{bld}),bare[p]); }
 head("Modules and cards");
 for(const m of M.BUILTIN)whole(m.id+" ("+m.pos+")",M.builtinRules(m).rules);
-M.CARDS.forEach(c=>c.opts.reduce((l,[,v])=>l.flatMap(x=>v.map((_,i)=>[...x,i])),[[]]).forEach(o=>{const k=M.cardModule(c,o);whole("card "+(c.id||c.name)+" "+o.join()+" ("+k.pos+")",k.rules);}));
+C.CARDS.forEach(c=>C.cardChoices(c).forEach(o=>{const k=C.cardModule(c,o);whole("card "+(c.id||c.name)+" "+o.join()+" ("+k.pos+")",k.rules);}));
 head("One rule alone: how many drops it matches");
 { const one=(n,o,m)=>{const r=E.newRule(o);Object.entries(m||{}).forEach(([k,v])=>E.mset(r,k,v));const h=hits(r);let c=0;h.forEach(x=>{c+=x;});say(n,c+" #"+hash(h.join("")));};
   for(const k of ["type","rarity","level","line","quality","count"])E.T[k].map(x=>x[0]).sort((a,b)=>a-b).forEach(v=>one(k+" "+word(k,v),{[k]:v}));

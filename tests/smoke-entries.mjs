@@ -183,7 +183,7 @@ async function runCommunityLink(){
     if(p==="/community/submit")posts++;
     return {json:/\/status$/.test(p)?{ready:true,community:true,history:true}:p==="/community"?{modules:[]}:{items:[]}};}}});
   await e.title("Open this shared module?");await e.page.click("#shrSave");await e.page.evaluate(()=>document.getElementById("shrNo").click());
-  await e.page.click("#t-modules");await e.page.click("#p-modules button:has-text('Community')");
+  await e.page.click("#t-modules");await e.page.click("#p-modules .mx-cat:has-text('Community')");
   await e.page.click("#comDlg button:has-text('Submit to Community')");
   eq(await e.page.textContent("#comDlg .acc-msg"),"Links are not allowed in names, descriptions or tags. “For build.me”","says what is wrong and where");
   eq(posts,0,"the service is not asked");await e.end();

@@ -22,7 +22,7 @@ async function runFixes(){
   await page.keyboard.press("Control+k");await page.fill(".qs-input","#1 ");await wait();await page.keyboard.press("Enter");await wait(500);
   ok(await page.isVisible("#edCols"),"Quick Search rule jump leaves Loot and shows the Rule Editor");
   await page.click("[data-view=modules]");await wait(600);
-  const col=await page.$eval('.lc[data-md="c:chase"] .lc-label',e=>e.style.getPropertyValue("--c"));
+  const col=await page.$eval('.lc[data-md="c:reds"] .lc-label',e=>e.style.getPropertyValue("--c"));
   eq(col.trim(),"#ea6258","the Chase reds card shows the rule's red");
   await page.fill(".mx-q","ring");await wait();
   ok(await page.$$eval("#mdPage .lc",l=>l.length>0),"module search 'ring' finds a card");
@@ -39,7 +39,7 @@ async function runFixes(){
   ok(!(await page.isVisible(".mx-undo")),"Undo goes away after a rule was edited");
   await page.route("**/oathfilter-share.mathiesjng.workers.dev/**",r=>r.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:'{"id":"fix123"}'}));
   await page.click("[data-view=edit]");await page.click("#shMake");await wait(800);
-  await page.evaluate(()=>document.querySelectorAll("#rows .pickb")[0].click());await wait();
+  await page.evaluate(()=>[...document.querySelectorAll("#rows .pickb")].pop().click());await wait();
   await page.fill("#f-name","A new name");await wait(900);
   ok(!(await page.isVisible("#shRes")),"the old share link is hidden after renaming a rule");
   await page.click('#ezMode [data-ezm="easy"]');await wait(500);

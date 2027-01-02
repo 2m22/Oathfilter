@@ -5126,18 +5126,6 @@ trash-endgame (end) | 4 rules | drops H167 S19 B5 .125 #7c620fdd | Rares H774 .7
   Rune bases | Show | Rune bases | Normal
   Hide Normal and Magic gear | Hide | Any gear | Normal and magic
   Hide Rare below 75 | Hide | Any gear | Rare | Below 75
-card chase 0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Chase reds | Highlight + beam Blood, sound Chime | Any gear | Rare and unique | r=2
-  Chase reds (Idols) | Highlight + beam Blood, sound Chime | Idols | Rare and unique | r=2
-card chase 1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Chase reds white | Highlight + beam White, sound Chime | Any gear | Rare and unique | r=2
-  Chase reds white (Idols) | Highlight + beam White, sound Chime | Idols | Rare and unique | r=2
-card chase 2 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Newer chase reds | Highlight + beam Blood, sound Jewel | Any gear | Rare and unique | rn=u200_shard_of_the_fourth_spark
-  Newer chase reds (Idols) | Highlight + beam Blood, sound Jewel | Idols | Rare and unique | rn=u200_shard_of_the_fourth_spark
-card reds  (end) | 2 rules | drops L16 .300 #381f6b7d | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Reds | Highlight Blood | Any gear | Rare and unique | r=1
-  Reds (Idols) | Highlight Blood | Idols | Rare and unique | r=1
 card arm 0,0,0 (top) | 2 rules | drops L9 .307 #1e02620e | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Armour bases T1 1/2 | Highlight Bone | Any gear | Any rarity | b=plate_chest_7+plate_helm_7+plate_gloves_7+plate_boots_7+leather_chest_7+leather_helm_7+leather_gloves_7+leather_boots_7+silk_chest_7+silk_helm_7+silk_gloves_7+silk_boots_7
   Armour bases T1 2/2 | Highlight Bone | Any gear | Any rarity | b=brigandine_chest_7+brigandine_helm_7+brigandine_gloves_7+brigandine_boots_7+chain_chest_7+chain_helm_7+chain_gloves_7+chain_boots_7+ritual_chest_7+ritual_helm_7+ritual_gloves_7+ritual_boots_7
@@ -5354,8 +5342,8 @@ card arm 2,4,5 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | 
 card arm 2,4,6 (top) | 1 rules | drops L1 .315 #1a0c6cac | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Evasion + Energy Shield Boots bases T1 + | Highlight Bone | Any gear | Any rarity | b=ritual_boots_7+ritual_boots_6
 card weapon 0,0 (top) | 2 rules | drops L7 .309 #377b0ab5 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  weapon bases T1 1/2 | Highlight Bone | Any gear | Any rarity | b=bow_9+claw_7+dagger_8+rune_dagger_3+blades_8+fist_6+greataxe_7+greatmace_7+greatsword_7+greatspear_6+maceshield_8+axe1h_15
-  weapon bases T1 2/2 | Highlight Bone | Any gear | Any rarity | b=mace1h_8+mace1h_13+sword1h_9+katana_11+scythe_7+staff_7+wand_7
+  Weapon bases T1 1/2 | Highlight Bone | Any gear | Any rarity | b=bow_9+claw_7+dagger_8+rune_dagger_3+blades_8+fist_6+greataxe_7+greatmace_7+greatsword_7+greatspear_6+maceshield_8+axe1h_15
+  Weapon bases T1 2/2 | Highlight Bone | Any gear | Any rarity | b=mace1h_8+mace1h_13+sword1h_9+katana_11+scythe_7+staff_7+wand_7
 card weapon 0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Bows bases T1 | Highlight Bone | Any gear | Any rarity | b=bow_9
 card weapon 0,2 (top) | 1 rules | drops L1 .315 #78f60915 | Rares .8256 #24068c87 | Idols .724 #94d1be26
@@ -5387,8 +5375,8 @@ card weapon 0,14 (top) | 1 rules | drops L1 .315 #c97ed0fd | Rares .8256 #24068c
 card weapon 0,15 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Wands bases T1 | Highlight Bone | Any gear | Any rarity | b=wand_7
 card weapon 1,0 (top) | 2 rules | drops L5 .311 #1db95ad4 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  weapon bases T2 1/2 | Highlight Bone | Any gear | Any rarity | b=bow_10+claw_10+dagger_10+rune_dagger_6+blades_7+fist_10+greataxe_10+greatmace_10+greatsword_6+greatspear_10+maceshield_7+axe1h_8
-  weapon bases T2 2/2 | Highlight Bone | Any gear | Any rarity | b=mace1h_20+mace1h_18+katana_10+sword1h_10+scythe_10+staff_15+wand_10
+  Weapon bases T2 1/2 | Highlight Bone | Any gear | Any rarity | b=bow_10+claw_10+dagger_10+rune_dagger_6+blades_7+fist_10+greataxe_10+greatmace_10+greatsword_6+greatspear_10+maceshield_7+axe1h_8
+  Weapon bases T2 2/2 | Highlight Bone | Any gear | Any rarity | b=mace1h_20+mace1h_18+katana_10+sword1h_10+scythe_10+staff_15+wand_10
 card weapon 1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Bows bases T2 | Highlight Bone | Any gear | Any rarity | b=bow_10
 card weapon 1,2 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
@@ -5420,10 +5408,10 @@ card weapon 1,14 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 
 card weapon 1,15 (top) | 1 rules | drops L1 .315 #b4a37eb3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Wands bases T2 | Highlight Bone | Any gear | Any rarity | b=wand_10
 card weapon 2,0 (top) | 4 rules | drops L12 .304 #726476e0 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  weapon bases T1 + T2 1/4 | Highlight Bone | Any gear | Any rarity | b=bow_10+bow_9+claw_10+claw_7+dagger_10+dagger_8+rune_dagger_6+rune_dagger_3+blades_7+blades_8+fist_10+fist_6
-  weapon bases T1 + T2 2/4 | Highlight Bone | Any gear | Any rarity | b=greataxe_10+greataxe_7+greatmace_10+greatmace_7+greatsword_6+greatsword_7+greatspear_10+greatspear_6+maceshield_7+maceshield_8+axe1h_8+axe1h_15
-  weapon bases T1 + T2 3/4 | Highlight Bone | Any gear | Any rarity | b=mace1h_8+mace1h_20+mace1h_18+mace1h_13+sword1h_9+katana_10+sword1h_10+katana_11+scythe_10+scythe_7+staff_15+staff_7
-  weapon bases T1 + T2 4/4 | Highlight Bone | Any gear | Any rarity | b=wand_10+wand_7
+  Weapon bases T1 + T2 1/4 | Highlight Bone | Any gear | Any rarity | b=bow_10+bow_9+claw_10+claw_7+dagger_10+dagger_8+rune_dagger_6+rune_dagger_3+blades_7+blades_8+fist_10+fist_6
+  Weapon bases T1 + T2 2/4 | Highlight Bone | Any gear | Any rarity | b=greataxe_10+greataxe_7+greatmace_10+greatmace_7+greatsword_6+greatsword_7+greatspear_10+greatspear_6+maceshield_7+maceshield_8+axe1h_8+axe1h_15
+  Weapon bases T1 + T2 3/4 | Highlight Bone | Any gear | Any rarity | b=mace1h_8+mace1h_20+mace1h_18+mace1h_13+sword1h_9+katana_10+sword1h_10+katana_11+scythe_10+scythe_7+staff_15+staff_7
+  Weapon bases T1 + T2 4/4 | Highlight Bone | Any gear | Any rarity | b=wand_10+wand_7
 card weapon 2,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Bows bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=bow_10+bow_9
 card weapon 2,2 (top) | 1 rules | drops L1 .315 #78f60915 | Rares .8256 #24068c87 | Idols .724 #94d1be26
@@ -5454,67 +5442,53 @@ card weapon 2,14 (top) | 1 rules | drops L1 .315 #c97ed0fd | Rares .8256 #24068c
   Staves bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=staff_15+staff_7
 card weapon 2,15 (top) | 1 rules | drops L1 .315 #b4a37eb3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Wands bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=wand_10+wand_7
-card offhand 0,0 (top) | 1 rules | drops L1 .315 #76b07629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  off-hand bases T1 | Highlight Bone | Any gear | Any rarity | b=volley_quiver+shield_13+shield_14+shield_15+tome_11
-card offhand 0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Quivers bases T1 | Highlight Bone | Any gear | Any rarity | b=volley_quiver
-card offhand 0,2 (top) | 1 rules | drops L1 .315 #76b07629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Shields bases T1 | Highlight Bone | Any gear | Any rarity | b=shield_13+shield_14+shield_15
-card offhand 0,3 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Tomes bases T1 | Highlight Bone | Any gear | Any rarity | b=tome_11
-card offhand 1,0 (top) | 1 rules | drops L4 .312 #a98aa131 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  off-hand bases T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver+shield_10+shield_11+shield_12+tome_5
-card offhand 1,1 (top) | 1 rules | drops L2 .314 #6d012fcd | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Quivers bases T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver
-card offhand 1,2 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Shields bases T2 | Highlight Bone | Any gear | Any rarity | b=shield_10+shield_11+shield_12
-card offhand 1,3 (top) | 1 rules | drops L2 .314 #92a89c8a | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Tomes bases T2 | Highlight Bone | Any gear | Any rarity | b=tome_5
-card offhand 2,0 (top) | 1 rules | drops L5 .311 #1acf9e21 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  off-hand bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver+volley_quiver+shield_10+shield_13+shield_11+shield_14+shield_12+shield_15+tome_5+tome_11
-card offhand 2,1 (top) | 1 rules | drops L2 .314 #6d012fcd | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Quivers bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver+volley_quiver
-card offhand 2,2 (top) | 1 rules | drops L1 .315 #76b07629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Shields bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=shield_10+shield_13+shield_11+shield_14+shield_12+shield_15
-card offhand 2,3 (top) | 1 rules | drops L2 .314 #92a89c8a | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Tomes bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=tome_5+tome_11
-card jewel 0,0 (top) | 1 rules | drops L2 .314 #3c8325bb | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  jewellery bases T1 | Highlight Bone | Any gear | Any rarity | b=emberglow_amulet+oathbound_girdle+heartblood_ring
-card jewel 0,1 (top) | 1 rules | drops L1 .315 #effe2ad8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 0,0 (top) | 1 rules | drops L3 .313 #d72f2b9f | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Off-hand and jewellery bases T1 | Highlight Bone | Any gear | Any rarity | b=emberglow_amulet+oathbound_girdle+volley_quiver+heartblood_ring+shield_13+shield_14+shield_15+tome_11
+card offhand 0,1 (top) | 1 rules | drops L1 .315 #effe2ad8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Amulets bases T1 | Highlight Bone | Any gear | Any rarity | b=emberglow_amulet
-card jewel 0,2 (top) | 1 rules | drops L1 .315 #d8226dbe | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 0,2 (top) | 1 rules | drops L1 .315 #d8226dbe | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Belts bases T1 | Highlight Bone | Any gear | Any rarity | b=oathbound_girdle
-card jewel 0,3 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 0,3 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Quivers bases T1 | Highlight Bone | Any gear | Any rarity | b=volley_quiver
+card offhand 0,4 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Rings bases T1 | Highlight Bone | Any gear | Any rarity | b=heartblood_ring
-card jewel 1,0 (top) | 1 rules | drops L2 .314 #32ecb952 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  jewellery bases T2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet+wardweave_sash+cinderstone_ring+ironsworn_ring
-card jewel 1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 0,5 (top) | 1 rules | drops L1 .315 #76b07629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Shields bases T1 | Highlight Bone | Any gear | Any rarity | b=shield_13+shield_14+shield_15
+card offhand 0,6 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Tomes bases T1 | Highlight Bone | Any gear | Any rarity | b=tome_11
+card offhand 1,0 (top) | 1 rules | drops L6 .310 #eb73a422 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Off-hand and jewellery bases T2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet+wardweave_sash+stormfeather_quiver+cinderstone_ring+ironsworn_ring+shield_10+shield_11+shield_12+tome_5
+card offhand 1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Amulets bases T2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet
-card jewel 1,2 (top) | 1 rules | drops L1 .315 #e9222677 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 1,2 (top) | 1 rules | drops L1 .315 #e9222677 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Belts bases T2 | Highlight Bone | Any gear | Any rarity | b=wardweave_sash
-card jewel 1,3 (top) | 1 rules | drops L1 .315 #ea823b8b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 1,3 (top) | 1 rules | drops L2 .314 #6d012fcd | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Quivers bases T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver
+card offhand 1,4 (top) | 1 rules | drops L1 .315 #ea823b8b | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Rings bases T2 | Highlight Bone | Any gear | Any rarity | b=cinderstone_ring+ironsworn_ring
-card jewel 2,0 (top) | 1 rules | drops L4 .312 #cd356135 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  jewellery bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet+emberglow_amulet+wardweave_sash+oathbound_girdle+cinderstone_ring+ironsworn_ring+heartblood_ring
-card jewel 2,1 (top) | 1 rules | drops L1 .315 #effe2ad8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 1,5 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Shields bases T2 | Highlight Bone | Any gear | Any rarity | b=shield_10+shield_11+shield_12
+card offhand 1,6 (top) | 1 rules | drops L2 .314 #92a89c8a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Tomes bases T2 | Highlight Bone | Any gear | Any rarity | b=tome_5
+card offhand 2,0 (top) | 2 rules | drops L9 .307 #b0c182b6 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Off-hand and jewellery bases T1 +  1/2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet+emberglow_amulet+wardweave_sash+oathbound_girdle+stormfeather_quiver+volley_quiver+cinderstone_ring+ironsworn_ring+heartblood_ring+shield_10+shield_13+shield_11
+  Off-hand and jewellery bases T1 +  2/2 | Highlight Bone | Any gear | Any rarity | b=shield_14+shield_12+shield_15+tome_5+tome_11
+card offhand 2,1 (top) | 1 rules | drops L1 .315 #effe2ad8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Amulets bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet+emberglow_amulet
-card jewel 2,2 (top) | 1 rules | drops L2 .314 #1cf01bb3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 2,2 (top) | 1 rules | drops L2 .314 #1cf01bb3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Belts bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=wardweave_sash+oathbound_girdle
-card jewel 2,3 (top) | 1 rules | drops L1 .315 #ea823b8b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 2,3 (top) | 1 rules | drops L2 .314 #6d012fcd | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Quivers bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver+volley_quiver
+card offhand 2,4 (top) | 1 rules | drops L1 .315 #ea823b8b | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Rings bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=cinderstone_ring+ironsworn_ring+heartblood_ring
-card def 0 (top) | 1 rules | drops L8 .308 #36d71751 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Armour armour | Highlight Frost | Armour | Rare | d=1
-card def 1 (top) | 1 rules | drops L7 .309 #6695b231 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Evasion armour | Highlight Frost | Armour | Rare | d=2
-card def 2 (top) | 1 rules | drops L7 .309 #99d0f2bf | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Energy Shield armour | Highlight Frost | Armour | Rare | d=3
-card def 3 (top) | 1 rules | drops L5 .311 #b7359f29 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Armour + Evasion armour | Highlight Frost | Armour | Rare | d=4
-card def 4 (top) | 1 rules | drops L4 .312 #8d3ca1a8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Armour + Energy Shield armour | Highlight Frost | Armour | Rare | d=5
-card def 5 (top) | 1 rules | drops L4 .312 #c837beb0 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Evasion + Energy Shield armour | Highlight Frost | Armour | Rare | d=6
-card ashen 0 (top) | 8 rules | drops L2 .314 #0f09411a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card offhand 2,5 (top) | 1 rules | drops L1 .315 #76b07629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Shields bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=shield_10+shield_13+shield_11+shield_14+shield_12+shield_15
+card offhand 2,6 (top) | 1 rules | drops L2 .314 #92a89c8a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Tomes bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=tome_5+tome_11
+card special 0,0 (top) | 11 rules | drops L11 .305 #b722b633 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Core-touched | Highlight White | Core-touched | Any rarity
+  Gnome-made | Highlight Bone | Any gear | Any rarity | b=gm_cogwheel_ring+gm_escapement+gm_flywheel_belt+gm_hoarder_locket+gm_mainspring_ring+gm_ratchet_band
+  4+ sockets | Highlight Frost | 4+ sockets | Any rarity
   Ashen bases 1/8 | Highlight Ash | Any gear | Any rarity | b=ash_axe1h_13+ash_axe1h_14+ash_axe1h_15+ash_axe1h_6+ash_axe1h_7+ash_axe1h_8+ash_bow_7+ash_bow_8+ash_bow_9+ash_brigandine_chest_5+ash_brigandine_chest_6+ash_brigandine_chest_7
   Ashen bases 2/8 | Highlight Ash | Any gear | Any rarity | b=ash_brigandine_helm_5+ash_brigandine_helm_6+ash_brigandine_helm_7+ash_chain_chest_5+ash_chain_chest_6+ash_chain_chest_7+ash_chain_helm_5+ash_chain_helm_6+ash_chain_helm_7+ash_claw_6+ash_claw_7+ash_dagger_6
   Ashen bases 3/8 | Highlight Ash | Any gear | Any rarity | b=ash_dagger_7+ash_dagger_8+ash_fist_5+ash_fist_6+ash_greataxe_6+ash_greataxe_7+ash_greatmace_5+ash_greatmace_6+ash_greatmace_7+ash_greatspear_5+ash_greatspear_6+ash_greatsword_12
@@ -5523,7 +5497,22 @@ card ashen 0 (top) | 8 rules | drops L2 .314 #0f09411a | Rares .8256 #24068c87 |
   Ashen bases 6/8 | Highlight Ash | Any gear | Any rarity | b=ash_ritual_chest_7+ash_ritual_helm_5+ash_ritual_helm_6+ash_ritual_helm_7+ash_rune_dagger_2+ash_rune_dagger_3+ash_scythe_6+ash_scythe_7+ash_shield_11+ash_shield_12+ash_shield_13+ash_shield_14
   Ashen bases 7/8 | Highlight Ash | Any gear | Any rarity | b=ash_shield_15+ash_silk_chest_5+ash_silk_chest_6+ash_silk_chest_7+ash_silk_helm_5+ash_silk_helm_6+ash_silk_helm_7+ash_staff_14+ash_staff_15+ash_staff_5+ash_staff_6+ash_staff_7
   Ashen bases 8/8 | Highlight Ash | Any gear | Any rarity | b=ash_sword1h_7+ash_sword1h_8+ash_sword1h_9+ash_tome_10+ash_tome_11+ash_tome_5+ash_tome_9+ash_wand_6+ash_wand_7
-card ashen 1 (top) | 8 rules | drops B2 .314 #30ebcaf3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card special 0,1 (top) | 11 rules | drops B11 .305 #52974a3c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Core-touched | Highlight + beam White | Core-touched | Any rarity
+  Gnome-made | Highlight + beam Bone | Any gear | Any rarity | b=gm_cogwheel_ring+gm_escapement+gm_flywheel_belt+gm_hoarder_locket+gm_mainspring_ring+gm_ratchet_band
+  4+ sockets | Highlight + beam Frost | 4+ sockets | Any rarity
+  Ashen bases 1/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_axe1h_13+ash_axe1h_14+ash_axe1h_15+ash_axe1h_6+ash_axe1h_7+ash_axe1h_8+ash_bow_7+ash_bow_8+ash_bow_9+ash_brigandine_chest_5+ash_brigandine_chest_6+ash_brigandine_chest_7
+  Ashen bases 2/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_brigandine_helm_5+ash_brigandine_helm_6+ash_brigandine_helm_7+ash_chain_chest_5+ash_chain_chest_6+ash_chain_chest_7+ash_chain_helm_5+ash_chain_helm_6+ash_chain_helm_7+ash_claw_6+ash_claw_7+ash_dagger_6
+  Ashen bases 3/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_dagger_7+ash_dagger_8+ash_fist_5+ash_fist_6+ash_greataxe_6+ash_greataxe_7+ash_greatmace_5+ash_greatmace_6+ash_greatmace_7+ash_greatspear_5+ash_greatspear_6+ash_greatsword_12
+  Ashen bases 4/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_greatsword_5+ash_greatsword_6+ash_greatsword_7+ash_katana_10+ash_katana_11+ash_katana_9+ash_leather_chest_5+ash_leather_chest_6+ash_leather_chest_7+ash_leather_helm_5+ash_leather_helm_6+ash_leather_helm_7
+  Ashen bases 5/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_mace1h_13+ash_mace1h_6+ash_mace1h_7+ash_mace1h_8+ash_plate_chest_5+ash_plate_chest_6+ash_plate_chest_7+ash_plate_helm_5+ash_plate_helm_6+ash_plate_helm_7+ash_ritual_chest_5+ash_ritual_chest_6
+  Ashen bases 6/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_ritual_chest_7+ash_ritual_helm_5+ash_ritual_helm_6+ash_ritual_helm_7+ash_rune_dagger_2+ash_rune_dagger_3+ash_scythe_6+ash_scythe_7+ash_shield_11+ash_shield_12+ash_shield_13+ash_shield_14
+  Ashen bases 7/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_shield_15+ash_silk_chest_5+ash_silk_chest_6+ash_silk_chest_7+ash_silk_helm_5+ash_silk_helm_6+ash_silk_helm_7+ash_staff_14+ash_staff_15+ash_staff_5+ash_staff_6+ash_staff_7
+  Ashen bases 8/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_sword1h_7+ash_sword1h_8+ash_sword1h_9+ash_tome_10+ash_tome_11+ash_tome_5+ash_tome_9+ash_wand_6+ash_wand_7
+card special 0,2 (top) | 11 rules | drops B11 .305 #52974a3c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Core-touched | Highlight + beam White, sound Soft | Core-touched | Any rarity
+  Gnome-made | Highlight + beam Bone, sound Soft | Any gear | Any rarity | b=gm_cogwheel_ring+gm_escapement+gm_flywheel_belt+gm_hoarder_locket+gm_mainspring_ring+gm_ratchet_band
+  4+ sockets | Highlight + beam Frost, sound Soft | 4+ sockets | Any rarity
   Ashen bases 1/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_axe1h_13+ash_axe1h_14+ash_axe1h_15+ash_axe1h_6+ash_axe1h_7+ash_axe1h_8+ash_bow_7+ash_bow_8+ash_bow_9+ash_brigandine_chest_5+ash_brigandine_chest_6+ash_brigandine_chest_7
   Ashen bases 2/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_brigandine_helm_5+ash_brigandine_helm_6+ash_brigandine_helm_7+ash_chain_chest_5+ash_chain_chest_6+ash_chain_chest_7+ash_chain_helm_5+ash_chain_helm_6+ash_chain_helm_7+ash_claw_6+ash_claw_7+ash_dagger_6
   Ashen bases 3/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_dagger_7+ash_dagger_8+ash_fist_5+ash_fist_6+ash_greataxe_6+ash_greataxe_7+ash_greatmace_5+ash_greatmace_6+ash_greatmace_7+ash_greatspear_5+ash_greatspear_6+ash_greatsword_12
@@ -5532,48 +5521,955 @@ card ashen 1 (top) | 8 rules | drops B2 .314 #30ebcaf3 | Rares .8256 #24068c87 |
   Ashen bases 6/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_ritual_chest_7+ash_ritual_helm_5+ash_ritual_helm_6+ash_ritual_helm_7+ash_rune_dagger_2+ash_rune_dagger_3+ash_scythe_6+ash_scythe_7+ash_shield_11+ash_shield_12+ash_shield_13+ash_shield_14
   Ashen bases 7/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_shield_15+ash_silk_chest_5+ash_silk_chest_6+ash_silk_chest_7+ash_silk_helm_5+ash_silk_helm_6+ash_silk_helm_7+ash_staff_14+ash_staff_15+ash_staff_5+ash_staff_6+ash_staff_7
   Ashen bases 8/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_sword1h_7+ash_sword1h_8+ash_sword1h_9+ash_tome_10+ash_tome_11+ash_tome_5+ash_tome_9+ash_wand_6+ash_wand_7
-card caster 0,0 (top) | 1 rules | drops L9 .307 #dd4f4b46 | Rares L537 .7719 #d01cf752 | Idols .724 #94d1be26
+card special 1,0 (top) | 8 rules | drops L2 .314 #0f09411a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Ashen bases 1/8 | Highlight Ash | Any gear | Any rarity | b=ash_axe1h_13+ash_axe1h_14+ash_axe1h_15+ash_axe1h_6+ash_axe1h_7+ash_axe1h_8+ash_bow_7+ash_bow_8+ash_bow_9+ash_brigandine_chest_5+ash_brigandine_chest_6+ash_brigandine_chest_7
+  Ashen bases 2/8 | Highlight Ash | Any gear | Any rarity | b=ash_brigandine_helm_5+ash_brigandine_helm_6+ash_brigandine_helm_7+ash_chain_chest_5+ash_chain_chest_6+ash_chain_chest_7+ash_chain_helm_5+ash_chain_helm_6+ash_chain_helm_7+ash_claw_6+ash_claw_7+ash_dagger_6
+  Ashen bases 3/8 | Highlight Ash | Any gear | Any rarity | b=ash_dagger_7+ash_dagger_8+ash_fist_5+ash_fist_6+ash_greataxe_6+ash_greataxe_7+ash_greatmace_5+ash_greatmace_6+ash_greatmace_7+ash_greatspear_5+ash_greatspear_6+ash_greatsword_12
+  Ashen bases 4/8 | Highlight Ash | Any gear | Any rarity | b=ash_greatsword_5+ash_greatsword_6+ash_greatsword_7+ash_katana_10+ash_katana_11+ash_katana_9+ash_leather_chest_5+ash_leather_chest_6+ash_leather_chest_7+ash_leather_helm_5+ash_leather_helm_6+ash_leather_helm_7
+  Ashen bases 5/8 | Highlight Ash | Any gear | Any rarity | b=ash_mace1h_13+ash_mace1h_6+ash_mace1h_7+ash_mace1h_8+ash_plate_chest_5+ash_plate_chest_6+ash_plate_chest_7+ash_plate_helm_5+ash_plate_helm_6+ash_plate_helm_7+ash_ritual_chest_5+ash_ritual_chest_6
+  Ashen bases 6/8 | Highlight Ash | Any gear | Any rarity | b=ash_ritual_chest_7+ash_ritual_helm_5+ash_ritual_helm_6+ash_ritual_helm_7+ash_rune_dagger_2+ash_rune_dagger_3+ash_scythe_6+ash_scythe_7+ash_shield_11+ash_shield_12+ash_shield_13+ash_shield_14
+  Ashen bases 7/8 | Highlight Ash | Any gear | Any rarity | b=ash_shield_15+ash_silk_chest_5+ash_silk_chest_6+ash_silk_chest_7+ash_silk_helm_5+ash_silk_helm_6+ash_silk_helm_7+ash_staff_14+ash_staff_15+ash_staff_5+ash_staff_6+ash_staff_7
+  Ashen bases 8/8 | Highlight Ash | Any gear | Any rarity | b=ash_sword1h_7+ash_sword1h_8+ash_sword1h_9+ash_tome_10+ash_tome_11+ash_tome_5+ash_tome_9+ash_wand_6+ash_wand_7
+card special 1,1 (top) | 8 rules | drops B2 .314 #30ebcaf3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Ashen bases 1/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_axe1h_13+ash_axe1h_14+ash_axe1h_15+ash_axe1h_6+ash_axe1h_7+ash_axe1h_8+ash_bow_7+ash_bow_8+ash_bow_9+ash_brigandine_chest_5+ash_brigandine_chest_6+ash_brigandine_chest_7
+  Ashen bases 2/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_brigandine_helm_5+ash_brigandine_helm_6+ash_brigandine_helm_7+ash_chain_chest_5+ash_chain_chest_6+ash_chain_chest_7+ash_chain_helm_5+ash_chain_helm_6+ash_chain_helm_7+ash_claw_6+ash_claw_7+ash_dagger_6
+  Ashen bases 3/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_dagger_7+ash_dagger_8+ash_fist_5+ash_fist_6+ash_greataxe_6+ash_greataxe_7+ash_greatmace_5+ash_greatmace_6+ash_greatmace_7+ash_greatspear_5+ash_greatspear_6+ash_greatsword_12
+  Ashen bases 4/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_greatsword_5+ash_greatsword_6+ash_greatsword_7+ash_katana_10+ash_katana_11+ash_katana_9+ash_leather_chest_5+ash_leather_chest_6+ash_leather_chest_7+ash_leather_helm_5+ash_leather_helm_6+ash_leather_helm_7
+  Ashen bases 5/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_mace1h_13+ash_mace1h_6+ash_mace1h_7+ash_mace1h_8+ash_plate_chest_5+ash_plate_chest_6+ash_plate_chest_7+ash_plate_helm_5+ash_plate_helm_6+ash_plate_helm_7+ash_ritual_chest_5+ash_ritual_chest_6
+  Ashen bases 6/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_ritual_chest_7+ash_ritual_helm_5+ash_ritual_helm_6+ash_ritual_helm_7+ash_rune_dagger_2+ash_rune_dagger_3+ash_scythe_6+ash_scythe_7+ash_shield_11+ash_shield_12+ash_shield_13+ash_shield_14
+  Ashen bases 7/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_shield_15+ash_silk_chest_5+ash_silk_chest_6+ash_silk_chest_7+ash_silk_helm_5+ash_silk_helm_6+ash_silk_helm_7+ash_staff_14+ash_staff_15+ash_staff_5+ash_staff_6+ash_staff_7
+  Ashen bases 8/8 | Highlight + beam Ash | Any gear | Any rarity | b=ash_sword1h_7+ash_sword1h_8+ash_sword1h_9+ash_tome_10+ash_tome_11+ash_tome_5+ash_tome_9+ash_wand_6+ash_wand_7
+card special 1,2 (top) | 8 rules | drops B2 .314 #30ebcaf3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Ashen bases 1/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_axe1h_13+ash_axe1h_14+ash_axe1h_15+ash_axe1h_6+ash_axe1h_7+ash_axe1h_8+ash_bow_7+ash_bow_8+ash_bow_9+ash_brigandine_chest_5+ash_brigandine_chest_6+ash_brigandine_chest_7
+  Ashen bases 2/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_brigandine_helm_5+ash_brigandine_helm_6+ash_brigandine_helm_7+ash_chain_chest_5+ash_chain_chest_6+ash_chain_chest_7+ash_chain_helm_5+ash_chain_helm_6+ash_chain_helm_7+ash_claw_6+ash_claw_7+ash_dagger_6
+  Ashen bases 3/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_dagger_7+ash_dagger_8+ash_fist_5+ash_fist_6+ash_greataxe_6+ash_greataxe_7+ash_greatmace_5+ash_greatmace_6+ash_greatmace_7+ash_greatspear_5+ash_greatspear_6+ash_greatsword_12
+  Ashen bases 4/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_greatsword_5+ash_greatsword_6+ash_greatsword_7+ash_katana_10+ash_katana_11+ash_katana_9+ash_leather_chest_5+ash_leather_chest_6+ash_leather_chest_7+ash_leather_helm_5+ash_leather_helm_6+ash_leather_helm_7
+  Ashen bases 5/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_mace1h_13+ash_mace1h_6+ash_mace1h_7+ash_mace1h_8+ash_plate_chest_5+ash_plate_chest_6+ash_plate_chest_7+ash_plate_helm_5+ash_plate_helm_6+ash_plate_helm_7+ash_ritual_chest_5+ash_ritual_chest_6
+  Ashen bases 6/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_ritual_chest_7+ash_ritual_helm_5+ash_ritual_helm_6+ash_ritual_helm_7+ash_rune_dagger_2+ash_rune_dagger_3+ash_scythe_6+ash_scythe_7+ash_shield_11+ash_shield_12+ash_shield_13+ash_shield_14
+  Ashen bases 7/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_shield_15+ash_silk_chest_5+ash_silk_chest_6+ash_silk_chest_7+ash_silk_helm_5+ash_silk_helm_6+ash_silk_helm_7+ash_staff_14+ash_staff_15+ash_staff_5+ash_staff_6+ash_staff_7
+  Ashen bases 8/8 | Highlight + beam Ash, sound Soft | Any gear | Any rarity | b=ash_sword1h_7+ash_sword1h_8+ash_sword1h_9+ash_tome_10+ash_tome_11+ash_tome_5+ash_tome_9+ash_wand_6+ash_wand_7
+card special 2,0 (top) | 1 rules | drops L5 .311 #d3dd04ae | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Core-touched | Highlight White | Core-touched | Any rarity
+card special 2,1 (top) | 1 rules | drops B5 .311 #e03e18d9 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Core-touched | Highlight + beam White | Core-touched | Any rarity
+card special 2,2 (top) | 1 rules | drops B5 .311 #e03e18d9 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Core-touched | Highlight + beam White, sound Soft | Core-touched | Any rarity
+card special 3,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Gnome-made | Highlight Bone | Any gear | Any rarity | b=gm_cogwheel_ring+gm_escapement+gm_flywheel_belt+gm_hoarder_locket+gm_mainspring_ring+gm_ratchet_band
+card special 3,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Gnome-made | Highlight + beam Bone | Any gear | Any rarity | b=gm_cogwheel_ring+gm_escapement+gm_flywheel_belt+gm_hoarder_locket+gm_mainspring_ring+gm_ratchet_band
+card special 3,2 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Gnome-made | Highlight + beam Bone, sound Soft | Any gear | Any rarity | b=gm_cogwheel_ring+gm_escapement+gm_flywheel_belt+gm_hoarder_locket+gm_mainspring_ring+gm_ratchet_band
+card special 4,0 (top) | 1 rules | drops L4 .312 #59ba8667 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  4+ sockets | Highlight Frost | 4+ sockets | Any rarity
+card special 4,1 (top) | 1 rules | drops B4 .312 #2bbec126 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  4+ sockets | Highlight + beam Frost | 4+ sockets | Any rarity
+card special 4,2 (top) | 1 rules | drops B4 .312 #2bbec126 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  4+ sockets | Highlight + beam Frost, sound Soft | 4+ sockets | Any rarity
+card rare 0,0,,0,0,0,0,0,0 (top) | 1 rules | drops L93 .223 #57cfac65 | Rares L8256 #41ae4166 | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare
+card rare 0,0,,0,1,0,0,0,0 (top) | 1 rules | drops L20 .296 #7285c208 | Rares L3741 .4515 #20b5e6fc | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | t=1
+card rare 0,0,,0,2,0,0,0,0 (top) | 1 rules | drops L32 .284 #46b457c5 | Rares L7482 .774 #dc785782 | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | t=2
+card rare 0,0,,0,3,0,0,0,0 (top) | 1 rules | drops L48 .268 #843aa912 | Rares L7740 .516 #edbb0b80 | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | t=3
+card rare 0,0,,1,0,0,0,0,0 (top) | 1 rules | drops L93 .223 #57cfac65 | Rares L7310 .946 #24e3e5da | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | n=2
+card rare 0,0,,1,1,0,0,0,0 (top) | 1 rules | drops L10 .306 #61bd140c | Rares L3655 .4601 #c73f10ff | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | t=1; n=2
+card rare 0,0,,1,2,0,0,0,0 (top) | 1 rules | drops L17 .299 #b37f5790 | Rares L7310 .946 #24e3e5da | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | t=2; n=2
+card rare 0,0,,1,3,0,0,0,0 (top) | 1 rules | drops L34 .282 #af0eb8df | Rares L7310 .946 #24e3e5da | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | t=3; n=2
+card rare 0,0,,2,0,0,0,0,0 (top) | 1 rules | drops L87 .229 #8d27ef10 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | n=3
+card rare 0,0,,2,1,0,0,0,0 (top) | 1 rules | drops L10 .306 #61bd140c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | t=1; n=3
+card rare 0,0,,2,2,0,0,0,0 (top) | 1 rules | drops L14 .302 #cc0fa4ac | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | t=2; n=3
+card rare 0,0,,2,3,0,0,0,0 (top) | 1 rules | drops L23 .293 #0b4b4d09 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gear | Highlight Frost | Any gear | Rare | t=3; n=3
+card rare 0,1,,0,0,0,0,0,0 (top) | 1 rules | drops L10 .306 #5784756f | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare
+card rare 0,1,,0,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #8fd6e21c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | t=1
+card rare 0,1,,0,2,0,0,0,0 (top) | 1 rules | drops L3 .313 #4b88e971 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | t=2
+card rare 0,1,,0,3,0,0,0,0 (top) | 1 rules | drops L5 .311 #8a059f6a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | t=3
+card rare 0,1,,1,0,0,0,0,0 (top) | 1 rules | drops L10 .306 #5784756f | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | n=2
+card rare 0,1,,1,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #8fd6e21c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | t=1; n=2
+card rare 0,1,,1,2,0,0,0,0 (top) | 1 rules | drops L2 .314 #8d0dce9e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | t=2; n=2
+card rare 0,1,,1,3,0,0,0,0 (top) | 1 rules | drops L5 .311 #8a059f6a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | t=3; n=2
+card rare 0,1,,2,0,0,0,0,0 (top) | 1 rules | drops L8 .308 #2f8cc808 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | n=3
+card rare 0,1,,2,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #8fd6e21c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | t=1; n=3
+card rare 0,1,,2,2,0,0,0,0 (top) | 1 rules | drops L2 .314 #8d0dce9e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | t=2; n=3
+card rare 0,1,,2,3,0,0,0,0 (top) | 1 rules | drops L4 .312 #b4016b94 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms | Highlight Frost | Helms | Rare | t=3; n=3
+card rare 0,2,,0,0,0,0,0,0 (top) | 1 rules | drops L3 .313 #2806a566 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare
+card rare 0,2,,0,1,0,0,0,0 (top) | 1 rules | drops L2 .314 #88904684 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | t=1
+card rare 0,2,,0,2,0,0,0,0 (top) | 1 rules | drops L3 .313 #2806a566 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | t=2
+card rare 0,2,,0,3,0,0,0,0 (top) | 1 rules | drops L3 .313 #2806a566 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | t=3
+card rare 0,2,,1,0,0,0,0,0 (top) | 1 rules | drops L3 .313 #2806a566 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | n=2
+card rare 0,2,,1,1,0,0,0,0 (top) | 1 rules | drops L2 .314 #88904684 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | t=1; n=2
+card rare 0,2,,1,2,0,0,0,0 (top) | 1 rules | drops L2 .314 #88904684 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | t=2; n=2
+card rare 0,2,,1,3,0,0,0,0 (top) | 1 rules | drops L3 .313 #2806a566 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | t=3; n=2
+card rare 0,2,,2,0,0,0,0,0 (top) | 1 rules | drops L3 .313 #2806a566 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | n=3
+card rare 0,2,,2,1,0,0,0,0 (top) | 1 rules | drops L2 .314 #88904684 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | t=1; n=3
+card rare 0,2,,2,2,0,0,0,0 (top) | 1 rules | drops L2 .314 #88904684 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | t=2; n=3
+card rare 0,2,,2,3,0,0,0,0 (top) | 1 rules | drops L3 .313 #2806a566 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour | Highlight Frost | Body armour | Rare | t=3; n=3
+card rare 0,3,,0,0,0,0,0,0 (top) | 1 rules | drops L14 .302 #ffb193cb | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare
+card rare 0,3,,0,1,0,0,0,0 (top) | 1 rules | drops L4 .312 #7d88d029 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | t=1
+card rare 0,3,,0,2,0,0,0,0 (top) | 1 rules | drops L7 .309 #4cd9c643 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | t=2
+card rare 0,3,,0,3,0,0,0,0 (top) | 1 rules | drops L10 .306 #e5c96e6c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | t=3
+card rare 0,3,,1,0,0,0,0,0 (top) | 1 rules | drops L14 .302 #ffb193cb | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | n=2
+card rare 0,3,,1,1,0,0,0,0 (top) | 1 rules | drops L3 .313 #48e96ebf | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | t=1; n=2
+card rare 0,3,,1,2,0,0,0,0 (top) | 1 rules | drops L5 .311 #dbc838a2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | t=2; n=2
+card rare 0,3,,1,3,0,0,0,0 (top) | 1 rules | drops L9 .307 #8f30dac7 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | t=3; n=2
+card rare 0,3,,2,0,0,0,0,0 (top) | 1 rules | drops L14 .302 #ffb193cb | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | n=3
+card rare 0,3,,2,1,0,0,0,0 (top) | 1 rules | drops L3 .313 #48e96ebf | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | t=1; n=3
+card rare 0,3,,2,2,0,0,0,0 (top) | 1 rules | drops L3 .313 #48e96ebf | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | t=2; n=3
+card rare 0,3,,2,3,0,0,0,0 (top) | 1 rules | drops L6 .310 #fb2cf785 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves | Highlight Frost | Gloves | Rare | t=3; n=3
+card rare 0,4,,0,0,0,0,0,0 (top) | 1 rules | drops L8 .308 #2fca5c33 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare
+card rare 0,4,,0,1,0,0,0,0 (top) | 1 rules | drops L4 .312 #013e2da2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | t=1
+card rare 0,4,,0,2,0,0,0,0 (top) | 1 rules | drops L4 .312 #013e2da2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | t=2
+card rare 0,4,,0,3,0,0,0,0 (top) | 1 rules | drops L5 .311 #1679dfaa | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | t=3
+card rare 0,4,,1,0,0,0,0,0 (top) | 1 rules | drops L8 .308 #2fca5c33 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | n=2
+card rare 0,4,,1,1,0,0,0,0 (top) | 1 rules | drops L2 .314 #c740a811 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | t=1; n=2
+card rare 0,4,,1,2,0,0,0,0 (top) | 1 rules | drops L2 .314 #c740a811 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | t=2; n=2
+card rare 0,4,,1,3,0,0,0,0 (top) | 1 rules | drops L3 .313 #cf2ac99c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | t=3; n=2
+card rare 0,4,,2,0,0,0,0,0 (top) | 1 rules | drops L8 .308 #2fca5c33 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | n=3
+card rare 0,4,,2,1,0,0,0,0 (top) | 1 rules | drops L2 .314 #c740a811 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | t=1; n=3
+card rare 0,4,,2,2,0,0,0,0 (top) | 1 rules | drops L2 .314 #c740a811 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | t=2; n=3
+card rare 0,4,,2,3,0,0,0,0 (top) | 1 rules | drops L2 .314 #c740a811 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots | Highlight Frost | Boots | Rare | t=3; n=3
+card rare 0,5,,0,0,0,0,0,0 (top) | 1 rules | drops L20 .296 #8fbd0fb6 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare
+card rare 0,5,,0,1,0,0,0,0 (top) | 1 rules | drops L4 .312 #240d0223 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | t=1
+card rare 0,5,,0,2,0,0,0,0 (top) | 1 rules | drops L5 .311 #2ee662cf | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | t=2
+card rare 0,5,,0,3,0,0,0,0 (top) | 1 rules | drops L9 .307 #d0380395 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | t=3
+card rare 0,5,,1,0,0,0,0,0 (top) | 1 rules | drops L20 .296 #8fbd0fb6 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | n=2
+card rare 0,5,,1,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #b00b9362 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | t=1; n=2
+card rare 0,5,,1,2,0,0,0,0 (top) | 1 rules | drops L2 .314 #96827fcd | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | t=2; n=2
+card rare 0,5,,1,3,0,0,0,0 (top) | 1 rules | drops L5 .311 #8a7f40de | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | t=3; n=2
+card rare 0,5,,2,0,0,0,0,0 (top) | 1 rules | drops L17 .299 #c18be4f2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | n=3
+card rare 0,5,,2,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #b00b9362 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | t=1; n=3
+card rare 0,5,,2,2,0,0,0,0 (top) | 1 rules | drops L1 .315 #b00b9362 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | t=2; n=3
+card rare 0,5,,2,3,0,0,0,0 (top) | 1 rules | drops L2 .314 #96827fcd | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons | Highlight Frost | Weapons | Rare | t=3; n=3
+card rare 0,6,,0,0,0,0,0,0 (top) | 1 rules | drops L7 .309 #e14e019b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare
+card rare 0,6,,0,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #b56a1ed6 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | t=1
+card rare 0,6,,0,2,0,0,0,0 (top) | 1 rules | drops L1 .315 #b56a1ed6 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | t=2
+card rare 0,6,,0,3,0,0,0,0 (top) | 1 rules | drops L2 .314 #133360a0 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | t=3
+card rare 0,6,,1,0,0,0,0,0 (top) | 1 rules | drops L7 .309 #e14e019b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | n=2
+card rare 0,6,,1,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | t=1; n=2
+card rare 0,6,,1,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | t=2; n=2
+card rare 0,6,,1,3,0,0,0,0 (top) | 1 rules | drops L1 .315 #003a08ef | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | t=3; n=2
+card rare 0,6,,2,0,0,0,0,0 (top) | 1 rules | drops L7 .309 #e14e019b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | n=3
+card rare 0,6,,2,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | t=1; n=3
+card rare 0,6,,2,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | t=2; n=3
+card rare 0,6,,2,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand | Highlight Frost | Shields, foci & quivers | Rare | t=3; n=3
+card rare 0,7,,0,0,0,0,0,0 (top) | 1 rules | drops L1 .315 #1fdd2cbc | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare
+card rare 0,7,,0,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | t=1
+card rare 0,7,,0,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | t=2
+card rare 0,7,,0,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | t=3
+card rare 0,7,,1,0,0,0,0,0 (top) | 1 rules | drops L1 .315 #1fdd2cbc | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | n=2
+card rare 0,7,,1,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | t=1; n=2
+card rare 0,7,,1,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | t=2; n=2
+card rare 0,7,,1,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | t=3; n=2
+card rare 0,7,,2,0,0,0,0,0 (top) | 1 rules | drops L1 .315 #1fdd2cbc | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | n=3
+card rare 0,7,,2,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | t=1; n=3
+card rare 0,7,,2,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | t=2; n=3
+card rare 0,7,,2,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers | Highlight Frost | Quivers | Rare | t=3; n=3
+card rare 0,8,,0,0,0,0,0,0 (top) | 1 rules | drops L15 .301 #b2c14ad0 | Rares L8256 #41ae4166 | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare
+card rare 0,8,,0,1,0,0,0,0 (top) | 1 rules | drops L2 .314 #e6e98fdf | Rares L3741 .4515 #20b5e6fc | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | t=1
+card rare 0,8,,0,2,0,0,0,0 (top) | 1 rules | drops L4 .312 #a898f600 | Rares L7482 .774 #dc785782 | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | t=2
+card rare 0,8,,0,3,0,0,0,0 (top) | 1 rules | drops L6 .310 #187c918c | Rares L7740 .516 #edbb0b80 | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | t=3
+card rare 0,8,,1,0,0,0,0,0 (top) | 1 rules | drops L15 .301 #b2c14ad0 | Rares L7310 .946 #24e3e5da | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | n=2
+card rare 0,8,,1,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #2581c94a | Rares L3655 .4601 #c73f10ff | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | t=1; n=2
+card rare 0,8,,1,2,0,0,0,0 (top) | 1 rules | drops L3 .313 #4ffe7018 | Rares L7310 .946 #24e3e5da | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | t=2; n=2
+card rare 0,8,,1,3,0,0,0,0 (top) | 1 rules | drops L3 .313 #4ffe7018 | Rares L7310 .946 #24e3e5da | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | t=3; n=2
+card rare 0,8,,2,0,0,0,0,0 (top) | 1 rules | drops L14 .302 #842aac63 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | n=3
+card rare 0,8,,2,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #2581c94a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | t=1; n=3
+card rare 0,8,,2,2,0,0,0,0 (top) | 1 rules | drops L3 .313 #4ffe7018 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | t=2; n=3
+card rare 0,8,,2,3,0,0,0,0 (top) | 1 rules | drops L3 .313 #4ffe7018 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare rings | Highlight Frost | Rings | Rare | t=3; n=3
+card rare 0,9,,0,0,0,0,0,0 (top) | 1 rules | drops L9 .307 #e2155b17 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare
+card rare 0,9,,0,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #dbd04a7d | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | t=1
+card rare 0,9,,0,2,0,0,0,0 (top) | 1 rules | drops L3 .313 #e863599b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | t=2
+card rare 0,9,,0,3,0,0,0,0 (top) | 1 rules | drops L4 .312 #9ed0e252 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | t=3
+card rare 0,9,,1,0,0,0,0,0 (top) | 1 rules | drops L9 .307 #e2155b17 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | n=2
+card rare 0,9,,1,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | t=1; n=2
+card rare 0,9,,1,2,0,0,0,0 (top) | 1 rules | drops L1 .315 #dbd04a7d | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | t=2; n=2
+card rare 0,9,,1,3,0,0,0,0 (top) | 1 rules | drops L4 .312 #9ed0e252 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | t=3; n=2
+card rare 0,9,,2,0,0,0,0,0 (top) | 1 rules | drops L9 .307 #e2155b17 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | n=3
+card rare 0,9,,2,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | t=1; n=3
+card rare 0,9,,2,2,0,0,0,0 (top) | 1 rules | drops L1 .315 #dbd04a7d | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | t=2; n=3
+card rare 0,9,,2,3,0,0,0,0 (top) | 1 rules | drops L2 .314 #f9ebad48 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets | Highlight Frost | Amulets | Rare | t=3; n=3
+card rare 0,10,,0,0,0,0,0,0 (top) | 1 rules | drops L7 .309 #ba2c4337 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare
+card rare 0,10,,0,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #a85c5629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | t=1
+card rare 0,10,,0,2,0,0,0,0 (top) | 1 rules | drops L2 .314 #b81aeb01 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | t=2
+card rare 0,10,,0,3,0,0,0,0 (top) | 1 rules | drops L4 .312 #ddfd0389 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | t=3
+card rare 0,10,,1,0,0,0,0,0 (top) | 1 rules | drops L7 .309 #ba2c4337 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | n=2
+card rare 0,10,,1,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | t=1; n=2
+card rare 0,10,,1,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | t=2; n=2
+card rare 0,10,,1,3,0,0,0,0 (top) | 1 rules | drops L1 .315 #a85c5629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | t=3; n=2
+card rare 0,10,,2,0,0,0,0,0 (top) | 1 rules | drops L7 .309 #ba2c4337 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | n=3
+card rare 0,10,,2,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | t=1; n=3
+card rare 0,10,,2,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | t=2; n=3
+card rare 0,10,,2,3,0,0,0,0 (top) | 1 rules | drops L1 .315 #a85c5629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts | Highlight Frost | Belts | Rare | t=3; n=3
+card rare 1,0,0,0,0,0,0,0,0 (top) | 1 rules | drops L9 .307 #dd4f4b46 | Rares L537 .7719 #d01cf752 | Idols .724 #94d1be26
   Caster: keep spell affixes | Highlight Frost | Any gear | Rare | a=spell_inc+cast_speed+skill_level_spell
-card caster 0,1 (top) | 2 rules | drops H11 L9 .296 #09dc92d5 | Rares H1020 L537 .6699 #66848a53 | Idols .724 #94d1be26
+card rare 1,0,0,0,0,0,1,0,0 (top) | 2 rules | drops H11 L9 .296 #09dc92d5 | Rares H1020 L537 .6699 #66848a53 | Idols .724 #94d1be26
   Caster: keep spell affixes | Highlight Frost | Any gear | Rare | a=spell_inc+cast_speed+skill_level_spell
   Caster: hide attack flat | Hide | Any gear | Rare | a=fire_added_local+cold_added_local+lightning_added_local+attack_added_fire+attack_added_cold+attack_added_lightning
-card caster 1,0 (top) | 1 rules | drops L11 .305 #20d8aaa3 | Rares L885 .7371 #5b7bc257 | Idols .724 #94d1be26
+card rare 1,0,0,0,0,1,0,0,0 (top) | 1 rules | drops L11 .305 #20d8aaa3 | Rares L885 .7371 #5b7bc257 | Idols .724 #94d1be26
   Caster Fire | Highlight Frost | Any gear | Rare | a=fire_dmg_inc+spell_inc+cast_speed+skill_level_spell+fire_pen95_1h
-card caster 1,1 (top) | 2 rules | drops H10 L11 .295 #d9b7170a | Rares H996 L885 .6375 #6c72a6e1 | Idols .724 #94d1be26
+card rare 1,0,0,0,0,1,1,0,0 (top) | 2 rules | drops H10 L11 .295 #d9b7170a | Rares H996 L885 .6375 #6c72a6e1 | Idols .724 #94d1be26
   Caster Fire | Highlight Frost | Any gear | Rare | a=fire_dmg_inc+spell_inc+cast_speed+skill_level_spell+fire_pen95_1h
   Caster: hide attack flat | Hide | Any gear | Rare | a=fire_added_local+cold_added_local+lightning_added_local+attack_added_fire+attack_added_cold+attack_added_lightning
-card caster 2,0 (top) | 1 rules | drops L15 .301 #8be66340 | Rares L885 .7371 #21b36b84 | Idols .724 #94d1be26
+card rare 1,0,0,0,0,2,0,0,0 (top) | 1 rules | drops L15 .301 #8be66340 | Rares L885 .7371 #21b36b84 | Idols .724 #94d1be26
   Caster Cold | Highlight Frost | Any gear | Rare | a=cold_dmg_inc+spell_inc+cast_speed+skill_level_spell+chill_effect
-card caster 2,1 (top) | 2 rules | drops H11 L15 .290 #49daf10e | Rares H996 L885 .6375 #8833edc3 | Idols .724 #94d1be26
+card rare 1,0,0,0,0,2,1,0,0 (top) | 2 rules | drops H11 L15 .290 #49daf10e | Rares H996 L885 .6375 #8833edc3 | Idols .724 #94d1be26
   Caster Cold | Highlight Frost | Any gear | Rare | a=cold_dmg_inc+spell_inc+cast_speed+skill_level_spell+chill_effect
   Caster: hide attack flat | Hide | Any gear | Rare | a=fire_added_local+cold_added_local+lightning_added_local+attack_added_fire+attack_added_cold+attack_added_lightning
-card caster 3,0 (top) | 1 rules | drops L14 .302 #cd03f244 | Rares L1056 .7200 #6c22818a | Idols .724 #94d1be26
+card rare 1,0,0,0,0,3,0,0,0 (top) | 1 rules | drops L14 .302 #cd03f244 | Rares L1056 .7200 #6c22818a | Idols .724 #94d1be26
   Caster Lightning | Highlight Frost | Any gear | Rare | a=lightning_dmg_inc+spell_inc+cast_speed+skill_level_spell+shock_chance+shock_effect
-card caster 3,1 (top) | 2 rules | drops H11 L14 .291 #a12cafdc | Rares H984 L1056 .6216 #1abcbdbe | Idols .724 #94d1be26
+card rare 1,0,0,0,0,3,1,0,0 (top) | 2 rules | drops H11 L14 .291 #a12cafdc | Rares H984 L1056 .6216 #1abcbdbe | Idols .724 #94d1be26
   Caster Lightning | Highlight Frost | Any gear | Rare | a=lightning_dmg_inc+spell_inc+cast_speed+skill_level_spell+shock_chance+shock_effect
   Caster: hide attack flat | Hide | Any gear | Rare | a=fire_added_local+cold_added_local+lightning_added_local+attack_added_fire+attack_added_cold+attack_added_lightning
+card rare 2,0,0,0,0,0,0,0,0 (top) | 1 rules | drops L16 .300 #38e91b24 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Melee affixes | Highlight Frost | Weapons | Rare | a=phys_inc_local+phys_added_local+attack_speed+crit_global+crit_multi+attack_added_phys
+card rare 2,0,0,0,0,0,0,1,0 (top) | 2 rules | drops L1 .315 #1fdd2cbc | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Bow affixes | Highlight Frost | Bows | Rare | a=attack_speed+crit_global+crit_multi+phys_inc_local+phys_added_local+attack_added_phys
+  Quiver affixes | Highlight Frost | Quivers | Rare | a=attack_speed+crit_global+crit_multi+phys_added_local+attack_added_phys+attack_added_lightning
+card rare 3,0,0,0,0,0,0,0,0 (top) | 1 rules | drops L16 .300 #1369d8ee | Rares L2040 .6216 #768c4cb2 | Idols .724 #94d1be26
+  Rare gear: minion | Highlight Frost | Any gear | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,0,0,0,1,0,0,0,0 (top) | 1 rules | drops L2 .314 #a78a0567 | Rares L966 .7290 #521e3d3c | Idols .724 #94d1be26
+  Rare gear: minion | Highlight Frost | Any gear | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,0,0,0,2,0,0,0,0 (top) | 1 rules | drops L4 .312 #73c69fc4 | Rares L1932 .6324 #3028142d | Idols .724 #94d1be26
+  Rare gear: minion | Highlight Frost | Any gear | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,0,0,0,3,0,0,0,0 (top) | 1 rules | drops L7 .309 #70042d1b | Rares L1968 .6288 #e8bcb621 | Idols .724 #94d1be26
+  Rare gear: minion | Highlight Frost | Any gear | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,1,0,0,0,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms: minion | Highlight Frost | Helms | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,1,0,0,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms: minion | Highlight Frost | Helms | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,1,0,0,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms: minion | Highlight Frost | Helms | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,1,0,0,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare helms: minion | Highlight Frost | Helms | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,2,0,0,0,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour: minion | Highlight Frost | Body armour | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,2,0,0,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour: minion | Highlight Frost | Body armour | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,2,0,0,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour: minion | Highlight Frost | Body armour | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,2,0,0,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare body armour: minion | Highlight Frost | Body armour | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,3,0,0,0,0,0,0,0 (top) | 1 rules | drops L5 .311 #7e5b23d2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves: minion | Highlight Frost | Gloves | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,3,0,0,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves: minion | Highlight Frost | Gloves | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,3,0,0,2,0,0,0,0 (top) | 1 rules | drops L1 .315 #105c22d8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves: minion | Highlight Frost | Gloves | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,3,0,0,3,0,0,0,0 (top) | 1 rules | drops L4 .312 #b340011a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare gloves: minion | Highlight Frost | Gloves | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,4,0,0,0,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots: minion | Highlight Frost | Boots | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,4,0,0,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots: minion | Highlight Frost | Boots | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,4,0,0,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots: minion | Highlight Frost | Boots | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,4,0,0,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare boots: minion | Highlight Frost | Boots | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,5,0,0,0,0,0,0,0 (top) | 1 rules | drops L3 .313 #8e97ece1 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons: minion | Highlight Frost | Weapons | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,5,0,0,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #487626d3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons: minion | Highlight Frost | Weapons | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,5,0,0,2,0,0,0,0 (top) | 1 rules | drops L1 .315 #487626d3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons: minion | Highlight Frost | Weapons | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,5,0,0,3,0,0,0,0 (top) | 1 rules | drops L1 .315 #487626d3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare weapons: minion | Highlight Frost | Weapons | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,6,0,0,0,0,0,0,0 (top) | 1 rules | drops L2 .314 #573f0fd8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand: minion | Highlight Frost | Shields, foci & quivers | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,6,0,0,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand: minion | Highlight Frost | Shields, foci & quivers | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,6,0,0,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand: minion | Highlight Frost | Shields, foci & quivers | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,6,0,0,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare off-hand: minion | Highlight Frost | Shields, foci & quivers | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,7,0,0,0,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers: minion | Highlight Frost | Quivers | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,7,0,0,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers: minion | Highlight Frost | Quivers | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,7,0,0,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers: minion | Highlight Frost | Quivers | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,7,0,0,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare quivers: minion | Highlight Frost | Quivers | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,8,0,0,0,0,0,0,0 (top) | 1 rules | drops L4 .312 #c5bcdd59 | Rares L2040 .6216 #768c4cb2 | Idols .724 #94d1be26
+  Rare rings: minion | Highlight Frost | Rings | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,8,0,0,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares L966 .7290 #521e3d3c | Idols .724 #94d1be26
+  Rare rings: minion | Highlight Frost | Rings | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,8,0,0,2,0,0,0,0 (top) | 1 rules | drops L1 .315 #45e84fc8 | Rares L1932 .6324 #3028142d | Idols .724 #94d1be26
+  Rare rings: minion | Highlight Frost | Rings | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,8,0,0,3,0,0,0,0 (top) | 1 rules | drops L1 .315 #45e84fc8 | Rares L1968 .6288 #e8bcb621 | Idols .724 #94d1be26
+  Rare rings: minion | Highlight Frost | Rings | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,9,0,0,0,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets: minion | Highlight Frost | Amulets | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,9,0,0,1,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets: minion | Highlight Frost | Amulets | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,9,0,0,2,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets: minion | Highlight Frost | Amulets | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,9,0,0,3,0,0,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare amulets: minion | Highlight Frost | Amulets | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 3,10,0,0,0,0,0,0,0 (top) | 1 rules | drops L2 .314 #9f3e847b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts: minion | Highlight Frost | Belts | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit
+card rare 3,10,0,0,1,0,0,0,0 (top) | 1 rules | drops L1 .315 #a85c5629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts: minion | Highlight Frost | Belts | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=1
+card rare 3,10,0,0,2,0,0,0,0 (top) | 1 rules | drops L1 .315 #a85c5629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts: minion | Highlight Frost | Belts | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=2
+card rare 3,10,0,0,3,0,0,0,0 (top) | 1 rules | drops L1 .315 #a85c5629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare belts: minion | Highlight Frost | Belts | Rare | a=minion_pen+minion_added_cold+minion_added_fire+minion_added_lightning+minion_added_phys+minion_dmg+half_minion_crit_multi+minion_speed+half_minion_crit+minion_life+minion_crit_multi+minion_crit; t=3
+card rare 4,0,0,0,0,0,0,0,0 (top) | 2 rules | drops L29 .287 #dd3c44a4 | Rares L1881 .6375 #71147f53 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng
+card rare 4,0,0,0,1,0,0,0,0 (top) | 2 rules | drops L1 .315 #2581c94a | Rares L891 .7365 #08eea031 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; t=1
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; t=1
+card rare 4,0,0,0,2,0,0,0,0 (top) | 2 rules | drops L3 .313 #4ffe7018 | Rares L1782 .6474 #5a1895ec | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; t=2
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; t=2
+card rare 4,0,0,0,3,0,0,0,0 (top) | 2 rules | drops L9 .307 #68f3fc04 | Rares L1815 .6441 #772fe6a0 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; t=3
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; t=3
+card rare 4,0,0,1,0,0,0,0,0 (top) | 2 rules | drops L21 .295 #53370b9e | Rares L110 .8146 #562f9f31 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; n=2
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; n=2
+card rare 4,0,0,1,1,0,0,0,0 (top) | 2 rules | drops .316 #1682843e | Rares L55 .8201 #364296ea | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; t=1; n=2
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; t=1; n=2
+card rare 4,0,0,1,2,0,0,0,0 (top) | 2 rules | drops L1 .315 #8e95baa9 | Rares L110 .8146 #562f9f31 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; t=2; n=2
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; t=2; n=2
+card rare 4,0,0,1,3,0,0,0,0 (top) | 2 rules | drops L3 .313 #f5aa3622 | Rares L110 .8146 #562f9f31 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; t=3; n=2
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; t=3; n=2
+card rare 4,0,0,2,0,0,0,0,0 (top) | 2 rules | drops L6 .310 #04b0ec9f | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; n=3
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; n=3
+card rare 4,0,0,2,1,0,0,0,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; t=1; n=3
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; t=1; n=3
+card rare 4,0,0,2,2,0,0,0,0 (top) | 2 rules | drops L1 .315 #8e95baa9 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; t=2; n=3
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; t=2; n=3
+card rare 4,0,0,2,3,0,0,0,0 (top) | 2 rules | drops L1 .315 #8e95baa9 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rare jewellery: life, resistances, 1/2 | Highlight Frost | Jewellery | Rare | a=dex_flat+int_flat+str_flat+all_attr+life_large+cold_res+fire_res+lightning_res+poison_res+all_res+minion_life+life_on_kill132; t=3; n=3
+  Rare jewellery: life, resistances, 2/2 | Highlight Frost | Jewellery | Rare | a=life_pct_ng; t=3; n=3
+card rare 5,0,0,0,0,0,0,0,0 (top) | 1 rules | drops L8 .308 #36d71751 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Armour armour | Highlight Frost | Armour | Rare | d=1
+card rare 5,0,0,0,0,0,0,0,1 (top) | 1 rules | drops L7 .309 #6695b231 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Evasion armour | Highlight Frost | Armour | Rare | d=2
+card rare 5,0,0,0,0,0,0,0,2 (top) | 1 rules | drops L7 .309 #99d0f2bf | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Energy Shield armour | Highlight Frost | Armour | Rare | d=3
+card rare 5,0,0,0,0,0,0,0,3 (top) | 1 rules | drops L5 .311 #b7359f29 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Armour + Evasion armour | Highlight Frost | Armour | Rare | d=4
+card rare 5,0,0,0,0,0,0,0,4 (top) | 1 rules | drops L4 .312 #8d3ca1a8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Armour + Energy Shield armour | Highlight Frost | Armour | Rare | d=5
+card rare 5,0,0,0,0,0,0,0,5 (top) | 1 rules | drops L4 .312 #c837beb0 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Evasion + Energy Shield armour | Highlight Frost | Armour | Rare | d=6
 card tier 0 (top) | 1 rules | drops L2 .314 #e5db2614 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Two T1 prefixes | Highlight Jade | Any gear | Rare | t=1; k=1; n=2
 card tier 1 (top) | 1 rules | drops L8 .308 #5a66b3d5 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Two T1 suffixes | Highlight Jade | Any gear | Rare | t=1; k=2; n=2
 card tier 2 (top) | 1 rules | drops B14 .302 #d7dde339 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Three affixes T1-T2 | Highlight + beam Jade | Any gear | Rare | t=2; n=3
-card attack 0 (top) | 1 rules | drops L16 .300 #38e91b24 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Melee affixes | Highlight Frost | Weapons | Rare | a=phys_inc_local+phys_added_local+attack_speed+crit_global+crit_multi+attack_added_phys
-card attack 1 (top) | 2 rules | drops L1 .315 #1fdd2cbc | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Bow affixes | Highlight Frost | Bows | Rare | a=attack_speed+crit_global+crit_multi+phys_inc_local+phys_added_local+attack_added_phys
-  Quiver affixes | Highlight Frost | Quivers | Rare | a=attack_speed+crit_global+crit_multi+phys_added_local+attack_added_phys+attack_added_lightning
-card runes 0 (top) | 1 rules | drops L12 .304 #73f4de18 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card riven ,0 (top) | 1 rules | drops B8 .308 #8d83c795 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Riven Lines | Highlight + beam Jade, sound Chime | Any gear | Any rarity | t=6
+card riven ,1 (top) | 1 rules | drops L8 .308 #39465bae | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Riven Lines | Highlight Jade | Any gear | Any rarity | t=6
+card idols 0,0,0,0 (top) | 1 rules | drops L25 .291 #d0b16b91 | Rares .8256 #24068c87 | Idols L724 #ba6a5d33
+  Idols | Highlight Jade | Idols | Any rarity
+card idols 0,0,0,1 (top) | 1 rules | drops B25 .291 #5c2c9861 | Rares .8256 #24068c87 | Idols B724 #c9f2eefc
+  Idols | Highlight + beam Jade, sound Chime | Idols | Any rarity
+card idols 0,0,1,0 (top) | 1 rules | drops L3 .313 #7b61590b | Rares .8256 #24068c87 | Idols L362 .362 #59b57c33
+  Idols T1 | Highlight Jade | Idols | Any rarity | t=1
+card idols 0,0,1,1 (top) | 1 rules | drops B3 .313 #55b2f32a | Rares .8256 #24068c87 | Idols B362 .362 #6814130f
+  Idols T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | t=1
+card idols 0,1,0,0 (top) | 2 rules | drops L5 .311 #c47cd885 | Rares .8256 #24068c87 | Idols L56 .668 #abb8dd1d
+  Idols Minion 1/2 | Highlight Jade | Idols | Any rarity | a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols Minion 2/2 | Highlight Jade | Idols | Any rarity | a=idol_minion_life_l+idol_grand_link_host
+card idols 0,1,0,1 (top) | 2 rules | drops B5 .311 #dc085eee | Rares .8256 #24068c87 | Idols B56 .668 #9117f7f9
+  Idols Minion 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols Minion 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_minion_life_l+idol_grand_link_host
+card idols 0,1,1,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L28 .696 #329c3288
+  Idols Minion T1 1/2 | Highlight Jade | Idols | Any rarity | a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols Minion T1 2/2 | Highlight Jade | Idols | Any rarity | a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 0,1,1,1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B28 .696 #f0401d7a
+  Idols Minion T1 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols Minion T1 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 0,2,0,0 (top) | 1 rules | drops L1 .315 #42caa392 | Rares .8256 #24068c87 | Idols L20 .704 #172c833c
+  Idols Fire | Highlight Jade | Idols | Any rarity | a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 0,2,0,1 (top) | 1 rules | drops B1 .315 #3bc8c6b4 | Rares .8256 #24068c87 | Idols B20 .704 #5ff88b77
+  Idols Fire | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 0,2,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L10 .714 #14be9543
+  Idols Fire T1 | Highlight Jade | Idols | Any rarity | a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 0,2,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B10 .714 #2f23be80
+  Idols Fire T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 0,3,0,0 (top) | 1 rules | drops L3 .313 #56097823 | Rares .8256 #24068c87 | Idols L20 .704 #c0530ea5
+  Idols Cold | Highlight Jade | Idols | Any rarity | a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 0,3,0,1 (top) | 1 rules | drops B3 .313 #96410fef | Rares .8256 #24068c87 | Idols B20 .704 #acecbb69
+  Idols Cold | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 0,3,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L10 .714 #072513c7
+  Idols Cold T1 | Highlight Jade | Idols | Any rarity | a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 0,3,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B10 .714 #61e87a18
+  Idols Cold T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 0,4,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L24 .700 #43562022
+  Idols Lightning | Highlight Jade | Idols | Any rarity | a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 0,4,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B24 .700 #fb214eef
+  Idols Lightning | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 0,4,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L12 .712 #a6fbe150
+  Idols Lightning T1 | Highlight Jade | Idols | Any rarity | a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 0,4,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B12 .712 #7be0e39d
+  Idols Lightning T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 0,5,0,0 (top) | 1 rules | drops L1 .315 #ae3bfab8 | Rares .8256 #24068c87 | Idols L12 .712 #cab4fec7
+  Idols Poison | Highlight Jade | Idols | Any rarity | a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 0,5,0,1 (top) | 1 rules | drops B1 .315 #d44ffd98 | Rares .8256 #24068c87 | Idols B12 .712 #39b83eba
+  Idols Poison | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 0,5,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L6 .718 #2bb5ea1f
+  Idols Poison T1 | Highlight Jade | Idols | Any rarity | a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 0,5,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B6 .718 #9620b4b1
+  Idols Poison T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 0,6,0,0 (top) | 1 rules | drops L1 .315 #ffaae49f | Rares .8256 #24068c87 | Idols L32 .692 #63d7f88c
+  Idols Life | Highlight Jade | Idols | Any rarity | a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 0,6,0,1 (top) | 1 rules | drops B1 .315 #2b1289ab | Rares .8256 #24068c87 | Idols B32 .692 #26551782
+  Idols Life | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 0,6,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L16 .708 #7179a4d7
+  Idols Life T1 | Highlight Jade | Idols | Any rarity | a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 0,6,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B16 .708 #03706bca
+  Idols Life T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 0,7,0,0 (top) | 1 rules | drops L2 .314 #a4c84d67 | Rares .8256 #24068c87 | Idols L32 .692 #cf2c111b
+  Idols Resistances | Highlight Jade | Idols | Any rarity | a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 0,7,0,1 (top) | 1 rules | drops B2 .314 #aaa96b96 | Rares .8256 #24068c87 | Idols B32 .692 #216b87b6
+  Idols Resistances | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 0,7,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L16 .708 #f07c48ab
+  Idols Resistances T1 | Highlight Jade | Idols | Any rarity | a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 0,7,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B16 .708 #e84a0850
+  Idols Resistances T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 1,0,0,0 (top) | 1 rules | drops L3 .313 #28cd4fd6 | Rares .8256 #24068c87 | Idols L362 .362 #461512ea
+  Idols 1x1 | Highlight Jade | Idols | Any rarity | b=idol_pebble
+card idols 1,0,0,1 (top) | 1 rules | drops B3 .313 #550c79bc | Rares .8256 #24068c87 | Idols B362 .362 #eadf2d16
+  Idols 1x1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble
+card idols 1,0,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L181 .543 #acde65f0
+  Idols 1x1 T1 | Highlight Jade | Idols | Any rarity | b=idol_pebble; t=1
+card idols 1,0,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B181 .543 #e4d14fc9
+  Idols 1x1 T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; t=1
+card idols 1,1,0,0 (top) | 2 rules | drops L1 .315 #9a8b9332 | Rares .8256 #24068c87 | Idols L28 .696 #a291d9ee
+  Idols 1x1 Minion 1/2 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 1x1 Minion 2/2 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_minion_life_l+idol_grand_link_host
+card idols 1,1,0,1 (top) | 2 rules | drops B1 .315 #326d3c78 | Rares .8256 #24068c87 | Idols B28 .696 #6c488e9e
+  Idols 1x1 Minion 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 1x1 Minion 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_minion_life_l+idol_grand_link_host
+card idols 1,1,1,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L14 .710 #7b0c0e2a
+  Idols 1x1 Minion T1 1/2 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 1x1 Minion T1 2/2 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 1,1,1,1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B14 .710 #001e296f
+  Idols 1x1 Minion T1 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 1x1 Minion T1 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 1,2,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L10 .714 #064ec89c
+  Idols 1x1 Fire | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 1,2,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B10 .714 #7af51940
+  Idols 1x1 Fire | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 1,2,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L5 .719 #705089f3
+  Idols 1x1 Fire T1 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 1,2,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B5 .719 #3b681f16
+  Idols 1x1 Fire T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 1,3,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L10 .714 #2678d8e3
+  Idols 1x1 Cold | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 1,3,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B10 .714 #52e74b5f
+  Idols 1x1 Cold | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 1,3,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L5 .719 #e21f2c79
+  Idols 1x1 Cold T1 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 1,3,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B5 .719 #2f586fe3
+  Idols 1x1 Cold T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 1,4,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L12 .712 #8800e08b
+  Idols 1x1 Lightning | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 1,4,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B12 .712 #c2de11fd
+  Idols 1x1 Lightning | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 1,4,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L6 .718 #ee0eaf52
+  Idols 1x1 Lightning T1 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 1,4,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B6 .718 #6b77876e
+  Idols 1x1 Lightning T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 1,5,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L6 .718 #644263db
+  Idols 1x1 Poison | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 1,5,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B6 .718 #2f39408b
+  Idols 1x1 Poison | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 1,5,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L3 .721 #7d48ef46
+  Idols 1x1 Poison T1 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 1,5,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B3 .721 #f6c4cfad
+  Idols 1x1 Poison T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 1,6,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L16 .708 #42ba54f5
+  Idols 1x1 Life | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 1,6,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B16 .708 #6ac62e66
+  Idols 1x1 Life | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 1,6,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L8 .716 #d1a3cc19
+  Idols 1x1 Life T1 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 1,6,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B8 .716 #c3aa1ca0
+  Idols 1x1 Life T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 1,7,0,0 (top) | 1 rules | drops L1 .315 #9a8b9332 | Rares .8256 #24068c87 | Idols L16 .708 #6d03c3e6
+  Idols 1x1 Resistances | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 1,7,0,1 (top) | 1 rules | drops B1 .315 #326d3c78 | Rares .8256 #24068c87 | Idols B16 .708 #36b6c6b0
+  Idols 1x1 Resistances | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 1,7,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L8 .716 #7757137b
+  Idols 1x1 Resistances T1 | Highlight Jade | Idols | Any rarity | b=idol_pebble; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 1,7,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B8 .716 #517edf1a
+  Idols 1x1 Resistances T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pebble; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 2,0,0,0 (top) | 1 rules | drops L8 .308 #1cf427d3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot
+card idols 2,0,0,1 (top) | 1 rules | drops B8 .308 #cc60bb20 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot
+card idols 2,0,1,0 (top) | 1 rules | drops L1 .315 #dcad3329 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 T1 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; t=1
+card idols 2,0,1,1 (top) | 1 rules | drops B1 .315 #ec48d9b2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; t=1
+card idols 2,1,0,0 (top) | 2 rules | drops L2 .314 #25bcb383 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Minion 1/2 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 1x2 / 2x1 Minion 2/2 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_minion_life_l+idol_grand_link_host
+card idols 2,1,0,1 (top) | 2 rules | drops B2 .314 #e9de5d50 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Minion 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 1x2 / 2x1 Minion 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_minion_life_l+idol_grand_link_host
+card idols 2,1,1,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Minion T1 1/2 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 1x2 / 2x1 Minion T1 2/2 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 2,1,1,1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Minion T1 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 1x2 / 2x1 Minion T1 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 2,2,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Fire | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 2,2,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Fire | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 2,2,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Fire T1 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 2,2,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Fire T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 2,3,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Cold | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 2,3,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Cold | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 2,3,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Cold T1 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 2,3,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Cold T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 2,4,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Lightning | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 2,4,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Lightning | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 2,4,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Lightning T1 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 2,4,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Lightning T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 2,5,0,0 (top) | 1 rules | drops L1 .315 #ae3bfab8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Poison | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 2,5,0,1 (top) | 1 rules | drops B1 .315 #d44ffd98 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Poison | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 2,5,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Poison T1 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 2,5,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Poison T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 2,6,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Life | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 2,6,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Life | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 2,6,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Life T1 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 2,6,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Life T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 2,7,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Resistances | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 2,7,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Resistances | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 2,7,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Resistances T1 | Highlight Jade | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 2,7,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x2 / 2x1 Resistances T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_chisel+idol_ingot; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 3,0,0,0 (top) | 1 rules | drops L8 .308 #9d346a17 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam
+card idols 3,0,0,1 (top) | 1 rules | drops B8 .308 #7fd4b43f | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam
+card idols 3,0,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 T1 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; t=1
+card idols 3,0,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; t=1
+card idols 3,1,0,0 (top) | 2 rules | drops L2 .314 #213c8e1a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Minion 1/2 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 1x3 / 3x1 Minion 2/2 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_minion_life_l+idol_grand_link_host
+card idols 3,1,0,1 (top) | 2 rules | drops B2 .314 #f81113c9 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Minion 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 1x3 / 3x1 Minion 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_minion_life_l+idol_grand_link_host
+card idols 3,1,1,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Minion T1 1/2 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 1x3 / 3x1 Minion T1 2/2 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 3,1,1,1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Minion T1 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 1x3 / 3x1 Minion T1 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 3,2,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Fire | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 3,2,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Fire | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 3,2,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Fire T1 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 3,2,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Fire T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 3,3,0,0 (top) | 1 rules | drops L3 .313 #56097823 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Cold | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 3,3,0,1 (top) | 1 rules | drops B3 .313 #96410fef | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Cold | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 3,3,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Cold T1 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 3,3,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Cold T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 3,4,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Lightning | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 3,4,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Lightning | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 3,4,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Lightning T1 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 3,4,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Lightning T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 3,5,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Poison | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 3,5,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Poison | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 3,5,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Poison T1 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 3,5,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Poison T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 3,6,0,0 (top) | 1 rules | drops L1 .315 #ffaae49f | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Life | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 3,6,0,1 (top) | 1 rules | drops B1 .315 #2b1289ab | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Life | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 3,6,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Life T1 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 3,6,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Life T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 3,7,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Resistances | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 3,7,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Resistances | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 3,7,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Resistances T1 | Highlight Jade | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 3,7,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x3 / 3x1 Resistances T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pick+idol_seam; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 4,0,0,0 (top) | 1 rules | drops L5 .311 #3eb5ca51 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel
+card idols 4,0,0,1 (top) | 1 rules | drops B5 .311 #294218eb | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel
+card idols 4,0,1,0 (top) | 1 rules | drops L2 .314 #6cb0cfa5 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 T1 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; t=1
+card idols 4,0,1,1 (top) | 1 rules | drops B2 .314 #e16606b2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; t=1
+card idols 4,1,0,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Minion 1/2 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 1x4 / 4x1 Minion 2/2 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_minion_life_l+idol_grand_link_host
+card idols 4,1,0,1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Minion 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 1x4 / 4x1 Minion 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_minion_life_l+idol_grand_link_host
+card idols 4,1,1,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Minion T1 1/2 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 1x4 / 4x1 Minion T1 2/2 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 4,1,1,1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Minion T1 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 1x4 / 4x1 Minion T1 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 4,2,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Fire | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 4,2,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Fire | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 4,2,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Fire T1 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 4,2,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Fire T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 4,3,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Cold | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 4,3,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Cold | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 4,3,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Cold T1 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 4,3,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Cold T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 4,4,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Lightning | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 4,4,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Lightning | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 4,4,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Lightning T1 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 4,4,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Lightning T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 4,5,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Poison | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 4,5,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Poison | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 4,5,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Poison T1 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 4,5,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Poison T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 4,6,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Life | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 4,6,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Life | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 4,6,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Life T1 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 4,6,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Life T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 4,7,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Resistances | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 4,7,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Resistances | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 4,7,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Resistances T1 | Highlight Jade | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 4,7,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Idols 1x4 / 4x1 Resistances T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_pillar+idol_tunnel; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 5,0,0,0 (top) | 1 rules | drops L1 .315 #42caa392 | Rares .8256 #24068c87 | Idols L362 .362 #c23d0d4e
+  Idols 2x2 Grand | Highlight Jade | Idols | Any rarity | b=idol_ancestor
+card idols 5,0,0,1 (top) | 1 rules | drops B1 .315 #3bc8c6b4 | Rares .8256 #24068c87 | Idols B362 .362 #d2259434
+  Idols 2x2 Grand | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor
+card idols 5,0,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L181 .543 #88a93125
+  Idols 2x2 Grand T1 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; t=1
+card idols 5,0,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B181 .543 #6c459826
+  Idols 2x2 Grand T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; t=1
+card idols 5,1,0,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L28 .696 #f93ec543
+  Idols 2x2 Grand Minion 1/2 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 2x2 Grand Minion 2/2 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_minion_life_l+idol_grand_link_host
+card idols 5,1,0,1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B28 .696 #a88a327f
+  Idols 2x2 Grand Minion 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l
+  Idols 2x2 Grand Minion 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_minion_life_l+idol_grand_link_host
+card idols 5,1,1,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L14 .710 #e0b61257
+  Idols 2x2 Grand Minion T1 1/2 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 2x2 Grand Minion T1 2/2 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 5,1,1,1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B14 .710 #a4e0d514
+  Idols 2x2 Grand Minion T1 1/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_grand_holy_elemental_plus+idol_grand_skeleton_wizard_plus+idol_grand_skeleton_plus+idol_grand_zombie_plus+idol_minion_pen_l+idol_grand_eng_minion+idol_grand_link_grave+idol_minion_s+idol_minion_added_l+idol_minion_crit_l+idol_minion_speed_m+idol_minion_crit_chance_l; t=1
+  Idols 2x2 Grand Minion T1 2/2 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_minion_life_l+idol_grand_link_host; t=1
+card idols 5,2,0,0 (top) | 1 rules | drops L1 .315 #42caa392 | Rares .8256 #24068c87 | Idols L10 .714 #28701363
+  Idols 2x2 Grand Fire | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 5,2,0,1 (top) | 1 rules | drops B1 .315 #3bc8c6b4 | Rares .8256 #24068c87 | Idols B10 .714 #27eaca4d
+  Idols 2x2 Grand Fire | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l
+card idols 5,2,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L5 .719 #46f290d7
+  Idols 2x2 Grand Fire T1 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 5,2,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B5 .719 #ec21f925
+  Idols 2x2 Grand Fire T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_grand_fire+idol_grand_eng_trap+idol_grand_phys_as_fire+idol_engine_block_fire+idol_fire_damage_l; t=1
+card idols 5,3,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L10 .714 #113d5bbb
+  Idols 2x2 Grand Cold | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 5,3,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B10 .714 #4f27154b
+  Idols 2x2 Grand Cold | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l
+card idols 5,3,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L5 .719 #31d11947
+  Idols 2x2 Grand Cold T1 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 5,3,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B5 .719 #52559bce
+  Idols 2x2 Grand Cold T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_grand_orb+idol_grand_bow_projectile+idol_grand_phys_as_cold+idol_minion_added_l+idol_cold_damage_l; t=1
+card idols 5,4,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L12 .712 #9645a050
+  Idols 2x2 Grand Lightning | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 5,4,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B12 .712 #52387777
+  Idols 2x2 Grand Lightning | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l
+card idols 5,4,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L6 .718 #22da9247
+  Idols 2x2 Grand Lightning T1 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 5,4,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B6 .718 #2b5e7e22
+  Idols 2x2 Grand Lightning T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_grand_holy+idol_grand_eng_brand+idol_grand_lightning+idol_engine_mana+idol_engine_cast_speed+idol_lightning_damage_l; t=1
+card idols 5,5,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L6 .718 #536a122d
+  Idols 2x2 Grand Poison | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 5,5,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B6 .718 #1e7a007c
+  Idols 2x2 Grand Poison | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l
+card idols 5,5,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L3 .721 #16c042bb
+  Idols 2x2 Grand Poison T1 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 5,5,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B3 .721 #589995cf
+  Idols 2x2 Grand Poison T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_entropy_multi_s+idol_grand_poison+idol_poison_damage_l; t=1
+card idols 5,6,0,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L16 .708 #7e11a851
+  Idols 2x2 Grand Life | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 5,6,0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B16 .708 #01732d11
+  Idols 2x2 Grand Life | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc
+card idols 5,6,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L8 .716 #202e6fa7
+  Idols 2x2 Grand Life T1 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 5,6,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B8 .716 #691d47ba
+  Idols 2x2 Grand Life T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_life_s+idol_engine_life+idol_engine_golem+idol_life_kill132_l+idol_regen_s+idol_engine_life_chaos+idol_ballista_life_l+idol_grand_life_inc; t=1
+card idols 5,7,0,0 (top) | 1 rules | drops L1 .315 #42caa392 | Rares .8256 #24068c87 | Idols L16 .708 #eeb91c41
+  Idols 2x2 Grand Resistances | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 5,7,0,1 (top) | 1 rules | drops B1 .315 #3bc8c6b4 | Rares .8256 #24068c87 | Idols B16 .708 #f9561f0c
+  Idols 2x2 Grand Resistances | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l
+card idols 5,7,1,0 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols L8 .716 #290406cd
+  Idols 2x2 Grand Resistances T1 | Highlight Jade | Idols | Any rarity | b=idol_ancestor; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card idols 5,7,1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols B8 .716 #9b818804
+  Idols 2x2 Grand Resistances T1 | Highlight + beam Jade, sound Chime | Idols | Any rarity | b=idol_ancestor; a=idol_cold_res_s+idol_fire_res_s+idol_lightning_res_s+idol_poison_res_s+idol_grand_max_res+idol_grand_elemental_pen+idol_chaospen_x+idol_minion_pen_l; t=1
+card reds 0,0 (top) | 4 rules | drops L16 .300 #381f6b7d | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Chase reds | Highlight + beam Blood, sound Chime | Any gear | Rare and unique | r=2
+  Chase reds (Idols) | Highlight + beam Blood, sound Chime | Idols | Rare and unique | r=2
+  Reds | Highlight Blood | Any gear | Rare and unique | r=1
+  Reds (Idols) | Highlight Blood | Idols | Rare and unique | r=1
+card reds 0,1 (top) | 4 rules | drops L16 .300 #381f6b7d | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Chase reds white | Highlight + beam White, sound Chime | Any gear | Rare and unique | r=2
+  Chase reds white (Idols) | Highlight + beam White, sound Chime | Idols | Rare and unique | r=2
+  Reds | Highlight Blood | Any gear | Rare and unique | r=1
+  Reds (Idols) | Highlight Blood | Idols | Rare and unique | r=1
+card reds 0,2 (top) | 4 rules | drops L16 .300 #381f6b7d | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Newer chase reds | Highlight + beam Blood, sound Jewel | Any gear | Rare and unique | rn=u200_shard_of_the_fourth_spark
+  Newer chase reds (Idols) | Highlight + beam Blood, sound Jewel | Idols | Rare and unique | rn=u200_shard_of_the_fourth_spark
+  Reds | Highlight Blood | Any gear | Rare and unique | r=1
+  Reds (Idols) | Highlight Blood | Idols | Rare and unique | r=1
+card reds 1,0 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Chase reds | Highlight + beam Blood, sound Chime | Any gear | Rare and unique | r=2
+  Chase reds (Idols) | Highlight + beam Blood, sound Chime | Idols | Rare and unique | r=2
+card reds 1,1 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Chase reds white | Highlight + beam White, sound Chime | Any gear | Rare and unique | r=2
+  Chase reds white (Idols) | Highlight + beam White, sound Chime | Idols | Rare and unique | r=2
+card reds 1,2 (top) | 2 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Newer chase reds | Highlight + beam Blood, sound Jewel | Any gear | Rare and unique | rn=u200_shard_of_the_fourth_spark
+  Newer chase reds (Idols) | Highlight + beam Blood, sound Jewel | Idols | Rare and unique | rn=u200_shard_of_the_fourth_spark
+card reds 2,0 (end) | 2 rules | drops L16 .300 #381f6b7d | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Reds | Highlight Blood | Any gear | Rare and unique | r=1
+  Reds (Idols) | Highlight Blood | Idols | Rare and unique | r=1
+card runes 0,0 (top) | 1 rules | drops L12 .304 #73f4de18 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Dwarven Runes | Highlight Bone | Dwarven Runes | Any rarity
-card runes 1 (top) | 1 rules | drops B12 .304 #02bb1bfd | Rares .8256 #24068c87 | Idols .724 #94d1be26
+card runes 0,1 (top) | 1 rules | drops B12 .304 #02bb1bfd | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Dwarven Runes beam | Highlight + beam Bone, sound Soft | Dwarven Runes | Any rarity
-card quivers 0 (top) | 1 rules | drops L1 .315 #1fdd2cbc | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Rare quivers | Highlight Frost | Quivers | Rare
-card quivers 1 (undefined) | 2 rules | drops H3 L1 .312 #c6a78f64 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Rare quivers | Highlight Frost | Quivers | Rare
-  Hide weak quivers | Hide | Quivers | Normal and magic
-card quivers 2 (end) | 1 rules | drops H3 .313 #924525c1 | Rares .8256 #24068c87 | Idols .724 #94d1be26
-  Hide weak quivers | Hide | Quivers | Normal and magic
+card runes 0,2 (end) | 2 rules | drops H10 .306 #184bd47f | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Hide Normal and Magic Dwarven Runes | Hide | Dwarven Runes | Normal and magic
+  Hide Rare Dwarven Runes | Hide | Dwarven Runes | Rare
+card runes 0,3 (end) | 2 rules | drops V10 .306 #adedaa8b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Salvage Normal and Magic Dwarven Runes | Salvage | Dwarven Runes | Normal and magic
+  Salvage Rare Dwarven Runes | Salvage | Dwarven Runes | Rare
+card runes 1,0 (top) | 1 rules | drops L3 .313 #55e5c1ee | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Highlight Normal Dwarven Runes | Highlight Bone | Dwarven Runes | Normal
+card runes 1,1 (top) | 1 rules | drops B3 .313 #811decb5 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Beam Normal Dwarven Runes | Highlight + beam Bone, sound Soft | Dwarven Runes | Normal
+card runes 1,2 (end) | 1 rules | drops H3 .313 #94f97320 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Hide Normal Dwarven Runes | Hide | Dwarven Runes | Normal
+card runes 1,3 (end) | 1 rules | drops V3 .313 #eecfcfef | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Salvage Normal Dwarven Runes | Salvage | Dwarven Runes | Normal
+card runes 2,0 (top) | 1 rules | drops L3 .313 #a943a965 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Highlight Magic Dwarven Runes | Highlight Bone | Dwarven Runes | Magic
+card runes 2,1 (top) | 1 rules | drops B3 .313 #2f0cb163 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Beam Magic Dwarven Runes | Highlight + beam Bone, sound Soft | Dwarven Runes | Magic
+card runes 2,2 (end) | 1 rules | drops H3 .313 #9ffc2cb2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Hide Magic Dwarven Runes | Hide | Dwarven Runes | Magic
+card runes 2,3 (end) | 1 rules | drops V3 .313 #2429b84d | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Salvage Magic Dwarven Runes | Salvage | Dwarven Runes | Magic
+card runes 3,0 (top) | 1 rules | drops L4 .312 #5955ec27 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Highlight Rare Dwarven Runes | Highlight Bone | Dwarven Runes | Rare
+card runes 3,1 (top) | 1 rules | drops B4 .312 #f6cdf83c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Beam Rare Dwarven Runes | Highlight + beam Bone, sound Soft | Dwarven Runes | Rare
+card runes 3,2 (end) | 1 rules | drops H4 .312 #251509bf | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Hide Rare Dwarven Runes | Hide | Dwarven Runes | Rare
+card runes 3,3 (end) | 1 rules | drops V4 .312 #ea14dc52 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Salvage Rare Dwarven Runes | Salvage | Dwarven Runes | Rare
 card gems 0 (end) | 1 rules | drops H14 .302 #f18ba69b | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Hide gems | Hide | Gems | Any rarity
 card gems 1 (end) | 1 rules | drops $14 .302 #18e1165f | Rares .8256 #24068c87 | Idols .724 #94d1be26
@@ -5600,6 +6496,8 @@ card cleanup 4 (end) | 4 rules | drops H167 S19 B5 .125 #7c620fdd | Rares H774 .
   Rune bases | Show | Rune bases | Normal
   Hide Normal and Magic gear | Hide | Any gear | Normal and magic
   Hide Rare below 75 | Hide | Any gear | Rare | Below 75
+card cleanup 5 (end) | 1 rules | drops H3 .313 #924525c1 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Hide weak quivers | Hide | Quivers | Normal and magic
 
 ## One rule alone: how many drops it matches
 type Any gear | 8502 #917ed0ed

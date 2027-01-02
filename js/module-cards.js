@@ -2,14 +2,15 @@
    Reads the filter and the player's choices, changes nothing. No DOM. Used by module-ui.js only.
    S: the state shared with module-ui.js (refs tick, q, group, sel; reactive picks) and rulesNow() */
 import {uid,mlist,LINEN} from "./filter-engine.js";
-import {CARDS,CARD_GROUPS,cardModule,cardPreview,fitRules,moduleRules,filterModules,insertCheck,sellCaution,sellKind,rulesText,cleanModule,moduleCode} from "./modules.js";
+import {CARDS,CARD_GROUPS,cardModule,cardPreview,optShown,cardChoices,AFFIX_COMMON} from "./module-card-list.js";
+import {fitRules,moduleRules,filterModules,insertCheck,sellCaution,sellKind,rulesText,cleanModule,moduleCode} from "./modules.js";
 import {modulePlan} from "./ergo.js";
-import {MINE,LOOK,svg,hex,KIND,ACT} from "./module-look.js";
+import {MINE,COMMUNITY,LOOK,svg,hex,KIND,ACT} from "./module-look.js";
 
 const deep=o=>JSON.parse(JSON.stringify(o));
 
 export function moduleCards(Vue,ctx,S){
-  const {computed}=Vue,{tick,q,group,sel,picks,rulesNow}=S;
+  const {computed}=Vue,{tick,q,aq,group,sel,picks,rulesNow}=S;
   /* "in your filter" is read from the rules themselves (game code of each rule), so it stays right after undo, edits and a reload */
   const codeOf=r=>moduleCode([r]);
   const have=computed(()=>{tick.value;return new Set(rulesNow().filter(r=>r.on!==0).map(codeOf));});
@@ -38,20 +39,18 @@ export function moduleCards(Vue,ctx,S){
     const lang=ctx.tx?ctx.tx("Armour"):"";if(lang!==hayLang){hay.clear();hayLang=lang;}
     if(!hay.has(c.id)){
       const out=[c.name,c.desc,c.group];
-      c.opts.forEach(([l,v],i)=>{out.push(l,...v);v.forEach((x,j)=>{out.push(rulesText(c.build(c.opts.map((y,k)=>k===i?j:0)).rules));});});
-      if(!c.opts.length)out.push(rulesText(c.build([]).rules));
       /* words a player would type: what the card's items are called, and the card's texts in the page language */
-      const all=c.opts.length?c.opts.flatMap(([,v],i)=>v.map((x,j)=>c.opts.map((y,k)=>k===i?j:0))):[[]];
-      all.forEach(o=>cardPreview(c,o).forEach(l=>out.push(l.text)));
-      [c.name,c.desc,c.group,...c.opts.flatMap(([l,v])=>[l,...v])].forEach(t=>out.push(ctx.tx?ctx.tx(t):t));
-      hay.set(c.id,out.join(" ").toLowerCase());
+      cardChoices(c).forEach(o=>{out.push(rulesText(c.build(o).rules));cardPreview(c,o).forEach(l=>out.push(l.text));});
+      const words=[c.name,c.desc,c.group,...c.opts.flatMap(([l,v])=>[l,...v])];
+      words.forEach(t=>out.push(t,ctx.tx?ctx.tx(t):t));
+      hay.set(c.id,[...new Set(out)].join(" ").toLowerCase());
     }
     return hay.get(c.id);
   };
   const found=computed(()=>{const w=q.value.toLowerCase().split(/\s+/).filter(Boolean);return w.length?CARDS.filter(c=>w.every(x=>cardHay(c).includes(x))):CARDS;});
   const ownFound=computed(()=>filterModules(mine.value,q.value));
-  const chips=computed(()=>["All",...CARD_GROUPS,MINE].map(name=>({name,rgb:LOOK[name][0],svg:svg(name),
-    n:name==="All"?CARDS.length+mine.value.length:name===MINE?mine.value.length:CARDS.filter(c=>c.group===name).length})));
+  const chips=computed(()=>{tick.value;return ["All",...CARD_GROUPS,MINE,...(ctx.community&&ctx.community()?[COMMUNITY]:[])].map(name=>({name,rgb:LOOK[name][0],svg:svg(name),
+    n:name==="All"?CARDS.length+mine.value.length:name===MINE?mine.value.length:name===COMMUNITY?"":CARDS.filter(c=>c.group===name).length}));});
   const sections=computed(()=>[...CARD_GROUPS,MINE].filter(g=>group.value==="All"||group.value===g).map(name=>({name,rgb:LOOK[name][0],svg:svg(name),
     items:name===MINE?ownFound.value.map(ownItem):found.value.filter(c=>c.group===name).map(cardItem)}))
     .filter(s=>s.items.length||(s.name===MINE&&!q.value)));
@@ -69,9 +68,14 @@ export function moduleCards(Vue,ctx,S){
   /* ---- drawer ---- */
   const D=computed(()=>{
     tick.value;const key=sel.value;if(!key)return null;const m=moduleOf(key);if(!m)return null;
-    const c=key[0]==="c"?CARDS.find(x=>x.id===key.slice(2)):null,item=c?cardItem(c):ownItem(m.own);
-            return {...item,key,own:m.own,rgb:LOOK[c?c.group:MINE][0],opts:c?c.opts:[],o:c?picksOf(c):[],notes:m.notes,
-      rules:m.rules.map(r=>({name:r.name||ctx.describe(r),aff:mlist(r,"a").map(id=>LINEN[id]||id).join(", "),kind:KIND[r.action]||"show",act:sellKind(r)?"Sell":ACT[r.action]||"Show"})),
+    const c=key[0]==="c"?CARDS.find(x=>x.id===key.slice(2)):null,item=c?cardItem(c):ownItem(m.own),o=c?picksOf(c):[];
+    /* affix choices: what is picked, then the matches of the search (or the common ones) */
+    const words=aq.value.toLowerCase().split(/\s+/).filter(Boolean),tr=t=>(t+" "+(ctx.tx?ctx.tx(t):"")).toLowerCase();
+    const affix=c?c.opts.map((x,i)=>{if(x[2]!=="affix")return null;const got=[o[i]||[]].flat().filter(v=>typeof v==="string");
+      const common=AFFIX_COMMON.filter(t=>c.pool.includes(t)),rest=words.length?c.pool.filter(t=>words.every(w=>tr(t).includes(w))):common.length?common:c.pool;
+      return {got,list:[...got,...rest.filter(t=>!got.includes(t)).slice(0,10)]};}):[];
+            return {...item,key,own:m.own,rgb:LOOK[c?c.group:MINE][0],opts:c?c.opts:[],o,affix,shown:c?c.opts.map((x,i)=>optShown(c,i,o)):[],notes:m.notes,
+      rules:m.rules.map(r=>({name:r.name||ctx.describe(r),aff:mlist(r,"a").slice(0,3).map(id=>LINEN[id]||id).join(", ")+(mlist(r,"a").length>3?", …":""),kind:KIND[r.action]||"show",act:sellKind(r)?"Sell":ACT[r.action]||"Show"})),
       ck:checkOf(m)};
   });
   return {codeOf,picksOf,mine,moduleOf,chips,sections,checkOf,D};

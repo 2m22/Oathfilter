@@ -133,27 +133,36 @@ import {ok,eq} from "./lib.mjs";
 }
 
 /* Module cards: every built-in module is one choice of one card, and the automatic position keeps highlights above hides */
-{ const M=await import("../js/modules.js"),{newRule,encode}=await import("../js/filter-engine.js");
+{ const M={...await import("../js/modules.js"),...await import("../js/module-card-list.js")},{newRule,encode}=await import("../js/filter-engine.js");
   const code=r=>encode({preset:"-1",rules:r});
-  const combos=c=>c.opts.reduce((all,[,v])=>all.flatMap(o=>v.map((x,i)=>[...o,i])),[[]]);
   const made=new Set();let valid=true;
-  M.CARDS.forEach(c=>combos(c).forEach(o=>{const m=M.cardModule(c,o);made.add(code(m.rules));
+  M.CARDS.forEach(c=>M.cardChoices(c).forEach(o=>{const m=M.cardModule(c,o);made.add(code(m.rules));
     if(!m.rules.length||m.rules.some(r=>M.ruleIssues(r).length)||M.cardPreview(c,o).some(l=>!l.text||!(l.colour>=0)))valid=false;}));
   ok(valid,"every card choice gives valid rules and a preview");
   const missing=M.BUILTIN.filter(b=>!made.has(code(M.builtinRules(b).rules))).map(b=>b.id);
   eq(missing.join(),"","every built-in module is reachable through a card");
   ok(M.CARDS.every(c=>M.CARD_GROUPS.includes(c.group)),"every card has a known group");
   /* base cards: several choices at once */
-  const {BASE_BY_ID,mlist}=await import("../js/filter-engine.js");
-  const bases=(id,o)=>M.cardModule(M.CARDS.find(c=>c.id===id),o).rules.flatMap(r=>mlist(r,"b"));
-  const eva=bases("arm",[0,4,[2,4,6]]);
-  eq(eva.sort().join(),"brigandine_boots_7,leather_boots_7,ritual_boots_7","T1 Evasion boots with both Evasion hybrids");
+  const {BASE_BY_ID,mlist,mval}=await import("../js/filter-engine.js");
+  const card=(id,o)=>M.cardModule(M.CARDS.find(c=>c.id===id),o).rules;
+  const bases=(id,o)=>card(id,o).flatMap(r=>mlist(r,"b"));
+  const names=(id,o)=>bases(id,o).map(i=>BASE_BY_ID[i].name).sort().join();
+  eq(bases("arm",[0,4,[2,4,6]]).sort().join(),"brigandine_boots_7,leather_boots_7,ritual_boots_7","T1 Evasion boots with both Evasion hybrids");
   eq(bases("arm",[0,[1,2,3,4],[1,2,3,4,5,6]]).length,bases("arm",[0,0,0]).length,"picking every entry equals All");
   eq(bases("weapon",[0,1]).join(),"bow_9","T1 bows");
   eq(bases("weapon",[1,1]).join(),"bow_10","T2 bows");
-  eq(bases("offhand",[0,2]).map(i=>BASE_BY_ID[i].name).sort().join(),"Bastion Shield,Phantom Buckler,Seraph Ward","T1 shields of every defence type");
-  eq(bases("offhand",[1,2]).map(i=>BASE_BY_ID[i].name).sort().join(),"Archon Ward,Pavise,Wyrmscale Buckler","T2 shields per defence type");
+  eq(names("offhand",[0,5]),"Bastion Shield,Phantom Buckler,Seraph Ward","T1 shields of every defence type");
+  eq(names("offhand",[1,5]),"Archon Ward,Pavise,Wyrmscale Buckler","T2 shields per defence type");
   ok(M.CARDS.find(c=>c.id==="weapon").opts[1][1].length===new Set(Object.values(BASE_BY_ID).filter(b=>b.kind==="weapon"&&!b.variant).map(b=>b.sub)).size+1,"every weapon type has a choice");
+  /* rares with picked affixes: both on the boots, at T1 or T2 */
+  const boots=card("rare",[0,4,["X% increased Movement Speed","+X to maximum Life"],1,2,0,0,0,0]);
+  eq(boots.map(r=>[r.type,r.rarity,mlist(r,"a").join("+"),mval(r,"t"),mval(r,"n")].join(" ")).join(),"8 4 move_speed+life_large 2 2","two picked affixes on Rare boots");
+  eq(card("rare",[0,[1,2,3,4],[],0,0,0,0,0,0]).map(r=>r.type).join(),"2","all four armour slots are one Armour rule");
+  /* Hide and Salvage never use Any rarity on runes */
+  eq(card("runes",[0,2]).map(r=>r.rarity+":"+r.action).join(),"3:0,4:0","hiding all runes takes one rule per rarity group");
+  eq(card("runes",[3,3]).map(r=>r.rarity+":"+r.action).join(),"4:5","salvaging Rare runes only");
+  eq(mval(card("riven",[[],0])[0],"t"),"6","Riven Lines without a pick take every one");
+  ok(card("idols",[5,1,1,0]).every(r=>r.type===14&&mval(r,"t")==="1"&&mlist(r,"a").every(a=>a.startsWith("idol_"))&&mlist(r,"b").join()==="idol_ancestor"),"Grand Minion Idols at T1");
   const show=newRule({action:2}),hide=newRule({action:0}),f=[show,hide];
   eq(M.autoAt(f,[newRule({action:2})],"top"),0,"a top module goes first");
   eq(M.autoAt(f,[newRule({action:0})],"top"),2,"a hide-only module goes last");
