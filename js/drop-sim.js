@@ -94,7 +94,7 @@ const mapSizes=(rl,core)=>mapOf(rl,core).sizes,mapMean=(rl,core)=>{const s=mapSi
 /* a Red: chance per map, not a share of the items (RULE, reward_clock.json: Guardian, monsters and world events, no Danger bonus; about 3 expected and 3 found on 115 logged maps). Spread over the items of a map. Core maps add about 1 % for the Core Guardian (the sum is ASSUMED). */
 const REDS=[[3,.020],[15,.061],[30,.048],[50,.051],[70,.038],[100,.038],[150,.030],[170,.020],[201,.017],[250,.014],[300,.009]];
 const redPerMap=(rl,core)=>{let c=0;REDS.forEach(x=>{if(rl>=x[0])c=x[1];});return c+(core?.01:0);};
-const DROPS={druneRL:100,druneRare:.13,rareFrom:5},IDOL_FROM=20; /* no Dwarven Runes below RL 100 (reward_clock.json); their Rare share is from the logs; no Rares below item level 5 */
+const DROPS={druneRL:100,druneRare:.13,rareFrom:5},IDOL_FROM=58; /* Idols from RL 58 (patch notes 135, 23 before; not measured). no Dwarven Runes below RL 100 (reward_clock.json); their Rare share is from the logs; no Rares below item level 5 */
 /* what one real drop is: {what: red, rune, idol or gear, rar} */
 function kindPick(rl,core,lvl){const M=mapOf(rl,core),mean=mapMean(rl,core),ri=rl<200?RARE_IDOL.low:RARE_IDOL.high,rare=M.idol*ri/(1-ri),gear=mean-M.idol-M.rune,g=M.gear;
   const red=redPerMap(rl,core)/mean;if(Math.random()<red)return{what:"red",rar:"U"};
@@ -119,9 +119,9 @@ function dropBases(key,lvl){const c=key+"@"+lvl;if(_cand.has(c))return _cand.get
   if(l.length&&ONLY_BEST.has(l[0].kind)){const top={};l.forEach(b=>{const k=ladderOf(b);(top[k]=top[k]||new Set()).add(b.lvl);});
     Object.keys(top).forEach(k=>{top[k]=new Set([...top[k]].sort((x,y)=>y-x).slice(0,3));});l=l.filter(b=>top[ladderOf(b)].has(b.lvl));}
   _cand.set(c,l);return l;}
-/* rune sockets: Items/runes.json Rules (SocketFromML, SocketChance, SocketWeights, MaxSockets); kinds without a MaxSockets row get none. That chance holds for white items (log: 22 of 98). How many: 10/25/35/30 % for 1 to 4 (ASSUMED from the log line SocketBand93, which also caps it: 2 below item level 35, 3 below 60; the API still lists 20/34/34/12). Game logs (1,518 gear drops): Magic never has a socket, a Rare about 2 % of the time and then exactly one (about 5 % of the socketable ones). */
-const SOCK={from:15,chance:.45,rare:.05,weights:[10,25,35,30],max:{chest:4,helm:3,shield:3,tome:3},twoHand:new Set(["bow","sword2h","axe2h","mace2h","staff","scythe","dual","macesh"])};
-function rollSockets(b,il,rar){const max=Math.min(il<35?2:il<60?3:4,b.kind==="weapon"?(SOCK.twoHand.has(b.sub)?4:3):SOCK.max[b.kind]||0);
+/* rune sockets: Items/runes.json Rules (SocketFromML (40 since patch 135, 15 before), SocketChance, SocketWeights, MaxSockets); kinds without a MaxSockets row get none. That chance holds for white items (log: 22 of 98). How many: 10/25/35/30 % for 1 to 4 (ASSUMED from the log line SocketBand93, which also caps it: 3 below item level 60; the API still lists 20/34/34/12). Game logs (1,518 gear drops): Magic never has a socket, a Rare about 2 % of the time and then exactly one (about 5 % of the socketable ones). */
+const SOCK={from:40,chance:.45,rare:.05,weights:[10,25,35,30],max:{chest:4,helm:3,shield:3,tome:3},twoHand:new Set(["bow","sword2h","axe2h","mace2h","staff","scythe","dual","macesh"])};
+function rollSockets(b,il,rar){const max=Math.min(il<60?3:4,b.kind==="weapon"?(SOCK.twoHand.has(b.sub)?4:3):SOCK.max[b.kind]||0);
   if(!max||il<SOCK.from||rar==="M"||Math.random()>=(rar==="R"?SOCK.rare:SOCK.chance))return 0;
   return rar==="R"?1:1+wpick([...Array(max).keys()],i=>SOCK.weights[i]);}
 /* One sample item. f.real: a drop as the game makes it. f.rl: depth (RL, or 200 + Riven Tier), f.rt: the Riven Tier on its own; f.lvl: a fixed item level (0 or missing with f.real: it follows the depth).

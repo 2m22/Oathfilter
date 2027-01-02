@@ -7,6 +7,7 @@ All notable changes for players. Newest first.
 ### Changed
 - Game data updated to patch 135.
 - 1 new Unique: Signet of the Lost Order (Heartspend)
+- Drop Tester: sockets now start at item level 40 (was 15) and Idols at level 58 (was 20), as in patch 135.
 
 ## 2027-01-02 (7)
 
