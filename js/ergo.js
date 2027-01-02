@@ -257,12 +257,13 @@ export function ruleIssues(rules,{maxRules=200}={}){
 const WEAK=r=>r.action===1||r.action===2;
 /* a beam rule whose drops a Show / Highlight rule above takes first: the beam never lights up for them */
 function beamCheck(rules,out,drops){
+  const pos=new Map(rules.map((r,i)=>[r,i]));
   rules.forEach((r,i)=>{
     if(!r.on||r.action!==3||out.some(x=>x.a===i))return;
     let at=-1,eg=null;
     for(const d of drops){
       if(!d.m.includes(r))continue;
-      const f=d.m.reduce((p,x)=>rules.indexOf(x)<rules.indexOf(p)?x:p),k=rules.indexOf(f);
+      const f=d.m[0],k=pos.get(f); /* d.m is in rule order: the first one decides */
       if(k<i&&WEAK(f)&&(at<0||k<at)){at=k;eg=d.it;}
     }
     if(at>=0)out.push({kind:"dimmed",sev:"warn",a:i,b:at,why:"Rule #"+(at+1)+" catches some of these items first, so they get no beam, for example "+dropLabel(eg)+". Move this rule above rule #"+(at+1)+".",fix:"move"});
@@ -331,23 +332,22 @@ const SEEN=a=>a===3?4:a===2?3:a===1?2:a===4||a===5?1:0;
 /* a Sell / Salvage rule that goes down past a Hide for the same rarity and item type would hand drops to that Hide: such a button is not offered */
 const sinks=(rules,a,b)=>{const m=rules[a];return rules.slice(a+1,b+1).some(r=>r.on&&SEEN(r.action)<SEEN(m.action)&&(!r.type||!m.type||r.type===m.type)&&[...(RAR[r.rarity]||"")].some(c=>(RAR[m.rarity]||"").includes(c)));};
 /* would putting rule a above rule b make some drop less visible than it is now? Tried on the example drops; uniques (not among them) are judged by the rules jumped over. */
-function dims(rules,a,b,drops){
+function dims(rules,a,b,drops,pos){
   const m=rules[a],over=rules.slice(b,a).filter(r=>r.on);
   if(over.some(r=>SEEN(r.action)>SEEN(m.action)&&/U/.test(RAR[r.rarity]||"")&&/U/.test(RAR[m.rarity]||"")&&(!r.type||!m.type||r.type===m.type)&&(mlist(r,"rn").length||r.rarity===5||mval(r,"r"))))return true;
-  const next=applyRuleFix(rules,{fix:"move",a,b});
-  const pos=new Map(next.map((r,i)=>[r,i])),was=new Map(rules.map((r,i)=>[r,i]));
-  const first=(d,p)=>d.m.reduce((f,r)=>p.has(r)&&(!f||p.get(r)<p.get(f))?r:f,null);
-  return drops.some(d=>d.m.includes(m)&&first(d,pos)===m&&first(d,was)!==m&&SEEN(m.action)<SEEN(first(d,was)?first(d,was).action:1));
+  /* d.m is in rule order: its first rule decides now, and rule a decides after the move when that one is not above b */
+  return drops.some(d=>{const f=d.m[0];return f&&f!==m&&SEEN(m.action)<SEEN(f.action)&&pos.get(f)>=b&&d.m.includes(m);});
 }
 /* A "move up" is only offered when it hides or dims nothing and leaves rule b something to do. Otherwise, for a rule that never decides anyway, switching it off is the safe fix: it changes no drop. */
 function vetFixes(rules,out,drops){
+  const pos=new Map(rules.map((r,i)=>[r,i]));
   out.forEach(x=>{
     if(x.fix!=="move"||x.b<0)return;
     const A=rules[x.b],r=rules[x.a],dead=x.kind==="shadow"||x.kind==="contradiction";
     const lower=SEEN(r.action)<SEEN(A.action);
     /* the same items and no gain: moving would only swap which rule is useless, and the check would ask to swap them back */
     const swap=dead&&SEEN(r.action)===SEEN(A.action)&&covers(r,A);
-    if(!lower&&!swap&&!dims(rules,x.a,x.b,drops||probeDrops(rules,testItem,linesForBase)))return;
+    if(!lower&&!swap&&!dims(rules,x.a,x.b,drops=drops||probeDrops(rules,testItem,linesForBase),pos))return;
     if(!dead){x.fix="";return;}
     x.fix="off";
     const n=x.b+1;

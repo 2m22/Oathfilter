@@ -2,6 +2,12 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (11)
+
+### Fixed
+- Very large or damaged filters, modules and backups no longer slow the page down. A code with more than 1,000 rules is refused when you import or open it (the game takes 200). Your own saved filter stays as it is.
+- The rule check is faster for filters with many rules.
+
 ## 2027-01-02 (10)
 
 ### Added

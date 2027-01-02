@@ -11,3 +11,8 @@ import {ok} from "./lib.mjs";
   /* another level each time, so no example drop comes from the cache */
   for(const top of [91,92,93]){const rs=big.concat(decode("BOFILTER:1,-1|1,0,4,0,0,0,0,0,0,255,3:i=1-"+top).filter.rules),t=performance.now();G.ruleIssues(rs);ms.push(performance.now()-t);}
   ok(Math.min(...ms)<500,"the rule check of "+big.length+" rules stays quick: "+Math.round(Math.min(...ms))+" ms, limit 500 ms"); }
+
+/* the same for a full filter in which every rule asks for other item levels */
+{ const rs=E.decode("BOFILTER:1,-1"+Array.from({length:200},(_,i)=>i<20?"|1,"+[16,13,4,15][i%4]+",0,0,0,0,0,0,0,0,3:i="+(2+i*4)+"-"+(3+i*4):"|1,0,0,0,0,"+(1+i%3)+",0,0,0,0,3:q=0-"+(100+i)).join("")).filter.rules,t=performance.now();
+  G.ruleIssues(rs);const ms=Math.round(performance.now()-t);
+  ok(ms<4000,"the rule check of a full filter with many level ranges ends: "+ms+" ms, limit 4000 ms"); }

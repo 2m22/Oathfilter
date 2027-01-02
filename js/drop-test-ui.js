@@ -71,7 +71,7 @@ function renderHits(ev){
   const box=$("#ruleHits");box.hidden=!ev.length;if(!ev.length)return;
   const hits=DROPR.map(()=>0);let none=0,beams=0;
   ev.forEach(e=>{if(e.v===3)beams++;if(e.i>=0)hits[e.i]++;else none++;});
-  const label=r=>(r.name||"").trim()?`<span translate="no">${esc(r.name.trim())}</span>`:`<span>${summary(r)}</span>`;
+  const label=r=>(r.name||"").trim()?`<span translate="no">${esc(r.name.trim())}</span>`:`<span>${esc(summary(r))}</span>`;
   const rows=hits.map((n,i)=>({n,i})).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.i-b.i);
   const idle=DROPR.map((r,i)=>({r,i})).filter(x=>x.r.on&&!hits[x.i]);
   $("#hitList").innerHTML=(none?`<li><span>No rule matched</span><b>${none}</b></li>`:"")+rows.map(({n,i})=>`<li><button type="button" class="linkbtn" data-hit="${i}">#${i+1}</button> ${label(DROPR[i])}<b>${n}</b></li>`).join("");

@@ -1,6 +1,6 @@
 /* BOFILTER rule format: field values, MORE keys, rule helpers, encode and decode, shared copy texts.
    Part of the filter engine (split from js/filter-engine.js, which re-exports everything as before). */
-import {MAXL,MAX_RULES} from "./config.js";
+import {LOAD_RULES,MAXL,MAX_RULES} from "./config.js";
 import {LIMITS,LIST_LIMITS,fill} from "./texts.js";
 import {COLL} from "./catalog.js";
 /* BOFILTER format: Broken Oath developer file loot_filter.md (build 73) and the community Broken Oath Builder. */
@@ -84,7 +84,8 @@ const badMore=r=>(r.m||[]).some(([k,v])=>v!==null&&v!==""&&(NUM_KEYS.includes(k)
 
 const DECODE_MAX_CHARS=524288;
 function encode(f){return "BOFILTER:1,"+f.preset+f.rules.map(r=>"|"+FIELDS.map(k=>r[k]).join(",")+moreStr(r)+(r.extra&&r.extra.length?","+r.extra.join(","):"")).join("");}
-function decode(text){
+/* most: LOAD_RULES for everything from outside; Infinity only for what this browser saved itself */
+function decode(text,most=LOAD_RULES){
   const raw=String(text||"");
   if(raw.length>DECODE_MAX_CHARS)throw new Error("This filter code is too long to read (limit: 512 KB).");
   const s=raw.trim().replace(/\s+/g,"");
@@ -94,6 +95,7 @@ function decode(text){
   if(m[1]!=="1")notes.push("This code is format "+m[1]+"; Oathfilter knows format 1. Check the result in the game.");
   const f={preset:m[2]||"-1",rules:[]};
   const parts=m[3]?m[3].split("|").slice(1):[];
+  if(parts.length>most)throw new Error("This filter code has "+parts.length+" rules. Oathfilter reads up to "+most+", the game takes "+MAX_RULES+".");
   let bad=0;
   for(const p of parts){
     const v=p.split(","),r=newRule();

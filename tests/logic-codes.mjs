@@ -22,6 +22,14 @@ for(const n of [1,40,41,100,199,200]){
   eq(encode(d.filter),code,n+" rules: encode(decode(code)) is the same code");
   ok(!limitNote(d.notes)&&d.warn.every(w=>!w.includes(COPY.limit)),n+" rules: no limit warning");
 }
+{ /* codes from outside have a limit far above the game's; what this browser saved itself is always read */
+  const n=CFG.LOAD_RULES;
+  eq(decode(codeOf(n)).filter.rules.length,n,n+" rules from outside are still read");
+  let err="";try{decode(codeOf(n+1));}catch(e){err=e.message;}
+  ok(err.includes(String(n+1)),"more rules from outside are refused with their number");
+  const own=decode(codeOf(n+1),Infinity).filter;
+  eq(encode(own),codeOf(n+1),"the own saved filter is read in full, whatever its size");
+}
 { /* 201 is over the limit: still read and kept, with a warning */
   const d=decode(codeOf(201));
   eq(d.filter.rules.length,201,"201 rules are kept");

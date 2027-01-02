@@ -13,7 +13,7 @@ const H=[];
 
 const packState=f=>JSON.stringify({c:encode(f),n:f.rules.map(r=>r.name||""),e:ezSnap()});
 function unpackState(str){let o=null;try{o=JSON.parse(str);}catch(e){}
-  const f=decode(o&&typeof o.c==="string"?o.c:str).filter;
+  const f=decode(o&&typeof o.c==="string"?o.c:str,Infinity).filter;
   if(o&&Array.isArray(o.n))f.rules.forEach((r,i)=>{r.name=clip(o.n[i]||"",NAME_MAX);});
   if(o&&o.e&&typeof o.e==="object")f.e=o.e;
   return f;}

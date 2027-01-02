@@ -27,6 +27,8 @@ export const DATA_BUILD=Object.freeze({build:135,source:"Broken Oath public API 
 /* ---- app limits (this page, not the game) ---- */
 /* rules a build import may write before it falls back to chunking (the Easy Mode limit stays MAX_RULES) */
 export const BUILD_RULES=100;
+/* rules a code from outside (link, import, module, backup, account) may hold. Far above the game's 200, so an over-full filter still opens; beyond it the page would hang. The player's own saved filter has no such limit. */
+export const LOAD_RULES=1000;
 /* rule name length (names live in localStorage and share data only, never in the game code) */
 export const NAME_MAX=40;
 /* own modules kept in this browser (store "oathfilter-modules"; also the limit when a shared filter is saved as a module) */

@@ -117,6 +117,7 @@ import {ok,eq} from "./lib.mjs";
   { const old={id:"m1",name:"Old module",c:"BOFILTER:1,-1|1,0,4,0,0,3,0,0,0,255",n:["x"],t:5};
     eq(JSON.stringify(cleanModule(old)),JSON.stringify(old),"a module saved by the previous version loads unchanged");
     ok(cleanModule({id:1,name:"x",c:""})===null,"a broken record is dropped");
+    eq(JSON.stringify(cleanModule({id:"a",name:"x",c:"c",n:[{},"b"],tags:[{},"T"],t:{}})),JSON.stringify({id:"a",name:"x",c:"c",n:["","b"],t:0,tags:["t"]}),"values of a wrong kind in a record are emptied");
     const withInfo=cleanModule({...old,desc:"d",cat:"c"});ok(withInfo.desc==="d"&&withInfo.cat==="c","description and category are kept");
     const d=duplicateModule([old],"m1");ok(d.module&&d.module.name==="Old module copy"&&d.list.length===2&&d.module.c===old.c&&d.module.id!==old.id,"duplicate makes a copy with a new id");
     ok(duplicateModule(d.list,"m1").module.name==="Old module copy 2","a second copy gets a number");

@@ -78,7 +78,8 @@ function ezDefLook(s){
 }
 function ezSane(o){
   o=o&&typeof o==="object"?o:{};const d=ezDef();
-  const n=(v,lo,hi,df)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):df;};
+  if(o.rl&&typeof o.rl==="object")o=Object.assign({},o,{rl:0}); /* a damaged save must not stop the page */
+  const n=(v,lo,hi,df)=>{v=v&&typeof v==="object"?NaN:Math.round(+v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):df;};
   const on=(v,df)=>v===undefined?df:(v?1:0);
   const s={lv:n(o.lv,0,1,d.lv),rl:+o.rl===90?84:LVSTEPS.includes(+o.rl)?+o.rl:d.rl,tk:n(o.tk,1,3,d.tk),hl:on(o.hl,d.hl),
     idol:["match","all","none"].includes(o.idol)?o.idol:d.idol,hn:on(o.hn,d.hn),hm:on(o.hm,d.hm),hs:on(o.hs,d.hs),gems:n(o.gems,0,2,d.gems),ga:on(o.ga,d.ga),hr:on(o.hr,d.hr),st:n(o.st,0,2,d.st),pre:typeof o.pre==="string"?o.pre.slice(0,24):d.pre,arch:{},keep:{}};

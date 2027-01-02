@@ -5,6 +5,8 @@ import {BASES,LINEMAP,LEVEL,RAR,matcher,mlist,mrng,mval,typeMatch,LINEN} from ".
 const HIDE=new Set([0,4,5]);
 const PER_RULE=8;   /* bases tried per rule */
 const POOL=6000;    /* about this many examples in all, shared by the Show rules, so a full filter stays quick */
+const TRIES=300000; /* items built at most, shared by the Show rules: a filter from a link can ask for many millions, and the page would hang */
+const LONG=100;     /* rules with longer lists are left out of the examples (the game takes 12 entries) */
 const CACHE=new Map();
 const spread=(a,n)=>a.length<=n?a:Array.from({length:n},(_,i)=>a[Math.floor(i*a.length/n)]);
 
@@ -25,8 +27,8 @@ function wishes(rules){
   return w;
 }
 
-function examples(r,make,lines,w){
-  const out=[],hit=matcher(r);
+function examples(r,make,lines,w,tries){
+  /** @type {any[] & {cut?:number}} */const out=[];const hit=matcher(r);let left=tries;
   if(r.type===17)return out; /* gems: no base to build from */
   const named=mlist(r,"a"),bl=mlist(r,"b"),nb=mval(r,"nb")==="1",rn=mlist(r,"rn");
   if(rn.length&&mval(r,"nr")!=="1")return out; /* named reds are uniques: never hidden */
@@ -59,6 +61,7 @@ function examples(r,make,lines,w){
     for(const rar of (RAR[r.rarity]||"")){
       if(rar==="U")continue; /* uniques are never hidden */
       for(const set of (rar==="N"?[[]]:sets))for(const lvl of levels)for(const f of ["",...w.flags]){
+        if(--left<0){out.cut=tries;return out;}
         const it=make({base:b.id,rar,lvl,lines:set.map(a=>({id:a.id,tier})),sockets:f==="sockets"?Math.max(4,sock):sock,truesworn:r.type===16||f==="truesworn",core:r.type===13||f==="core",runebase:r.type===4||f==="runebase"});
         if(it&&hit(it))out.push(it);
       }
@@ -69,13 +72,13 @@ function examples(r,make,lines,w){
 
 /* every example drop of these rules, each with the positions (in the given order) of the rules that match it */
 export function probeDrops(rules,make,lines){
-  const on=rules.filter(r=>r.on),items=[],w=wishes(on),wk=JSON.stringify(w);
+  const on=rules.filter(r=>r.on&&["a","b","rn","na"].every(k=>mlist(r,k).length<=LONG)),items=[],w=wishes(on),wk=JSON.stringify(w);
   /* only a Show rule's examples can be "taken", so only they are built */
-  const shows=on.filter(r=>!HIDE.has(r.action)),each=Math.max(24,Math.floor(POOL/(shows.length||1)));
+  const shows=on.filter(r=>!HIDE.has(r.action)),each=Math.max(1,Math.floor(POOL/(shows.length||1))),tries=Math.floor(TRIES/(shows.length||1));
   for(const r of shows){
     const k=wk+JSON.stringify([r.type,r.rarity,r.level,r.line,r.quality,r.count,r.m||[]]);
     let ex=CACHE.get(k);
-    if(!ex){ex=examples(r,make,lines,w);if(CACHE.size>2000)CACHE.clear();CACHE.set(k,ex);}
+    if(!ex||ex.cut&&ex.cut!==tries){ex=examples(r,make,lines,w,tries);if(CACHE.size>2000)CACHE.clear();CACHE.set(k,ex);}
     items.push(...spread(ex,each));
   }
   const tests=on.map(matcher);

@@ -174,3 +174,6 @@ import {ok,eq,PAGE} from "./lib.mjs";
     eq(miss.join(""),"","fonts.css: every letter of the "+code+" texts lies in a Cinzel unicode-range"+(miss.length?" (missing: "+miss.join("")+")":""));}
   ok(/@font-face\{font-family:"Cinzel"[^}]*font-weight:700[^}]*src:url\(data:font\/woff2;base64,/.test(css),"fonts.css: Cinzel stays bundled (no external font host)");
 }
+{ /* a rule in words can carry text from a code of someone else: inside HTML it always goes through esc() */
+  const raw=readdirSync(new URL("../js/",import.meta.url)).filter(f=>f.endsWith(".js")).filter(f=>/\$\{(o\.)?(summary|actWord|nameOf)\((?![^}]*\)\.split)/.test(readFileSync(new URL("../js/"+f,import.meta.url),"utf8").replace(/\$\{[^{}]*actWord\([^}]*\}/g,"")));
+  eq(raw.join(", "),"","rule texts in HTML are escaped"); }

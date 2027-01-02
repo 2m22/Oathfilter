@@ -65,9 +65,9 @@ import {ok,eq} from "./lib.mjs";
     let limErr="";
     try{RF.decode("BOFILTER:1,-1"+"|1,0,0,0,0,1,0,0,0,255".repeat(Math.ceil(RF.DECODE_MAX_CHARS/20)+5));}catch(e){limErr=e.message;}
     ok(/too long/i.test(limErr),"decode: rejects oversized filter code with a clean error message");
-    const bigCode="BOFILTER:1,-1"+"|1,0,0,0,0,1,0,0,0,255".repeat(1000)+"|1,bad,0";
+    const bigCode="BOFILTER:1,-1"+"|1,0,0,0,0,1,0,0,0,255".repeat(999)+"|1,bad,0";
     const bigDec=RF.decode(bigCode);
-    eq(bigDec.filter.rules.length,1001,"decode: parses 1001 rules cleanly");
+    eq(bigDec.filter.rules.length,1000,"decode: parses 1000 rules cleanly");
     ok(bigDec.warn.some(w=>w.includes("unreadable fields")),"decode: still reports unreadable fields on large filters"); }
   const odd=B.readBackup(wrap({oathfilter4:"BOFILTER:1,-1|1,0,4,0,0,2,0,0,0,255,3:a=no_such_line|1,0,4,0,0,2,0,0,0,255,3:b=no_such_base","oathfilter-easy":"{cut"}),check);
   ok(odd.ok&&odd.unknown===2&&odd.badParts===1,"backup: unknown ids and unreadable parts are reported, not dropped");

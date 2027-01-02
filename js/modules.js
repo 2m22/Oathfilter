@@ -1,6 +1,6 @@
 /* Module library (no DOM, no Vue): built-in modules, auto-split to the Patch 87 list limits, pre-insert check, Sell caution, custom module helpers.
    Names (module, rule, author) live only in app storage and share files, never in the BOFILTER code. */
-import {MODULE_MAX as CUSTOM_MAX} from "./config.js";
+import {LOAD_RULES,MODULE_MAX as CUSTOM_MAX} from "./config.js";
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
 import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,CLR,newRule,mset,mval,mlist,msetList,mrng,hasRaw,clip,encode,decode,uid} from "./filter-engine.js";
 
@@ -17,6 +17,7 @@ export function moreImplies(a,b){
   const N=(r,k)=>+mval(r,k)||0;
   const ta=N(a,"t"),na=N(a,"n"),tb=N(b,"t"),nb=N(b,"n");
   const A=mlist(a,"a"),B=mlist(b,"a"),need=Math.max(1,na);
+  if(A.length*B.length>1e4||mlist(a,"b").length*mlist(b,"b").length>1e4||mlist(a,"rn").length*mlist(b,"rn").length>1e4)return false; /* absurdly long lists (the game takes 12 entries) would freeze the page: nothing is claimed about them */
   /* what every item of b surely has: how many of b's named lines (they may share a text, then only one is sure) */
   const allB=mval(b,"all")==="1",uniqB=new Set(B.map(x=>LINEN[x]||x)).size;
   const sureB=!B.length?0:uniqB<B.length?1:allB?B.length:Math.max(1,nb,N(b,"an"));
@@ -210,14 +211,16 @@ export function splitRule(r){
     notes.push(label+": "+over.map(k=>mlist(r,k).length+" "+KEY_WORD[k]+" (limit "+MAXL[k]+")").join(", ")+" cannot be split without changing what the rule does. Reduce the list or make several rules yourself.");
     return {rules:[r],notes};
   }
+  const need=SPLIT_KEYS.reduce((n,k)=>n*Math.max(1,Math.ceil(mlist(r,k).length/MAXL[k])),1);
+  if(need>MAX_RULES){notes.push(label+": splitting would need "+need+" rules.");return {rules:[r],notes};}
   let parts=[{}];
   SPLIT_KEYS.forEach(k=>{const l=mlist(r,k);if(l.length<=MAXL[k]){return;}const ch=chunk(l,MAXL[k]);parts=parts.flatMap(p=>ch.map(c=>Object.assign({},p,{[k]:c})));});
-  if(parts.length>MAX_RULES){notes.push(label+": splitting would need "+parts.length+" rules.");return {rules:[r],notes};}
   const rules=parts.map((p,i)=>{const c=cloneRule(r);Object.keys(p).forEach(k=>msetList(c,k,p[k]));if(c.name)c.name=(clip(c.name,Math.max(0,NAME_MAX-6))+" "+(i+1)+"/"+parts.length).slice(0,NAME_MAX);if(c.id)c.id=uid();return c;});
   notes.push(label+" was split into "+rules.length+" rules to stay within the list limits.");
   return {rules,notes};
 }
-export function fitRules(rules){const out=[],notes=[];rules.forEach(r=>{const s=splitRule(r);out.push(...s.rules);notes.push(...s.notes);});return {rules:out,notes};}
+export function fitRules(rules){const out=[],notes=[];rules.forEach(r=>{const s=splitRule(r);out.push(...s.rules);notes.push(...s.notes);});
+  return out.length>LOAD_RULES?{rules,notes:["Splitting the long lists would need "+out.length+" rules, so they stay as they are."]}:{rules:out,notes};}
 
 /* ---------- Sell + Caution ---------- */
 export const CAUTION={
@@ -420,11 +423,11 @@ export {CUSTOM_MAX};
 /* optional free tags of a custom module: up to 8, lower case, 20 characters each */
 export function cleanTags(v){
   const a=Array.isArray(v)?v:typeof v==="string"?v.split(","):[];
-  return [...new Set(a.map(t=>String(t||"").trim().toLowerCase().slice(0,20)).filter(Boolean))].slice(0,8);
+  return [...new Set(a.map(t=>typeof t!=="string"?"":t.trim().toLowerCase().slice(0,20)).filter(Boolean))].slice(0,8);
 }
 export function cleanModule(x){
   if(!x||typeof x.id!=="string"||typeof x.name!=="string"||typeof x.c!=="string")return null;
-  const o={id:x.id,name:clip(x.name,40),c:x.c,n:Array.isArray(x.n)?x.n.map(v=>clip(v||"",NAME_MAX)):[],t:+x.t||0};
+  const o={id:x.id,name:clip(x.name,40),c:x.c,n:Array.isArray(x.n)?x.n.map(v=>typeof v==="string"?clip(v,NAME_MAX):""):[],t:Number.isFinite(x.t)?x.t:0};
   if(typeof x.desc==="string"&&x.desc)o.desc=x.desc.slice(0,200);
   if(typeof x.cat==="string"&&x.cat)o.cat=x.cat.slice(0,30);
   const tg=cleanTags(x.tags);if(tg.length)o.tags=tg;
