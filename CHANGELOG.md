@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (10)
+
+### Added
+- Guide: five short videos show how to get started, from your first filter to sharing it. About 20 seconds each, with voice and English subtitles. You can jump to a step, and a button opens the part of the page the video shows.
+
 ## 2027-01-02 (9)
 
 ### Fixed
