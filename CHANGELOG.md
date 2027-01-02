@@ -2,6 +2,20 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (15)
+
+### Added
+- Uber Strict: every Rare with at least one T1 affix stays visible, without a highlight. That is about 3 of 10 Rares at Rupture Level 200 in our drop simulation.
+
+### Changed
+- Quick Setup salvages weak Rares instead of hiding them, so you get affixes for crafting. This also covers Rare Idols, and Rare Dwarven Runes in Uber Strict. A salvaged item is gone.
+- Endgame and Uber Strict now sell Normal and Magic gear and Idols by default. Switch to Hide in the Economy step if you want to keep them on the ground. Leveling still hides them. Red Idols are never sold or salvaged.
+- Uber Strict no longer keeps Rune bases by default. You can switch them back on under Always keep.
+- Your own filter keeps its rules until you apply the new ones.
+
+### Fixed
+- Sold and salvaged drops now look the same as hidden ones in the loot preview and the Drop Tester.
+
 ## 2027-01-02 (14)
 
 ### Fixed
