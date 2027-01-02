@@ -50,7 +50,7 @@ export function mountGuideTabs(root,{go}=/** @type {any} */({})){
   const tabs=[...root.querySelectorAll("[data-gtab]")],panels=[...root.querySelectorAll("[data-gpanel]")];
   const box=root.querySelector(".guide"),inp=root.querySelector("#gq"),count=root.querySelector("#gqCount");
   let cur=tabs[0].dataset.gtab,hits=[],at=-1,opened=[];
-  const show=(k,focus)=>{cur=k;at=-1;tabs.forEach(t=>{const on=t.dataset.gtab===k;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;if(on&&focus)t.focus();});
+  const show=(k,focus)=>{cur=k;at=-1;box.classList.toggle("novid",k!==tabs[0].dataset.gtab);tabs.forEach(t=>{const on=t.dataset.gtab===k;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;if(on&&focus)t.focus();});
     panels.forEach(p=>{p.hidden=p.dataset.gpanel!==k;});};
   tabs.forEach((t,i)=>{t.addEventListener("click",()=>show(t.dataset.gtab));
     t.addEventListener("keydown",e=>{const n=e.key==="ArrowDown"||e.key==="ArrowRight"?i+1:e.key==="ArrowUp"||e.key==="ArrowLeft"?i-1:e.key==="Home"?0:e.key==="End"?tabs.length-1:null;if(n===null||e.altKey)return;e.preventDefault();show(tabs[(n+tabs.length)%tabs.length].dataset.gtab,true);});});

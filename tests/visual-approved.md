@@ -10,3 +10,4 @@ A wanted change: `node tests/visual.mjs --accept "why"` adds the line, commit it
 - 2027-01-02 [start, wizard-1, wizard-3, wizard-5, easy, loot, rules, new-rule, drop-test, modules, module-open, import-export, share, account, about] pixel check: start scene without overlaps, header fits long languages, centred icons, themed selects, tidier dialogs
 - 2027-01-02 [loot, guide] Loot as wide as the other views, straight line on Guide cards (approved by Mathies)
 - 2027-01-02 [start, wizard-1, wizard-4, wizard-5, easy, loot, rules, rule-editor, new-rule, drop-test, modules, module-open, import-export, share, account] sharp ground pictures from five real maps (screenshots by Mathies)
+- 2027-01-02 [guide] five videos at the top of the Guide (asked for by Mathies)

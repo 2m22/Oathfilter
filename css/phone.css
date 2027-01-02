@@ -155,3 +155,12 @@ nav.nav button[aria-selected="true"]::after{top:0;bottom:auto;left:22%;right:22%
 .drop .rar{grid-row:1/span 2}
 .swatches{gap:6px;justify-content:space-between;max-width:330px}
 @media (max-width:380px){nav.nav button{font-size:.64rem}}
+
+/* ---- Guide videos: stay above the topic list, the first one large, the others as rows; the player uses the full width ---- */
+.guide.novid .gvids{display:block}
+.gvids{padding:12px}.gvgrid{grid-template-columns:minmax(0,1fr);gap:8px}
+.gvc:not(:first-child){flex-direction:row;align-items:center}
+.gvc:not(:first-child) .gvi{flex:none;width:132px}.gvc:not(:first-child) .gvi i{width:32px;height:32px}.gvc:not(:first-child) .gvi i .li{width:15px;height:15px}
+.gvc:not(:first-child) .gvt{padding:6px 10px}
+dialog.gvdlg{width:min(100vw,max(300px,calc((100dvh - 130px)*16/9)));max-width:none;border-radius:0;border-width:1px 0}
+.gvch button{min-height:38px}.gvf .btn{flex:1 1 auto;min-height:44px}

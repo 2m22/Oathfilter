@@ -140,6 +140,11 @@ import {ok,eq,PAGE} from "./lib.mjs";
     eq(I.guideHits("abc","a").length,0,"one letter does not search");
     const de2=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3;
     I.GUIDE_KEYS.forEach(k=>ok(!!de2[k],"German translates: "+k)); }
+  { const G=await import("../js/guide-video.js"),d3=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3,size=f=>readFileSync(new URL("../video/"+f,import.meta.url)).length/1024;
+    G.VIDEO_KEYS.forEach(k=>ok(!!d3[k],"German translates: "+k));
+    G.VIDEOS.forEach(v=>{ok(size(v.f+".mp4")<=3072&&size(v.f+".webp")<=90,"Guide video "+v.f+": file and picture are there and small (3 MB, 90 KB)");
+      ok(v.c[0][0]===0&&v.c.every((c,i)=>!i||c[0]>v.c[i-1][0])&&v.c.at(-1)[0]<+v.l.slice(2),"Guide video "+v.f+": chapters are in order and inside the video");});
+    eq(["#video=1","#video=5","#video=0","#video=6","#video=12","#s=abc",""].map(G.videoInHash).join(),"0,4,-1,-1,-1,-1,-1","#video=N links only to the five videos"); }
   ["Verified","From data","Assumed","Unchecked"].forEach(b=>ok(html.includes(">"+b+"</span>"),"About has the status badge "+b));
   const de=JSON.parse(readFileSync(new URL("../lang/de.json",import.meta.url),"utf8")).ui3;
   I.HERO_KEYS.forEach(k=>ok(!!de[k],"German translates: "+k));

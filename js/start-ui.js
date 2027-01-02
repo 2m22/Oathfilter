@@ -1,5 +1,6 @@
 /* Start of the page: load the saved filter, mount the Start tab, the item builder and the Guide. */
 import {mountStart,mountGuideTabs} from "./intro.js";
+import {mountGuideVideos} from "./guide-video.js";
 import {mountTestDrop} from "./testdrop-ui.js";
 import {EZ,F,NAME_MAX,clip,EZ_PRESETS,ezPreset,PRESETS,decode,easyGen,ezHashF,ezLinked,uid,setF} from "./filter-engine.js";
 import {li,$,toast} from "./dom.js";
@@ -42,7 +43,9 @@ export function initStart(){
 
 {const f=$("#dtFold");if(f)f.addEventListener("toggle",()=>{if(f.open){renderDrops();icOpen();}});}
 /* Guide topics are tabs; About shows its cards open */
-mountGuideTabs($("#p-info"),{go:k=>{if(k==="drop")openDropTest();else if(k==="io")setView("io");else{setView("edit");ezMode(k);$(k==="easy"?"#ezBox":"#edCols").scrollIntoView({block:"start"});}}});
+const guideGo=k=>{if(k==="drop")openDropTest();else if(k==="io"||k==="modules")setView(k);else if(k==="copy"){setView("edit");$("#copyAdv").click();}else{setView("edit");ezMode(k);$(k==="easy"?"#ezBox":"#edCols").scrollIntoView({block:"start"});}};
+mountGuideTabs($("#p-info"),{go:guideGo});
+mountGuideVideos($("#gVid"),$("#gvDlg"),{li,go:guideGo,show:()=>setView("info")});
 }
 
 export {hero,resumable,tdUi};

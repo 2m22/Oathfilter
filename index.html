@@ -76,6 +76,7 @@
 "./js/feedback.js":"./js/feedback.js?v=__BUILD__",
 "./js/filter-engine.js":"./js/filter-engine.js?v=__BUILD__",
 "./js/focus.js":"./js/focus.js?v=__BUILD__",
+"./js/guide-video.js":"./js/guide-video.js?v=__BUILD__",
 "./js/header-ui.js":"./js/header-ui.js?v=__BUILD__",
 "./js/history.js":"./js/history.js?v=__BUILD__",
 "./js/i18n.js":"./js/i18n.js?v=__BUILD__",
@@ -166,6 +167,7 @@
 <link rel="modulepreload" href="./js/feedback.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/filter-engine.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/focus.js?v=__BUILD__">
+<link rel="modulepreload" href="./js/guide-video.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/header-ui.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/history.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/i18n.js?v=__BUILD__">
@@ -368,6 +370,8 @@
 </div></div>
 
 <div class="panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden><div class="guide">
+ <section id="gVid" class="gvids"></section>
+ <dialog id="gvDlg" class="newdlg gvdlg" aria-labelledby="gvDlgT"></dialog>
  <div class="gside">
   <input type="search" id="gq" class="gq" placeholder="Search the Guide (Ctrl+K)" aria-label="Search the Guide" autocomplete="off" spellcheck="false">
   <p class="gqn" id="gqCount" role="status" hidden></p>

@@ -38,7 +38,20 @@ async function runGuide(){
     eq(tabs.join("|"),"Quick start & Quick Setup|Rule order & 200-rule limit|More conditions|Import filter, export & saving|Drop Tester & screenshot OCR|Real vs. guessed|Shortcuts","Guide topic tabs");
     const shown=()=>page.$$eval("#p-info [data-gpanel]",p=>p.filter(x=>!x.hidden).map(x=>x.dataset.gpanel));
     eq((await shown()).join(),"start","one Guide topic is visible");
-    await page.click('#p-info [data-gtab="more"]');eq((await shown()).join(),"more","a click switches the topic");
+    /* the five videos: loaded only after a click, chapters, next, the button opens the place, a link opens one */
+    { const vid=()=>page.$eval("#gvDlg video",v=>v.getAttribute("src")),isOpen=()=>page.$eval("#gvDlg",d=>d.open),title=()=>page.textContent("#gvDlgT");
+      eq(await page.$$eval("#gVid .gvc",c=>c.length),5,"five video cards");
+      ok(await page.evaluate(()=>!performance.getEntriesByType("resource").some(r=>/\.mp4/.test(r.name)))&&await vid()===null,"no video is loaded before a click");
+      await page.click('#gVid [data-gv="1"]');ok(await isOpen()&&await vid()==="video/into-the-game.mp4","a card opens the player with its video");
+      eq(await page.$$eval("#gvDlg [data-gvt]",b=>b.length),4,"the chapters are listed");
+      await page.click("#gvDlg [data-gvnext]");ok(/3\. Change a rule/.test(await title())&&await vid()==="video/change-a-rule.mp4","Next plays the following video");
+      await page.keyboard.press("Escape");await page.waitForTimeout(100);ok(!(await isOpen())&&await vid()===null,"Esc closes the player and stops the video");
+      eq(await page.evaluate(()=>document.activeElement.dataset.gv),"1","the focus returns to the card");
+      await page.click('#gVid [data-gv="4"]');ok(!(await page.isVisible("#gvDlg [data-gvnext]")),"the last video has no Next");
+      await page.click("#gvDlg [data-gvgo]");await page.waitForTimeout(200);ok(!(await isOpen())&&await page.isVisible("#p-modules"),"the gold button opens the place from the video");
+      await page.evaluate(()=>{location.hash="#video=4";});await page.waitForTimeout(200);ok(await isOpen()&&/4\. Test your filter/.test(await title())&&await page.isVisible("#p-info"),"#video=4 opens the Guide with video 4");
+      await page.click("#gvDlg [data-gvx]");await page.waitForTimeout(100);eq(await page.evaluate(()=>location.hash),"","closing takes the video out of the address"); }
+    await page.click('#p-info [data-gtab="more"]');eq((await shown()).join(),"more","a click switches the topic");ok(await page.isVisible("#gVid")===await page.evaluate(()=>innerWidth<=760),"on a PC the videos belong to the first topic");
     ok((await page.$$("#p-info [data-gpanel=more] table.gtable tr")).length>=6,"MORE fields are a table");
     /* limit numbers come from js/config.js: no placeholder is left anywhere, the Guide and About show the config values */
     const left=await page.evaluate(()=>{const t=document.body.textContent.match(/\{max\w+\}/g)||[];document.querySelectorAll("[title],[aria-label],[placeholder]").forEach(e=>["title","aria-label","placeholder"].forEach(a=>{const v=e.getAttribute(a);if(v&&/\{max\w+\}/.test(v))t.push(v);}));return t;});
