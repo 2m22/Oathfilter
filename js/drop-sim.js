@@ -100,9 +100,9 @@ function kindPick(rl,core,lvl){const M=mapOf(rl,core),mean=mapMean(rl,core),ri=r
   const red=redPerMap(rl,core)/mean;if(Math.random()<red)return{what:"red",rar:"U"};
   const o=[["rune","",rl<DROPS.druneRL?0:M.rune],["idol","M",M.idol],["idol","R",rare],["gear","N",gear*g[0]/100],["gear","M",gear*g[1]/100],["gear","R",Math.max(0,gear*g[2]/100-rare)]];
   const x=wpick(o,y=>y[2]);if(x[0]==="idol"&&lvl<IDOL_FROM)return{what:"gear",rar:x[1]};return{what:x[0],rar:x[1]};}
-/* Core-touched: only on Core maps, 2.2 % of their gear (MEASURED, 7 of 318; 0 of 463 elsewhere). Ashen: from RL 60, 5 % of the white items with sockets, 30 % in a Guardian reward (RULE, log). Gnome-made: only in the Gnome Realms (RULE, game text), about one per map (ASSUMED, a plain guess). Truesworn (base grade 90 or more): 11 % of the gear below RL 80, 15 % from there (ASSUMED).
+/* Core-touched: only on Core maps, 2.2 % of their gear (MEASURED, 7 of 318; 0 of 463 elsewhere). Ashen: from RL 60, 5 % of the white items with sockets, 30 % in a Guardian reward (RULE, log). Gnome-made: only in the Gnome Realms (RULE, game text), about one per map (ASSUMED, a plain guess). Truesworn items do not exist in the game (Mathies, 02.01.2027).
    named: some Rares between RL 71 and 179 keep the full monster level, 8 % of them, which is 6 % of all drops there (10 of 168 logged; the rate is ASSUMED, what triggers it is unknown). reward: a map reward below RL 70 has item level +2 (MEASURED, 25 of 25); one such item per map is ASSUMED. coreGuardian: share of a Core map's items that roll like a Guardian reward (ASSUMED, gives the 5.1 lines per Rare seen there). */
-const SPECIALS={core:.022,ashenRL:60,ashen:.05,ashenGuardian:.30,gnomePerMap:1,tsw:rl=>rl<80?.11:.15,named:.08,rewardTo:69,coreGuardian:.65};
+const SPECIALS={core:.022,ashenRL:60,ashen:.05,ashenGuardian:.30,gnomePerMap:1,named:.08,rewardTo:69,coreGuardian:.65};
 /* which gear slot drops: scaling.json Loot.SlotWeights; it lists no off hand, its weight is from the logs (about 6 %) */
 const SLOTW={weapon:12,helm:10,chest:10,gloves:10,boots:10,belt:7,amulet:6,ring:10,shield:2,tome:2,quiver:1};
 /* kinds of weapon a drop can be: the game gives Ronin Blades and mace with shield drop weight 0 */
@@ -170,8 +170,8 @@ function genItem(f){
   if(rar==="R")mods=rollMods(b.tags,ml,Math.min(6,Math.max(idol?3+rnd(3):rareLines(ml,guardian),tp&&tp.top||0)),3,tp,best,depth);
   const t0=idol?0:t0Chance(RL);if(t0)mods.forEach(m=>{if(m.tier===1&&RIVEN_SET.has(m.id)&&Math.random()<t0)m.t0=true;}); /* tier stays 1: a T0 line counts as T1 or better (assumed) */
   const nm={N:"Normal",M:"Magic",R:"Rare"}[rar];
-  const tw=special&&Math.random()<SPECIALS.tsw(depthRL),il=Math.max(lvl,b.lvl);
-  return{id:uid(),name:nm+" "+b.name,def:defOf(b.tags),baseId:b.id,kind:b.kind,sub:b.sub,rar,lvl:il,mods,core:b.variant==="ct"||coreHit,cls:cl?(cl.rar==='I'?'Idol size '+f.size:cl.label+(cl.top==='n'?' '+mods.filter(m=>m.tier===1).length+'×T1'+(mods.filter(m=>m.tier===1).length<f.n?' (asked '+f.n+')':''):'')):'',sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90+rnd(11):1+rnd(89),req:Math.max(1,Math.round(il*.8)),unsworn:rar==="R"&&Math.random()<.12,runebase:rar==="N"&&sock>0,label:""}; /* Rune base = a white item with sockets (assumed: the game files do not define the filter type) */
+  const il=Math.max(lvl,b.lvl);
+  return{id:uid(),name:nm+" "+b.name,def:defOf(b.tags),baseId:b.id,kind:b.kind,sub:b.sub,rar,lvl:il,mods,core:b.variant==="ct"||coreHit,cls:cl?(cl.rar==='I'?'Idol size '+f.size:cl.label+(cl.top==='n'?' '+mods.filter(m=>m.tier===1).length+'×T1'+(mods.filter(m=>m.tier===1).length<f.n?' (asked '+f.n+')':''):'')):'',sock,sockets4Plus:sock>=4,truesworn:false,grade:1+rnd(100),req:Math.max(1,Math.round(il*.8)),unsworn:rar==="R"&&Math.random()<.12,runebase:rar==="N"&&sock>0,label:""}; /* Rune base = a white item with sockets (assumed: the game files do not define the filter type) */
 }
 
 export {rnd,pick,wpick,MISC,tierLvl,TIERW_DEF,tierW,tierPick,rollMods,runeMods,CLASSES,HEROES,genItem,t0Chance,ilvlRL,mapSizes,mapMean,redPerMap,dropBases};

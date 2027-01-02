@@ -75,7 +75,7 @@ export function initEasy(){
         bzUnpack(m[1]).then(j=>{$("#ezBzIn").value="";bzEasy(j);}).catch(()=>toast("This is not a valid build link.",true));}
       else if(a==="demo"){fetch("data/demo-build.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>bzEasy(j)).catch(()=>toast("The demo build could not be loaded.",true));}
       else if(a==="clearall"){const s=EZ.s;EZ_ARCH.forEach(x=>{s.arch[x.k]=0;});s.bld=null;EZ.s=ezSane(s);ezTouched();toast("Highlights and build cleared. "+COPY.undo);}
-      else if(a==="protect"){const s=EZ.s,all=s.keep.core&&s.keep.runes&&s.keep.tsw&&s.ga,v=all?0:1,before=JSON.parse(JSON.stringify(s));s.keep.core=s.keep.runes=s.keep.tsw=v;s.ga=v;if(ezOwnedChanged(before,s)&&s.pre)s.pre="custom";EZ.s=ezSane(s);ezTouched();}
+      else if(a==="protect"){const s=EZ.s,all=s.keep.core&&s.keep.runes&&s.ga,v=all?0:1,before=JSON.parse(JSON.stringify(s));s.keep.core=s.keep.runes=v;s.ga=v;if(ezOwnedChanged(before,s)&&s.pre)s.pre="custom";EZ.s=ezSane(s);ezTouched();}
       return;
     }
     if(b.dataset.ezmore!==undefined){const gi=+b.dataset.ezmore,on=!EZ_OPEN.has(gi);on?EZ_OPEN.add(gi):EZ_OPEN.delete(gi);b.closest(".ezg").classList.toggle("open",on);b.setAttribute("aria-expanded",on);b.textContent=on?"Less":"More ("+b.dataset.n+")";return;}

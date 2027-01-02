@@ -80,7 +80,7 @@ head("Quick Setup, every pair of picks");for(const p of E.EZ_PRE_IDS)picks.forEa
 head("Quick Setup, every pick at once (separate, shared by colour, one list)");for(const p of E.EZ_PRE_IDS)[[],[false,true],[true]].forEach(a=>whole(p+" "+(a[0]?"one list":a[1]?"by colour":"separate"),E.easyGen(state(p,picks),...a).rules));
 head("Quick Setup, every option: what it changes");
 { const O={lv:[0,1],rl:[0,50,75,84],tk:[1,2,3],hl:[0,1],idol:["match","all","none"],hn:[0,1],hm:[0,1],hs:[0,1],gems:[0,1,2],ga:[0,1],hr:[0,1],st:[0,1,2],isz:[["1"],["g","2"]],ia:[[],["mana"],[E.EZ_IDOLG[0].id]],t0:[E.EZ_T0.slice(0,2)],
-    keep:[{core:0,runes:0,tsw:0},{core:1,runes:1,tsw:1}],ex:E.EZ_EXKEYS.map(k=>({[k]:1})),sc:E.EZ_COLKEYS.map(k=>({[k]:4})),sm:E.EZ_COLKEYS.map(k=>({[k]:"show"})),pk:[{fire:{c:4,m:"beam"}}]};
+    keep:[{core:0,runes:0},{core:1,runes:1}],ex:E.EZ_EXKEYS.map(k=>({[k]:1})),sc:E.EZ_COLKEYS.map(k=>({[k]:4})),sm:E.EZ_COLKEYS.map(k=>({[k]:"show"})),pk:[{fire:{c:4,m:"beam"}}]};
   for(const p of E.EZ_PRE_IDS)for(const ks of [[],["fire","life"]]){const base=gen(p,ks);for(const [k,vs] of Object.entries(O))for(const v of vs){const rs=gen(p,ks,{[k]:v});if(code(rs)!==code(base))versus([p,...ks].join(" + ")+", "+k+"="+JSON.stringify(v),rs,base);}} }
 head("Imported builds");
 { const B=path.join(ROOT,"tests/fixtures/builds");for(const f of fs.readdirSync(B).filter(x=>x.endsWith(".json")).sort()){const b=JSON.parse(fs.readFileSync(path.join(B,f),"utf8"));

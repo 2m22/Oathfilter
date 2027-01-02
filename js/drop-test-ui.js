@@ -22,7 +22,7 @@ let _uf=null,_ufr=-1;
 function usedFlags(){
   if(_ufr===REV&&_uf)return _uf;const u=new Set();
   F.rules.forEach(r=>{if(!r.on)return;const m=k=>+mval(r,k)||0;
-    if(r.type===13)u.add("core");if(r.type===15||m("s"))u.add("sock");if(r.type===16||m("g")||m("gx"))u.add("grade"),r.type===16&&u.add("truesworn");
+    if(r.type===13)u.add("core");if(r.type===15||m("s"))u.add("sock");if(m("g")||m("gx"))u.add("grade");
     if(m("u"))u.add("unsworn");if(m("r"))u.add("chase");if(r.type===4)u.add("runebase");});
   _uf=u;_ufr=REV;return u;
 }
@@ -32,7 +32,7 @@ function dropHTML(it,e,anim){
   const mods=it.label?it.label:it.mods.length?it.mods.map(m=>`${m.lineLabel||m.group} ${m.t0?"Riven":"T"+m.tier}`).join(" · "):it.rar==="U"?"fixed mods":"no mods";
   const uf=usedFlags(),fa=[];
   if(it.core&&uf.has("core"))fa.push("core-touched");if(it.sock&&uf.has("sock"))fa.push(it.sock+" sockets");if(it.kind!=="misc"&&it.grade&&uf.has("grade"))fa.push("base grade "+it.grade);
-  if(it.unsworn&&uf.has("unsworn"))fa.push("unsworn");if(it.chase&&uf.has("chase"))fa.push("chase red");if(it.truesworn&&uf.has("truesworn"))fa.push("truesworn");if(it.runebase&&uf.has("runebase"))fa.push("rune base");
+  if(it.unsworn&&uf.has("unsworn"))fa.push("unsworn");if(it.chase&&uf.has("chase"))fa.push("chase red");if(it.runebase&&uf.has("runebase"))fa.push("rune base");
   const fl=fa.length?` · <span class="tf" title="Random test flags. Real drops may differ."><span>test flags:</span> ${fa.map(x=>`<span>${x}</span>`).join(", ")}</span>`:"";
   const WD=["hid it","showed it","highlighted it","highlighted it with a beam","sold it","salvaged it"];
   const rule=e.i>=0?`<span class="rn"><b>Rule #${e.i+1}</b>${(DROPR[e.i].name||"").trim()?` “${esc(DROPR[e.i].name.trim())}”`:""} <span>${e.guard?"matched, but the game never hides this item, so it is shown":WD[DROPR[e.i].action]}</span> · ${summary(DROPR[e.i]).split(" · ").map(x=>`<span>${esc(x)}</span>`).join(" · ")}</span>`:`<span class="rn">No matching rule, so it is shown normally</span>`;

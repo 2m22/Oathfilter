@@ -44,16 +44,16 @@ const {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_IDOLIA}=(()=>{
 })();
 const EZ_IDOLLOW=["cold_res","fire_res","lightning_res","poison_res","life_regen","minion_life"].filter(id=>EZ_IDOLIA.has(id)); /* Idol lines that do not make a T1 Idol worth a highlight */
 const EZ_IDOLSZ=[["1","1x1",["idol_pebble"]],["2","1x2 / 2x1",["idol_chisel","idol_ingot"]],["3","1x3 / 3x1",["idol_pick","idol_seam"]],["4","1x4 / 4x1",["idol_pillar","idol_tunnel"]],["g","2x2 Grand",["idol_ancestor"]]];
-const ezDef=()=>({t0:[],isz:[],lv:0,rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:0,pre:"",arch:{},keep:{core:1,runes:1,tsw:1},bld:null,ex:{}}); /* st: strictness extras for a filter without picks, 0 none, 1 hide Rare gear under item level 70, 2 keep only top-roll Rares from item level 82. gems: 0 no Gems rule (default, so old saves and codes do not change), 1 hide gems, 2 sell gems (game: a gem under a Gems Sell rule is sold on landing) */
+const ezDef=()=>({t0:[],isz:[],lv:0,rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:0,pre:"",arch:{},keep:{core:1,runes:1},bld:null,ex:{}}); /* st: strictness extras for a filter without picks, 0 none, 1 hide Rare gear under item level 70, 2 keep only top-roll Rares from item level 82. gems: 0 no Gems rule (default, so old saves and codes do not change), 1 hide gems, 2 sell gems (game: a gem under a Gems Sell rule is sold on landing) */
 /* groups whose highlight colour the user can choose: the five rule-list sections plus the two fixed Strictness rules */
-/* Look groups the user can add as a real rule when the filter has none for them (uniques, runes, tsw, bases) */
-const EZ_EXKEYS=["uniques","runes","tsw","bases"];
-const EZ_COLKEYS=["core","tsw","bases","gear","uniques","idols","runes","ashen"];
+/* Look groups the user can add as a real rule when the filter has none for them (uniques, runes, bases) */
+const EZ_EXKEYS=["uniques","runes","bases"];
+const EZ_COLKEYS=["core","bases","gear","uniques","idols","runes","ashen"];
 /* Look (Easy Mode step 5): per group a colour (sc) and a display mode (sm: show, hl = highlight, beam); per pick (pk[archKey]={c,m}) the same, and a pick beats its group.
    A mode only changes highlight rules (Show, Highlight, Highlight + beam are the game's actions 1, 2, 3); pick rules count as highlight rules even when the global Highlight switch made them plain Show. Sound, name, order and rule count stay. T1 Idols count as Idols. */
 const EZ_MODES=["show","hl","beam"],EZ_ACT={show:1,hl:2,beam:3};
 /* the Look group of a highlight rule; "" for a top find, which is no Look group: it stays Jade unless changed in the Rule Editor */
-const lookKey=r=>r.name==="Show Riven Lines"?"":/^Core-touched/.test(r.name)?"core":/^Truesworn bases/.test(r.name)?"tsw":sectionKind(r);
+const lookKey=r=>r.name==="Show Riven Lines"?"":/^Core-touched/.test(r.name)?"core":sectionKind(r);
 function ezRestyle(rules,s,PK){
   const sc=s.sc||{},sm=s.sm||{},pk=s.pk||{};
   if(!Object.keys(sc).length&&!Object.keys(sm).length&&!Object.keys(pk).length)return rules;
@@ -69,7 +69,7 @@ function ezRestyle(rules,s,PK){
   return rules;
 }
 /* what the generator does without any Look choice, per group: {c,m} of its first highlight rule (picks and build left out, so a pick's own colour never stands for the group) */
-const EZ_LOOKFB={core:{c:CLR.core,m:"beam"},tsw:{c:CLR.base,m:"hl"},bases:{c:CLR.base,m:"hl"},gear:{c:CLR.pick,m:"hl"},uniques:{c:CLR.unique,m:"beam"},idols:{c:CLR.top,m:"beam"},runes:{c:CLR.base,m:"hl"},ashen:{c:CLR.ashen,m:"hl"}};
+const EZ_LOOKFB={core:{c:CLR.core,m:"beam"},bases:{c:CLR.base,m:"hl"},gear:{c:CLR.pick,m:"hl"},uniques:{c:CLR.unique,m:"beam"},idols:{c:CLR.top,m:"beam"},runes:{c:CLR.base,m:"hl"},ashen:{c:CLR.ashen,m:"hl"}};
 function ezDefLook(s){
   const out={};
   try{easyGen(ezSane(Object.assign({},s,{sc:{},sm:{},pk:{},arch:{},bld:null}))).rules.forEach(r=>{if(r.action!==2&&r.action!==3)return;const k=lookKey(r);if(k&&!out[k])out[k]={c:r.colour,m:r.action===3?"beam":"hl"};});}catch(e){}
@@ -87,7 +87,7 @@ function ezSane(o){
   if(o.arch&&o.arch.dot){s.arch.pois=s.arch.bleed=s.arch.ign=1;} /* ... and one Damage over time pick */
   if(o.arch&&o.arch.def){s.arch.armour=s.arch.evasion=s.arch.es=1;} /* ... and one Defences pick */
   if(o.idol==="orbit")s.arch.orbit=1; /* older saves had "only orbiting" as an Idol mode */
-  ["core","runes","tsw"].forEach(k=>{s.keep[k]=on(o.keep&&o.keep[k],d.keep[k]);});
+  ["core","runes"].forEach(k=>{s.keep[k]=on(o.keep&&o.keep[k],d.keep[k]);});
   {const w=new Set(Array.isArray(o.t0)?o.t0:[]);[...w].forEach(id=>w.add(ezRow(id)));s.t0=EZ_T0.filter(id=>w.has(id));} /* T0 lines the user wants to see; none = every T0 line (Uber Strict: without the resistance lines) */
   {const w=new Set(Array.isArray(o.isz)?o.isz:[]);s.isz=EZ_IDOLSZ.map(x=>x[0]).filter(k=>w.has(k));} /* Idol shapes the user wants to see; none = every shape */
   s.ia=Array.isArray(o.ia)?[...new Set(o.ia.map(ezRow))].filter(id=>EZ_IDOLIA.has(id)):null; /* Idol lines to beam; null = the rarest Grand lines (worked out from the weights, never stored) */
@@ -204,7 +204,6 @@ function easyGen(s,pack,merge){
   if(s.ex.bases)mk({type:4,rarity:1,action:2,colour:CLR.base},"Rune bases (highlight)");
   if(s.ex.runes)mk({type:33,rarity:0,action:2,colour:CLR.base},"Dwarven Runes highlight");
   if(s.keep.runes&&anyHide&&!s.ex.bases)mk({type:4,rarity:1,action:s.hl?2:1,colour:CLR.base},"Rune bases");
-  if(s.st===2&&!s.keep.tsw&&!s.ex.tsw){mk({type:16,rarity:3,level:6,action:0},"Hide Truesworn bases");mk({type:16,rarity:4,level:6,action:0},"Hide Truesworn bases Rare");} /* Uber Strict hides Truesworn bases (03.12.2026, Mathies); a rule per rarity, never Hide with Any rarity */
   if(s.gems)mk({type:17,action:s.gems===2?4:0},s.gems===2?"Sell gems":"Hide gems"); /* a Gems rule only catches gems, so its place in the list does not matter */
   if(s.hr&&!s.ex.runes)mk({type:33,rarity:3,action:0},"Hide Normal and Magic Dwarven Runes");
   if(s.hr&&s.st===2&&!s.ex.runes)mk({type:33,rarity:4,action:0},"Hide Rare Dwarven Runes"); /* Uber Strict hides every Dwarven Rune; a rule per rarity (never Hide with Any rarity). Rare runes are not Carving material. */ /* Sell does not work on Dwarven Runes (in game, 25.11.2026), so Hide; it costs Dwarven Carving material. A rune rule only catches runes, so its place does not matter */
@@ -262,9 +261,6 @@ function easyGen(s,pack,merge){
     if(s.hn&&s.hm)mk({type:0,rarity:4,action:0},"Everything else",r=>fl(r,60)); /* Normal and Magic are already hidden above, so only Rares are left to hide */
     else{const rest=s.hn?2:s.hm?1:3;mk({type:0,rarity:rest,action:0},"Everything else: "+(rest===3?"Normal and magic":rest===1?"Normal":"Magic")+" gear",r=>fl(r,20));mk({type:0,rarity:4,action:0},"Everything else: Rare gear",r=>fl(r,60));}
   }
-  /* Truesworn keeps go below every tier highlight, so a beam rule decides first (rule check "No beam"); the hides stay below them in H */
-  if(s.ex.tsw)mk({type:16,rarity:0,action:2,colour:CLR.base},"Truesworn bases");
-  else if(s.keep.tsw&&anyHide){mk({type:16,rarity:3,level:6,action:2,colour:CLR.base},"Truesworn bases");mk({type:16,rarity:4,level:6,action:2,colour:CLR.base},"Truesworn bases Rare");} /* Rare Truesworn bases need their own rule: rarity 3 is Normal and Magic only */
   R.push(...H);
   if(act.length&&!gearA.length&&!white&&!lvBase&&act.every(a=>!a.ids.length))notes.push("Your picks are Idol-only, so gear is not touched.");
   if(!pack&&R.length>EASY_PACK_LIMIT&&act.length){

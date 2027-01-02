@@ -135,7 +135,6 @@ eq(first(byId("trash-normal"),gear({rar:"N"})),0,"trash-normal hides Normal gear
 eq(first(byId("trash-normal"),gear({rar:"M"})),null,"trash-normal keeps Magic gear");
 eq(first(byId("trash-normal"),gear({rar:"N",core:true})),3,"trash-normal keeps Core-touched");
 eq(first(byId("trash-normal"),gear({rar:"N",runebase:true})),1,"trash-normal keeps Normal Rune base");
-eq(first(byId("trash-normal"),gear({rar:"N",truesworn:true,lvl:75})),2,"trash-normal keeps Truesworn 75+");
 
 eq(first(byId("trash-nm"),gear({rar:"M"})),0,"trash-nm hides Magic gear");
 eq(first(byId("trash-nm"),gear({rar:"R"})),null,"trash-nm keeps Rare gear");

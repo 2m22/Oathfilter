@@ -35,7 +35,7 @@ export function mountTestDrop(host,{esc,li,onChange}){
       ${field("td-lvl","Item level",`<input id="td-lvl" class="field" type="number" min="1" max="100" data-td="lvl" value="${st.lvl}">`)}</div>
       ${st.rar==="U"?`<div class="tdgrid">${field("td-red","Unique",select("td-red","red",reds.map(r=>opt(r.id,REDD[r.id]||r.name,st.red)).join("")))}</div>`:""}
       ${maxLines()?`<div class="tdlines"><span class="lab">Affixes</span>${rows}<button type="button" class="btn" data-tdadd="1" ${st.lines.length>=maxLines()?"disabled":""}>${li("plus")}Add affix</button></div>`:""}
-      <div class="tdflags">${chk("core","Core-touched")}${chk("truesworn","Truesworn")}${st.rar==="N"?chk("runebase","Rune base"):""}<label class="tdchk">Sockets <select data-td="sockets">${[0,1,2,3,4,5,6].map(v=>opt(v,String(v),st.sockets)).join("")}</select></label></div>`;
+      <div class="tdflags">${chk("core","Core-touched")}${st.rar==="N"?chk("runebase","Rune base"):""}<label class="tdchk">Sockets <select data-td="sockets">${[0,1,2,3,4,5,6].map(v=>opt(v,String(v),st.sockets)).join("")}</select></label></div>`;
   }
   function warnings(it){
     const w=[],avail=linesForBase(st.base);

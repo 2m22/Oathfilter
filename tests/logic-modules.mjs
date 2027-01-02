@@ -125,7 +125,7 @@ import {ok,eq} from "./lib.mjs";
     ok(moduleFromShare("hello").err&&moduleFromShare('{"a":1}').err,"bad share text is refused");
     ok(!old.c.includes("Old module")&&!decode(back.module.c).filter.rules.some(r=>(r.name||"").length),"names are not part of the game code"); }
   /* localStorage: old Easy Mode saves without the Sell setting still load and give the same rules */
-  { const oldSave={rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,gems:0,arch:{fire:1},keep:{core:1,runes:1,tsw:1}};
+  { const oldSave={rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,gems:0,arch:{fire:1},keep:{core:1,runes:1,tsw:1}} /* tsw: a switch older saves carry */;
     const a=ezSane(oldSave);eq(a.hs,0,"an old Easy Mode save gets Sell off");
     eq(encode({preset:"-1",rules:easyGen(a).rules}),encode({preset:"-1",rules:easyGen(ezSane({...oldSave,hs:0})).rules}),"an old Easy Mode save builds the same filter");
     eq(ezSane({...oldSave,hs:1}).hs,1,"the Sell setting is kept"); }

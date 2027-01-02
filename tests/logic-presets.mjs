@@ -1,11 +1,11 @@
 /* Logic tests: strictness presets and Leveling: colours, item level steps, what they hide. */
-import {EZ_ARCH,AFF,MAX_RULES,genItem,newRule,LINEN,setF,bumpRev,evaluate,easyGen,ezSane,mval,rulesIssues,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist} from "../js/filter-engine.js";
+import {encode,decode,EZ_ARCH,AFF,MAX_RULES,genItem,newRule,LINEN,setF,bumpRev,evaluate,easyGen,ezSane,mval,rulesIssues,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist} from "../js/filter-engine.js";
 import * as CFG from "../js/config.js";
 import {ok,eq} from "./lib.mjs";
 
 /* ---- one colour per meaning, no highlighted item in yellow (Mathies, 01.01.2027): Ember and Gold look yellow in game ---- */
 { const M=await import("../js/filter-engine.js"),yellow=r=>(r.action===2||r.action===3)&&(r.colour===0||r.colour===4);
-  for(const k of M.EZ_PRE_IDS){const p=M.EZ_PRESETS[k],rs=M.easyGen(M.ezSane(Object.assign({},p.vals||p,{arch:{minion:1,cold:1,res:1},ex:{uniques:1,bases:1,runes:1,tsw:1}}))).rules;
+  for(const k of M.EZ_PRE_IDS){const p=M.EZ_PRESETS[k],rs=M.easyGen(M.ezSane(Object.assign({},p.vals||p,{arch:{minion:1,cold:1,res:1},ex:{uniques:1,bases:1,runes:1}}))).rules;
     ok(rs.length>0&&!rs.some(yellow),k+": no highlighted rule is Ember or Gold");}
   const Md=await import("../js/modules.js");for(const m of Md.BUILTIN)ok(!Md.builtinRules(m).rules.some(yellow),"module "+m.id+": no Ember or Gold highlight"); }
 
@@ -47,13 +47,13 @@ import {ok,eq} from "./lib.mjs";
     const lvR=easyGen(ezPreset("leveling",ezSane({}))).rules,L=await import("./bz-lib.mjs"),G=genItem;
     ok(lvR.length<=25&&rulesIssues(lvR).length===0,"Leveling base: "+lvR.length+" rules, no rule issues, at least 175 of 200 free");
     const ln=rn("leveling");ok(ln.includes("Hide Normal gear (ilvl 10+)")&&ln.includes("Hide Magic gear (ilvl 20+)")&&ln.includes("Hide Normal Idols"),"Leveling base: Normal gear from item level 10, Magic gear from 20 and Normal Idols are hidden");
-    L.seed(11);const c={low:[0,0],rare:[0,0],idolKeep:[0,0],idolN:[0,0]},keepN=/^(Rune bases|Core-touched|Truesworn)/;
+    L.seed(11);const c={low:[0,0],rare:[0,0],idolKeep:[0,0],idolN:[0,0]},keepN=/^(Rune bases|Core-touched)/;
     for(let i=0;i<8000;i++){const lv=1+Math.floor(Math.random()*99);let it=G({real:true,lvl:lv});if(it.kind==="idol"&&i%2)it={...it,rar:"N",mods:[]}; /* real Idols drop Magic; half are turned Normal to check the rule */if(it.kind==="misc"||it.rar==="U")continue;const r=L.first(lvR,it),shown=!r||(r.action!==0&&r.action!==4);
       if(it.kind==="idol"){if(it.rar==="N"){c.idolN[1]++;if(shown&&!keepN.test(r.name))c.idolN[0]++;}else{c.idolKeep[1]++;if(shown)c.idolKeep[0]++;}continue;}
       if(it.rar==="R"){c.rare[1]++;if(shown)c.rare[0]++;}else if(it.rar==="N"&&lv<10||it.rar==="M"&&lv<20){c.low[1]++;if(shown)c.low[0]++;}}
     ok(c.rare[1]>0&&c.rare[0]===c.rare[1],"Leveling base: every Rare is shown");
     ok(c.low[1]>0&&c.low[0]/c.low[1]>=.95,"Leveling base: Normal gear under item level 10 and Magic under 20 stay shown (>= 95 %)");
-    ok(c.idolN[1]>0&&c.idolN[0]===0,"Leveling base: no Normal Idol is shown (except Rune base, Core-touched and Truesworn keeps)");
+    ok(c.idolN[1]>0&&c.idolN[0]===0,"Leveling base: no Normal Idol is shown (except Rune base and Core-touched keeps)");
     ok(c.idolKeep[1]>0&&c.idolKeep[0]===c.idolKeep[1],"Leveling base: Magic and Rare Idols stay shown");}
     { /* Leveling Idol picks follow the item level like gear picks (04.12.2026); Idol lines without a known tier limit stay on at every level */
       const ir=easyGen(ezPreset("leveling",ezSane({arch:{life:1,es:1}}))).rules,id=ir.filter(r=>r.type===14&&/^Idols:/.test(r.name));
@@ -72,11 +72,11 @@ import {ok,eq} from "./lib.mjs";
     const g=easyGen(ezPreset(id,ezSane(o))).rules,fi=g.findIndex(r=>r.action===0||r.action===4||r.action===5);
     ok(fi<0||g.slice(fi).every(r=>r.action===0||r.action===4||r.action===5),id+" #"+k+": every Hide and Sell rule is at the end of the filter");}));
   ok(!easyGen(ezPreset("leveling",ezSane({}))).rules.some(r=>/^Keep top-roll Rares/.test(r.name)),"Leveling has no top-roll Rares rule");
-  { const t=u.filter(r=>r.type===16);
-    eq(JSON.stringify(t.map(r=>[r.rarity,r.action,r.level])),JSON.stringify([[3,0,6],[4,0,6]]),"Uber Strict hides Truesworn bases (Normal/Magic and Rare, no Any rarity) and keeps none");
-    ok(ezPreset("uber",ezSane({})).keep.tsw===0&&ezPreset("endgame",ezSane({})).keep.tsw===0&&ezPreset("leveling",ezSane({})).keep.tsw===1,"Endgame and Uber Strict turn the Truesworn keep off, Leveling keeps it");
-    ok(easyGen(ezPreset("endgame",ezSane({}))).rules.filter(r=>r.type===16).every(r=>r.action===2),"Endgame still keeps Truesworn bases");
-    ok(rulesIssues(u).filter(x=>x.code==="ga-below-hide").length===0,"the Truesworn hide is not flagged as hiding Ashen gear"); }
+  /* Truesworn items do not exist (Mathies, 02.01.2027): nothing new asks for them, an old rule stays as it is */
+  ["leveling","endgame","uber"].forEach(id=>[{},{arch:{attack:1,fire:1}},{keep:{tsw:1},ex:{tsw:1},sc:{tsw:2}}].forEach(o=>{const s=ezPreset(id,ezSane(o)),x=ezSane(Object.assign({},s,o));
+    ok(![...easyGen(s).rules,...easyGen(x).rules].some(r=>r.type===16)&&!("tsw" in x.keep),id+": no rule for Truesworn, also not from an old save");}));
+  { const c="BOFILTER:1,-1|1,16,3,6,0,2,0,0,0,255|1,0,4,0,0,2,0,0,0,255,3:g=90";eq(encode(decode(c).filter),c,"an old Truesworn rule and grade 90 go through unchanged");eq(decode(c).notes.length,0,"... and without a warning"); }
+  ok(rulesIssues(u).filter(x=>x.code==="ga-below-hide").length===0,"Uber Strict: no hide is flagged as hiding Ashen gear");
   ok(u.some(r=>r.type===33&&r.action===0),"Uber Strict hides Normal and Magic Dwarven Runes");
   /* builds on top of a preset: label stays, + builds chip */
   const sb=ezPreset("endgame",ezSane({arch:{attack:1,fire:1}}));const bb=ezBadge(sb,true,true);

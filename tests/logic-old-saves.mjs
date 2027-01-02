@@ -24,7 +24,7 @@ for(const e of all){
   eq(ezLinked(),e.what!=="own",at+": still known as "+(e.what==="own"?"the player's own filter":"made by Quick Setup"));
   for(const [k,v] of Object.entries(was.s)){if(k==="bld"||v===null)continue;
     /* picks and keeps: what was on stays on; everything else is equal */
-    if(k==="arch"||k==="keep")eq(Object.keys(v).filter(x=>v[x]&&!EZ.s[k][x]).join(),"",at+": "+k+" keeps every choice");
+    if(k==="arch"||k==="keep")eq(Object.keys(v).filter(x=>x!=="tsw"&&v[x]&&!EZ.s[k][x]).join(),"",at+": "+k+" keeps every choice"); /* tsw (Truesworn) is gone on purpose: no such items in the game */
     else eq(JSON.stringify(EZ.s[k]),JSON.stringify(MOVED[k]?MOVED[k](v):v),at+": the choice "+k);}
   if(was.s.bld){const b=EZ.s.bld,o=was.s.bld,n=x=>x.g.reduce((t,g)=>t+g[1].length,0);
     ok(!!b&&n(b)===n(o)&&n(b)>10,at+": every line of the build is kept");

@@ -28,7 +28,7 @@ function ezFocusGroup([t,ic,blocks],gi){
    Same settings as before (EZ.s): nothing new is written into the filter code. The "Custom" badge is gone: a formula pill and a Reset link show deviations. */
 const EZ_ROWS=()=>[["Playstyle","play",EZ_GRP[0]],["Damage","dmg",EZ_GRP[1]],["Defense & Util","def",[EZ_GRP[2],EZ_GRP[3]]]];
 /* Easy Mode colour choice: one select per group the step creates; empty = the generator's own colour (Beam and Sound never change) */
-const EZ_COLNAMES={core:"Core-touched",tsw:"Truesworn bases",bases:SECTION_NAMES.bases,gear:SECTION_NAMES.gear,uniques:SECTION_NAMES.uniques,idols:SECTION_NAMES.idols,runes:SECTION_NAMES.runes,ashen:SECTION_NAMES.ashen};
+const EZ_COLNAMES={core:"Core-touched",bases:SECTION_NAMES.bases,gear:SECTION_NAMES.gear,uniques:SECTION_NAMES.uniques,idols:SECTION_NAMES.idols,runes:SECTION_NAMES.runes,ashen:SECTION_NAMES.ashen};
 function ezRow([label,ic,grp],ri){
   const groups=Array.isArray(grp[0])?grp:[grp],blocks=groups.flatMap(g=>g[2]);
   return ezFocusGroup([label,ic,blocks],ri);
@@ -40,7 +40,7 @@ const EZ_PIPS=["Shows a lot","Balanced","Only the best"];
 const ezPv=(id,icon,title)=>`<h4 class="ezc3t"><span class="ezic">${li(icon)}</span>${title}</h4><div class="ezpv" aria-hidden="true"><span class="ezlbl" id="${id}"></span></div>`;
 function ezBuild(){
   const pre=id=>{const p=EZ_PRESETS[id];const i=EZ_PRE_IDS.indexOf(id);return `<button type="button" data-ez="pre,${id}" aria-pressed="false" title="${esc(p.short)}"><span class="ezsc" aria-hidden="true">${(EZ_SCENES[i]||[]).map(([c,t])=>`<span class="ezlbl ${c}">${t}</span>`).join("")}</span><span class="cn">${esc(p.name)}</span><span class="cd">${esc(p.short)}</span><span class="ezpips">${[0,1,2].map(n=>`<i${n<=i?' class="on"':""}></i>`).join("")}<span>${EZ_PIPS[i]||""}</span></span></button>`;};
-  const kc=[["core","Core-touched"],["runes","Rune bases"],["tsw","Truesworn"]];
+  const kc=[["core","Core-touched"],["runes","Rune bases"]];
   $("#ezCtl").innerHTML=`
   <section class="ezs ezstep" aria-labelledby="ez-h1"><div class="ezh"><h3 id="ez-h1" class="ezt"><span class="ezn">1</span>Strictness</h3>${hb("ezPre")}<span id="ezFormula" class="ezpill" aria-live="polite"></span><button type="button" class="linkbtn ezreset" id="ezReset" data-ezact="reset" hidden></button></div>
     <div class="seg tray ezstrict" role="group" aria-label="Strictness">${EZ_PRE_IDS.map(pre).join("")}</div><p class="hint ezpdesc" id="ezPreDesc"></p><p class="hint ezsum" id="ezPreNote" hidden></p></section>

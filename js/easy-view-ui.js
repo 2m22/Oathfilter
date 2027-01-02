@@ -82,9 +82,9 @@ function ezSync(){
     const on=k==="pre"?ezBase(s)===v:k==="nm"?(v==="sell")===!!s.hs:k==="dr"?(v==="hide")===!!s.hr:k==="arch"?s.arch[v]:k==="keep"?s.keep[v]:k==="t0"?(v==="all"?!s.t0.length:s.t0.includes(v)):k==="isz"?(v==="all"?!s.isz.length:s.isz.includes(v)):k==="ia"?(v==="auto"?s.ia===null:v==="none"?s.ia!==null&&!s.ia.length:(s.ia===null?EZ_IDOLRARE:s.ia).includes(v)):(k==="hn"||k==="hm"||k==="hs"||k==="ga"||k==="hr"||k==="hl")?s[k]:k==="hls"?String(s.hl)===v:String(s[k])===v;
     b.setAttribute("aria-pressed",on?"true":"false");
   });
-  const keep=[s.keep.core&&"Core-touched",s.keep.runes&&"Rune bases",s.keep.tsw&&"Truesworn bases",s.ga&&"Ashen & Gnome-made"].filter(Boolean);
+  const keep=[s.keep.core&&"Core-touched",s.keep.runes&&"Rune bases",s.ga&&"Ashen & Gnome-made"].filter(Boolean);
   $("#ezSumK").textContent=keep.length?"Always shown, above every hide and sell.":"Nothing is protected.";
-  {const pb=$("#ezProt"),kc=$("#ezKeep");if(pb){pb.textContent=keep.length+"/4 Protected";pb.setAttribute("aria-pressed",keep.length===4?"true":"false");}if(kc)kc.classList.toggle("on",keep.length>0);}
+  {const pb=$("#ezProt"),kc=$("#ezKeep");if(pb){pb.textContent=keep.length+"/3 Protected";pb.setAttribute("aria-pressed",keep.length===3?"true":"false");}if(kc)kc.classList.toggle("on",keep.length>0);}
   {const pv=(id,cls,text)=>{const e=$(id);if(e){e.className="ezlbl "+cls;e.textContent=text;}};
     pv("#ezPvNM",s.hn||s.hm?(s.hs?"sell":"hide"):"",s.hn&&!s.hm?"Normal Ring":"Magic Bow");
     pv("#ezPvDR",s.hr?"hide":"","Dwarven Rune");

@@ -6,7 +6,7 @@ import {EZ_COLNAMES} from "./easy-build-ui.js";
 import {ezTouched} from "./easy-ui.js";
 
 /* Easy Mode step 5 "Look": colour and display per group and per picked affix group */
-const EZ_LKMODES=[["show","Show"],["hl","Highlight"],["beam","Highlight + beam"]],EZ_LKSAMPLE={core:"Core-touched Relic",tsw:"Truesworn Visage",bases:"Iron Visage",gear:"Serpent Ring",uniques:"Oathbound Relic",idols:"Grand Idol",runes:"Dwarven Rune",ashen:"Ashen Dagger"};
+const EZ_LKMODES=[["show","Show"],["hl","Highlight"],["beam","Highlight + beam"]],EZ_LKSAMPLE={core:"Core-touched Relic",bases:"Iron Visage",gear:"Serpent Ring",uniques:"Oathbound Relic",idols:"Grand Idol",runes:"Dwarven Rune",ashen:"Ashen Dagger"};
 let ezLkHtml="";
 function ezLookRow(id,name,sub,sample,col,mode,sel,ex){
   const hex=colOf(col)[2],pv=`<span class="ezlkl${mode==="show"?" show":" hl"}" style="--hc:${hex}">${esc(sample)}</span><span class="ezlkbeam${mode==="beam"?"":" off"}" style="--hc:${hex}"></span>`;

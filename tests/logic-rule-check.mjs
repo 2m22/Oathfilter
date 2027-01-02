@@ -88,10 +88,10 @@ import {ok,eq} from "./lib.mjs";
 { const E=await import("../js/ergo.js");
   const bd=rs=>E.ruleBudgetBreakdown(rs),g=b=>Object.fromEntries(b.groups.map(x=>[x.k,x.n])),sum=b=>b.groups.reduce((t,x)=>t+x.n,0);
   const pk=a=>{const arch={};a.forEach(k=>arch[k]=1);return easyGen(ezPreset("leveling",ezSane({arch}))).rules;};
-  let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'19:{"gear":0,"idols":2,"ashen":9,"bases":5,"hide":3,"other":0}',"Leveling without picks: 19 = Idols 2, Ashen 9, Bases 5 (with Show T0 lines), Hide 3");
-  eq(E.budgetText(b),"Idols 2 · Ashen 9 · Bases 5 · Hide 3","empty groups are left out of the text");
-  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'46:{"gear":16,"idols":14,"ashen":9,"bases":5,"hide":2,"other":0}',"Leveling with 5 picks: 46 = Gear 16, Idols 14 (with Keep other T1 Idols), Ashen 9, Bases 5, Hide 3");
-  eq(b.free,154,"free rules to the limit of 200");
+  let b=bd(pk([]));eq(b.total+":"+JSON.stringify(g(b)),'17:{"gear":0,"idols":2,"ashen":9,"bases":3,"hide":3,"other":0}',"Leveling without picks: 17 = Idols 2, Ashen 9, Bases 3 (with Show T0 lines), Hide 3");
+  eq(E.budgetText(b),"Idols 2 · Ashen 9 · Bases 3 · Hide 3","empty groups are left out of the text");
+  b=bd(pk(["life","es","attack","fire","cold"]));eq(b.total+":"+JSON.stringify(g(b)),'44:{"gear":16,"idols":14,"ashen":9,"bases":3,"hide":2,"other":0}',"Leveling with 5 picks: 44 = Gear 16, Idols 14 (with Keep other T1 Idols), Ashen 9, Bases 3, Hide 3");
+  eq(b.free,156,"free rules to the limit of 200");
   for(const id of EZ_PRE_IDS){const x=bd(easyGen(ezPreset(id,ezSane({}))).rules);eq(sum(x),x.total,"the groups add up to the total: "+id);}
   b=bd(easyGen(ezPreset("uber",ezSane({}))).rules);ok(g(b).other>0&&sum(b)===b.total,"Uber: uniques and Dwarven Runes land in Other, the sum still holds");
   b=bd([]);eq(b.total+":"+sum(b)+":"+b.free+":"+E.budgetText(b),"0:0:200:","0 rules: all zero, 200 free, empty text");

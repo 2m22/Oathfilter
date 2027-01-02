@@ -20,7 +20,7 @@ import {ok,eq,PAGE} from "./lib.mjs";
 /* ---- Easy Mode gems setting ---- */
 {
   /* Easy Mode colour per group: replaces the generator's colour on highlight rules only; Beam, Sound, rule count and order stay */
-  {const base=easyGen(ezSane({st:2,arch:{fire:1}})),col=easyGen(ezSane({st:2,arch:{fire:1},sc:{idols:3,core:1,tsw:2}}));
+  {const base=easyGen(ezSane({st:2,arch:{fire:1}})),col=easyGen(ezSane({st:2,arch:{fire:1},sc:{idols:3,core:1}}));
    eq(col.rules.length,base.rules.length,"a colour choice adds or removes no rules");
    ok(col.rules.every((r,i)=>r.action===base.rules[i].action&&r.sound===base.rules[i].sound&&r.name===base.rules[i].name),"a colour choice keeps action, sound, name and order");
    const hi=col.rules.filter(r=>r.type===14&&(r.action===2||r.action===3));
@@ -199,10 +199,10 @@ import {ok,eq,PAGE} from "./lib.mjs";
   ok(idr.length>0&&idr.every(r=>!r.rarity),"Easy Mode: Hide magic does not limit idol rules to Rare"); }
 /* Look step (Spielertest E4), T1 Idols (#38), build pills (#33) */
 { const gl=s=>easyGen(ezSane(s)).look.join(),code=s=>encode({preset:"-1",rules:easyGen(ezSane(s)).rules});
-  const e=ezPreset("endgame",ezSane({})),ex=ezSane(Object.assign({},e,{ex:{uniques:1,runes:1,tsw:1,bases:1}}));
+  const e=ezPreset("endgame",ezSane({})),ex=ezSane(Object.assign({},e,{ex:{uniques:1,runes:1,bases:1}}));
   ok(!easyGen(e).look.includes("uniques")&&!easyGen(e).look.includes("runes"),"Look: Endgame without picks has no Uniques or Dwarven Runes highlight rule, so the cards are not offered");
-  ok(["uniques","runes","tsw","bases"].every(k=>easyGen(ex).look.includes(k)),"Look: a group added as a rule is offered and has a rule");
-  eq(easyGen(ex).rules.length-easyGen(e).rules.length,3,"Look: each added group is one real rule (the Rune base highlight replaces the keep rule it covers)");
+  ok(["uniques","runes","bases"].every(k=>easyGen(ex).look.includes(k)),"Look: a group added as a rule is offered and has a rule");
+  eq(easyGen(ex).rules.length-easyGen(e).rules.length,2,"Look: each added group is one real rule (the Rune base highlight replaces the keep rule it covers)");
   eq(code(Object.assign({},e,{ex:{}})),code(e),"Look: no added group, same filter code as before");
   {const u=easyGen(ezSane(Object.assign({},e,{ex:{uniques:1}}))).rules.find(r=>r.name==="Uniques & reds");ok(u&&u.rarity===0&&u.type===0&&/:r=1/.test(encode({preset:"-1",rules:[u]})),"Look: the added Uniques rule uses the red list with Any rarity, not Rarity Rare and unique");}
   /* every group the Look step lists does something: its colour and its display both change the filter code */
@@ -232,7 +232,7 @@ import {ok,eq,PAGE} from "./lib.mjs";
   const withBuilds=ezSane({pre:"t_demo",rl:60,arch:{attack:1,cold:1}});
   b=ezBadge(withBuilds,true,true);ok(b.label==="Demo"&&b.chip==="+ builds"&&b.builds===2&&!b.custom,"badge: build buttons keep the name and add the + builds chip");
   ok(!ezOwnedChanged(base,withBuilds),"build buttons do not change what the preset owns");
-  [["rl",{rl:70}],["tk",{tk:3}],["hl",{hl:0}],["hn",{hn:0}],["hm",{hm:0}],["hs",{hs:1}],["gems",{gems:1}],["ga",{ga:0}],["hr",{hr:1}],["keep",{keep:{core:0,runes:1,tsw:1}}]].forEach(([k,o])=>
+  [["rl",{rl:70}],["tk",{tk:3}],["hl",{hl:0}],["hn",{hn:0}],["hm",{hm:0}],["hs",{hs:1}],["gems",{gems:1}],["ga",{ga:0}],["hr",{hr:1}],["keep",{keep:{core:0,runes:1}}]].forEach(([k,o])=>
     ok(ezOwnedChanged(base,ezSane({...base,...o})),"owned by the preset: "+k));
   ok(ezBadge(base,false,true).custom&&ezBadge(base,false,true).label==="Custom","badge: a filter edited outside Easy Mode is Custom");
   ok(ezBadge(ezSane({pre:"unknown_id"}),true,true).custom,"badge: an unknown preset id is Custom");

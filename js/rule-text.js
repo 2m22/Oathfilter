@@ -13,7 +13,7 @@ function moreParts(r,noLists){
   if(s)o.push(s+"+ sockets");
   const i=rngText(...mrng(r,"i"),"item level"),q=rngText(...mrng(r,"q"),"needs level");
   if(i)o.push(i);if(q)o.push(q);
-  if(g)o.push(g>=90?"Truesworn":"grade "+g+"+");if(gx)o.push("grade under "+gx);
+  if(g)o.push("grade "+g+"+");if(gx)o.push("grade under "+gx);
   if(rd)o.push(["","Reds only","Chase reds"][rd]||"red "+rd);
   if(u)o.push(["","Not unsworn","Unsworn only"][u]||"unsworn "+u);
   const nm=(k,N,w)=>{const l=mlist(r,k);if(l.length&&(!noLists||(noLists==="many"&&l.length===1)))o.push(l.length===1?(k==="na"||(k==="b"&&mval(r,"nb")==="1")||(k==="rn"&&mval(r,"nr")==="1")?"not ":"")+(N[l[0]]||l[0]):(k==="a"?(mval(r,"all")==="1"?"all of ":mval(r,"an")?"any "+mval(r,"an")+" of ":"any of "):k==="na"?"none of ":(k==="b"&&mval(r,"nb")==="1")||(k==="rn"&&mval(r,"nr")==="1")?"none of ":"")+l.length+" "+w);};

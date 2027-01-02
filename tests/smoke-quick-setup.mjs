@@ -24,7 +24,7 @@ async function runQuickSetup(){
   ok((await page.$$("#ez-rl,.ezsl,.eztk,.ezcard,#ezState,#ezBuildsB")).length===0,"no Rupture Level slider, no preset cards, no Custom badge");
   eq((await page.$$eval("#ezCtl .ezg .ezgt span",s=>s.map(x=>x.textContent))).join("|"),"Playstyle|Damage|Defense & Util","step 2: three highlight rows");
   eq((await page.$$eval("#ezCtl .ezt",s=>s.map(x=>x.textContent.replace(/^\d/,"").trim()))).join("|"),"Strictness|Build focus|Idols|Economy & always keep|Look|Live drop preview","Easy Mode headings");
-  eq((await page.$$eval("#ezCtl .ez3:not(.ezpm) .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Core-touched|Rune bases|Truesworn|Ashen & Gnome","step 3: the cards and their chips");
+  eq((await page.$$eval("#ezCtl .ez3:not(.ezpm) .ezc3 .cb2 span",s=>s.map(x=>x.textContent))).join("|"),"Normal|Magic|Core-touched|Rune bases|Ashen & Gnome","step 3: the cards and their chips");
   ok(/Always Keep overrides Sell & Hide/.test(await page.textContent("#ezCtl .ezprio")),"step 3 names the priority");
   ok((await page.$$eval("#ezSumK,#ezSumH",e=>e.map(x=>x.textContent.length>10))).every(Boolean),"each card has one summary line");
   ok(await page.$$eval("#ezCtl .ezt,#ezCtl .ezc3t",h=>h.every(x=>getComputedStyle(x).whiteSpace==="nowrap")),"section and card headings stay on one line");
@@ -38,7 +38,7 @@ async function runQuickSetup(){
   /* Look (step 5): colour and display per group and per pick: kept, shown, reset; the preset label stays */
   {const sw='#ezLook [data-lkc="g,idols,3"]',rb='#ezLkReset',beam='#ezLook [data-lkm="g,idols,beam"]',show='#ezLook [data-lkm="g,idols,show"]',pr=sel=>page.$eval(sel,b=>b.getAttribute("aria-pressed"));
    {const rows=await page.$eval("#ezLook .ezlkgrid",g=>g.querySelectorAll(".ezlkrow").length),out=await page.$$eval("#ezLook .ezlkout li",l=>l.length);
-    ok(rows>=3&&rows+out===8&&(await page.$$eval("#ezLook [data-lkc$=',d']",l=>l.length))>=rows,"Easy Mode Look: a row with a colour choice only for groups that have a rule ("+rows+"), the other "+out+" listed under Not in this filter");
+    ok(rows>=3&&rows+out===7&&(await page.$$eval("#ezLook [data-lkc$=',d']",l=>l.length))>=rows,"Easy Mode Look: a row with a colour choice only for groups that have a rule ("+rows+"), the other "+out+" listed under Not in this filter");
     ok((await page.$$eval("#ezCtl [data-ez='hls,1'],#ezCtl [data-ez='hls,0']",l=>l.length))===2&&(await page.$$eval("#ezGH [data-ez='gems,0']",l=>l.length))===1&&(await page.$$eval("#ezGH [data-ez='hl']",l=>l.length))===0,"Easy Mode: Gems have Show, Hide and Sell; the highlight switch for everything sits in Look");
     if(await page.$("#ezLook [data-lkex='uniques']")){await page.click("#ezLook [data-lkex='uniques']");await page.waitForTimeout(250);ok(!!(await page.$("#ezLook [data-lkc='g,uniques,3']")),"Easy Mode Look: adding Uniques makes a row with a colour choice");await page.click("#ezLook [data-lkex='uniques']");await page.waitForTimeout(250);ok(!(await page.$("#ezLook [data-lkc='g,uniques,3']"))&&!!(await page.$("#ezLook [data-lkex='uniques']")),"Easy Mode Look: removing the rule puts Uniques back under Not in this filter");}}
    ok((await page.$$eval("#ezCtl select[data-ezsc]",l=>l.length))===0,"the colour dropdowns are gone from steps 1 to 4");
@@ -66,10 +66,10 @@ async function runQuickSetup(){
   ok(await ezp('#ezCtl [data-ez="hn"]')==="false"&&await ezp('#ezCtl [data-ez="hm"]')==="false","Leveling hides no Normal or Magic gear");
   await page.click('#ezCtl [data-ezact="clearall"]');await page.waitForTimeout(150);
   ok(await fml()==="Leveling"&&JSON.stringify(await pressed())==='["Leveling"]',"Clear removes the highlights and keeps the strictness");
-  ok(/4\/4 Protected/.test(await page.textContent("#ezProt"))&&await page.$eval("#ezKeep",e=>e.classList.contains("on")),"Always keep: 4/4 Protected, the card is gold");
+  ok(/3\/3 Protected/.test(await page.textContent("#ezProt"))&&await page.$eval("#ezKeep",e=>e.classList.contains("on")),"Always keep: 3/3 Protected, the card is gold");
   await page.click("#ezProt");await page.waitForTimeout(150);
-  ok(/0\/4 Protected/.test(await page.textContent("#ezProt"))&&!(await page.$eval("#ezKeep",e=>e.classList.contains("on"))),"0/4 Protected: the card turns grey");
-  await page.click("#ezProt");await page.waitForTimeout(150);ok(/4\/4 Protected/.test(await page.textContent("#ezProt")),"the toggle protects all four again");
+  ok(/0\/3 Protected/.test(await page.textContent("#ezProt"))&&!(await page.$eval("#ezKeep",e=>e.classList.contains("on"))),"0/3 Protected: the card turns grey");
+  await page.click("#ezProt");await page.waitForTimeout(150);ok(/3\/3 Protected/.test(await page.textContent("#ezProt")),"the toggle protects all three again");
   eq((await page.$$("#ezDrops .ezdrop")).length,4,"live drop preview: four sample drops");
   ok((await page.$$eval("#ezDrops .ezdrop b",b=>b.map(x=>x.textContent))).every(t=>/^(Hidden|Shown|Highlighted|Beam|Sold|Salvaged)$/.test(t)),"each sample drop shows what the rules do with it");
   ok(/rules?$/.test(await page.textContent("#ezLiveF")),"the live formula names the rule count");

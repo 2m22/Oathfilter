@@ -9,9 +9,11 @@ import {labelHTML} from "./rule-look.js";
 import {msel,pickHTML,renderPickList} from "./rule-pick-ui.js";
 
 /* ---- editor ---- */
-const chipRow=(k,r)=>`<div class="chips">${T[k].map(o=>`<button type="button" class="cb2" data-set="${k},${o[0]}" aria-pressed="${r[k]===o[0]}">${esc(o[1])}</button>`).join("")}</div>`;
+/* Truesworn items do not exist (Mathies, 02.01.2027): the type is only listed for a rule that already has it */
+const offered=(k,r)=>k==="type"&&r.type!==16?T[k].filter(o=>o[0]!==16):T[k];
+const chipRow=(k,r)=>`<div class="chips">${offered(k,r).map(o=>`<button type="button" class="cb2" data-set="${k},${o[0]}" aria-pressed="${r[k]===o[0]}">${esc(o[1])}</button>`).join("")}</div>`;
 const segRow=(k,r,lab,help)=>`<div><div class="labrow"><span class="lab">${lab}</span>${help?hb(help):""}</div><div class="seg" role="group" aria-label="${lab}">${T[k].map(o=>`<button type="button" data-set="${k},${o[0]}" aria-pressed="${r[k]===o[0]}">${esc(o[1])}</button>`).join("")}</div></div>`;
-function sel(k,r){return `<div class="selwrap"><select id="f-${k}" data-f="${k}">${T[k].map(o=>`<option value="${o[0]}" ${r[k]===o[0]?"selected":""}>${esc(o[1])}</option>`).join("")}${T[k].some(o=>o[0]===r[k])?"":`<option value="${r[k]}" selected>value ${r[k]}</option>`}</select></div>`;}
+function sel(k,r){return `<div class="selwrap"><select id="f-${k}" data-f="${k}">${offered(k,r).map(o=>`<option value="${o[0]}" ${r[k]===o[0]?"selected":""}>${esc(o[1])}</option>`).join("")}${T[k].some(o=>o[0]===r[k])?"":`<option value="${r[k]}" selected>value ${r[k]}</option>`}</select></div>`;}
 const chgMark=t=>{const w=t.closest(".selwrap");if(w)w.classList.toggle("chg",!(t.value===""||t.value==="0"));};
 const nOpts=(any,f)=>[["",any]].concat([1,2,3,4,5,6].map(n=>[n,f(n)]));
 const lvOpts=(any,f)=>[["0",any]].concat(LVSTEPS.map(v=>[v,f(v)]));
@@ -37,7 +39,7 @@ const CONDS=[
   {k:"rn",n:"Named reds",used:r=>!!mlist(r,"rn").length,ok:r=>!noRedFor(r),clr:r=>{msetList(r,"rn",[]);mset(r,"nr","");},html:r=>pickHTML(r,"rn")},
   {k:"d",n:"Defence type",used:r=>has(r,"d"),ok:r=>!isIdol(r),clr:r=>mset(r,"d",""),html:r=>`<div class="mgrid">${fieldM(r,"d","Defence type",[["","Any defence type"],[1,"Armour"],[2,"Evasion"],[3,"Energy shield"],[4,"Armour + Evasion"],[5,"Armour + Energy shield"],[6,"Evasion + Energy shield"]])}</div>`},
   {k:"s",n:"Sockets",used:r=>has(r,"s"),ok:r=>!isIdol(r),clr:r=>mset(r,"s",""),html:r=>`<div class="mgrid">${fieldM(r,"s","Sockets",nOpts("Any sockets",n=>n+"+ sockets"))}</div>`},
-  {k:"g",n:"Grade",used:r=>has(r,"g","gx"),ok:r=>!isIdol(r),clr:r=>{mset(r,"g","");mset(r,"gx","");},html:r=>`<div class="mgrid">${fieldM(r,"g","Grade",[["","Any grade"],[50,"Grade 50+"],[70,"Grade 70+"],[90,"Truesworn"]])}${fieldM(r,"gx","Top grade",[["","Any top grade"],[50,"Under grade 50"],[70,"Under grade 70"],[90,"Under grade 90"]])}</div>`},
+  {k:"g",n:"Grade",used:r=>has(r,"g","gx"),ok:r=>!isIdol(r),clr:r=>{mset(r,"g","");mset(r,"gx","");},html:r=>`<div class="mgrid">${fieldM(r,"g","Grade",[["","Any grade"],[50,"Grade 50+"],[70,"Grade 70+"],...(+mval(r,"g")>=90?[[+mval(r,"g"),"Grade "+mval(r,"g")+"+"]]:[])])}${fieldM(r,"gx","Top grade",[["","Any top grade"],[50,"Under grade 50"],[70,"Under grade 70"],[90,"Under grade 90"]])}</div>`},
   {k:"u",n:"Unsworn",used:r=>has(r,"u"),clr:r=>mset(r,"u",""),html:r=>`<div class="mgrid">${fieldM(r,"u","Unsworn",[["","Unsworn or not"],[1,"Not unsworn"],[2,"Unsworn only"]])}</div>`},
   {k:"rt",n:"Gear or runes",used:r=>has(r,"rt"),clr:r=>mset(r,"rt",""),html:r=>`<div class="mgrid">${fieldM(r,"rt","Gear or runes",/** @type {any} */([["","Gear row"]]).concat([1,2,3,4,5,6].map(n=>[n,"Runes up to T"+n])))}</div><p class="hint u-margin-4px-0-0">Runes up to a tier turns this rule into a rune rule.</p>`}
 ];

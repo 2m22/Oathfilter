@@ -60,7 +60,7 @@ import {ok} from "./lib.mjs";
   const c=g(core).filter(i=>i.core).length/g(core).length;ok(c>.016&&c<.028,"drop sim: about 2.2 % of the gear on a Core map is Core-touched (got "+(100*c).toFixed(1)+" %)");
   const q=gn.filter(is("gm_")).length/gn.length*mapMean(150);ok(q>.7&&q<1.2,"drop sim: about one Gnome-made per Gnome Realm (got "+q.toFixed(2)+")");
   ok(norm.concat(core).filter(i=>i.rar!=="U"&&is("ash_")(i)).every(i=>i.rar==="N"&&i.sock>0)&&!many({rl:55},8000).some(i=>i.rar!=="U"&&is("ash_")(i)),"drop sim: Ashen only on white items with sockets, from RL 60");
-  const tw=l=>g(l).filter(i=>i.truesworn).length/g(l).length;ok(Math.abs(tw(norm)-.15)<.02&&Math.abs(tw(many({rl:60},10000))-.11)<.02,"drop sim: Truesworn 11 % below RL 80, 15 % above (assumed)");
+  ok(![...norm,...core,...gn].some(i=>i.truesworn),"drop sim: no Truesworn items, they do not exist in the game");
   [[15,.061],[120,.038],[300,.009]].forEach(([rl,p])=>{const l=many({rl}),x=l.filter(i=>i.rar==="U").length/l.length*mapMean(rl);ok(redPerMap(rl)===p&&Math.abs(x-p)<Math.max(.004,p*.2),"drop sim: Reds per map at depth "+rl+": "+p+" (got "+x.toFixed(3)+")");});
   ok(redPerMap(2)===0&&mapSizes(300,true).length===16&&Math.abs(mapMean(300,true)-28.8)<.1&&Math.abs(mapMean(300)-5.4)<.1,"drop sim: map sizes from the logs"); }
 /* the hero's weapons: 75 % lean (log line DropShare83) */
