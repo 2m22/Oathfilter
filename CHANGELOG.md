@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (9)
+
+### Fixed
+- Item builder and screenshot check: a Normal item with at least 1 socket now counts as a Rune base. Before, rules for Rune bases could miss it there.
+
 ## 2027-01-02 (8)
 
 ### Changed
