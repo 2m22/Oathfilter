@@ -9,3 +9,4 @@ A wanted change: `node tests/visual.mjs --accept "why"` adds the line, commit it
 - 2027-01-02 [wizard-4, wizard-5, easy, loot, drop-test, modules, module-open] Truesworn removed (no such items in the game)
 - 2027-01-02 [start, wizard-1, wizard-3, wizard-5, easy, loot, rules, new-rule, drop-test, modules, module-open, import-export, share, account, about] pixel check: start scene without overlaps, header fits long languages, centred icons, themed selects, tidier dialogs
 - 2027-01-02 [loot, guide] Loot as wide as the other views, straight line on Guide cards (approved by Mathies)
+- 2027-01-02 [start, wizard-1, wizard-4, wizard-5, easy, loot, rules, rule-editor, new-rule, drop-test, modules, module-open, import-export, share, account] sharp ground pictures from five real maps (screenshots by Mathies)
