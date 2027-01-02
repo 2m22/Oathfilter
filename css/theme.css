@@ -1074,7 +1074,7 @@ button.st-chip:hover,button.st-chip[aria-pressed="true"]{border-color:var(--acce
 .st-it[data-beam="own"][data-r="U"] .st-beam{transform:scaleY(1.15);opacity:.65}
 .st-it[data-v="1"] .lbl{box-shadow:0 2px 6px #0007}
 .st-it[data-v="2"] .lbl,.st-it[data-v="3"] .lbl{transform:scale(1.07);box-shadow:0 2px 6px #0007}
-.st-it[data-v="3"]{z-index:2}
+.st-it:not([data-v="3"]){z-index:2} /* a beam passes behind other labels */
 .st-it[data-v="3"] .lbl{transform:scale(1.14);box-shadow:0 2px 6px #0007}
 .st-it[data-v="3"] .st-beam{transform:scaleY(1.35);opacity:.8;width:96px;margin-left:-48px;background-size:5px 100%,auto}
 .st-it[data-v="4"] .lbl{color:var(--sell-fg);box-shadow:0 0 0 1px var(--sell-fg)}
