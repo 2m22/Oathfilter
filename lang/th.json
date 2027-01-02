@@ -1231,7 +1231,8 @@
   "nm_bastions_weight": "น้ำหนักแห่งป้อม",
   "nm_mourners_tether": "สายผูกของผู้ไว้อาลัย",
   "nm_pyrebearers_cord": "เชือกผู้แบกกองฟืน",
-  "nm_long_throw_bandolier": "สายสะพายแห่งการขว้างไกล"
+  "nm_long_throw_bandolier": "สายสะพายแห่งการขว้างไกล",
+  "signet_of_the_lost_order_heartspend": "ตราแหวนแห่งภาคีที่สูญหาย (เวทเลือด)"
  },
  "ui2": {
   "itemlevel": "เลเวลไอเทม",

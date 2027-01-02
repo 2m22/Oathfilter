@@ -1232,7 +1232,8 @@
   "nm_bastions_weight": "보루의 무게",
   "nm_mourners_tether": "애도하는 자의 매듭",
   "nm_pyrebearers_cord": "장작더미를 진 자의 밧줄",
-  "nm_long_throw_bandolier": "먼 투척의 탄띠"
+  "nm_long_throw_bandolier": "먼 투척의 탄띠",
+  "signet_of_the_lost_order_heartspend": "잃어버린 교단의 인장 (혈마법)"
  },
  "ui2": {
   "itemlevel": "아이템 레벨",

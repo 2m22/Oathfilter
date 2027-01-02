@@ -1228,7 +1228,8 @@
   "nm_bastions_weight": "Gewicht van het bastion",
   "nm_mourners_tether": "De band van de rouwende",
   "nm_pyrebearers_cord": "Koord van de brandstapeldrager",
-  "nm_long_throw_bandolier": "Bandelier van de verre worp"
+  "nm_long_throw_bandolier": "Bandelier van de verre worp",
+  "signet_of_the_lost_order_heartspend": "Zegelring van de Verloren Orde (Bloedmagie)"
  },
  "ui2": {
   "itemlevel": "Itemniveau",

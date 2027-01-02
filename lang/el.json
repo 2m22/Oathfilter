@@ -1232,7 +1232,8 @@
   "nm_bastions_weight": "Βάρος του Προμαχώνα",
   "nm_mourners_tether": "Ο δεσμός του πενθούντος",
   "nm_pyrebearers_cord": "Σχοινί του Φορέα της Πυράς",
-  "nm_long_throw_bandolier": "Φυσιγγιοθήκη της Μακράς Ρίψης"
+  "nm_long_throw_bandolier": "Φυσιγγιοθήκη της Μακράς Ρίψης",
+  "signet_of_the_lost_order_heartspend": "Δαχτυλίδι Σφραγίδας του Χαμένου Τάγματος (Μαγεία Αίματος)"
  },
  "ui2": {
   "itemlevel": "Επ. Αντικειμένου",

@@ -1232,7 +1232,8 @@
   "nm_bastions_weight": "A bástya súlya",
   "nm_mourners_tether": "A gyászoló köteléke",
   "nm_pyrebearers_cord": "A máglyahordó kötele",
-  "nm_long_throw_bandolier": "A messzi dobás tölténytartója"
+  "nm_long_throw_bandolier": "A messzi dobás tölténytartója",
+  "signet_of_the_lost_order_heartspend": "Az Elveszett Rend pecsétgyűrűje (Vérmágia)"
  },
  "ui2": {
   "itemlevel": "Tárgyszint",

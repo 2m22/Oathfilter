@@ -1228,7 +1228,8 @@
   "nm_bastions_weight": "Gewicht der Bastion",
   "nm_mourners_tether": "Die Fessel der Trauernden",
   "nm_pyrebearers_cord": "Strick des Scheiterträgers",
-  "nm_long_throw_bandolier": "Bandelier des weiten Wurfs"
+  "nm_long_throw_bandolier": "Bandelier des weiten Wurfs",
+  "signet_of_the_lost_order_heartspend": "Siegelring des Verlorenen Ordens (Blutmagie)"
  },
  "ui2": {
   "itemlevel": "Gegenstandsstufe",

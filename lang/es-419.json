@@ -1231,7 +1231,8 @@
   "nm_bastions_weight": "Peso del bastión",
   "nm_mourners_tether": "La atadura del doliente",
   "nm_pyrebearers_cord": "Cuerda del portador de la pira",
-  "nm_long_throw_bandolier": "Bandolera del tiro largo"
+  "nm_long_throw_bandolier": "Bandolera del tiro largo",
+  "signet_of_the_lost_order_heartspend": "Sello de la Orden Perdida (Magia de Sangre)"
  },
  "ui2": {
   "itemlevel": "Nivel de Objeto",

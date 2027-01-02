@@ -1232,7 +1232,8 @@
   "nm_bastions_weight": "砦の重み",
   "nm_mourners_tether": "弔い人の繋ぎ紐",
   "nm_pyrebearers_cord": "薪の担い手の縄",
-  "nm_long_throw_bandolier": "遠投の弾帯"
+  "nm_long_throw_bandolier": "遠投の弾帯",
+  "signet_of_the_lost_order_heartspend": "失われた教団の印章 (ブラッドマジック)"
  },
  "ui2": {
   "itemlevel": "アイテムレベル",

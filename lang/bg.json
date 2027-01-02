@@ -1232,7 +1232,8 @@
   "nm_bastions_weight": "Тежестта на бастиона",
   "nm_mourners_tether": "Връзката на скърбящия",
   "nm_pyrebearers_cord": "Въжето на носача на клада",
-  "nm_long_throw_bandolier": "Патрондаш на дългия хвърлей"
+  "nm_long_throw_bandolier": "Патрондаш на дългия хвърлей",
+  "signet_of_the_lost_order_heartspend": "Печат на Изгубения орден (Кръвна магия)"
  },
  "ui2": {
   "itemlevel": "Ниво на предмета",

@@ -1,10 +1,10 @@
 {
  "_doc": "Game catalog of Oathfilter: bases, reds (uniques), affix lines, tier weights, Idols. Written by tools/import-gamefiles.mjs from the local Broken Oath game files (Data/Items); do not edit by hand, run the importer. Read by js/catalog.js. data: display names (bases, reds) and raw line texts (lines = picker lines [text, id], lid = every line id -> text). baseGroups: droppable bases per kind/sub with shared tags, rows [id, name, level, extra tag]. armour: body armour families (names per slot, ids family_slot_N). variants: Ashen / Core Touched [id, name, base id, level]. special: Gnome-made [id, name, kind, level]. affixes: gear affixes. tierWeights: weight per tier, T1 first. idol: groups [group, P/S, sizes, tiers], lv (item levels per tier), grand [name, weight, tiers, top, lowest]. uniques: reds with a drop weight, each with its own id. chase / primal / condLines: chase red names, Primal red ids, lines behind a game switch.",
  "source": {
-  "build": 134,
-  "from": "local game files (Steam, Broken Oath, BrokenOath/Data)",
-  "files": ["NewMeta/Items/item_bases.json.nm","NewMeta/Items/uniques.json.nm","NewMeta/Items/affixes.json.nm","NewMeta/Items/affixes_riven95.json.nm","NewMeta/Items/affixes_pen95.json.nm","NewMeta/Items/affixes_vowfx98.json.nm","NewMeta/Items/stat_text.json.nm"],
-  "read": "2027-01-01",
+  "build": 135,
+  "from": "Broken Oath public API",
+  "files": ["game-data/item_bases.json","game-data/uniques.json","game-data/affixes.json","game-data/affixes_riven.json","game-data/stat_text.json"],
+  "read": "2027-01-02",
   "note": "A fan project, not official data."
  },
  "data": {
@@ -1121,7 +1121,8 @@
    ["nm_bastions_weight","Bastion's Weight"],
    ["nm_mourners_tether","The Mourner's Tether"],
    ["nm_pyrebearers_cord","Pyrebearer's Cord"],
-   ["nm_long_throw_bandolier","Bandolier of the Long Throw"]
+   ["nm_long_throw_bandolier","Bandolier of the Long Throw"],
+   ["signet_of_the_lost_order_heartspend","Signet of the Lost Order (Heartspend)"]
   ],
   "lines": [
    ["#% increased Area of Effect","area"],
@@ -2717,7 +2718,8 @@
   {"id":"nm_bastions_weight","name":"Bastion's Weight","base":"vanguard_belt","lvl":82,"w":1820,"flag":"S","stats":"engine.New, armour_vs_elements.New, armour_inc.New"},
   {"id":"nm_mourners_tether","name":"The Mourner's Tether","base":"oathbound_girdle","lvl":82,"w":1820,"flag":"","stats":"leave_corpse.New, damage_more.New, life_inc.New"},
   {"id":"nm_pyrebearers_cord","name":"Pyrebearer's Cord","base":"oathbound_girdle","lvl":82,"w":1820,"flag":"","stats":"leave_corpse.New, damage_more.New, life.New"},
-  {"id":"nm_long_throw_bandolier","name":"Bandolier of the Long Throw","base":"vanguard_belt","lvl":82,"w":1820,"flag":"","stats":"use_last_skill.New, life.New"}
+  {"id":"nm_long_throw_bandolier","name":"Bandolier of the Long Throw","base":"vanguard_belt","lvl":82,"w":1820,"flag":"","stats":"use_last_skill.New, life.New"},
+  {"id":"signet_of_the_lost_order_heartspend","name":"Signet of the Lost Order (Heartspend)","base":"diamond_ring","lvl":68,"w":1820,"flag":"","stats":"grants_keystone.New, damage_inc.New, life_inc.New"}
  ],
  "chase": [
   "Oathbreaker",

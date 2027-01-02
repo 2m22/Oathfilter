@@ -1217,7 +1217,8 @@
   "nm_bastions_weight": "Berat Kubu",
   "nm_mourners_tether": "Ikatan Si Peratap",
   "nm_pyrebearers_cord": "Tali Pembawa Unggun",
-  "nm_long_throw_bandolier": "Bandolier Lontaran Jauh"
+  "nm_long_throw_bandolier": "Bandolier Lontaran Jauh",
+  "signet_of_the_lost_order_heartspend": "Cincin Meterai Perintah yang Hilang (Sihir Darah)"
  },
  "ui2": {
   "itemlevel": "Tahap Item",

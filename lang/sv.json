@@ -1229,7 +1229,8 @@
   "nm_bastions_weight": "Bastionens tyngd",
   "nm_mourners_tether": "Den sörjandes band",
   "nm_pyrebearers_cord": "Bålbärarens rep",
-  "nm_long_throw_bandolier": "Bandolär för det långa kastet"
+  "nm_long_throw_bandolier": "Bandolär för det långa kastet",
+  "signet_of_the_lost_order_heartspend": "Signetring av den Förlorade Orden (Blodsmagi)"
  },
  "ui2": {
   "itemlevel": "Föremålsnivå",

@@ -1232,7 +1232,8 @@
   "nm_bastions_weight": "Вес бастиона",
   "nm_mourners_tether": "Привязь скорбящего",
   "nm_pyrebearers_cord": "Верёвка несущего костёр",
-  "nm_long_throw_bandolier": "Перевязь дальнего броска"
+  "nm_long_throw_bandolier": "Перевязь дальнего броска",
+  "signet_of_the_lost_order_heartspend": "Печать Утраченного ордена (Магия крови)"
  },
  "ui2": {
   "itemlevel": "Уровень предмета",

@@ -1230,7 +1230,8 @@
   "nm_bastions_weight": "Burcun Ağırlığı",
   "nm_mourners_tether": "Yas Tutanın Bağı",
   "nm_pyrebearers_cord": "Odun Yığını Taşıyanın İpi",
-  "nm_long_throw_bandolier": "Uzun Atışın Fişekliği"
+  "nm_long_throw_bandolier": "Uzun Atışın Fişekliği",
+  "signet_of_the_lost_order_heartspend": "Kayıp Düzen Mührü (Kan Büyüsü)"
  },
  "ui2": {
   "itemlevel": "Eşya Seviyesi",
