@@ -2,6 +2,16 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (4)
+
+### Added
+- A link to the Oathfilter start page now shows a picture, a title and a short text in Discord and other chats.
+
+### Fixed
+- Quick Setup on Uber Strict now says that all Dwarven Runes are hidden, not only Normal and Magic ones. The filter itself is unchanged.
+- The Guide now says that Leveling still shows Idols that do not match your picks. Only Endgame and Uber Strict hide most of them.
+- A note in Quick Setup named a button that does not exist. It now says "Only my picks".
+
 ## 2027-01-02 (3)
 
 ### Removed
