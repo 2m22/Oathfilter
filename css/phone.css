@@ -65,7 +65,7 @@ nav.nav button[aria-selected="true"]::after{top:0;bottom:auto;left:22%;right:22%
 .ezbar .seg{flex:1 1 100%;min-width:0}
 .ezbar .seg button{flex:1 1 auto;min-height:42px;padding:0 8px;font-size:.8125rem;letter-spacing:.02em}
 .ezbar .ezact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;margin:0}
-.ezbar .ezpair{min-width:0}.ezbar .ezpair .btn{flex:1 1 auto;min-height:44px}
+.ezbar .ezpair{min-width:0}.ezbar .ezpair .btn{flex:1 1 auto;min-height:44px;padding-inline:8px}
 .ezbar .ezact #clearF{grid-column:1/-1;justify-self:end;min-height:36px;margin:0;padding:0 10px;border-color:transparent;background:none;font-size:.8125rem}
 /* long words of other languages wrap into a second line instead of pushing the page wider */
 .seg,#ezBox .seg{display:flex;flex-wrap:wrap;max-width:100%;border-radius:16px}
