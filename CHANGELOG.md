@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (7)
+
+### Changed
+- Every loot preview now lies on real, sharp ground from the game: Pale Col, Glowcap Grove, Broken Dunes, Sunken Reach and Whispering Ridge.
+
 ## 2027-01-02 (6)
 
 ### Changed
