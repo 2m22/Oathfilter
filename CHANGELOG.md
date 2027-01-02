@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (12)
+
+### Fixed
+- Saved pick lists in the rule editor that cannot be read are no longer dropped without a word. The page now says so and keeps the old text in your browser.
+
 ## 2027-01-02 (11)
 
 ### Fixed
