@@ -23,6 +23,7 @@ import {initEasy} from "./easy-ui.js";
 import {initLang} from "./lang-ui.js";
 import {initStart} from "./start-ui.js";
 import {initRuleDrag} from "./rule-drag-ui.js";
+import {initBack} from "./back-ui.js";
 /* timing: of:modules = page start to here (all modules loaded and run), of:init / of:boot are measured when the editor is ready */
 try{performance.mark("of:app");performance.measure("of:modules",{start:0,end:"of:app"});}catch(e){}
 
@@ -50,3 +51,4 @@ initLang();
 initStart();
 /* needs the drawn rule list */
 initRuleDrag();
+initBack();

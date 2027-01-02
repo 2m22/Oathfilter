@@ -8,3 +8,4 @@ A wanted change: `node tests/visual.mjs --accept "why"` adds the line, commit it
 - 2027-01-01 [loot, drop-test] Drop simulator rebuilt: new drop odds, map and hero choice in the Drop Tester
 - 2027-01-02 [wizard-4, wizard-5, easy, loot, drop-test, modules, module-open] Truesworn removed (no such items in the game)
 - 2027-01-02 [start, wizard-1, wizard-3, wizard-5, easy, loot, rules, new-rule, drop-test, modules, module-open, import-export, share, account, about] pixel check: start scene without overlaps, header fits long languages, centred icons, themed selects, tidier dialogs
+- 2027-01-02 [loot, guide] Loot as wide as the other views, straight line on Guide cards (approved by Mathies)

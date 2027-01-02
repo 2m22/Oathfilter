@@ -66,4 +66,20 @@ async function runUse(){
   eq(errors.join(" | "),"","no script errors");await browser.close();
 }
 
-export const PASSES=[["phone-use",runUse],["phone-360",fits(360),12],["phone-de",fits(390,"de"),12],["phone-ru",fits(360,"ru"),12]];
+/* the Back gesture: one step back per gesture, a window closes first, and the start page is left like any other page */
+async function runBack(){
+  const {page,browser,errors}=await open(390);
+  const at=()=>page.evaluate(()=>{const vis=x=>x.getClientRects().length>0,w=[...document.querySelectorAll("#wizBar .wizstep")].findIndex(b=>b.classList.contains("active")&&vis(b))+1;
+    return document.querySelector('#nav [aria-selected="true"]').dataset.view+(w?" "+w:"")+([...document.querySelectorAll('dialog[open],[aria-modal="true"],.mx-drawer,.mx-modal')].some(vis)?" window":"");});
+  const go=async s=>{await tap(page,s);await page.waitForTimeout(700);},back=async()=>{await page.evaluate(()=>history.back());await page.waitForTimeout(350);return at();};
+  for(const s of [e,n,n])await go(s);
+  eq(await at(),"edit 3","wizard step 3");eq(await back(),"edit 2","back: the step before");
+  await go("#fbOpen");eq(await at(),"edit 2 window","the feedback window is open");eq(await back(),"edit 2","back closes the window and stays");
+  await go("#fbOpen");await go(".fb-dlg button:has-text('Close')");eq(await back(),"edit 1","a window closed by its button leaves no empty step");
+  await go("[data-view=modules]");await go(".lc .lc-open");eq(await at(),"modules window","a module is open");
+  eq(await back(),"modules","back closes the module");eq(await back(),"edit 1","then the view before");eq(await back(),"start","then the start page");
+  await page.evaluate(()=>{setTimeout(()=>history.back(),50);});await page.waitForTimeout(700);ok(!page.url().startsWith(BASE),"back on the start page leaves the site");
+  eq(errors.filter(x=>!/SecurityError/.test(x)).join(" | "),"","no script errors");await browser.close();
+}
+
+export const PASSES=[["phone-use",runUse],["phone-back",runBack,12],["phone-360",fits(360),12],["phone-de",fits(390,"de"),12],["phone-ru",fits(360,"ru"),12]];

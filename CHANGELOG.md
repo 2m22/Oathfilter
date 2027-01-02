@@ -2,6 +2,13 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (6)
+
+### Changed
+- Phones: the Back gesture now goes one step back (close a window, previous setup step, previous page) instead of leaving Oathfilter.
+- Loot is as wide as the other editor views, so the bar on top no longer jumps.
+- Neon theme: the "All set" card at the end of Quick Setup follows the theme. Guide cards have a straight line on top.
+
 ## 2027-01-02 (5)
 
 ### Fixed

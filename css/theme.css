@@ -584,7 +584,8 @@ body.dragging #rows .edwrap{display:none}
 .ghead{margin:0 0 14px}.ghead h2{margin:0;font-family:var(--font-display);font-size:1.15rem;letter-spacing:.04em;color:var(--accent-gold)}.ghead p{margin:2px 0 0;color:var(--text-muted);font-size:.875rem}
 .gsec{margin:20px 0 8px;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim)}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap-card);margin:0 0 4px}
-.gc{--tone:var(--accent-gold);--tone-bg:var(--accent-gold-soft);padding:12px 14px;border:1px solid var(--border);border-top:3px solid var(--tone);border-radius:var(--r-card);background:var(--bg-subtle);font-size:.875rem;line-height:1.55;color:var(--text-muted);transition:transform .16s,border-color .16s,box-shadow .16s;animation:gin .28s ease-out backwards}
+.gc{--tone:var(--accent-gold);--tone-bg:var(--accent-gold-soft);padding:12px 14px;border:1px solid var(--border);position:relative;border-radius:var(--r-card);background:var(--bg-subtle);font-size:.875rem;line-height:1.55;color:var(--text-muted);transition:transform .16s,border-color .16s,box-shadow .16s;animation:gin .28s ease-out backwards}
+.gc::before{content:"";position:absolute;top:-1px;left:14px;right:14px;height:3px;border-radius:0 0 3px 3px;background:var(--tone)}
 .gc.t-b{--tone:var(--hl-fg);--tone-bg:var(--hl-bg);animation-delay:.05s}
 .gc.t-c{--tone:var(--show-fg);--tone-bg:var(--show-bg);animation-delay:.1s}
 .gc:hover{transform:translateY(-2px);border-color:var(--tone);box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -783,7 +784,7 @@ body.theme-neon .icon-badge .li,body.theme-neon .icon-badge svg{filter:drop-shad
 /* Wizard polish: step cards, done card, T0 sync, spacing */
 #ezBox.wizdone #ezCtl,#ezBox.wizdone #ezFoot,#ezBox.wizdone #ezDet,#ezBox.wizdone #wizBar,#ezBox.wizdone .hrow{display:none}
 .wizdonecard{max-width:640px;margin:8px auto 4px;padding:28px 26px;border:1px solid color-mix(in srgb,var(--oath-gold,#eab308) 45%,transparent);border-radius:18px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--oath-gold,#eab308) 14%,transparent),transparent 60%),var(--obsidian-800,#1b1f2a);box-shadow:0 0 34px color-mix(in srgb,var(--oath-gold,#eab308) 14%,transparent),var(--rim,none)}
-.wizdoneic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;font-size:1.5rem;font-weight:800;color:#0b0c10;background:linear-gradient(135deg,var(--oath-gold,#eab308),#d97706);box-shadow:0 0 22px color-mix(in srgb,var(--oath-gold,#eab308) 40%,transparent)}
+.wizdoneic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;font-size:1.5rem;font-weight:800;color:#0b0c10;background:linear-gradient(135deg,var(--oath-gold,#eab308),var(--oath-warm,#d97706));box-shadow:0 0 22px color-mix(in srgb,var(--oath-gold,#eab308) 40%,transparent)}
 .wizdonet{margin:14px 0 8px;font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase}
 .wizdonep{margin:0 auto 20px;max-width:46ch;line-height:1.7;color:var(--text-dim)}
 .wizdonecard .wiznav{justify-content:center;margin:0}
@@ -1046,7 +1047,7 @@ body.theme-neon .qcta{color:#001820}
 .lkmp-beam::after{content:"";position:absolute;left:50%;bottom:-9px;width:3px;height:10px;margin-left:-1.5px;background:currentColor;border-radius:2px}
 @media(max-width:1100px){.ezlkgrid{grid-template-columns:1fr}}
 
-body.theme-neon #ezBox.wiz{--oath-gold:#29d8ff;--oath-amber:#29d8ff;--oath-warm:#12a8cc}
+body.theme-neon #ezBox.wiz,body.theme-neon .wizdonecard{--oath-gold:#29d8ff;--oath-amber:#29d8ff;--oath-warm:#12a8cc}
 
 .start-resume{display:flex;align-items:center;gap:12px;padding:12px 18px;border:1px solid var(--bd-soft);border-radius:12px;background:var(--l2);color:var(--text-muted)}
 .start-resume[hidden]{display:none}
@@ -1167,8 +1168,6 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .lt-sw .swc{width:24px;height:24px;padding:0;cursor:pointer}
 .lt-lane .lt-sw{flex-wrap:nowrap;gap:6px}.lt-lane .lt-sw .swc{width:20px;height:20px}
 .lt-rest .lt-sw{grid-column:2}
-/* the Loot view uses 15% more width than the other views */
-#p-edit:has(#lootBox:not([hidden])){max-width:calc(var(--w-page)*1.15)}
 .lt-big{margin:0 0 8px;font-size:1.05rem;font-weight:600}
 .lt-ground{display:flex;flex-wrap:wrap;gap:12px;padding:16px;border-radius:10px;background:#2a2d36 url("../img/loot-ground.jpg") center/cover;box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
 .lt-ground .lbl{font-size:1rem}
