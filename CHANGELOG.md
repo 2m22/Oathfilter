@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (16)
+
+### Changed
+- When Rune bases are off in Quick Setup, their rule stays in the filter, switched off. It sits below Ashen and above Sell, Salvage and Hide, so you can switch it on in the Rule Editor and it works right away.
+
 ## 2027-01-02 (15)
 
 ### Added

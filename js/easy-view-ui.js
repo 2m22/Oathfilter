@@ -115,7 +115,7 @@ function ezPreview(g){
   const top=alerts+`<div class="ezbrow">${bg?`<span class="ezbadge${bg.custom?" custom":""}">${esc(bg.label)}</span>`:""}<span class="ezcnt${over?" bad":""}"><b>${n} / ${MAX_RULES}</b> rules</span>${msg?`<span class="hint ezmsg">${esc(msg)}</span>`:""}${btn}</div>`+
   (ezCode?`<div class="sub"><textarea id="ez-code" class="field u-width-100" readonly rows="4" aria-label="Filter code">${esc(ezCode)}</textarea></div>`:"");
   const bot=`
-    <ol class="ezol">${g.rules.map(r=>`<li><span class="hint">${esc(actWord(r.action))}</span> ${esc(r.name)}</li>`).join("")||"<li class=\"hint\">No rules: everything is shown.</li>"}</ol>
+    <ol class="ezol">${g.rules.map(r=>`<li><span class="hint">${esc(r.on?actWord(r.action):"Off")}</span> ${esc(r.name)}</li>`).join("")||"<li class=\"hint\">No rules: everything is shown.</li>"}</ol>
   ${w.length?`<span class="lab">Warnings</span>${w.map(t=>`<p class="hint ezw">${esc(t)}</p>`).join("")}`:""}
 `;
   $("#ezOut").innerHTML=top;$("#ezOut2").innerHTML=bot;

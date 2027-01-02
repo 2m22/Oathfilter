@@ -232,7 +232,8 @@ function easyGen(s,pack,merge){
   /* 3 hide normal / magic gear. With gear picks it comes after them (so shown Magic matches are never caught) and before the catch-all.
         Without picks it must come before the level-floor show rule, or Normal and Magic gear above the floor would be shown first. */
   const hideR=()=>{if(rarHide){const w=s.hn&&s.hm?"Normal and magic gear":s.hn?"Normal gear":"Magic gear";mk({type:0,rarity:s.hn&&s.hm?3:s.hn?1:2,action:s.hs?4:0},s.hs?"Sell "+w[0].toLowerCase()+w.slice(1):w);}};
-  const ga=()=>{if(s.ga)gaRules().forEach(r=>R.push(r));};
+  /* Rune bases switched off: their rule stays in the list, switched off, below the Ashen block and above every Sell, Salvage and Hide (02.01.2027, Mathies), so the Rule Editor can switch it on in the right place */
+  const ga=()=>{if(s.ga)gaRules().forEach(r=>R.push(r));if(!s.keep.runes&&anyHide&&!s.ex.bases)mk({on:0,type:4,rarity:1,action:s.hl?2:1,colour:CLR.base},"Rune bases");};
   /* strictness extras (filters without gear picks; with picks the catch-all below already hides every other Rare). Always an explicit Rare rarity, never Any. */
   const stTop=()=>{if(s.st===1)mk({type:0,rarity:4,quality:2,count:1,action:s.hl?3:1,colour:CLR.top},"Keep top-roll Rares (2+ lines)");}; /* Endgame (03.12.2026, Mathies): Rares with 2 or more top-roll lines stay; Uber Strict has stT1. A tier highlight: it sits above the Ashen block. Count 1 = 2+ lines is read from the 0 = 1 line / 2 = 3+ lines scale and not yet tested in game */
   const stT0=()=>{if(s.st<1){mk({type:0,rarity:0,action:s.hl?3:1,colour:CLR.top},"Show Riven Lines",r=>mset(r,"t","6"));return;} /* Leveling (04.12.2026, Mathies): one rule for any item with a T0 line, highlighted as a top find (01.01.2027: every kept item carries its preset colour), so no hide below it takes a T0 item. Tier 6 without named lines is not yet tested in game */ const ids=s.st===2&&s.t0.length?s.t0:EZ_T0.filter(id=>!EZ_T0RES.includes(id)),ch=ezChunks(ids);ch.forEach((c,i)=>mk({type:0,rarity:4,action:3,colour:CLR.top,sound:1},"Keep Riven Rares"+(ch.length>1?" "+(i+1)+"/"+ch.length:""),r=>{mset(r,"t","6");msetList(r,"a",c);}));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026). The T0 lines are listed (6 per rule): the ones the user picked, else every one except the resistance lines (they stay out of Uber Strict, 03.12.2026). Tier 6 together with a named line is not yet tested in game */
@@ -270,7 +271,7 @@ function easyGen(s,pack,merge){
     if(g.rules.length<R.length){g.notes.push(merge?"Too many rules for Quick Setup ("+EASY_PACK_LIMIT+"), so the picks share rules and one colour: "+R.length+" rules became "+g.rules.length+".":"Too many separate rules for Quick Setup ("+EASY_PACK_LIMIT+"), so picks of the same colour share rules: "+R.length+" rules became "+g.rules.length+".");return g;}
   }
   /* the Look groups that have a rule a colour or a display mode can change (before ezRestyle, so the Look step only offers what does something) */
-  const look=new Set();R.forEach(r=>{const t=PK.get(r),k=t?t.kind:lookKey(r);if(k&&(r.action===2||r.action===3||t&&r.action===1))look.add(k);});
+  const look=new Set();R.forEach(r=>{const t=PK.get(r),k=t?t.kind:lookKey(r);if(k&&r.on&&(r.action===2||r.action===3||t&&r.action===1))look.add(k);});
   return{rules:ezRestyle(R,s,PK),mode:white?"white":"black",notes,look:[...look]};
 }
 

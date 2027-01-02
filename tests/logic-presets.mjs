@@ -1,5 +1,5 @@
 /* Logic tests: strictness presets and Leveling: colours, item level steps, what they hide. */
-import {encode,decode,EZ_ARCH,AFF,MAX_RULES,genItem,newRule,LINEN,setF,bumpRev,evaluate,easyGen,ezSane,mval,rulesIssues,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist} from "../js/filter-engine.js";
+import {isGaRule,encode,decode,EZ_ARCH,AFF,MAX_RULES,genItem,newRule,LINEN,setF,bumpRev,evaluate,easyGen,ezSane,mval,rulesIssues,EZ_PRESETS,ezOwnedChanged,ezBadge,EZ_PRE_IDS,ezPreset,ezThr,tierLvl,LEVEL,mlist} from "../js/filter-engine.js";
 import * as CFG from "../js/config.js";
 import {ok,eq} from "./lib.mjs";
 
@@ -73,7 +73,9 @@ import {ok,eq} from "./lib.mjs";
     [g,g2].forEach(l=>{ok(!l.some(r=>r.type===0&&r.rarity===4&&(r.action===0||r.action===4)),id+" #"+k+": no Rare gear is hidden or sold");
       ok(l.every(r=>r.action!==5||[0,14,33].includes(r.type)&&r.rarity===4),id+" #"+k+": Salvage only takes Rares");
       ok(l.every(r=>r.action!==4||[0,14].includes(r.type)&&[1,2,3].includes(r.rarity)),id+" #"+k+": Sell only takes Normal and Magic, no red Idols, no Dwarven Runes");
-      eq(l.filter(r=>r.name==="Rune bases").length,id==="uber"?0:id==="leveling"&&!l.some(r=>r.action===0||r.action>3)?0:1,id+" #"+k+": Rune bases are kept, except in Uber Strict");
+      const ru=l.filter(r=>r.name==="Rune bases"),ri=l.indexOf(ru[0]),any=l.some(r=>r.action===0||r.action>3),ash=l.reduce((n,r,i)=>isGaRule(r)?i:n,-1);
+      eq(ru.map(r=>r.on).join(),!any?"":id==="uber"?"0":"1",id+" #"+k+": Rune bases are kept, in Uber Strict the rule is there but switched off");
+      if(id==="uber")ok(ri>ash&&ash>=0&&ri<l.findIndex(r=>r.action===0||r.action>3),id+" #"+k+": the switched off rule sits below Ashen and above every Sell, Salvage and Hide");
       const t1=l.findIndex(r=>r.name==="Rares with a T1 affix"),sv=l.findIndex(r=>r.action===5);
       ok(id==="uber"?l.filter(r=>r.name==="Rares with a T1 affix").length===1&&t1<sv&&l[t1].action===1&&l[t1].quality===2&&l[t1].count===0&&l[t1].rarity===4:t1<0,id+" #"+k+": one rule for T1 Rares above the Salvage rule, only in Uber Strict");});}));
   ["leveling","endgame","uber"].forEach(id=>[{},{arch:{attack:1,fire:1}},{hn:0,hm:0,hr:1,gems:1,idol:"none"}].forEach((o,k)=>{
