@@ -2,6 +2,12 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (3)
+
+### Removed
+- Truesworn is gone from Quick Setup, Loot, Modules, the Rule Editor, the Guide and the Drop Tester, because the game has no such items. Filters from Quick Setup are up to two rules shorter and decide the same for everything else.
+- Your saved filters stay as they are. A Truesworn rule in them does no harm, you can delete it.
+
 ## 2027-01-02 (2)
 
 ### Fixed
