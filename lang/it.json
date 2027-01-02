@@ -1230,7 +1230,8 @@
   "nm_bastions_weight": "Peso del bastione",
   "nm_mourners_tether": "Il legame del dolente",
   "nm_pyrebearers_cord": "Corda del portatore di pira",
-  "nm_long_throw_bandolier": "Bandoliera del lungo lancio"
+  "nm_long_throw_bandolier": "Bandoliera del lungo lancio",
+  "signet_of_the_lost_order_heartspend": "Sigillo dell'Ordine Perduto (Magia del Sangue)"
  },
  "ui2": {
   "itemlevel": "Livello Oggetto",

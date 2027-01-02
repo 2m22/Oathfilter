@@ -1228,7 +1228,8 @@
   "nm_bastions_weight": "Bastionens vekt",
   "nm_mourners_tether": "Den sørgendes lenke",
   "nm_pyrebearers_cord": "Bålbærerens tau",
-  "nm_long_throw_bandolier": "Bandolær for det lange kastet"
+  "nm_long_throw_bandolier": "Bandolær for det lange kastet",
+  "signet_of_the_lost_order_heartspend": "Signetring fra den Tapte Orden (Blodmagi)"
  },
  "ui2": {
   "itemlevel": "Gjenstandsnivå",

@@ -1216,7 +1216,8 @@
   "nm_bastions_weight": "Beban Benteng",
   "nm_mourners_tether": "Ikatan Sang Peratap",
   "nm_pyrebearers_cord": "Tali Pembawa Pancaka",
-  "nm_long_throw_bandolier": "Sabuk Lemparan Jauh"
+  "nm_long_throw_bandolier": "Sabuk Lemparan Jauh",
+  "signet_of_the_lost_order_heartspend": "Cincin Meterai Ordo yang Hilang (Sihir Darah)"
  },
  "ui2": {
   "itemlevel": "Level Item",

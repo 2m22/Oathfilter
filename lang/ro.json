@@ -1231,7 +1231,8 @@
   "nm_bastions_weight": "Greutatea bastionului",
   "nm_mourners_tether": "Legătura îndoliatului",
   "nm_pyrebearers_cord": "Funia purtătorului rugului",
-  "nm_long_throw_bandolier": "Bandulieră pentru aruncarea lungă"
+  "nm_long_throw_bandolier": "Bandulieră pentru aruncarea lungă",
+  "signet_of_the_lost_order_heartspend": "Inelul cu sigiliu al Ordinului Pierdut (Magie de Sânge)"
  },
  "ui2": {
   "itemlevel": "Nivel de Obiect",

@@ -1231,7 +1231,8 @@
   "nm_bastions_weight": "Sức Nặng Pháo Đài",
   "nm_mourners_tether": "Dây Buộc Của Kẻ Than Khóc",
   "nm_pyrebearers_cord": "Dây Thừng Kẻ Mang Giàn Thiêu",
-  "nm_long_throw_bandolier": "Đai Đeo Cú Ném Xa"
+  "nm_long_throw_bandolier": "Đai Đeo Cú Ném Xa",
+  "signet_of_the_lost_order_heartspend": "Nhẫn Ấn của Hội Thất Lạc (Huyết Thuật)"
  },
  "ui2": {
   "itemlevel": "Cấp vật phẩm",

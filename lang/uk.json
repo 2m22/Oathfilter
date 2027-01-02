@@ -1232,7 +1232,8 @@
   "nm_bastions_weight": "Вага бастіону",
   "nm_mourners_tether": "Пута скорботного",
   "nm_pyrebearers_cord": "Мотузка носія багаття",
-  "nm_long_throw_bandolier": "Перев'язь далекого кидка"
+  "nm_long_throw_bandolier": "Перев'язь далекого кидка",
+  "signet_of_the_lost_order_heartspend": "Печатка Втраченого ордену (Магія крові)"
  },
  "ui2": {
   "itemlevel": "Рівень предмета",

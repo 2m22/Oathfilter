@@ -1229,7 +1229,8 @@
   "nm_bastions_weight": "Poids du bastion",
   "nm_mourners_tether": "L'attache de l'endeuillé",
   "nm_pyrebearers_cord": "Corde du porteur de bûcher",
-  "nm_long_throw_bandolier": "Bandoulière du long jet"
+  "nm_long_throw_bandolier": "Bandoulière du long jet",
+  "signet_of_the_lost_order_heartspend": "Chevalière de l'Ordre perdu (Magie du sang)"
  },
  "ui2": {
   "itemlevel": "Niveau d'objet",

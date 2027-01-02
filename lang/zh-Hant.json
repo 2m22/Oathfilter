@@ -1232,7 +1232,8 @@
   "nm_bastions_weight": "堡壘之重",
   "nm_mourners_tether": "哀悼者的系繩",
   "nm_pyrebearers_cord": "負薪者之繩",
-  "nm_long_throw_bandolier": "遠擲彈帶"
+  "nm_long_throw_bandolier": "遠擲彈帶",
+  "signet_of_the_lost_order_heartspend": "失序教團印戒（血魔法）"
  },
  "ui2": {
   "itemlevel": "物品等級",

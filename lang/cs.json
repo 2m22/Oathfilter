@@ -1230,7 +1230,8 @@
   "nm_bastions_weight": "Tíha bašty",
   "nm_mourners_tether": "Pouto truchlícího",
   "nm_pyrebearers_cord": "Provaz nosiče hranice",
-  "nm_long_throw_bandolier": "Bandalír dalekého hodu"
+  "nm_long_throw_bandolier": "Bandalír dalekého hodu",
+  "signet_of_the_lost_order_heartspend": "Pečetní prsten Ztraceného řádu (Krevní magie)"
  },
  "ui2": {
   "itemlevel": "Úroveň předmětu",

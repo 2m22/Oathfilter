@@ -1231,7 +1231,8 @@
   "nm_bastions_weight": "Peso do bastião",
   "nm_mourners_tether": "O laço do enlutado",
   "nm_pyrebearers_cord": "Corda do portador da pira",
-  "nm_long_throw_bandolier": "Bandoleira do longo arremesso"
+  "nm_long_throw_bandolier": "Bandoleira do longo arremesso",
+  "signet_of_the_lost_order_heartspend": "Sinete da Ordem Perdida (Magia de Sangue)"
  },
  "ui2": {
   "itemlevel": "Nível do Item",
