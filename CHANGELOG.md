@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (14)
+
+### Fixed
+- Older filters that name affixes the game has since renamed are updated on their own when you import or open them, and a short message says how many rules changed. Affixes that were removed from the game stay in the rule, and the rule check lists them. Not yet tested in the game.
+
 ## 2027-01-02 (13)
 
 ### Changed
