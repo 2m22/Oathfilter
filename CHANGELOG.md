@@ -2,6 +2,12 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (8)
+
+### Changed
+- Game data updated to patch 135.
+- 1 new Unique: Signet of the Lost Order (Heartspend)
+
 ## 2027-01-02 (7)
 
 ### Changed
