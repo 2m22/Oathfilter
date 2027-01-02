@@ -7,7 +7,7 @@ export const VIDEOS=[
   {f:"into-the-game",t:"Get it into the game",d:"Copy on the page, paste in the game.",l:"0:19",go:["Copy filter code","copy"],c:[[0,"Copy"],[4,"Game menu"],[8,"Paste"],[13.6,"Copy again"]]},
   {f:"change-a-rule",t:"Change a rule",d:"Open a rule, change it, undo it. Or use Loot.",l:"0:23",go:["Open Rule Editor","adv"],c:[[0,"Rule order"],[4.9,"Open a rule"],[10.2,"Colour"],[12,"Undo"],[13.8,"Loot"]]},
   {f:"test-your-filter",t:"Test your filter",d:"Drop items and see what stays hidden.",l:"0:19",go:["Open Drop Tester","drop"],c:[[0,"Drop Tester"],[4,"Drop 25"],[7.3,"Open a map"],[9.7,"One item"],[12.8,"Result"]]},
-  {f:"modules-and-sharing",t:"Modules and sharing",d:"Ready-made rule packs, and a link for your friends.",l:"0:19",go:["Open Modules","modules"],c:[[0,"Modules"],[4.4,"Undo"],[6.5,"Share"],[12.3,"Load"]]}
+  {f:"modules-and-sharing",t:"Modules and sharing",d:"Ready-made rule packs, and a link for your friends.",l:"0:19",go:["Open Modules","modules"],c:[[0,"Modules"],[6.5,"Undo"],[9,"Share"],[12.3,"Load"]]}
 ];
 const TXT={h:"How to get started",sub:"Five short videos. Watch one, or all of them in two minutes.",jump:"Jump to:",next:"Next:",err:"The video could not be loaded."};
 export const VIDEO_KEYS=[...Object.values(TXT),...VIDEOS.flatMap(v=>[v.t,v.d,v.go[0],...v.c.map(c=>c[1])])];
