@@ -457,7 +457,7 @@
  "more": ["slam","trap","totem","holy","bleed","ign","chaos","aoe","chain","channel","orbit"],
  "presets": {
   "leveling": {"name":"Leveling","short":"Shows basic gear, early bases, and progression items while leveling up.","vals":{"lv":1,"rl":0,"tk":2,"hl":1,"idol":"match","hn":0,"hm":0,"hs":0,"gems":0,"ga":1,"hr":0,"st":0}},
-  "endgame": {"name":"Endgame","short":"Hides low-tier items; highlights optimal endgame bases and essential affixes.","vals":{"lv":0,"rl":75,"tk":1,"hl":1,"idol":"match","hn":1,"hm":1,"hs":0,"gems":0,"ga":1,"hr":0,"st":1}},
-  "uber": {"name":"Uber Strict","short":"Hides almost everything except absolute best-in-slot bases and top tier rolls.","vals":{"lv":0,"rl":84,"tk":1,"hl":1,"idol":"match","hn":1,"hm":1,"hs":0,"gems":0,"ga":1,"hr":1,"st":2}}
+  "endgame": {"name":"Endgame","short":"Hides low-tier items; highlights optimal endgame bases and essential affixes.","vals":{"lv":0,"rl":75,"tk":1,"hl":1,"idol":"match","hn":1,"hm":1,"hs":1,"gems":0,"ga":1,"hr":0,"st":1}},
+  "uber": {"name":"Uber Strict","short":"Hides almost everything except absolute best-in-slot bases and top tier rolls.","vals":{"lv":0,"rl":84,"tk":1,"hl":1,"idol":"match","hn":1,"hm":1,"hs":1,"gems":0,"ga":1,"hr":1,"st":2}}
  }
 }

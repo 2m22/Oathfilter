@@ -45,7 +45,7 @@ import {ok,eq,PAGE} from "./lib.mjs";
    ok(top({st:2,arch:{fire:1}}).length===1&&top({st:2,arch:{fire:1}})[0].quality===2&&top({st:2,arch:{fire:1}})[0].type===14,"Uber Strict adds one Top-roll Idols rule (type 14, Top roll)");
    {const ir=easyGen(ezSane({st:2,arch:{fire:1}})).rules.filter(r=>r.type===14),pk=ir.filter(r=>/^(Rare )?Idol lines/.test(r.name)&&r.action===3&&mval(r,"a"));
     ok(pk.length>0&&pk.every(r=>mval(r,"a")&&(/^Rare/.test(r.name)||mval(r,"t")==="1")),"Uber Strict: picked non-Grand Idol lines beam only at t=1");
-    ok(ir.some(r=>r.name==="Other idols"&&r.action===0)&&ir.some(r=>r.name==="Top-roll Idols")&&!ir.some(r=>r.name==="Show T1 Idols"),"Uber Strict with Idol picks: other Idols hidden, Top-roll Idols kept, no Show T1 Idols");}
+    ok(ir.some(r=>r.name==="Other idols: Normal and magic"&&r.rarity===3&&r.action===0)&&ir.some(r=>r.name==="Other idols: Rare"&&r.rarity===4&&r.action===5)&&ir.some(r=>r.name==="Top-roll Idols")&&!ir.some(r=>r.name==="Show T1 Idols"),"Uber Strict with Idol picks: other Normal and Magic Idols hidden, Rare ones salvaged, Top-roll Idols kept, no Show T1 Idols");}
    ok(top({st:0,arch:{fire:1}}).length===0&&top({st:2,idol:"none",arch:{fire:1}}).length===0,"no Top-roll Idols rule without Uber Strict or when Idols are hidden");}
   {const t0=g=>easyGen(ezSane(g)).rules.filter(r=>/^Keep Riven Rares/.test(r.name));
    ok(t0({st:2,arch:{fire:1}}).length>=1&&t0({st:2,arch:{fire:1}}).every(r=>mval(r,"t")==="6"&&r.rarity===4),"Uber Strict keeps T0 Rares (t=6 is the game's T0 lines entry)");
@@ -70,7 +70,7 @@ import {ok,eq,PAGE} from "./lib.mjs";
    { const idl=g=>easyGen(ezSane(Object.assign({st:2,arch:{fire:1}},g))).rules.filter(r=>r.type===14);
      ok(idl({}).every(r=>!mlistT(r,"b").length),"no Idol shape chosen: no base list on Idol rules");
      const sh=idl({isz:["3"]});
-     ok(sh.filter(r=>r.action!==0).every(r=>mlistT(r,"b").sort().join()==="idol_pick,idol_seam"),"Idol shape 1x3 / 3x1: one base list with both turned shapes");
+     ok(sh.filter(r=>r.action!==0&&r.action!==5).every(r=>mlistT(r,"b").sort().join()==="idol_pick,idol_seam"),"Idol shape 1x3 / 3x1: one base list with both turned shapes");
      const hs=sh.find(r=>r.name==="Hide other Idol shapes");ok(hs&&hs.action===0&&mlistT(hs,"b").length===6&&!mlistT(hs,"b").includes("idol_pick"),"the other Idol shapes are hidden");
      ok(!idl({isz:["1","2","3","4","g"]}).some(r=>r.name==="Hide other Idol shapes"),"all shapes chosen = no shape rule"); }
    ok(t0({st:0,arch:{fire:1}}).length===0,"no T0 Rares rule below Uber Strict");
@@ -79,7 +79,7 @@ import {ok,eq,PAGE} from "./lib.mjs";
    ok(nm(ub).includes("Top-roll Idols")&&!nm(ub).includes("Show T1 Idols"),"Uber Strict: one Idol identity (Top-roll Idols), no second T1 Idol rule");
    ok(nm({arch:{fire:1}}).includes("Show T1 Idols")&&!nm({arch:{fire:1}}).includes("Top-roll Idols"),"other presets keep Show T1 Idols");
    const rr=easyGen(ezSane({st:2,hr:1,arch:{fire:1}})).rules.filter(r=>r.type===33);
-   ok(rr.some(r=>r.rarity===3&&r.action===0)&&rr.some(r=>r.rarity===4&&r.action===0)&&!rr.some(r=>r.rarity===0),"Uber Strict hides Normal/Magic and Rare Dwarven Runes (never rarity Any)");}
+   ok(rr.some(r=>r.rarity===3&&r.action===0)&&rr.some(r=>r.rarity===4&&r.action===5)&&!rr.some(r=>r.rarity===0),"Uber Strict hides Normal/Magic Dwarven Runes and salvages Rare ones (never rarity Any)");}
   const off=easyGen(ezSane({arch:{fire:1}})),hide=easyGen(ezSane({gems:1,arch:{fire:1}})),sell=easyGen(ezSane({gems:2,arch:{fire:1}}));
   eq(ezSane({}).gems,0,"Easy Mode: gems default is untouched");eq(ezSane({gems:9}).gems,2,"Easy Mode: gems value is clamped");
   ok(!off.rules.some(r=>r.type===17),"Easy Mode default writes no Gems rule (old saves and codes do not change)");
@@ -247,12 +247,12 @@ import {ok,eq,PAGE} from "./lib.mjs";
   { const lw=Math.min(...EZ_IDOLG.map(x=>x.w));eq(EZ_IDOLRARE.length,EZ_IDOLG.filter(x=>x.w===lw).length+2,"auto Idol lines = the Grand lines with the lowest weight plus the two fixed ones"); }
   ok(EZ_IDOLN.length>0&&!EZ_IDOLN.some(x=>EZ_IDOLG.find(g=>g.id===x.id)),"normal and Grand Idol lines do not overlap");
   ok(EZ_IDOLN.length>20&&EZ_IDOLN.every(x=>x.id&&x.t),"patch 102: the new Idol lines (Ignite damage, Chance to Block) and % Energy Shield are pickable lines");
-  { const hid=id=>easyGen(ezPreset(id,ezSane({}))).rules.filter(r=>r.type===14&&r.action===0&&!mval(r,"b"));
+  { const hid=id=>easyGen(ezPreset(id,ezSane({}))).rules.filter(r=>r.type===14&&(r.action===0||r.action===4)&&!mval(r,"b"));
     const e=hid("endgame"),u=hid("uber"),l=hid("leveling");
-    ok(e.length===1&&e[0].rarity===3,"Endgame without picks hides Normal and Magic Idols (after the Idol lines)");
-    ok(u.length===1&&u[0].rarity===3,"Uber Strict without picks hides Normal and Magic Idols");
+    ok(e.length===1&&e[0].rarity===3&&e[0].action===4,"Endgame without picks sells Normal and Magic Idols (after the Idol lines)");
+    ok(u.length===1&&u[0].rarity===3&&u[0].action===4,"Uber Strict without picks sells Normal and Magic Idols");
     ok(l.length===1&&l[0].rarity===1,"Leveling without picks still hides only Normal Idols");
-    const r=easyGen(ezPreset("endgame",ezSane({}))).rules,hi=r.findIndex(x=>x.type===14&&x.action===0),sh=r.reduce((n,x,k)=>x.type===14&&x.action!==0?k:n,-1);
+    const r=easyGen(ezPreset("endgame",ezSane({}))).rules,hi=r.findIndex(x=>x.type===14&&x.action===4),sh=r.reduce((n,x,k)=>x.type===14&&x.action!==4?k:n,-1);
     ok(hi>sh,"the Idol hide sits below every Idol show and highlight");
     eq(easyGen(ezSane(Object.assign({},ezPreset("endgame",ezSane({})),{idol:"all"}))).rules.filter(x=>x.type===14&&x.action===0).length,0,"Idols set to stay shown get no Idol hide"); }
   eq(ezSane({}).ia,null,"ia defaults to null (auto)");

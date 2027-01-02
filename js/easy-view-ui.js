@@ -90,12 +90,13 @@ function ezSync(){
     pv("#ezPvGH",["","hide","sell"][s.gems]||"","Gem");
     pv("#ezPvK",keep.length?"core":"dim","Core-touched Relic");}
   {const nm=$("#ezNM");if(nm)nm.classList.toggle("off",!s.hn&&!s.hm);}
-  /* one sentence per element, so each is translated on its own; Uber Strict hides the Rare runes too (see easyGen) */
+  /* one sentence per element, so each is translated on its own; Uber Strict salvages the Rare runes (see easyGen) */
   const gear=s.hn&&s.hm?"Normal and Magic gear":s.hn?"Normal gear":s.hm?"Magic gear":"",out=[];
-  if(gear)out.push((s.hs?"Hidden, and the gear is sold: ":"Hidden: ")+gear+".");
+  if(gear)out.push((s.hs?"Sold: ":"Hidden: ")+gear+".");
   else if(easyGen(s).rules.some(r=>r.name.includes("gear (ilvl 10+)")))out.push("Normal gear from item level 10 and Magic gear from item level 20 are hidden.");
-  if(s.hr&&!s.ex.runes)out.push(s.st===2?"All Dwarven Runes are hidden.":"Normal and Magic Dwarven Runes are hidden.");
-  if(easyGen(s).rules.some(r=>r.action===5))out.push("Weak Rare gear is salvaged: it gives affixes for crafting, but the item is gone.");
+  const R=easyGen(s).rules;if(R.some(r=>r.type===14&&r.action===4))out.push("Weak Normal and Magic Idols are sold too.");
+  if(s.hr&&!s.ex.runes)out.push("Normal and Magic Dwarven Runes are hidden.");
+  if(R.some(r=>r.action===5))out.push("Weak Rares are salvaged: they give affixes for crafting, but the items are gone.");
   $("#ezSumH").innerHTML=(out.length?out:["Nothing is hidden by rarity."]).map(t=>`<span>${t}</span>`).join(" ");
 }
 function ezPreview(g){

@@ -203,7 +203,9 @@ function easyGen(s,pack,merge){
   if(s.keep.runes&&anyHide&&!s.ex.bases)mk({type:4,rarity:1,action:s.hl?2:1,colour:CLR.base},"Rune bases");
   if(s.gems)mk({type:17,action:s.gems===2?4:0},s.gems===2?"Sell gems":"Hide gems"); /* a Gems rule only catches gems, so its place in the list does not matter */
   if(s.hr&&!s.ex.runes)mk({type:33,rarity:3,action:0},"Hide Normal and Magic Dwarven Runes");
-  if(s.hr&&s.st===2&&!s.ex.runes)mk({type:33,rarity:4,action:0},"Hide Rare Dwarven Runes"); /* Uber Strict hides every Dwarven Rune; a rule per rarity (never Hide with Any rarity). Rare runes are not Carving material. */ /* Sell does not work on Dwarven Runes (in game, 25.11.2026), so Hide; it costs Dwarven Carving material. A rune rule only catches runes, so its place does not matter */
+  if(s.hr&&s.st===2&&!s.ex.runes)mk({type:33,rarity:4,action:5},"Salvage Rare Dwarven Runes"); /* Uber Strict takes every Dwarven Rune off the ground; a rule per rarity (never with Any rarity). Rare runes are not Carving material. */ /* Sell does not work on Dwarven Runes (in game, 25.11.2026), so Hide; it costs Dwarven Carving material. A rune rule only catches runes, so its place does not matter */
+  /* Normal and Magic are sold when the Sell switch is on, Rare is salvaged, the same on gear and Idols (02.01.2027, Mathies: "Magic Sell, Rare Salvage"). Never with Any rarity on Idols: that would take red ones too. */
+  const nmAct=s.hs&&(s.hn||s.hm)?4:0;
   /* 2 Idols: Type 0 does not cover Idols, so they get their own rules. Picks come first, the hide of the other Idols after them. */
   const szOn=s.isz.length>0&&s.isz.length<EZ_IDOLSZ.length,szIn=EZ_IDOLSZ.filter(x=>s.isz.includes(x[0])).flatMap(x=>x[2]),szOut=EZ_IDOLSZ.filter(x=>!s.isz.includes(x[0])).flatMap(x=>x[2]);
   const shp=r=>{if(szOn)msetList(r,"b",szIn);}; /* chosen Idol shapes: 1x3 and 3x1 are the same shape, so they sit in one rule. A base list on Idol rules is not yet tested in game */
@@ -223,9 +225,9 @@ function easyGen(s,pack,merge){
   if(!idolTop&&(idolWhite||s.idol==="none"||szOn))mk({type:14,rarity:0,action:1},"Keep other T1 Idols",r=>{mset(r,"t","1");shp(r);}); /* the T1 Idols the rule above leaves out (low-value lines) stay shown, as before: only the highlight is gone */
   if(idolWhite&&s.st)mk({type:14,rarity:0,action:s.hl?2:1,colour:CLR.unique},"Red Idols",r=>{mset(r,"r","1");shp(r);}); /* red Idols are not caught by "Other idols" (01.01.2027); a chosen Idol shape still counts for them */
   if(s.idol==="none"){mk({type:14,action:0},"Idols");if(act.some(a=>!a.ids.length))notes.push("Idol-only picks do nothing while all Idols are hidden.");}
-  else if(idolWhite&&s.st)mk({type:14,action:0},"Other idols"); /* 01.01.2027 (Mathies): Leveling shows the other Idols */
-  else if(s.idol==="match"&&s.st>=1&&rarHide&&!lvBase){const w=s.hn&&s.hm?"Normal and magic":s.hn?"Normal":"Magic";mk({type:14,rarity:s.hn&&s.hm?3:s.hn?1:2,action:0},"Hide "+w+" Idols");} /* Endgame and Uber Strict (04.12.2026, Mathies): Idols that no rule above shows or highlights lose their Normal and Magic copies, like gear; Rare Idols stay shown. Rarity on an Idol hide is already used by the Leveling base; not yet tested in game for Magic */
-  if(s.idol!=="none"&&szOn)mk({type:14,action:0},"Hide other Idol shapes",r=>msetList(r,"b",szOut)); /* the shapes the user did not choose */
+  else if(idolWhite&&s.st){mk({type:14,rarity:3,action:nmAct},"Other idols: Normal and magic");mk({type:14,rarity:4,action:5},"Other idols: Rare");} /* 01.01.2027 (Mathies): Leveling shows the other Idols */
+  else if(s.idol==="match"&&s.st>=1&&rarHide&&!lvBase){const w=s.hn&&s.hm?"Normal and magic":s.hn?"Normal":"Magic";mk({type:14,rarity:s.hn&&s.hm?3:s.hn?1:2,action:nmAct},(nmAct?"Sell "+w[0].toLowerCase()+w.slice(1):"Hide "+w)+" Idols");} /* Endgame and Uber Strict (04.12.2026, Mathies): Idols that no rule above shows or highlights lose their Normal and Magic copies, like gear; Rare Idols stay shown. Rarity on an Idol hide is already used by the Leveling base; not yet tested in game for Magic */
+  if(s.idol!=="none"&&szOn){const o=r=>msetList(r,"b",szOut);mk({type:14,rarity:3,action:nmAct},"Other Idol shapes: Normal and magic",o);mk({type:14,rarity:4,action:5},"Other Idol shapes: Rare",o);mk({type:14,action:0},"Hide other Idol shapes",o);} /* the shapes the user did not choose; the last rule is for red Idols, which are never sold or salvaged */
   else if(s.idol==="all"&&!s.hl&&idolA.length)notes.push("Idols stay shown and Highlight is off, so Idol picks change nothing. Turn Highlight on or use Only my picks.");
   /* 3 hide normal / magic gear. With gear picks it comes after them (so shown Magic matches are never caught) and before the catch-all.
         Without picks it must come before the level-floor show rule, or Normal and Magic gear above the floor would be shown first. */
@@ -236,7 +238,7 @@ function easyGen(s,pack,merge){
   const stT0=()=>{if(s.st<1){mk({type:0,rarity:0,action:s.hl?3:1,colour:CLR.top},"Show Riven Lines",r=>mset(r,"t","6"));return;} /* Leveling (04.12.2026, Mathies): one rule for any item with a T0 line, highlighted as a top find (01.01.2027: every kept item carries its preset colour), so no hide below it takes a T0 item. Tier 6 without named lines is not yet tested in game */ const ids=s.st===2&&s.t0.length?s.t0:EZ_T0.filter(id=>!EZ_T0RES.includes(id)),ch=ezChunks(ids);ch.forEach((c,i)=>mk({type:0,rarity:4,action:3,colour:CLR.top,sound:1},"Keep Riven Rares"+(ch.length>1?" "+(i+1)+"/"+ch.length:""),r=>{mset(r,"t","6");msetList(r,"a",c);}));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026). The T0 lines are listed (6 per rule): the ones the user picked, else every one except the resistance lines (they stay out of Uber Strict, 03.12.2026). Tier 6 together with a named line is not yet tested in game */
   /* Uber Strict (02.01.2027, Mathies): any Rare with one T1 affix stays visible, in one rule. It sits below the picks and the Ashen block, so it only takes Rares that would be salvaged. Plain Show, no highlight: about 3 of 10 Rares have a T1 affix at Rupture Level 200 (tools/sim-bench.mjs), and the real top finds have to stand out. */
   const stT1=()=>{if(s.st===2)mk({type:0,rarity:4,quality:2,action:1},"Rares with a T1 affix");};
-  /* Rares nobody wants are salvaged, not hidden (02.01.2027, Mathies): it works on Rare gear in the game and gives affixes for crafting. Idols and Dwarven Runes stay on Hide, Salvage is not confirmed there. */
+  /* Rares nobody wants are salvaged, not hidden (02.01.2027, Mathies): it gives affixes for crafting. It works on gear, Idols and Dwarven Runes (Mathies, in game). */
   const stHide=()=>{
     if(s.st===1)mk({type:0,rarity:4,action:5},"Salvage Rare gear under item level 70",r=>msetRng(r,"i",1,69)); /* 70 instead of 75 (01.01.2027, Mathies): Endgame maps drop item level 70 and up, 75 is only reached at Rupture Level 113, so the old floor hid nearly all Rares before that */
     if(s.st===2)mk({type:0,rarity:4,action:5},"Salvage other Rare gear");
@@ -245,7 +247,7 @@ function easyGen(s,pack,merge){
   const lvBaseR=()=>{if(!lvBase)return;const a=s.hs?4:0,w=s.hs?"Sell":"Hide";
     mk({type:0,rarity:1,action:a},w+" Normal gear (ilvl 10+)",r=>msetRng(r,"i",10,0));
     mk({type:0,rarity:2,action:a},w+" Magic gear (ilvl 20+)",r=>msetRng(r,"i",20,0));
-    if(s.idol==="match")mk({type:14,rarity:1,action:0},"Hide Normal Idols");};
+    if(s.idol==="match")mk({type:14,rarity:1,action:a},w+" Normal Idols");};
   if(!white){R.push(...bzGear);stT0();stTop();ga();stT1();stHide();hideR();lvBaseR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
   /* 4 gear picks and the level floor */
   if(white){

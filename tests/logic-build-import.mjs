@@ -92,7 +92,7 @@ import {ok,eq} from "./lib.mjs";
     ok(bzRules(bo,{mode:"endgame"}).rules.length>0,"bases-only build: the Advanced import has rules"); }
   /* Advanced import */
   { const h=bzRules(bd,{mode:"endgame",hide:true}).rules,n=bzRules(bd,{mode:"endgame"}).rules;
-    ok(h.some(x=>x.action===0)&&h.some(x=>/^Ashen bases/.test(x.name))&&rulesIssues(h).length===0,"build import with hide: the Easy Mode filter of that strictness");
+    ok(h.some(x=>x.action===5)&&h.some(x=>/^Ashen bases/.test(x.name))&&rulesIssues(h).length===0,"build import with hide: the Easy Mode filter of that strictness");
     ok(n.length&&n.every(x=>x.action>=2||x.action===1),"build import without the hide switch writes no hides"); }
 }
 

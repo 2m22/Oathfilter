@@ -25,8 +25,8 @@ const ezLinked=()=>!!EZ.h&&EZ.h===ezHashF(F);
 const EZ_PRESETS=JSON.parse(JSON.stringify(EZ_DATA.presets));
 const EZ_PRE_IDS=Object.keys(EZ_PRESETS);
 const EZ_OWNED=["lv","rl","tk","hl","idol","hn","hm","hs","gems","ga","hr","st"];
-/* the state after choosing a preset: everything the preset owns is reset, the build picks stay */
-const ezPreset=(id,s)=>ezSane(Object.assign({},s,EZ_PRESETS[id].vals,{keep:{core:1,runes:1},pre:id,arch:s.arch}));
+/* the state after choosing a preset: everything the preset owns is reset, the build picks stay. Uber Strict does not keep Rune bases (02.01.2027, Mathies: the Cube turns a Rare into one) */
+const ezPreset=(id,s)=>ezSane(Object.assign({},s,EZ_PRESETS[id].vals,{keep:{core:1,runes:EZ_PRESETS[id].vals.st===2?0:1},pre:id,arch:s.arch}));
 const ezOwnedChanged=(a,b)=>EZ_OWNED.some(k=>a[k]!==b[k])||["core","runes"].some(k=>a.keep[k]!==b.keep[k]);
 function ezBadge(s,linked,hasHash){
   const builds=EZ_ARCH.filter(a=>s.arch[a.k]).length+(s.bld?1:0);

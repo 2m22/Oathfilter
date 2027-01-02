@@ -62,7 +62,7 @@ import {ok,eq} from "./lib.mjs";
       ok(id.some(r=>r.level===0&&!r.m.some(x=>x[0]==="t")),"Leveling Idol picks: lines without a known tier limit have a rule at every level");
       const eg=easyGen(ezPreset("endgame",ezSane({arch:{life:1,es:1}}))).rules.filter(r=>r.type===14&&/^Idols:/.test(r.name));
       ok(eg.length>0&&eg.every(r=>r.level===0&&!r.m.some(x=>x[0]==="t")),"Endgame Idol picks stay without level and tier limit");}
-  ok(rn("endgame").includes("Salvage Rare gear under item level 70")&&rn("endgame").includes("Normal and magic gear"),"Endgame without picks: hides Rares under 70 and Normal/Magic");
+  ok(rn("endgame").includes("Salvage Rare gear under item level 70")&&rn("endgame").includes("Sell normal and magic gear"),"Endgame without picks: takes away Rares under 70 and Normal/Magic");
   const u=easyGen(ezPreset("uber",ezSane({}))).rules,e=easyGen(ezPreset("endgame",ezSane({}))).rules;
   ok(!u.some(r=>/^Keep top-roll Rares/.test(r.name)),"Uber Strict has no top-roll Rares rule (only T0 Rares are kept)");
   { const ki=e.findIndex(r=>r.name==="Keep top-roll Rares (2+ lines)"),hi=e.findIndex(r=>r.name==="Salvage Rare gear under item level 70");
@@ -71,7 +71,9 @@ import {ok,eq} from "./lib.mjs";
   /* 02.01.2027 (Mathies): Rares nobody wants are salvaged, never hidden; Uber Strict shows any Rare with one T1 affix */
   ["leveling","endgame","uber"].forEach(id=>[{},{arch:{attack:1,fire:1}},{hn:0},{hm:0,hs:1}].forEach((o,k)=>{const g=easyGen(ezPreset(id,ezSane(o))).rules,g2=easyGen(Object.assign(ezPreset(id,ezSane(o)),o)).rules;
     [g,g2].forEach(l=>{ok(!l.some(r=>r.type===0&&r.rarity===4&&(r.action===0||r.action===4)),id+" #"+k+": no Rare gear is hidden or sold");
-      ok(l.every(r=>r.action!==5||r.type===0&&r.rarity===4),id+" #"+k+": Salvage only takes Rare gear, no Idols, no Dwarven Runes");
+      ok(l.every(r=>r.action!==5||[0,14,33].includes(r.type)&&r.rarity===4),id+" #"+k+": Salvage only takes Rares");
+      ok(l.every(r=>r.action!==4||[0,14].includes(r.type)&&[1,2,3].includes(r.rarity)),id+" #"+k+": Sell only takes Normal and Magic, no red Idols, no Dwarven Runes");
+      eq(l.filter(r=>r.name==="Rune bases").length,id==="uber"?0:id==="leveling"&&!l.some(r=>r.action===0||r.action>3)?0:1,id+" #"+k+": Rune bases are kept, except in Uber Strict");
       const t1=l.findIndex(r=>r.name==="Rares with a T1 affix"),sv=l.findIndex(r=>r.action===5);
       ok(id==="uber"?l.filter(r=>r.name==="Rares with a T1 affix").length===1&&t1<sv&&l[t1].action===1&&l[t1].quality===2&&l[t1].count===0&&l[t1].rarity===4:t1<0,id+" #"+k+": one rule for T1 Rares above the Salvage rule, only in Uber Strict");});}));
   ["leveling","endgame","uber"].forEach(id=>[{},{arch:{attack:1,fire:1}},{hn:0,hm:0,hr:1,gems:1,idol:"none"}].forEach((o,k)=>{

@@ -8,7 +8,7 @@ import {COLL} from "./catalog.js";
 const EASY_PACK_LIMIT=MAX_RULES;
 /* Shared copy: one wording for messages that appear in several places */
 const COPY={
- salvage:"Salvage takes the item off the ground for good. In the game it works on Rare gear; Idols and Dwarven Runes are not confirmed. The Drop Tester counts it as Sell.",
+ salvage:"Salvage takes the item off the ground for good. In the game it works on gear, Idols and Dwarven Runes. The Drop Tester counts it as Sell.",
  sell:"Sell hides the item like Hide and turns gear into gold. Dwarven Runes give no gold. A gem under a Gems Sell rule is sold when it lands. The Drop Tester counts it as Sell.",
  never:"Uniques, runes, the Cube, currency, gold and flasks always stay visible, even when a Hide rule matches. Gems show unless a Gems rule hides or sells them.",
  undo:"Undo (Ctrl+Z) brings it back.",

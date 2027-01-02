@@ -52,8 +52,8 @@ import {ok,eq} from "./lib.mjs";
   eq(chk("|1,0,4,0,0,3,5,0,0,255,3:a=life;t=1|1,0,4,3,0,0,0,0,0,255").length,0,"the same rules the right way round are clean");
   x=chk("|1,0,4,0,0,2,0,0,0,255|1,0,4,0,0,3,5,2,1,255");eq(x.map(i=>i.kind+":"+i.fix).join(),"shadow:move","a Highlight above a Beam: move the Beam up, never remove it");
   {const base=easyGen(ezPreset("uber",ezSane({arch:{life:1,es:1,attack:1,fire:1,cold:1}}))).rules;
-    const hides=base.filter(r=>r.action===0),last=hides[hides.length-1],top=[last,...base.filter(r=>r!==last)];
-    x=G.ruleIssues(top);eq(x[0].kind+":"+x[0].a+":"+x[0].fix,"blocks:0:down","a catch-all Hide dragged to the top: one card that moves it down");
+    const hides=base.filter(r=>r.type===0&&r.action===5),last=hides[hides.length-1],top=[last,...base.filter(r=>r!==last)];
+    x=G.ruleIssues(top);eq(x[0].kind+":"+x[0].a+":"+x[0].fix,"blocks:0:down","a catch-all Salvage dragged to the top: one card that moves it down");
     ok(x.every(i=>i.b!==0||i.kind==="blocks"),"no card offers to delete the rules it covers");
     let cur=top;for(let n=0;n<10;n++){const f=G.ruleIssues(cur).find(i=>i.fix);if(!f)break;cur=G.applyRuleFix(cur,f);}
     eq(G.ruleIssues(cur).length+":"+cur.length,"0:"+base.length,"the fixes clean it up without losing a rule");

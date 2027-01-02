@@ -29,7 +29,7 @@ async function runQuickSetup(){
   ok((await page.$$eval("#ezSumK,#ezSumH",e=>e.map(x=>x.textContent.length>10))).every(Boolean),"each card has one summary line");
   ok(await page.$$eval("#ezCtl .ezt,#ezCtl .ezc3t",h=>h.every(x=>getComputedStyle(x).whiteSpace==="nowrap")),"section and card headings stay on one line");
   await page.click('#ezCtl [data-ez="pre,uber"]');await page.waitForTimeout(150);
-  eq(await page.textContent("#ezSumH"),"Hidden: Normal and Magic gear. All Dwarven Runes are hidden.","Uber Strict: the summary says what really happens");
+  eq(await page.textContent("#ezSumH"),"Sold: Normal and Magic gear. Weak Normal and Magic Idols are sold too. Normal and Magic Dwarven Runes are hidden. Weak Rares are salvaged: they give affixes for crafting, but the items are gone.","Uber Strict: the summary says what really happens");
   await page.click('#ezCtl [data-ez="pre,endgame"]');await page.waitForTimeout(150);
   ok(JSON.stringify(await pressed())==='["Endgame"]'&&await fml()==="Endgame"&&!await rst(),"Endgame: selected, formula Endgame, no Reset link");
   await page.click('#ezCtl [data-ez="arch,attack"]');await page.waitForTimeout(150);
