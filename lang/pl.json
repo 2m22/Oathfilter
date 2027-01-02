@@ -1230,7 +1230,8 @@
   "nm_bastions_weight": "Ciężar bastionu",
   "nm_mourners_tether": "Więź żałobnika",
   "nm_pyrebearers_cord": "Sznur niosącego stos",
-  "nm_long_throw_bandolier": "Bandolier dalekiego rzutu"
+  "nm_long_throw_bandolier": "Bandolier dalekiego rzutu",
+  "signet_of_the_lost_order_heartspend": "Sygnet Utraconego Zakonu (Magia krwi)"
  },
  "ui2": {
   "itemlevel": "Poziom przedmiotu",

@@ -22,7 +22,7 @@ export const EZ_TMAX=5;
 export const LVSTEPS=Object.freeze([10,20,30,40,50,60,68,70,75,80,84,90]);
 
 /* ---- data version of the item lists in filter-engine.js ---- */
-export const DATA_BUILD=Object.freeze({build:134,source:"local game files (patch 134)",read:"2027-01-01",apiChecked:134});
+export const DATA_BUILD=Object.freeze({build:135,source:"Broken Oath public API (patch 135)",read:"2027-01-02",apiChecked:135});
 
 /* ---- app limits (this page, not the game) ---- */
 /* rules a build import may write before it falls back to chunking (the Easy Mode limit stays MAX_RULES) */

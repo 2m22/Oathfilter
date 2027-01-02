@@ -1228,7 +1228,8 @@
   "nm_bastions_weight": "Linnakkeen paino",
   "nm_mourners_tether": "Surijan side",
   "nm_pyrebearers_cord": "Rovionkantajan köysi",
-  "nm_long_throw_bandolier": "Kaukoheiton panosvyö"
+  "nm_long_throw_bandolier": "Kaukoheiton panosvyö",
+  "signet_of_the_lost_order_heartspend": "Kadonneen ritarikunnan sinettisormus (Verimagia)"
  },
  "ui2": {
   "itemlevel": "Esinetaso",
