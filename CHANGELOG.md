@@ -2,6 +2,21 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02
+
+### Added
+- Oathfilter now has a phone layout. The five pages sit in a bar at the bottom, and the header is much shorter.
+- On a phone, Share can send the link straight to your apps.
+
+### Changed
+- On a phone, Loot fits the screen: one column, and you pick the item type from a list.
+- On a phone, the Rule Editor shows your rules sooner, because the tools above them start closed.
+- On a phone, Back and Next in Quick Setup stay in view, and every step opens at its top.
+- On a PC nothing changes. Only a very narrow window gets the phone layout.
+
+### Fixed
+- Start page on a phone: the title and the sample drops no longer overlap.
+
 ## 2027-01-01 (38)
 
 ### Fixed
