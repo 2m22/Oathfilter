@@ -60,6 +60,8 @@ export function mountTestDrop(host,{esc,li,onChange}){
     else if(d.tdtier!==undefined)st.lines[+d.tdtier].tier=+t.value;
     else if(d.td){
       st[d.td]=t.type==="checkbox"?t.checked:d.td==="lvl"||d.td==="sockets"?+t.value||0:t.value;
+      /* a Rune base is a white item with at least 1 socket: box and number follow each other */
+      if(d.td==="runebase")st.sockets=st.runebase?Math.max(1,st.sockets):0;else if(d.td==="sockets")st.runebase=st.sockets>0;
       if(d.td==="cat")st.base=cats.get(st.cat)[0].id;
       if(d.td==="lvl")st.lvl=Math.max(1,Math.min(100,st.lvl||1));
     }else return;
@@ -75,6 +77,6 @@ export function mountTestDrop(host,{esc,li,onChange}){
     current(){const it=testItem(st);return{item:it,warnings:warnings(it)};},
     /* take over what the screenshot reader found (specFromShot) */
     load(spec){const b=BASE_BY_ID[spec.base];if(!b||b.kind==="rune")return false;
-      Object.assign(st,{cat:keyOf(b),base:b.id,rar:spec.rar,lvl:spec.lvl,lines:spec.lines.map(l=>({...l})),red:spec.red||"",sockets:spec.sockets,truesworn:spec.truesworn,core:spec.core,runebase:spec.runebase});
+      Object.assign(st,{cat:keyOf(b),base:b.id,rar:spec.rar,lvl:spec.lvl,lines:spec.lines.map(l=>({...l})),red:spec.red||"",sockets:spec.sockets||(spec.runebase?1:0),truesworn:spec.truesworn,core:spec.core,runebase:spec.runebase||spec.sockets>0});
       redraw();return true;}};
 }

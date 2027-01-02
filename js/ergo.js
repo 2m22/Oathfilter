@@ -153,7 +153,7 @@ export function testItem(s){
   const red=rar==="U"?(redsForBase(b.id).find(u=>u.id===s.red)||redsForBase(b.id)[0]):null;
   const sock=Math.max(0,Math.min(6,+s.sockets||0)),tw=!!s.truesworn&&rar!=="U";
   return{id:"testdrop",name:red?red.name:({N:"Normal",M:"Magic",R:"Rare",U:"Unique"})[rar]+" "+b.name,def:defOf(b.tags),baseId:b.id,redId:red?red.id:undefined,chase:!!red&&CHASE.has(red.name),
-    kind:b.kind,sub:b.sub,rar,lvl,mods,core:b.variant==="ct"||!!s.core,sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90:1,req:Math.max(1,Math.round(lvl*.8)),unsworn:false,runebase:rar==="N"&&!!s.runebase,label:""};
+    kind:b.kind,sub:b.sub,rar,lvl,mods,core:b.variant==="ct"||!!s.core,sock,sockets4Plus:sock>=4,truesworn:tw,grade:tw?90:1,req:Math.max(1,Math.round(lvl*.8)),unsworn:false,runebase:rar==="N"&&(sock>0||!!s.runebase),label:""};
 }
 /* Why a rule does not catch an item. Each condition is checked alone through the engine's own matches(), so the two cannot drift apart. */
 const MORE_GROUPS=[["named affixes",["a","all","an","t","n","k"]],["bases",["b","nb"]],["named reds",["rn","nr"]],["excluded affixes",["na"]],["sockets",["s"]],["item level",["i"]],
