@@ -14,13 +14,13 @@ import {ok,eq} from "./lib.mjs";
   const combos=[];[0,1].forEach(hn=>[0,1].forEach(hm=>[0,1].forEach(hs=>[{},{attack:1},{attack:1,cold:1},all].forEach(arch=>combos.push({hn,hm,hs,arch,rl:0})))));
   let n=0;
   combos.forEach(c=>{const g=easyGen(ezSane(c)).rules;n++;
-    ok(g.every(r=>!((r.action===0||r.action===4)&&r.rarity===0&&![14,17].includes(r.type))),"Easy Mode hn="+c.hn+" hm="+c.hm+" hs="+c.hs+" picks="+Object.keys(c.arch).length+": no gear Hide or Sell with Any rarity");
+    ok(g.every(r=>!((r.action===0||r.action===4||r.action===5)&&r.rarity===0&&![14,17].includes(r.type))),"Easy Mode hn="+c.hn+" hm="+c.hm+" hs="+c.hs+" picks="+Object.keys(c.arch).length+": no gear Hide or Sell with Any rarity");
     ok(rulesIssues(g).every(x=>x.code!=="rarity0"),"Easy Mode: the order check finds no rarity0 warning");
     /* same decisions as one Any-rarity catch-all: replace the split rules by it and compare on a sample */
     const old=[];let put=false;g.forEach(r=>{if(/^Everything else/.test(r.name)){if(!put){const o=newRule({type:0,rarity:0,action:0});old.push(o);put=true;}}else old.push(r);});
     const items=[];for(let i=0;i<150;i++)items.push(genItem());
     const run=rs=>{setF({preset:"-1",rules:rs});bumpRev();return items.map(it=>{const e=evaluate({...it,_rv:-1});return e.v;}).join("");};
-    if(put)eq(run(g),run(old),"Easy Mode hn="+c.hn+" hm="+c.hm+" hs="+c.hs+" picks="+Object.keys(c.arch).length+": the split catch-all decides every item like the Any-rarity rule did");
+    if(put)eq(run(g).replace(/5/g,"0"),run(old).replace(/5/g,"0"),"Easy Mode hn="+c.hn+" hm="+c.hm+" hs="+c.hs+" picks="+Object.keys(c.arch).length+": the split catch-all decides every item like the Any-rarity rule did");
   });
   setF({preset:"-1",rules:[]});bumpRev();
   const g=easyGen(ezSane({hn:0,hm:0,arch:{attack:1}})).rules.filter(r=>/^Everything else/.test(r.name));
@@ -36,7 +36,7 @@ import {ok,eq} from "./lib.mjs";
   EZ_PRE_IDS.forEach(id=>[{},{attack:1},{spell:1,cold:1},{minion:1,life:1,res:1}].forEach(arch=>{
     const s=ezPreset(id,ezSane({arch})),g=easyGen(s).rules;
     eq(s.pre,id,id+": state carries the preset id");
-    ok(g.every(r=>!((r.action===0||r.action===4)&&r.rarity===0&&![14,17].includes(r.type))),id+" "+Object.keys(arch).join("+")+": no Hide/Sell with Any rarity");
+    ok(g.every(r=>!((r.action===0||r.action===4||r.action===5)&&r.rarity===0&&![14,17].includes(r.type))),id+" "+Object.keys(arch).join("+")+": no Hide/Sell with Any rarity");
     ok(rulesIssues(g).every(x=>!bad.includes(x.code)),id+" "+Object.keys(arch).join("+")+": no order or guard issue");
     ok(g.length<=MAX_RULES,id+": within the rule limit");
     const b=ezBadge(s,true,true);ok(b&&b.label===EZ_PRESETS[id].name&&!b.custom,id+": badge shows the preset name");
@@ -62,12 +62,18 @@ import {ok,eq} from "./lib.mjs";
       ok(id.some(r=>r.level===0&&!r.m.some(x=>x[0]==="t")),"Leveling Idol picks: lines without a known tier limit have a rule at every level");
       const eg=easyGen(ezPreset("endgame",ezSane({arch:{life:1,es:1}}))).rules.filter(r=>r.type===14&&/^Idols:/.test(r.name));
       ok(eg.length>0&&eg.every(r=>r.level===0&&!r.m.some(x=>x[0]==="t")),"Endgame Idol picks stay without level and tier limit");}
-  ok(rn("endgame").includes("Hide Rare gear under item level 70")&&rn("endgame").includes("Normal and magic gear"),"Endgame without picks: hides Rares under 70 and Normal/Magic");
+  ok(rn("endgame").includes("Salvage Rare gear under item level 70")&&rn("endgame").includes("Normal and magic gear"),"Endgame without picks: hides Rares under 70 and Normal/Magic");
   const u=easyGen(ezPreset("uber",ezSane({}))).rules,e=easyGen(ezPreset("endgame",ezSane({}))).rules;
   ok(!u.some(r=>/^Keep top-roll Rares/.test(r.name)),"Uber Strict has no top-roll Rares rule (only T0 Rares are kept)");
-  { const ki=e.findIndex(r=>r.name==="Keep top-roll Rares (2+ lines)"),hi=e.findIndex(r=>r.name==="Hide Rare gear under item level 70");
+  { const ki=e.findIndex(r=>r.name==="Keep top-roll Rares (2+ lines)"),hi=e.findIndex(r=>r.name==="Salvage Rare gear under item level 70");
     ok(ki>=0&&hi>ki&&e[ki].quality===2&&e[ki].count===1&&e[ki].rarity===4&&!e[ki].level,"Endgame: Rares with 2+ top-roll lines are kept above the Rare hide");
     eq(e[hi].level+" "+mval(e[hi],"i"),"0 1-69","Endgame: the Rare hide ends at item level 69"); }
+  /* 02.01.2027 (Mathies): Rares nobody wants are salvaged, never hidden; Uber Strict shows any Rare with one T1 affix */
+  ["leveling","endgame","uber"].forEach(id=>[{},{arch:{attack:1,fire:1}},{hn:0},{hm:0,hs:1}].forEach((o,k)=>{const g=easyGen(ezPreset(id,ezSane(o))).rules,g2=easyGen(Object.assign(ezPreset(id,ezSane(o)),o)).rules;
+    [g,g2].forEach(l=>{ok(!l.some(r=>r.type===0&&r.rarity===4&&(r.action===0||r.action===4)),id+" #"+k+": no Rare gear is hidden or sold");
+      ok(l.every(r=>r.action!==5||r.type===0&&r.rarity===4),id+" #"+k+": Salvage only takes Rare gear, no Idols, no Dwarven Runes");
+      const t1=l.findIndex(r=>r.name==="Rares with a T1 affix"),sv=l.findIndex(r=>r.action===5);
+      ok(id==="uber"?l.filter(r=>r.name==="Rares with a T1 affix").length===1&&t1<sv&&l[t1].action===1&&l[t1].quality===2&&l[t1].count===0&&l[t1].rarity===4:t1<0,id+" #"+k+": one rule for T1 Rares above the Salvage rule, only in Uber Strict");});}));
   ["leveling","endgame","uber"].forEach(id=>[{},{arch:{attack:1,fire:1}},{hn:0,hm:0,hr:1,gems:1,idol:"none"}].forEach((o,k)=>{
     const g=easyGen(ezPreset(id,ezSane(o))).rules,fi=g.findIndex(r=>r.action===0||r.action===4||r.action===5);
     ok(fi<0||g.slice(fi).every(r=>r.action===0||r.action===4||r.action===5),id+" #"+k+": every Hide and Sell rule is at the end of the filter");}));

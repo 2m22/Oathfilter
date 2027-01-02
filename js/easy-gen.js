@@ -44,7 +44,7 @@ const {EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_IDOLIA}=(()=>{
 })();
 const EZ_IDOLLOW=["cold_res","fire_res","lightning_res","poison_res","life_regen","minion_life"].filter(id=>EZ_IDOLIA.has(id)); /* Idol lines that do not make a T1 Idol worth a highlight */
 const EZ_IDOLSZ=[["1","1x1",["idol_pebble"]],["2","1x2 / 2x1",["idol_chisel","idol_ingot"]],["3","1x3 / 3x1",["idol_pick","idol_seam"]],["4","1x4 / 4x1",["idol_pillar","idol_tunnel"]],["g","2x2 Grand",["idol_ancestor"]]];
-const ezDef=()=>({t0:[],isz:[],lv:0,rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:0,pre:"",arch:{},keep:{core:1,runes:1},bld:null,ex:{}}); /* st: strictness extras for a filter without picks, 0 none, 1 hide Rare gear under item level 70, 2 keep only top-roll Rares from item level 82. gems: 0 no Gems rule (default, so old saves and codes do not change), 1 hide gems, 2 sell gems (game: a gem under a Gems Sell rule is sold on landing) */
+const ezDef=()=>({t0:[],isz:[],lv:0,rl:0,tk:2,hl:1,idol:"match",hn:1,hm:1,hs:0,gems:0,ga:1,hr:0,st:0,pre:"",arch:{},keep:{core:1,runes:1},bld:null,ex:{}}); /* st: strictness extras for a filter without picks, 0 none, 1 salvage Rare gear under item level 70, 2 salvage every Rare without a top roll. gems: 0 no Gems rule (default, so old saves and codes do not change), 1 hide gems, 2 sell gems (game: a gem under a Gems Sell rule is sold on landing) */
 /* groups whose highlight colour the user can choose: the five rule-list sections plus the two fixed Strictness rules */
 /* Look groups the user can add as a real rule when the filter has none for them (uniques, runes, bases) */
 const EZ_EXKEYS=["uniques","runes","bases"];
@@ -232,18 +232,21 @@ function easyGen(s,pack,merge){
   const hideR=()=>{if(rarHide){const w=s.hn&&s.hm?"Normal and magic gear":s.hn?"Normal gear":"Magic gear";mk({type:0,rarity:s.hn&&s.hm?3:s.hn?1:2,action:s.hs?4:0},s.hs?"Sell "+w[0].toLowerCase()+w.slice(1):w);}};
   const ga=()=>{if(s.ga)gaRules().forEach(r=>R.push(r));};
   /* strictness extras (filters without gear picks; with picks the catch-all below already hides every other Rare). Always an explicit Rare rarity, never Any. */
-  const stTop=()=>{if(s.st===1)mk({type:0,rarity:4,quality:2,count:1,action:s.hl?3:1,colour:CLR.top},"Keep top-roll Rares (2+ lines)");}; /* Endgame (03.12.2026, Mathies): Rares with 2 or more top-roll lines stay; Uber Strict keeps only T0 Rares. A tier highlight: it sits above the Ashen block. Count 1 = 2+ lines is read from the 0 = 1 line / 2 = 3+ lines scale and not yet tested in game */
+  const stTop=()=>{if(s.st===1)mk({type:0,rarity:4,quality:2,count:1,action:s.hl?3:1,colour:CLR.top},"Keep top-roll Rares (2+ lines)");}; /* Endgame (03.12.2026, Mathies): Rares with 2 or more top-roll lines stay; Uber Strict has stT1. A tier highlight: it sits above the Ashen block. Count 1 = 2+ lines is read from the 0 = 1 line / 2 = 3+ lines scale and not yet tested in game */
   const stT0=()=>{if(s.st<1){mk({type:0,rarity:0,action:s.hl?3:1,colour:CLR.top},"Show Riven Lines",r=>mset(r,"t","6"));return;} /* Leveling (04.12.2026, Mathies): one rule for any item with a T0 line, highlighted as a top find (01.01.2027: every kept item carries its preset colour), so no hide below it takes a T0 item. Tier 6 without named lines is not yet tested in game */ const ids=s.st===2&&s.t0.length?s.t0:EZ_T0.filter(id=>!EZ_T0RES.includes(id)),ch=ezChunks(ids);ch.forEach((c,i)=>mk({type:0,rarity:4,action:3,colour:CLR.top,sound:1},"Keep Riven Rares"+(ch.length>1?" "+(i+1)+"/"+ch.length:""),r=>{mset(r,"t","6");msetList(r,"a",c);}));}; /* Uber Strict: a Rare with a T0 line ("T0 lines" in the game's Tier list = t=6, confirmed by export 01.12.2026). The T0 lines are listed (6 per rule): the ones the user picked, else every one except the resistance lines (they stay out of Uber Strict, 03.12.2026). Tier 6 together with a named line is not yet tested in game */
+  /* Uber Strict (02.01.2027, Mathies): any Rare with one T1 affix stays visible, in one rule. It sits below the picks and the Ashen block, so it only takes Rares that would be salvaged. Plain Show, no highlight: about 3 of 10 Rares have a T1 affix at Rupture Level 200 (tools/sim-bench.mjs), and the real top finds have to stand out. */
+  const stT1=()=>{if(s.st===2)mk({type:0,rarity:4,quality:2,action:1},"Rares with a T1 affix");};
+  /* Rares nobody wants are salvaged, not hidden (02.01.2027, Mathies): it works on Rare gear in the game and gives affixes for crafting. Idols and Dwarven Runes stay on Hide, Salvage is not confirmed there. */
   const stHide=()=>{
-    if(s.st===1)mk({type:0,rarity:4,action:0},"Hide Rare gear under item level 70",r=>msetRng(r,"i",1,69)); /* 70 instead of 75 (01.01.2027, Mathies): Endgame maps drop item level 70 and up, 75 is only reached at Rupture Level 113, so the old floor hid nearly all Rares before that */
-    if(s.st===2)mk({type:0,rarity:4,action:0},"Hide other Rare gear");
+    if(s.st===1)mk({type:0,rarity:4,action:5},"Salvage Rare gear under item level 70",r=>msetRng(r,"i",1,69)); /* 70 instead of 75 (01.01.2027, Mathies): Endgame maps drop item level 70 and up, 75 is only reached at Rupture Level 113, so the old floor hid nearly all Rares before that */
+    if(s.st===2)mk({type:0,rarity:4,action:5},"Salvage other Rare gear");
   };
   /* Leveling base (04.12.2026, noise cut 04.12.2026): with no picks and no build only junk is hidden. Normal gear from item level 10 (it has no affixes; below 10 any gear helps), Magic gear from 20 (Mathies: Magic should drop off after 19), Normal Idols (no lines at all). Rares are never touched, Idols with a Rare line or a T1 line are kept by the rules above. The 10 is a judgement call, not measured in game; hiding by Rarity on Idol rules is assumed to work like on gear and is not confirmed in game. No level or tier limit on Idol rules is used here. */
   const lvBaseR=()=>{if(!lvBase)return;const a=s.hs?4:0,w=s.hs?"Sell":"Hide";
     mk({type:0,rarity:1,action:a},w+" Normal gear (ilvl 10+)",r=>msetRng(r,"i",10,0));
     mk({type:0,rarity:2,action:a},w+" Magic gear (ilvl 20+)",r=>msetRng(r,"i",20,0));
     if(s.idol==="match")mk({type:14,rarity:1,action:0},"Hide Normal Idols");};
-  if(!white){R.push(...bzGear);stT0();stTop();ga();stHide();hideR();lvBaseR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
+  if(!white){R.push(...bzGear);stT0();stTop();ga();stT1();stHide();hideR();lvBaseR();} /* the Ashen / Gnome-made block sits above every Hide and Sell */
   /* 4 gear picks and the level floor */
   if(white){
     R.push(...bzGear);stT0(); /* the build first: its rules are per item type with their own tier limits */
@@ -251,12 +254,12 @@ function easyGen(s,pack,merge){
     gearP.forEach(x=>x.parts.forEach(st=>st.parts.forEach((q,i)=>PK.set(mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:x.a.col,level:st.lv},x.a.n+(st.n?" "+st.n:"")+(st.parts.length>1?" "+(i+1)+"/"+st.parts.length:""),r=>{if(q.t)mset(r,"t",String(q.t));msetList(r,"a",q.p);if(s.st===2&&q.t&&q.p.length>=2)mset(r,"n","2");}),{k:x.a.k,kind:"gear"}))));
     if(skills.length)mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:CLR.pick}).col},"Skill levels",r=>msetList(r,"a",skills)); /* all skill levels (+1, +2, +3), whatever the tier or the item level */
     if(MAXON&&MAXRES.length)for(let i=0;i<MAXRES.length;i+=MAXL.a)mk({type:0,rarity:s.hm?4:0,action:s.hl?2:1,colour:(act[0]||{col:CLR.pick}).col},"Max resistances"+(MAXRES.length>MAXL.a?" "+(i/MAXL.a+1):""),r=>msetList(r,"a",MAXRES.slice(i,i+MAXL.a)));
-    ga();if(!gearA.length)stHide();hideR(); /* below the tier highlights of the picks, above the hides */
+    ga();stT1();if(!gearA.length)stHide();hideR(); /* below the tier highlights of the picks, above the hides */
     /* the catch-all hide never uses Any rarity: it is written per rarity. Normal and Magic that the hide above did not take, then Rare. */
     /* Leveling: while you level, gear is an upgrade candidate, so the catch-all hide starts later (Normal and Magic from item level 20, Rare from 60) instead of hiding everything without a picked line from item level 1 */
     const fl=(r,lo)=>{if(s.lv)msetRng(r,"i",lo,0);};
-    if(s.hn&&s.hm)mk({type:0,rarity:4,action:0},"Everything else",r=>fl(r,60)); /* Normal and Magic are already hidden above, so only Rares are left to hide */
-    else{const rest=s.hn?2:s.hm?1:3;mk({type:0,rarity:rest,action:0},"Everything else: "+(rest===3?"Normal and magic":rest===1?"Normal":"Magic")+" gear",r=>fl(r,20));mk({type:0,rarity:4,action:0},"Everything else: Rare gear",r=>fl(r,60));}
+    if(s.hn&&s.hm)mk({type:0,rarity:4,action:5},"Everything else",r=>fl(r,60)); /* Normal and Magic are already hidden above, so only Rares are left to hide */
+    else{const rest=s.hn?2:s.hm?1:3;mk({type:0,rarity:rest,action:0},"Everything else: "+(rest===3?"Normal and magic":rest===1?"Normal":"Magic")+" gear",r=>fl(r,20));mk({type:0,rarity:4,action:5},"Everything else: Rare gear",r=>fl(r,60));}
   }
   R.push(...H);
   if(act.length&&!gearA.length&&!white&&!lvBase&&act.every(a=>!a.ids.length))notes.push("Your picks are Idol-only, so gear is not touched.");

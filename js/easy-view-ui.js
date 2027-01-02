@@ -95,6 +95,7 @@ function ezSync(){
   if(gear)out.push((s.hs?"Hidden, and the gear is sold: ":"Hidden: ")+gear+".");
   else if(easyGen(s).rules.some(r=>r.name.includes("gear (ilvl 10+)")))out.push("Normal gear from item level 10 and Magic gear from item level 20 are hidden.");
   if(s.hr&&!s.ex.runes)out.push(s.st===2?"All Dwarven Runes are hidden.":"Normal and Magic Dwarven Runes are hidden.");
+  if(easyGen(s).rules.some(r=>r.action===5))out.push("Weak Rare gear is salvaged: it gives affixes for crafting, but the item is gone.");
   $("#ezSumH").innerHTML=(out.length?out:["Nothing is hidden by rarity."]).map(t=>`<span>${t}</span>`).join(" ");
 }
 function ezPreview(g){

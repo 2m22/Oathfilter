@@ -37,7 +37,7 @@ const lootHTML=r=>`${r.action===3?`<i class="rgbeam" style="--c:${colOf(r.colour
 function labelHTML(r){
   if(r.action===0)return`<span class="hint"><i>Hidden: no label on the ground</i></span>`;
   if(r.action===4)return`<span class="hint"><i>Sold: no label on the ground</i></span>`;
-  if(r.action===5)return`<span class="hint"><i>Salvage: no label on the ground (not confirmed)</i></span>`;
+  if(r.action===5)return`<span class="hint"><i>Salvage: no label on the ground</i></span>`;
   return `<span class="rg big">${lootHTML(r)}</span>`;
 }
 /* the rule's drop as it looks on the ground, for its row */

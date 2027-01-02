@@ -95,10 +95,10 @@ import {ok,eq,PAGE} from "./lib.mjs";
 { const pen=AFF.filter(a=>/^(fire|cold|lightning)_pen95_(1h|2h)$|^elemental_pen95_amulet$/.test(a.id));
   eq(pen.length,6,"six pen95 affixes (affixes.json since patch 132)");ok(pen.every(a=>a.n===(/_2h$/.test(a.id)?8:6)),"pen95 affixes have 6 (one handed) or 8 (two handed) tiers");
   const tw=UNIQUES.find(u=>u.name==="Thunderwake Maul");ok(tw&&tw.base.id==="mace1h_2"&&tw.lvl===10,"Thunderwake Maul is mace1h_2, level 10 (game file and API build 86)");
-  const g=easyGen(ezSane({rl:60,arch:{attack:1,cold:1}})).rules.filter(r=>r.type===0&&r.action>0&&!isGaRule(r)&&!/^Max res|^Show Riven/.test(r.name));
+  const g=easyGen(ezSane({rl:60,arch:{attack:1,cold:1}})).rules.filter(r=>r.type===0&&r.action>0&&r.action<4&&!isGaRule(r)&&!/^Max res|^Show Riven/.test(r.name));
   eq(g.length,2,"Easy Mode: attacks + cold at rl 60 is 2 rules, the penetration line joins the T4 rule");
   ok(g.some(r=>mval(r,"a").includes("cold_pen95_1h")&&mval(r,"t")==="4"),"the penetration line sits in the rule with limit T4");
-  const h=easyGen(ezSane({rl:60,arch:{attack:1,cold:1}})).rules.filter(r=>r.type===0&&r.action>0&&!mval(r,"t")&&!isGaRule(r)&&!/^Max res/.test(r.name));
+  const h=easyGen(ezSane({rl:60,arch:{attack:1,cold:1}})).rules.filter(r=>r.type===0&&r.action>0&&r.action<4&&!mval(r,"t")&&!isGaRule(r)&&!/^Max res/.test(r.name));
   eq(h.length,0,"no rule is left without a limit when every line is covered by T4"); }
 
 /* ---- Easy Mode Bow / Projectile also covers quivers (its lines are the ones bows and quivers roll) ---- */
@@ -107,7 +107,7 @@ import {ok,eq,PAGE} from "./lib.mjs";
   const q=(id)=>({rar:"R",kind:"quiver",sub:"",lvl:80,mods:[{lineLabel:LINEN[id],tier:1,pre:id.startsWith("attack_added")?1:2,lines:[],group:id}],sock:0,req:0,grade:0,def:0,baseId:"hunters_quiver"});
   const act=it=>{const r=R.find(x=>x.on&&matches(x,it));return r?r.action:null;};
   eq(act(q("attack_added_cold")),2,"a Rare quiver with Adds Cold Attack Damage is highlighted by the Bow pick");
-  eq(act({...q("life"),mods:[{lineLabel:LINEN.life,tier:1,pre:1,lines:[],group:"life"}]}),0,"a Rare quiver without a Bow line is hidden"); }
+  eq(act({...q("life"),mods:[{lineLabel:LINEN.life,tier:1,pre:1,lines:[],group:"life"}]}),5,"a Rare quiver without a Bow line is salvaged"); }
 
 { const app=PAGE;
   const lw=app.slice(app.indexOf("const lineWhere"),app.indexOf("const lineWhere")+700);
