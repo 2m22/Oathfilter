@@ -101,31 +101,8 @@ async function runEditor(){
   }
 
   /* Advanced folds: mouse, keyboard, remembered state */
-  const sum="details.fold[data-fold=preset]>summary",det="details.fold[data-fold=preset]";
-  ok(await page.$eval(det,d=>d.open),"preset fold starts open");
-  /* #7: loading a game preset over your own rules asks first; an untouched preset or an empty filter loads straight away */
-  {const cnt=()=>page.evaluate(()=>document.querySelectorAll("#rows .rc,#rows [data-rid]").length),ask=()=>page.$("#presetAsk:not([hidden]) #presetYes"),
-   pick=async i=>{await page.selectOption("#preset",String(i));await page.waitForTimeout(100);},load=async()=>{await page.click("#presetLoad");await page.waitForTimeout(250);};
-   ok(await page.$eval("#presetLoad",b=>b.disabled),"Load preset is disabled until a preset is chosen");
-   await pick(0);const before=await cnt();
-   ok(!(await page.$eval("#presetLoad",b=>b.disabled))&&!(await ask())&&await cnt()===before,"choosing a preset only selects it");
-   await load();if(await ask()){await page.click("#presetYes");await page.waitForTimeout(250);}
-   ok(/^Loaded: /.test(await page.textContent("#presetLoaded"))&&(await page.$eval("#preset",e=>e.value))==="0","after loading the card shows Loaded: name and keeps the choice");
-   await pick(1);await load();
-   ok(!(await ask()),"an untouched game preset is replaced by another one without asking");
-   await pick(0);await load();
-   await page.$eval("#addRule",b=>b.click());await page.$eval("#newDlg [data-tile=blank]",b=>b.click());await page.waitForTimeout(150);const mine=await cnt(); /* DOM click: a toast can sit over the button */
-   ok(await page.$eval("#presetLoaded",e=>e.hidden),"changing a rule hides the Loaded note");
-   await pick(1);
-   ok(!(await ask())&&await cnt()===mine,"nothing happens before Load preset is pressed");
-   await load();
-   ok(!!(await ask())&&/Replace your current \d+ rules? with/.test(await page.textContent("#presetAsk")),"your own rules: the preset asks first");
-   ok(await cnt()===mine,"nothing changed while the question is open");
-   await page.click("#presetNo");await page.waitForTimeout(150);
-   ok(!(await ask())&&await cnt()===mine&&(await page.$eval("#preset",e=>e.value))==="1","Cancel keeps the filter and the choice");
-   await load();await page.click("#presetYes");await page.waitForTimeout(250);
-   ok(!(await ask())&&await cnt()!==mine&&/Ctrl\+Z|Undo/i.test(await page.evaluate(()=>document.body.innerText)),"Replace loads the preset and the toast names Undo");
-   await page.keyboard.press("Control+z");await page.waitForTimeout(200);}
+  const sum="details.fold[data-fold=check]>summary",det="details.fold[data-fold=check]";
+  ok(await page.$eval(det,d=>d.open),"rule check fold starts open");
   ok(await page.evaluate(ROT,det+" .fold-chev")===ROTATED,"open fold: chevron is turned down");
   await page.click(sum);await page.waitForTimeout(200);
   ok(!(await page.$eval(det,d=>d.open)),"click closes the fold");

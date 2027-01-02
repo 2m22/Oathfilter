@@ -12,14 +12,13 @@ import {renderRows,chkBadge} from "./rule-list-ui.js";
 import {renderAdvExport,renderOut} from "./export-ui.js";
 import {renderEditor,syncEditor} from "./rule-edit-ui.js";
 import {H,undo,save} from "./history.js";
-import {presetShow} from "./preset-ui.js";
 import {renderMD} from "./modules-page-ui.js";
 import {dcShowRule} from "./item-check-ui.js";
 import {ezRefresh} from "./easy-view-ui.js";
 
 function setView(v){if(v==="test"){openDropTest();return;}if(v!=="modules"&&inWs()){wsUi.leave();$("#mdPage").hidden=false;renderEditor();}V.view=v;
   if(v==="edit"&&dtOpen()){renderDrops();}if(v==="io"){renderOut();}if(v==="edit"&&EZ.m==="easy"){ezRefresh();}}
-function renderHead(){presetShow();if(typeof hero!=="undefined"&&hero&&hero.resume)hero.resume(resumable?F.rules.length:0);chkBadge();renderAdvExport();if(typeof renderMD==="function")renderMD();ui.count=F.rules.length;}
+function renderHead(){if(typeof hero!=="undefined"&&hero&&hero.resume)hero.resume(resumable?F.rules.length:0);chkBadge();renderAdvExport();if(typeof renderMD==="function")renderMD();ui.count=F.rules.length;}
 
 /* ---- orchestration ---- */
 /* a filter from before patch 132 names affixes the game no longer knows: swap them on opening, and say so */

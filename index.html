@@ -99,7 +99,6 @@
 "./js/page-prep.js":"./js/page-prep.js?v=__BUILD__",
 "./js/page-state.js":"./js/page-state.js?v=__BUILD__",
 "./js/patch-check.js":"./js/patch-check.js?v=__BUILD__",
-"./js/preset-ui.js":"./js/preset-ui.js?v=__BUILD__",
 "./js/presets.js":"./js/presets.js?v=__BUILD__",
 "./js/quick-search.js":"./js/quick-search.js?v=__BUILD__",
 "./js/rule-actions-ui.js":"./js/rule-actions-ui.js?v=__BUILD__",
@@ -191,7 +190,6 @@
 <link rel="modulepreload" href="./js/page-prep.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/page-state.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/patch-check.js?v=__BUILD__">
-<link rel="modulepreload" href="./js/preset-ui.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/presets.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/quick-search.js?v=__BUILD__">
 <link rel="modulepreload" href="./js/rule-actions-ui.js?v=__BUILD__">
@@ -289,7 +287,7 @@
       <nav id="secNav" class="secnav" aria-label="Sections"></nav>
       <button type="button" class="btn u-width-100" id="secAll">Collapse all sections</button>
       <p class="hint" id="rhint"></p>
-      <div class="sub mdm-entry"><button type="button" class="btn" id="mdOpen" aria-haspopup="dialog"><span class="mdm-ei" aria-hidden="true"></span><span>Modules</span></button><button type="button" class="btn u-margin-left-8px" id="bzOpen" aria-haspopup="dialog">Import Build</button><button type="button" class="hlp" data-help="modules" aria-label="Help: Modules" aria-expanded="false">?</button><button type="button" class="btn td-chip u-margin-left-8px" id="tdOpen">Test a drop</button></div><details class="sub fold" data-fold="preset" open><summary>Game preset</summary><div class="foldb"><label class="sr" for="preset">Game preset</label><div class="selwrap"><select id="preset"></select></div><button type="button" class="btn u-width-100 u-margin-top-8px" id="presetLoad" disabled>Load preset</button><div id="presetLoaded" class="hint" role="status" hidden></div><div id="presetAsk" aria-live="polite" hidden></div></div></details><details class="sub fold" data-fold="check" open><summary>Rule check</summary><div class="foldb"><button type="button" class="btn u-width-100" id="chkOrder" aria-haspopup="dialog"><span>Check rules</span><span id="chkBadge" class="chkbadge" hidden></span></button><div id="chkOut" role="status" aria-live="polite"></div></div></details>
+      <div class="sub mdm-entry"><button type="button" class="btn" id="mdOpen" aria-haspopup="dialog"><span class="mdm-ei" aria-hidden="true"></span><span>Modules</span></button><button type="button" class="btn u-margin-left-8px" id="bzOpen" aria-haspopup="dialog">Import Build</button><button type="button" class="hlp" data-help="modules" aria-label="Help: Modules" aria-expanded="false">?</button><button type="button" class="btn td-chip u-margin-left-8px" id="tdOpen">Test a drop</button></div><details class="sub fold" data-fold="check" open><summary>Rule check</summary><div class="foldb"><button type="button" class="btn u-width-100" id="chkOrder" aria-haspopup="dialog"><span>Check rules</span><span id="chkBadge" class="chkbadge" hidden></span></button><div id="chkOut" role="status" aria-live="polite"></div></div></details>
       <details class="sub fold" data-fold="secs" data-fold-shut><summary>Colour by section</summary><div class="foldb"><div class="ergotools secols" id="secCols" role="group" aria-label="Colour by section"></div></div></details>
     </aside>
     <div class="edmain">
@@ -459,7 +457,7 @@
    <div class="g3">
     <article class="gc t-a"><span class="glab">How it works</span><h3>Check rules</h3><p>Lists shadowed rules, same conditions with opposite results, rules that can never match, duplicates and the {maxRules}-rule limit. Each comes with “Jump to rule” and a one-click fix you can undo. It also flags rules that still name affixes, bases or uniques a patch removed, and lists what is new in the latest patch.</p></article>
     <article class="gc t-b"><span class="glab">Example</span><h3>Live warning</h3><p>The rule list says “Overridden by rule N” or “Redundant: rule N does the same” when it is sure a rule above takes the items first. “Check rules” also runs sample items through and lists rules that never decide anything.</p></article>
-    <article class="gc t-c"><span class="glab">Tip</span><h3>Don’t start from nothing</h3><p>Load the Tidy or Strict preset and change only what you need.</p></article>
+    <article class="gc t-c"><span class="glab">Tip</span><h3>Don’t start from nothing</h3><p>Let Quick Setup build a filter, then change only what you need.</p></article>
    </div>
  </div>
  <div class="gpanel" role="tabpanel" id="g-more" aria-labelledby="gt-more" data-gpanel="more" tabindex="0" hidden>

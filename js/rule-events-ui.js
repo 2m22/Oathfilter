@@ -12,7 +12,6 @@ import {chgMark,CONDS,renderEditor} from "./rule-edit-ui.js";
 import {PK,PL,refreshFit,renderPickList,pickFocus} from "./rule-pick-ui.js";
 import {renderDrops,dropEdit} from "./drop-test-ui.js";
 import {undo,saveNameSoon} from "./history.js";
-import {presetClose,presetLoad,presetPick} from "./preset-ui.js";
 import {playRuleSound} from "./sound-ui.js";
 import {dcShowRule} from "./item-check-ui.js";
 import {ezLookClick} from "./easy-look-ui.js";
@@ -22,10 +21,7 @@ let rowT=null,rqT=null;
 /* page parts of this file: called once by app.js, in the order set there */
 export function initRuleEvents(){
 document.addEventListener("click",e=>{
-  if(e.target.id==="presetYes"){presetLoad(+$("#presetAsk").dataset.pick);return;}
-  if(e.target.id==="presetNo"){presetClose();const b=$("#presetLoad");if(b)b.focus();return;}
   {const lb=e.target.closest("#ezLook [data-lkc],#ezLook [data-lkm],#ezLook [data-lkreset],#ezLook [data-lkex]");if(lb){ezLookClick(lb);return;}}
-  if(e.target.id==="presetLoad"){presetPick(+$("#preset").value);return;}
   if(S.pal&&!e.target.closest(".qpal,[data-qcol]")){S.pal=null;renderRows();if(!e.target.isConnected)return;}
   const rc=e.target.closest(".rc");if(rc&&!e.target.closest("button,input,label,.grip,.qpal")){openRule(rc.dataset.rid,!(S.open&&S.cur===rc.dataset.rid));return;}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
@@ -86,7 +82,6 @@ document.addEventListener("change",e=>{
   if(t.dataset.on){const r=F.rules.find(x=>x.id===t.dataset.on);if(r){const want=t.checked;t.checked=!!r.on;setRuleOn(r,want);}return;}
   if(t.id==="f-on"){const r=curRule();if(r){const want=t.checked;t.checked=!!r.on;setRuleOn(r,want);}return;}
   if(t.dataset.seccol){const v=t.value;if(v==="")return;const n=applySectionColour(F.rules,t.dataset.seccol,+v);if(n){touch();renderEditor();toast("Changed the colour of "+n+" rule"+(n===1?"":"s")+". "+COPY.undo);}else renderEditor();return;}
-  if(t.id==="preset"){presetClose();$("#presetLoad").disabled=t.value==="";return;}
   if(t.dataset.m&&t.tagName==="SELECT"){const r=curRule();if(r){mset(r,t.dataset.m,t.value);chgMark(t);touch();if(t.dataset.m==="rt")renderEditor();if(t.dataset.m==="d")refreshFit();}return;}
   if(t.dataset.mr&&t.tagName==="SELECT"){const r=curRule(),k=t.dataset.mr.split(",")[0];if(r){msetRng(r,k,+$("#m-"+k+"0").value||0,+$("#m-"+k+"1").value||0);chgMark(t);touch();}return;}
   if(t.dataset.pkscope){S.sc=t.value;refreshFit();return;}

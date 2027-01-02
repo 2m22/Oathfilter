@@ -4,7 +4,7 @@ import {pageSnapshot} from "./snapshot.js";
 import {FEEDBACK} from "./config.js";
 import {mountCheckUi} from "./check-ui.js";
 import {mountQuickSearch,searchBar} from "./quick-search.js";
-import {COPY,DATA,EZ,F,LANG,LINEN,LINE_HAY,MAX_RULES,DATA_BUILD,REDLAB,PRESETS,UNIQUES,simRules} from "./filter-engine.js";
+import {COPY,DATA,EZ,F,LANG,LINEN,LINE_HAY,MAX_RULES,DATA_BUILD,REDLAB,UNIQUES,simRules} from "./filter-engine.js";
 import {DC} from "./drop-ocr.js";
 import {tx,Vue,V} from "./page-state.js";
 import {li,$,$$,toast} from "./dom.js";
@@ -15,7 +15,6 @@ import {setView,touch} from "./page-flow.js";
 import {tdUi} from "./start-ui.js";
 import {renderRows} from "./rule-list-ui.js";
 import {renderEditor} from "./rule-edit-ui.js";
-import {presetLoad} from "./preset-ui.js";
 import {bzAsk} from "./share-open-ui.js";
 import {icRender,icShowWay,dcShowRule} from "./item-check-ui.js";
 import {ezMode} from "./easy-ui.js";
@@ -50,14 +49,13 @@ $("#chkOrder").onclick=()=>{if(chkUi)chkUi.open();else toast("The rule check nee
     else if(k==="check"){setView("edit");ezMode("adv");$("#chkOrder").click();}
     else if(k==="drop")openDropTest();
     else if(k.startsWith("click:")){const id=k.slice(6);if(id.startsWith("bk"))setView("io");else{setView("edit");if(id==="shMake")ezMode("adv");}$("#"+id).click();}
-    else if(k.startsWith("preset:")){setView("edit");ezMode("adv");presetLoad(+k.slice(7));}
     else if(k.startsWith("affix:")){setView("edit");ezMode("adv");const n=LINEN[k.slice(6)]||"";V.filter="all";V.act=false;V.q=n;$("#rq").value=n;renderRows();$("#edCols").scrollIntoView({block:"start",behavior:"smooth"});}
     else if(k.startsWith("base:"))qsItem({base:k.slice(5),rar:"R"});
     else if(k.startsWith("red:")){const u=UNIQUES.find(x=>x.id===k.slice(4));if(u)qsItem({base:u.base.id,rar:"U",red:u.id,lvl:u.lvl});}
     else startGo(k);};
   /* a base or red opens in the single item check: it answers what the filter does with that item */
   const qsItem=s=>{openDropTest("#itemCheck");icShowWay("build");if(!tdUi.load(Object.assign({lvl:84,lines:[],red:"",sockets:0,truesworn:false,core:false,runebase:false},s)))toast("The item builder cannot show this item.",true);else icRender();};
-  mountQuickSearch($("#qsHost"),{items:qsItems,go:qsGo,esc,catalog:()=>({data:{lines:DATA.lines,bases:DATA.bases,reds:DATA.reds.filter(r=>UNIQUES.some(u=>u.id===r[0]))},lineHay:LINE_HAY,redLab:REDLAB,presets:PRESETS}),placeholder:"Search pages, rules, Guide topics, affixes, bases, reds and presets"});
+  mountQuickSearch($("#qsHost"),{items:qsItems,go:qsGo,esc,catalog:()=>({data:{lines:DATA.lines,bases:DATA.bases,reds:DATA.reds.filter(r=>UNIQUES.some(u=>u.id===r[0]))},lineHay:LINE_HAY,redLab:REDLAB}),placeholder:"Search pages, rules, Guide topics, affixes, bases, and reds"});
 }
 
 /* ---- feedback form (footer): only the context named in the form goes along ---- */

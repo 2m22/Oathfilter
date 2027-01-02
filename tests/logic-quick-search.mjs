@@ -25,21 +25,15 @@ test("exports keep QS_KEYS backwards-compatible and expose QS_EXTRA_KEYS / QS_CA
     "Rules",
     "Up and down to choose, Enter to open, Esc to close"
   ]);
-  assert.ok(QS_EXTRA_KEYS.includes("Presets"));
   assert.ok(QS_EXTRA_KEYS.includes("Affixes"));
   assert.ok(QS_EXTRA_KEYS.includes("Bases"));
   assert.ok(QS_EXTRA_KEYS.includes("Reds"));
-  assert.ok(QS_CATEGORIES.includes("Presets")&&QS_CATEGORIES.includes("Affixes")&&QS_CATEGORIES.includes("Bases")&&QS_CATEGORIES.includes("Reds"));
+  assert.ok(QS_CATEGORIES.includes("Affixes")&&QS_CATEGORIES.includes("Bases")&&QS_CATEGORIES.includes("Reds"));
   assert.ok(SEARCH_ICON.includes("<svg"));
   assert.ok(searchBar("qsbar-head").includes("qsbar-head"));
 });
 
 const SAMPLE_SRC={
-  presets:[
-    {label:"Very strict",desc:"Endgame tier"},
-    {label:"All loot"},
-    {label:"End Game",desc:"Balanced"}
-  ],
   data:{
     lines:[
       ["+X% Fire Resistance","fire_res"],
@@ -65,11 +59,9 @@ const SAMPLE_SRC={
   }
 };
 
-test("buildCatalogItems builds and sorts Presets, Affixes, Bases and Reds alphabetically",()=>{
+test("buildCatalogItems builds and sorts Affixes, Bases and Reds alphabetically",()=>{
   const items=buildCatalogItems(SAMPLE_SRC);
-  assert.equal(items.length,12);
-  assert.deepEqual(items.filter(x=>x.g==="Presets").map(x=>x.t),["All loot","End Game","Very strict"]);
-  assert.deepEqual(items.filter(x=>x.g==="Presets").map(x=>x.k),["preset:1","preset:2","preset:0"]);
+  assert.equal(items.length,9);
   assert.deepEqual(items.filter(x=>x.g==="Affixes").map(x=>x.t),["Attack Speed","X to Maximum Life","+X% Fire Resistance"].sort((a,b)=>a==="Attack Speed"?-1:b==="Attack Speed"?1:a.includes("Fire")?-1:1));
   assert.deepEqual(items.filter(x=>x.g==="Bases").map(x=>x.t),["Ashen Axe","Gnome Ring","Iron Axe"]);
   assert.deepEqual(items.filter(x=>x.g==="Reds").map(x=>x.t),["Ash Runner","The Heart","The Heart (Primal)"]);
@@ -80,8 +72,8 @@ test("buildCatalogItems builds and sorts Presets, Affixes, Bases and Reds alphab
 test("buildCatalogItems handles empty input and custom labels",()=>{
   assert.deepEqual(buildCatalogItems(),[]);
   const items=buildCatalogItems({
-    presets:[{label:"Strict"}],
-    labels:{presets:"Vorlagen"}
+    data:{bases:[["axe_1","Iron Axe"]]},
+    labels:{bases:"Vorlagen"}
   });
   assert.deepEqual(items.map(x=>x.g),["Vorlagen"]);
 });
@@ -109,10 +101,9 @@ test("filterQuickSearch matches multi-token AND, ranks exact/prefix first, dedup
   assert.deepEqual(filterQuickSearch(all,"fire elemental").map(x=>x.k),["affix:fire_res"]);
   assert.deepEqual(filterQuickSearch(all,"ashen axe").map(x=>x.k),["base:ash_axe_1"]);
   assert.deepEqual(filterQuickSearch(all,"heart primal").map(x=>x.k),["red:red_primal"]);
-  assert.deepEqual(filterQuickSearch(all,"strict").map(x=>x.k),["preset:0"]);
   assert.deepEqual(filterQuickSearch(all,"zzzqqq"),[]);
   assert.equal(filterQuickSearch(all,"editor").filter(x=>x.k==="view:edit").length,1);
-  assert.deepEqual(filterQuickSearch(all,"",{groups:["Presets"],max:10}).map(x=>x.k),["preset:1","preset:2","preset:0"]);
+  assert.deepEqual(filterQuickSearch(all,"",{groups:["Bases"],max:10}).map(x=>x.k),["base:ash_axe_1","base:gm_ring_1","base:axe_1"]);
 });
 
 test("filterQuickSearch groups results without repeating group headers",()=>{

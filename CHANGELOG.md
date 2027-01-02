@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (20)
+
+### Removed
+- The "Game preset" box in the Rule Editor and the presets in Quick Search. Use Quick Setup or Modules instead. Your saved filter stays as it is.
+
 ## 2027-01-02 (19)
 
 ### Added

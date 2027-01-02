@@ -1,6 +1,6 @@
 /* A rule in words: summary, badges, conditions, lists. Pure text from a rule, no page access. */
 import {ruleLists} from "./ergo.js";
-import {ALPHA,BASED,BASEN,LINED,LINEN,REDD,REDN,encode,hasRaw,mlist,mrng,mval,nameOf,rngText} from "./filter-engine.js";
+import {ALPHA,BASED,BASEN,LINED,LINEN,REDD,REDN,hasRaw,mlist,mrng,mval,nameOf,rngText} from "./filter-engine.js";
 import {esc} from "./texts.js";
 
 function moreParts(r,noLists){
@@ -55,12 +55,10 @@ function condParts(r){
 }
 
 /* ---- events ---- */
-/* Game preset dropdown: loading replaces the whole filter, so with rules in the editor it asks first (Ctrl+Z still undoes it). An untouched game preset is replaced without asking: nothing is lost. */
-const ruleBody=f=>encode(f).split("|").slice(1).join("|");
 /* one line per rule for the rule check: name or summary, plus the action word */
 function mdDescribe(r){
   const nm=(r.name||"").trim(),sm=summary(r),AC=["hide","show","highlight","beam","sell","salvage"][r.action]||"show";
   return {title:nm||sm,sub:nm?sm:"",act:r.on?actWord(r.action):"Off",cls:"action-badge action-badge--"+(r.on?AC:"off")};
 }
 
-export {ALL_GEAR,summary,actWord,isHl,badges,isGone,LIST_EN,listNames,tipList,condParts,ruleBody,mdDescribe};
+export {ALL_GEAR,summary,actWord,isHl,badges,isGone,LIST_EN,listNames,tipList,condParts,mdDescribe};
