@@ -27,7 +27,11 @@ import {ok} from "./lib.mjs";
   const gear=o.filter(i=>i.kind!=="idol"&&i.kind!=="rune"&&i.rar!=="U"),of=r=>gear.filter(i=>i.rar===r),sh=r=>of(r).filter(i=>i.sock>0).length/of(r).length;
   ok(sh("M")===0&&sh("R")<.04&&of("R").every(i=>i.sock<=1),"drop sim: Magic has no sockets, a Rare at most one and rarely");
   ok(sh("N")>.15&&sh("N")<.3,"drop sim: about one white in five has sockets");
-  ok(of("N").every(i=>i.runebase===i.sock>0)&&gear.every(i=>i.rar==="N"||!i.runebase),"drop sim: Rune bases are the white items with sockets"); }
+  ok(of("N").every(i=>i.runebase===i.sock>0)&&gear.every(i=>i.rar==="N"||!i.runebase),"drop sim: Rune bases are the white items with sockets");
+  const at=lvl=>{let n=0;for(let i=0;i<3000;i++)if(genItem({real:true,lvl,rl:lvl}).sock>0)n++;return n;};
+  ok(at(36)===0&&at(44)>0,"drop sim: no sockets below item level 40 (runes.json SocketFromML since patch 135)");
+  const idols=lvl=>Array.from({length:3000},()=>genItem({real:true,lvl,rl:lvl})).filter(i=>i.kind==="idol").length;
+  ok(idols(50)===0&&idols(62)>0,"drop sim: no Idols below level 58 (patch notes 135)"); }
 /* item level by depth (log line ILvlRL) */
 { const want={50:50,70:70,80:70,84:71,100:73,105:74,120:76,150:80,155:81,163:82,176:83,177:84,201:84,300:84};
   Object.entries(want).forEach(([rl,il])=>ok(ilvlRL(+rl)===il,"drop sim: Rupture Level "+rl+" drops item level "+il+" (got "+ilvlRL(+rl)+")"));
