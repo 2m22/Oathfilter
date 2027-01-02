@@ -5,6 +5,9 @@ import DROPS from "../data/start-drops.json" with {type:"json"};
 export const SCENE_KEYS=["See your loot before you play","Pick a strictness. The drops on the ground react.","sample drops shown","beams","Show hidden","Loot preview","No rule matches, the game shows it."];
 const ACT=["Hidden","Shown","Highlighted","Beam","Sold","Salvaged"];
 
+/* place on the ground; css/phone.css uses the phone pair */
+const at=d=>`--x:${d.x}%;--y:${d.y}%;--px:${d.px}%;--py:${d.py}%`;
+
 /* first rule that matches wins; like the Drop Tester, uniques and the like are never hidden */
 export function verdict(rules,it){
   for(const r of rules){
@@ -25,7 +28,7 @@ export function mountScene(host,{onPick,esc}){
   host.className="stage";host.setAttribute("role","group");host.setAttribute("aria-label","Loot preview");
   host.innerHTML=`<div class="st-head"><div><h2 id="h-start" class="st-title">See your loot before you play</h2><p>Pick a strictness. The drops on the ground react.</p></div>
     <div class="st-stats"><span class="st-chip"><b data-st="show"></b> <span>sample drops shown</span></span><span class="st-chip"><b data-st="beam"></b> <span>beams</span></span><span class="st-chip"><b data-st="rules"></b> <span>rules</span></span><button type="button" class="st-chip st-ghost" aria-pressed="false">Show hidden</button></div></div>
-    <div class="st-drops">${DROPS.drops.map((d,i)=>`<div class="st-it" data-i="${i}" style="left:${d.x}%;top:${d.y}%"><span class="st-beam" aria-hidden="true"></span>${artOf(d.item)?`<img class="st-art" src="${artOf(d.item)}" alt="" width="56" height="56">`:""}<button type="button" class="lbl glbl g-${glyphOf(d.item)}" data-noi18n></button></div>`).join("")}</div>
+    <div class="st-drops">${DROPS.drops.map((d,i)=>`<div class="st-it" data-i="${i}" style="${at(d)}"><span class="st-beam" aria-hidden="true"></span>${artOf(d.item)?`<img class="st-art" src="${artOf(d.item)}" alt="" width="56" height="56">`:""}<button type="button" class="lbl glbl g-${glyphOf(d.item)}" data-noi18n></button></div>`).join("")}</div>
     <div class="st-tip" hidden></div>
     <div class="st-picks" role="group" aria-label="Strictness">${EZ_PRE_IDS.map((id,k)=>`<button type="button" class="st-pick" data-pre="${id}" aria-pressed="false"><span class="st-n"><span>${esc(EZ_PRESETS[id].name)}</span><span class="st-pips" aria-hidden="true">${EZ_PRE_IDS.map((x,j)=>`<i class="${j<=k?"on":""}"></i>`).join("")}</span></span><small>${esc(EZ_PRESETS[id].short)}</small></button>`).join("")}</div>`;
   const els=[...host.querySelectorAll(".st-it")],tipEl=host.querySelector(".st-tip"),ghost=host.querySelector(".st-ghost");
@@ -42,7 +45,7 @@ export function mountScene(host,{onPick,esc}){
   function set(id){
     cur=id;let show=0,beam=0;
     V[id].drops.forEach((o,i)=>{const it=DROPS.drops[i].item,el=els[i],col=o.v===2||o.v===3?o.col:null,own=o.v===3?lookOf(it.rar,col)[0]:o.v===1||o.v===2?beamOf(it.rar):"";
-      el.dataset.v=o.v;el.dataset.r=it.rar;el.dataset.beam=o.v===3?"filter":own?"own":"";el.style.cssText=`left:${DROPS.drops[i].x}%;top:${DROPS.drops[i].y}%;${lookVars(it.rar,col)};--beam:${own||"transparent"}`;
+      el.dataset.v=o.v;el.dataset.r=it.rar;el.dataset.beam=o.v===3?"filter":own?"own":"";el.style.cssText=`${at(DROPS.drops[i])};${lookVars(it.rar,col)};--beam:${own||"transparent"}`;
       if(o.v>0&&o.v<4)show++;if(o.v===3)beam++;});
     stat("show").textContent=show+" / "+els.length;stat("beam").textContent=beam;stat("rules").textContent=V[id].rules;
     host.querySelectorAll(".st-pick").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pre===id?"true":"false"));

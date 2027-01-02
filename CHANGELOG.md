@@ -2,6 +2,16 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (5)
+
+### Fixed
+- Start page: the sample drops no longer cover each other, the title or the strictness cards, on any screen from phone to wide.
+- Header: long tab names (Russian, Hungarian, German and others) no longer run into the logo and the search.
+- Phones: the Rule Editor shows its ground preview again, the drop log has room for its text.
+- Narrow windows: all buttons under "Everything else" in Loot can be reached, and "Open Quick Setup" is no longer cut off.
+- Warnings and questions are normal text instead of capitals; drop-downs, checkboxes and file buttons match the theme.
+- Many small alignment fixes in Modules, Import filter, Share and Quick Setup.
+
 ## 2027-01-02 (4)
 
 ### Added

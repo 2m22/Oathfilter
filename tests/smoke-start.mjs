@@ -41,6 +41,17 @@ async function runHero(){ passBox().name="hero";
    eq(await page.textContent("#p-start .qcta"),"Start with Uber Strict \u2192","the main card takes the picked strictness");
    await page.click("#p-start .st-ghost");await page.waitForTimeout(200);
    eq(await vis(),await page.$$eval("#p-start .st-it",l=>l.length),"Show hidden brings back every drop");
+   /* the drops never cover each other, the head or the cards, from phone to wide screen (pictures and labels) */
+   const size=page.viewportSize();await page.click('#p-start .st-pick[data-pre="leveling"]');
+   for(const w of [390,800,1024,1400,1920]){await page.setViewportSize({width:w,height:900});await page.mouse.move(2,2);await page.waitForTimeout(300);
+    eq(await page.evaluate(()=>{const R=e=>e.getBoundingClientRect(),hit=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>6&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>6;
+      const B=[...document.querySelectorAll("#p-start .st-it")].filter(e=>getComputedStyle(e).visibility==="visible").flatMap(e=>[...e.querySelectorAll(".lbl,.st-art")].map(x=>[e.dataset.i,R(x)]));
+      for(const x of document.querySelectorAll("#p-start .st-title,#p-start .st-stats,#p-start .st-pick"))B.push([x.className,R(x)]);
+      return B.flatMap(([n,a],i)=>B.slice(i+1).filter(([m,b])=>n!==m&&hit(a,b)).map(([m])=>n+"/"+m)).join(" ");}),"","start scene at "+w+" px: nothing lies on top of each other");}
+   /* the longest tab names of any language stay clear of the logo and the search */
+   await page.setViewportSize({width:1250,height:900});await page.evaluate(()=>{["Начало","Редактор","Модули","Импортиране на филтър","Ръководство"].forEach((t,i)=>{document.querySelector("nav.nav").children[i].textContent=t;});});await page.waitForTimeout(300);
+   ok(await page.evaluate(()=>{const R=s=>document.querySelector(s).getBoundingClientRect();return R("#t-start").left>=R(".brand-center").right-1&&R("#t-info").right<=R(".header-right").left+1;}),"long tab names do not run into the logo or the search");
+   await page.setViewportSize(size);
    await page.reload();await page.waitForTimeout(900);}
   /* Quick Search: Ctrl+K opens, typing filters, Esc closes, Enter runs */
   await page.keyboard.press("Control+k");await page.waitForTimeout(200);

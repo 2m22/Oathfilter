@@ -39,15 +39,16 @@ nav.nav button[aria-selected="true"]::after{top:0;bottom:auto;left:22%;right:22%
 /* ---- start: title, loot, strictness below each other instead of on top of each other ---- */
 .stage{display:flex;flex-direction:column;height:auto}
 .st-head{position:relative;inset:auto;padding:16px 16px 0;gap:10px}
-.st-title{font-size:1.3rem}
+.st-title{font-size:1.1rem}
 .st-head p{margin-top:2px}
 .st-chip{padding:5px 10px;font-size:.8125rem}.st-chip b{font-size:.95rem}
 .st-ghost{min-height:36px;align-items:center}
-.st-drops{position:relative;inset:auto;height:330px;margin:34px 78px 6px}
+.st-drops{position:relative;inset:auto;height:345px;margin:44px 78px 8px}
+.st-it{left:clamp(8px,var(--px),100% - 8px);top:var(--py)}
 .st-it .lbl{font-size:.8125rem;padding:2px 8px 2px 6px;gap:5px}
 .st-art{width:38px;height:38px}
 .st-it[data-v="2"] .lbl,.st-it[data-v="3"] .lbl,.st-it:hover .lbl{transform:none}
-.st-picks{position:relative;inset:auto;transform:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:auto;padding:0 10px 12px}
+.st-picks{margin:0;position:relative;inset:auto;transform:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:auto;padding:0 10px 12px}
 .st-pick{padding:10px 6px;text-align:center}
 .st-n{flex-direction:column;gap:8px;font-size:.8rem;letter-spacing:.03em}
 .st-pick:active{transform:none}
@@ -145,3 +146,12 @@ nav.nav button[aria-selected="true"]::after{top:0;bottom:auto;left:22%;right:22%
 .newdlg .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.newdlg .tiles button{min-height:52px}
 .mx-inline{padding:0 0 16px}.mx-hero{padding:14px}.mx-hero .mx-q{flex:1 1 100%;width:100%}
 .mx-inline .mx-bar{bottom:var(--tab-h);padding:8px 10px;gap:8px}
+
+/* ---- drop log and sample labels: the verdict goes below the text, labels shrink instead of touching the edge ---- */
+.drop{grid-template-columns:4px 44px minmax(0,1fr)}
+.drop .vd{grid-column:3;justify-self:start}
+.iohero{padding:0 14px;gap:10px;height:auto;min-height:130px;padding-block:28px 18px}.iohero .ezlbl{padding:2px 9px;font-size:12px}
+.selwrap select{padding:0 28px 0 9px}
+.drop .rar{grid-row:1/span 2}
+.swatches{gap:6px;justify-content:space-between;max-width:330px}
+@media (max-width:380px){nav.nav button{font-size:.64rem}}
