@@ -80,31 +80,7 @@ export function moveRule(rules,movedId,next){
   return out;
 }
 
-/* ---- style themes ---- */
-/* per section: [action (2 highlight, 3 beam), colour, sound (0 silent, 255 auto, 1-4)] */
-export const THEMES=[
-  {id:"beacon",name:"Beacon (beams and sounds)",look:{uniques:[3,5,1],idols:[3,7,3],gear:[3,4,1],bases:[2,1,255],runes:[2,1,255],ashen:[2,6,255]}},
-  {id:"quiet",name:"Quiet (no beams, silent)",look:{uniques:[2,5,255],idols:[2,7,0],gear:[2,4,0],bases:[2,3,0],runes:[2,3,0],ashen:[2,6,0]}},
-  {id:"sections",name:"Colour per section",look:{uniques:[3,5,3],idols:[2,2,2],gear:[3,0,1],bases:[2,1,0],runes:[2,7,0],ashen:[2,6,0]}}
-];
-export function themeLook(id,r){
-  const th=THEMES.find(t=>t.id===id);
-  if(!th||!isHlAct(r.action))return null;
-  const l=th.look[sectionKind(r)];if(!l)return null;
-  /* decided 29.11.2026: T1 Idols are always Blood */
-  const t1Idol=r.type===14&&mval(r,"t")==="1";
-  return{action:t1Idol?3:l[0],colour:t1Idol?5:l[1],sound:l[2]};
-}
-const differs=(r,l)=>r.action!==l.action||r.colour!==l.colour||r.sound!==l.sound;
-/* the theme every highlight rule already follows, or "" */
-export const activeTheme=rules=>{const hl=rules.filter(r=>isHlAct(r.action));const t=hl.length&&THEMES.find(x=>hl.every(r=>!differs(r,themeLook(x.id,r))));return t?t.id:"";};
-/* changes the rules in place and returns how many changed */
-export function applyTheme(rules,id){
-  let n=0;
-  rules.forEach(r=>{const l=themeLook(id,r);if(l&&differs(r,l)){Object.assign(r,l);n++;}});
-  return n;
-}
-/* colour per section: one colour for every highlight rule of a section (Beam and sound stay as they are). The T1 Idol exception of the themes does not apply here: a chosen colour wins. */
+/* colour per section: one colour for every highlight rule of a section (Beam and sound stay as they are). A chosen colour also wins for T1 Idols. */
 export const SECTION_COLOUR_KINDS=["uniques","idols","gear","bases","runes","ashen"];
 /* the colour every highlight rule of a section has: a colour id, -1 when they differ, null when the section has none */
 export function sectionColour(rules,kind){
@@ -114,17 +90,6 @@ export function sectionColour(rules,kind){
 export function applySectionColour(rules,kind,colour){
   let n=0;
   rules.forEach(r=>{if(isHlAct(r.action)&&sectionKind(r)===kind&&r.colour!==colour){r.colour=colour;n++;}});
-  return n;
-}
-/* remembers the look of highlight rules the first time they are seen, so "Original" can bring it back. Keyed by the conditions, because rule ids change on Undo. */
-const lookKey=r=>JSON.stringify([r.type,r.rarity,r.level,r.line,r.quality,r.count,r.m||[]]);
-export function lookSnapshot(rules,map){
-  rules.forEach(r=>{if(isHlAct(r.action)&&!map.has(lookKey(r)))map.set(lookKey(r),{action:r.action,colour:r.colour,sound:r.sound});});
-  return map;
-}
-export function restoreLooks(rules,map){
-  let n=0;
-  rules.forEach(r=>{const l=map.get(lookKey(r));if(l&&isHlAct(r.action)&&differs(r,l)){Object.assign(r,l);n++;}});
   return n;
 }
 

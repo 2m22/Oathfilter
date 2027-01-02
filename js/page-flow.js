@@ -21,7 +21,7 @@ function setView(v){if(v==="test"){openDropTest();return;}if(v!=="modules"&&inWs
 function renderHead(){presetShow();if(typeof hero!=="undefined"&&hero&&hero.resume)hero.resume(resumable?F.rules.length:0);chkBadge();renderAdvExport();if(typeof renderMD==="function")renderMD();ui.count=F.rules.length;}
 
 /* ---- orchestration ---- */
-function setFilter(f){if(hero)hero.collapse();setF(f);S.open=false;S.pal=null;S.shut.clear();S.looks.clear();F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}
+function setFilter(f){if(hero)hero.collapse();setF(f);S.open=false;S.pal=null;S.shut.clear();F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}
 /* Loot view: a third way to edit the same rules (js/loot-ui.js). Drawn after save(), so its Undo button knows the history. */
 let lootUi=null;
 function lootDraw(){if(EZ.m!=="loot")return;

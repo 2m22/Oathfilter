@@ -1,5 +1,4 @@
-/* Standalone test for Task C2 (Quick Search: Affixes, Bases, Reds, Presets + Tab key).
-   Not wired into tests/run.mjs yet; run directly with: node tests/quick-search-c2.mjs */
+/* Quick Search: affixes, bases, reds, presets and the Tab key. */
 import assert from "node:assert/strict";
 import {
   QS_KEYS,
@@ -11,12 +10,9 @@ import {
   filterQuickSearch,
   mountQuickSearch
 } from "../js/quick-search.js";
+import {ok} from "./lib.mjs";
 
-let pass=0,fail=0;
-const test=(name,fn)=>{
-  try{fn();pass++;}
-  catch(e){fail++;console.error("FAIL:",name,"\n ",e&&e.message||e);}
-};
+const test=(name,fn)=>{try{fn();ok(true);}catch(e){ok(false,name+"\n   "+(e&&e.message||e));}};
 
 test("exports keep QS_KEYS backwards-compatible and expose QS_EXTRA_KEYS / QS_CATEGORIES",()=>{
   assert.deepEqual(QS_KEYS,[
@@ -216,6 +212,3 @@ test("mountQuickSearch allows Tab key, closes on Escape, and lazily loads catalo
     globalThis.document=prevDoc;
   }
 });
-
-console.log(`quick-search-c2: ${pass} passed, ${fail} failed`);
-if(fail>0)process.exit(1);

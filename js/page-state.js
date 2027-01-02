@@ -7,7 +7,7 @@ import {$,$$} from "./dom.js";
 try{ezUseStorage(localStorage);}catch(e){} /* blocked storage: Quick Setup works, nothing is remembered */
 const I18N=createI18n(()=>LX.ui3);
 const tx=(s,v)=>I18N.tx(s,v);
-const S={hlOnly:false,open:false,pal:null,shut:new Set(),looks:new Map(),grp:new Map(),fresh:null,cur:null,items:[],tab:"code"};
+const S={hlOnly:false,open:false,pal:null,shut:new Set(),grp:new Map(),fresh:null,cur:null,items:[],tab:"code"};
 /* the module workshop borrows the rule panel: while it is open the panel works on its draft rule, never on the filter */
 let wsUi=null;const setWorkshop=u=>{wsUi=u;};
 const inWs=()=>!!wsUi&&wsUi.active();

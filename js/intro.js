@@ -36,8 +36,6 @@ export function mountStart(host,{li,go,esc}){
   const rs=host.querySelector(".start-resume"),rc=host.querySelector(".sr-c");
   return{collapse(){},resume(n){rs.hidden=!(n>0);rc.textContent=n;scene.names();}};
 }
-/* kept for old imports: the landing hero is now the START tab */
-export const mountHero=mountStart;
 
 /* Guide: topic list on the left (arrow keys, Home / End), the quick start stepper and a search over all topics.
    go(key) opens a place in the app (easy / adv / drop / io). Search hits are painted with the CSS Highlight API, so the

@@ -176,12 +176,6 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .nb{min-width:22px;padding-top:3px;font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-dim)}
 .conds{display:flex;flex-direction:column;gap:4px;min-width:0}
 .rname{font-weight:600;font-size:.8125rem;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.lfl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.lfl li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-subtle)}
-.lfl .lfi{display:flex;flex-direction:column;min-width:0;gap:2px}.lfl .lfi b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lfl .btn{min-height:32px;padding:0 10px;font-size:.8125rem}
-.lfl input.field{height:34px;flex:1 1 160px;min-width:0}
-.lfl .lfq{flex:1 1 100%;margin:0}
 .bd{display:flex;flex-wrap:wrap;gap:4px}
 .bd .b{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 .b{max-width:100%;overflow-wrap:anywhere;padding:2px 8px;font-size:.78rem;border-radius:5px;background:var(--bg-subtle);border:1px solid var(--border);color:var(--text-main)}
@@ -264,7 +258,6 @@ ul.pl b{color:var(--accent-gold)}ul.pl a,.site-footer a{color:var(--accent-gold)
 .linkbtn{padding:0;border:0;background:none;color:var(--accent-gold);text-decoration:underline;font:inherit}
 #bHl{background:var(--beam-fg)}#bShow{background:var(--show-fg)}#bHide{background:var(--hide-fg)}#bSell{background:var(--sell-fg)}
 .action-badge--off{background:var(--bg-subtle);color:var(--text-dim)}
-.beam-ico{width:3px;height:16px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,0),var(--c,#d9d2c0));box-shadow:0 0 6px var(--c,#d9d2c0)}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 16px}
 .pk .chosen{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .pk .chosen .b{display:inline-flex;align-items:center;gap:6px;white-space:normal;max-width:100%}
@@ -316,10 +309,9 @@ ul.pl b{color:var(--accent-gold)}ul.pl a,.site-footer a{color:var(--accent-gold)
 .ezdet[open]>summary{margin-bottom:8px}
 /* Easy Mode: single card, grouped chips, bottom bar */
 .ezplate{max-width:none}
-.ezgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:6px}
 .ezg{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg-subtle)}
 .ezgt{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-gold)}
-.ezgl{display:block;margin:8px 0 4px}.ezgt+.ezgl{margin-top:0}.ezpk{margin-left:auto;font-size:.85rem;color:var(--text-muted)}.ezclr{min-height:30px;padding:0 12px;font-size:.85rem;border-color:var(--accent-gold);color:var(--accent-gold)}.ezclr:disabled{opacity:.4;border-color:var(--border);color:var(--text-muted);background:transparent;cursor:default}.ezclr:not(:disabled):hover{background:var(--accent-gold-soft)}
+.ezpk{margin-left:auto;font-size:.85rem;color:var(--text-muted)}.ezclr{min-height:30px;padding:0 12px;font-size:.85rem;border-color:var(--accent-gold);color:var(--accent-gold)}.ezclr:disabled{opacity:.4;border-color:var(--border);color:var(--text-muted);background:transparent;cursor:default}.ezclr:not(:disabled):hover{background:var(--accent-gold-soft)}
 #ezCtl .cb2{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 11px;border:1px solid var(--border-strong);background:linear-gradient(180deg,#1b2030,#141826);color:var(--text-main);transition:transform .12s,border-color .12s,box-shadow .12s,background .12s}
 #ezCtl .cb2 .ezico{flex:none;width:17px;height:17px;color:color-mix(in srgb,var(--ic,#8b93a7) 58%,#8b93a7)}
 #ezCtl .cb2:hover{transform:translateY(-1px);border-color:var(--accent-gold);background:linear-gradient(180deg,#232a3d,#181d2d);box-shadow:0 3px 10px rgba(0,0,0,.4)}
@@ -450,21 +442,11 @@ body.mdm-lock{overflow:hidden}
 .ezh{margin:0 0 10px;gap:10px;flex-wrap:wrap}
 .ezt{display:flex;align-items:center;gap:8px;margin:0;font-size:.8125rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-main)}
 .ezn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accent-gold);color:#15110a;font-size:.75rem;letter-spacing:0}
-.ezcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:92px;padding:14px 16px;text-align:left;border:1px solid var(--border-strong);border-radius:var(--r-card);background:var(--bg-card);color:var(--text-muted);transition:border-color .12s,background .12s}
-.ezcard b{font-family:var(--font-display);font-size:1.05rem;letter-spacing:.06em;color:var(--text-main)}
-.ezcard span{font-size:.8125rem;line-height:1.4}
-.ezcard:hover{border-color:var(--accent-gold);background:var(--bg-card-hover)}
-.ezcard[aria-pressed="true"]{border-color:var(--accent-gold);background:linear-gradient(180deg,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),.08));box-shadow:inset 0 0 0 1px var(--accent-gold)}
-.ezcard[aria-pressed="true"] b{color:var(--accent-gold)}.ezcard[aria-pressed="true"] span{color:var(--text-main)}
 .ezs .ezpk{margin-left:auto;font-size:.8125rem;color:var(--text-muted)}.ezs .ezclr{min-height:30px;padding:0 10px}
-.ezu{padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-card);background:var(--bg-card);margin:0}
-.ezu .ezt{margin:0 0 10px;color:var(--accent-gold)}
 .ezsum{margin:10px 0 0}
 .ezg{border:0;background:none;padding:0}
-.ezgrid{gap:14px 20px}
 .ezw{margin:4px 0 0}
 .ezdet .lab{margin-top:8px}
-@media (max-width:700px){.ezcard{min-height:0}}
 
 /* calm pass: lighter bars, one counter, even pills */
 .ezdet{margin-top:6px}.ezdet>summary{font-size:.8125rem;padding:4px 0}
@@ -475,7 +457,6 @@ body.mdm-lock{overflow:hidden}
 #ezCtl .cb2[aria-pressed="true"]{border:1px solid var(--accent-gold);padding:0 14px 0 11px;box-shadow:none}
 #ezCtl .ezg .cb2[aria-pressed="true"]{padding:0 10px}
 #ezCtl .cb2{padding:0 14px 0 11px}#ezCtl .ezg .cb2{padding:0 10px}#ezCtl .cb2:hover{transform:none;box-shadow:none}
-.ezgrid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 
 /* design rules (25.11.2026): one centred container, 18px rhythm, one border tone, one pill size */
 .panel>*+*,#ezBox>*+*{margin-top:0}
@@ -484,13 +465,7 @@ body.mdm-lock{overflow:hidden}
 .ezbar .seg button[aria-pressed="true"]{background:rgba(var(--acc-rgb),.16);color:var(--accent-gold);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.55)}
 .ezplate{padding:20px}
 .ezs{margin:0 0 18px}
-.ezcard{min-height:0;padding:16px 18px;border:1px solid var(--bd-soft);background:#181d26}
-.ezcard:hover{border-color:rgba(var(--acc-rgb),.5);background:#1c222d}
-.ezcard[aria-pressed="true"]{border-color:var(--amber);background:linear-gradient(180deg,rgba(var(--amber-rgb),.16),rgba(var(--amber-rgb),.05));box-shadow:none}
-.ezcard[aria-pressed="true"] b{color:var(--accent-gold)}
-.ezgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .ezg{padding:14px;border:1px solid var(--bd-soft);border-radius:var(--r-card);background:#141820}
-.ezu{padding:14px;border:1px solid var(--bd-soft);background:#141820}
 #ezCtl .cb2,#ezCtl .ezg .cb2{min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid var(--bd-soft);background:#1b202b;color:var(--text-muted);font-size:.8125rem;font-weight:500;box-shadow:none}
 #ezCtl .cb2:hover{background:#222836;border-color:rgba(var(--acc-rgb),.5);color:var(--text-main)}
 #ezCtl .cb2[aria-pressed="true"],#ezCtl .ezg .cb2[aria-pressed="true"]{padding:6px 12px;background:rgba(var(--amber-rgb),.2);border:1px solid var(--amber);color:#fde9b8;font-weight:600;box-shadow:none}
@@ -499,8 +474,6 @@ body.mdm-lock{overflow:hidden}
 #ezCtl .ezg .cb2{display:inline-flex;overflow:visible;white-space:nowrap}
 .ezfoot{margin:0;padding:12px 14px;background:#141820;border:1px solid var(--bd-soft);border-radius:var(--r-card)}
 .ezdet{margin-top:8px}
-@media (max-width:1100px){.ezgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:700px){.ezgrid{grid-template-columns:1fr}}.ezu{height:100%}
 
 .pkfitrow{flex:0 0 100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:2px 0 6px}
 .pkfitrow:empty{display:none}
@@ -554,8 +527,6 @@ body.dragging #rows .edwrap{display:none}
 /* landing hero above the tabs: open on the first visit, otherwise one slim line */
 .hero{max-width:calc(var(--w-page) + 40px);margin:0 auto;padding:0 20px}
 .hx{font-size:.8125rem;white-space:nowrap}
-.hlink{display:inline-flex;align-items:center;gap:6px;padding:2px 0;border:0;background:none;color:var(--text-main);font:inherit;cursor:pointer}
-.hlink svg{width:15px;height:15px;color:var(--accent-gold)}.hlink:hover{color:var(--accent-gold)}
 
 /* Build focus: core chips first, the rest behind "More" (a picked chip always shows) */
 .ezx{display:contents}
@@ -707,7 +678,6 @@ body{background:var(--l0)}
 .qsbar:hover{border-color:var(--accent-gold);color:var(--text-main)}
 .qsbar .qs-lab{flex:1;text-align:left}
 .qsbar kbd,.qs-foot kbd{padding:1px 7px;border:1px solid var(--border-strong);border-radius:6px;background:var(--obsidian-800);font:inherit;font-size:.75rem;color:var(--text-muted)}
-.qsbar-hero{width:min(520px,100%);min-height:46px}
 .qsbar-head{min-width:0;min-height:34px;padding:0 10px}.qsbar-head .qs-lab{white-space:nowrap}
 .qs-ic{flex:none;color:var(--accent-gold)}
 .qs-back{position:fixed;inset:0;z-index:var(--z-9);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(5,6,9,.66)}
@@ -1412,9 +1382,9 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){.lc,.lc-label,.lc-scene .lc-beam::before,.mx-drawer{animation:none;transition:none}}
 /* ---- one quiet hover lift for the cards that had none; off for reduced motion, which also stills the module and strictness cards ---- */
 @media (prefers-reduced-motion:no-preference){
-#rows .rc,.drop,.ezcard,.lt-lane{transition:transform .12s,box-shadow .12s,border-color .12s}
-#rows .rc:not(.open):hover,.drop:hover,.ezcard:hover,.lt-lane:hover{transform:translateY(-2px)}
-#rows .rc:not(.open):hover,.drop:hover,.ezcard:hover{box-shadow:0 6px 16px rgba(0,0,0,.4)}
+#rows .rc,.drop,.lt-lane{transition:transform .12s,box-shadow .12s,border-color .12s}
+#rows .rc:not(.open):hover,.drop:hover,.lt-lane:hover{transform:translateY(-2px)}
+#rows .rc:not(.open):hover,.drop:hover{box-shadow:0 6px 16px rgba(0,0,0,.4)}
 }
 @media (prefers-reduced-motion:reduce){.lc:hover,.lc:focus-within,.quick-card:hover,.wiz .choice-card:hover,.wiz .ezstrict button.choice-card:hover,#ezBox .ezrows>.ezg:hover,#ezBox .ez3:not(.ezpm)>.ezc3:hover{transform:none}}
 
@@ -1454,7 +1424,7 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 
 /* ---- press feedback: controls give a little under the mouse. The `scale` property composes with the hover lifts. Keyboard activation (focus-visible) stays still. ---- */
 :where(button,summary){transition:scale .1s}
-.cb2,.quick-card,.ezc3,.ezdrop,.ezcard,#ezCtl .cb2,.wiz .ezstrict button.choice-card{transition:transform .12s,box-shadow .12s,border-color .12s,background-color .12s,scale .1s}
+.cb2,.quick-card,.ezc3,.ezdrop,#ezCtl .cb2,.wiz .ezstrict button.choice-card{transition:transform .12s,box-shadow .12s,border-color .12s,background-color .12s,scale .1s}
 button:not(:disabled):not(:focus-visible):active,summary:not(:focus-visible):active{scale:.97;filter:brightness(.92)}
 .swc:not(:disabled):not(:focus-visible):active,.sw:not(:disabled):not(:focus-visible):active{scale:.93}
 /* wide things move less, or they jump */
@@ -1485,7 +1455,7 @@ body.scrolled #copyTop{display:inline-flex;position:absolute;right:0;top:50%;tra
 }
 
 /* ---- Quick Setup: fewer boxes. Inner frames go, brightness and space separate. Transparent (not removed) borders keep hover and selected frames. ---- */
-#ezBox .wizbar,#ezBox .ezstep,#ezBox.wiz .l2-panel,#ezBox .ezbzline,#ezBox.wiz .wiznav,#ezBox .ezfoot,#ezBox .ezlive,#ezBox .ezdrop,#ezBox .ezu,#ezBox .ezidmore,#ezBox .seg{border-color:transparent}
+#ezBox .wizbar,#ezBox .ezstep,#ezBox.wiz .l2-panel,#ezBox .ezbzline,#ezBox.wiz .wiznav,#ezBox .ezfoot,#ezBox .ezlive,#ezBox .ezdrop,#ezBox .ezidmore,#ezBox .seg{border-color:transparent}
 #ezBox .wizstep:not(.active){border-color:transparent}
 #ezCtl .cb2:not([aria-pressed="true"]):not(:hover):not(.hit){border-color:transparent;background:#2d3545}
 #ezBox .ezrows>.ezg,#ezBox .ez3:not(.ezpm)>.ezc3,#ezBox .ezpickmore{border-color:transparent;box-shadow:none;background:#222936}

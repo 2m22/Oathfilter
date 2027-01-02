@@ -1,6 +1,6 @@
 /* Clicks, keys and inputs of the rule list and the rule editor. */
 import {sellKind} from "./modules.js";
-import {sectionsOf,applySectionColour,ruleGroups,lookSnapshot} from "./ergo.js";
+import {sectionsOf,applySectionColour,ruleGroups} from "./ergo.js";
 import {lineFit,fixAn,MAXL,COPY,EZ,F,MAX_RULES,NAME_MAX,clip,ezLinked,ezSave,mlist,mset,msetList,msetRng,mval,uid} from "./filter-engine.js";
 import {S,wsUi,inWs,curRule,V} from "./page-state.js";
 import {$,$$,toast,isPhone} from "./dom.js";
@@ -85,7 +85,7 @@ document.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.on){const r=F.rules.find(x=>x.id===t.dataset.on);if(r){const want=t.checked;t.checked=!!r.on;setRuleOn(r,want);}return;}
   if(t.id==="f-on"){const r=curRule();if(r){const want=t.checked;t.checked=!!r.on;setRuleOn(r,want);}return;}
-  if(t.dataset.seccol){const v=t.value;if(v==="")return;lookSnapshot(F.rules,S.looks);const n=applySectionColour(F.rules,t.dataset.seccol,+v);if(n){touch();renderEditor();toast("Changed the colour of "+n+" rule"+(n===1?"":"s")+". "+COPY.undo);}else renderEditor();return;}
+  if(t.dataset.seccol){const v=t.value;if(v==="")return;const n=applySectionColour(F.rules,t.dataset.seccol,+v);if(n){touch();renderEditor();toast("Changed the colour of "+n+" rule"+(n===1?"":"s")+". "+COPY.undo);}else renderEditor();return;}
   if(t.id==="preset"){presetClose();$("#presetLoad").disabled=t.value==="";return;}
   if(t.dataset.m&&t.tagName==="SELECT"){const r=curRule();if(r){mset(r,t.dataset.m,t.value);chgMark(t);touch();if(t.dataset.m==="rt")renderEditor();if(t.dataset.m==="d")refreshFit();}return;}
   if(t.dataset.mr&&t.tagName==="SELECT"){const r=curRule(),k=t.dataset.mr.split(",")[0];if(r){msetRng(r,k,+$("#m-"+k+"0").value||0,+$("#m-"+k+"1").value||0);chgMark(t);touch();}return;}

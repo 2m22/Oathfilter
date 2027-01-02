@@ -6,7 +6,7 @@ body{padding-bottom:var(--tab-h);-webkit-tap-highlight-color:transparent}
 main{padding:12px var(--side)}
 input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important} /* below 16px the iPhone zooms into every field */
 button,summary,select,.rc,label{touch-action:manipulation}
-@media (hover:none){#rows .rc:not(.open):hover,.drop:hover,.ezcard:hover,.lt-lane:hover,.lc:hover,.st-pick:hover{transform:none}} /* a tap leaves the hover state behind */
+@media (hover:none){#rows .rc:not(.open):hover,.drop:hover,.lt-lane:hover,.lc:hover,.st-pick:hover{transform:none}} /* a tap leaves the hover state behind */
 
 /* ---- header: two slim rows that scroll away ---- */
 .header-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px var(--side)}

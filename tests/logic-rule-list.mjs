@@ -1,9 +1,9 @@
 /* Logic tests: rule list and Loot view: sections, groups, names, where a new rule goes. */
-import {msetList,MAX_RULES,encode,decode,matches,genItem,newRule,GAME_PRESETS,T,LINEN,mlist as mlistT,easyGen,ezSane,mset,mval,GA_COLOUR,isGaRule,rulesIssues,BASES,ezPreset} from "../js/filter-engine.js";
+import {msetList,MAX_RULES,encode,decode,matches,genItem,newRule,GAME_PRESETS,T,LINEN,mlist as mlistT,easyGen,ezSane,mset,mval,BASES,ezPreset} from "../js/filter-engine.js";
 import * as CFG from "../js/config.js";
 import {ok,eq} from "./lib.mjs";
 
-/* ---- rule list ergonomics: virtual sections, style themes, Test a drop (js/ergo.js) ---- */
+/* ---- rule list ergonomics: virtual sections, Test a drop (js/ergo.js) ---- */
 { const E=await import("../js/ergo.js");
   const game=n=>decode(GAME_PRESETS[n][1]).filter.rules;
   const easy=easyGen(ezPreset("endgame",Object.assign(ezSane({}),{arch:{attack:1,fire:1}}))).rules;
@@ -17,27 +17,6 @@ import {ok,eq} from "./lib.mjs";
   eq(E.sectionsOf([]).length,0,"no rules, no sections");
   eq(E.sectionsOf([newRule({action:0}),newRule({action:2,line:1}),newRule({action:0})]).map(s=>s.key).join(","),"hide#1,gear#1,hide#2","a split kind keeps the real order and gets two headers");
   eq(E.sectionKind(newRule({action:2,colour:4,m:[["rn","adders_kiss"]]})),"uniques","named reds are the uniques section");
-  /* themes: only the look of highlight rules changes */
-  const strip=r=>[r.on,r.type,r.rarity,r.level,r.line,r.quality,r.count,JSON.stringify(r.m),r.name,r.id].join("|");
-  for(const th of E.THEMES){
-    const rs=easy.map((r,i)=>Object.assign({},r,{id:"r"+i,m:r.m.slice()})),orig=rs.map(r=>Object.assign({},r));
-    const changed=E.applyTheme(rs,th.id);
-    eq(rs.length,orig.length,th.id+": no rule added or removed");
-    ok(changed>0,th.id+": changes something");
-    ok(rs.every((r,i)=>strip(r)===strip(orig[i])),th.id+": conditions, order and names stay");
-    ok(rs.every((r,i)=>orig[i].action===2||orig[i].action===3?r.action===2||r.action===3:r.action===orig[i].action&&r.colour===orig[i].colour&&r.sound===orig[i].sound),th.id+": hide, sell and show rules are untouched");
-    ok(rs.filter(isGaRule).every(r=>r.colour===GA_COLOUR),th.id+": the Ashen block stays Ash");
-    ok(rs.filter((r,i)=>r.type===14&&mval(orig[i],"t")==="1"&&(r.action===2||r.action===3)).every(r=>r.colour===5),th.id+": T1 Idols stay Blood");
-    eq(rulesIssues(rs).filter(x=>x.level==="error").length,0,th.id+": no rule errors");
-    eq(E.applyTheme(rs,th.id),0,th.id+": applying twice changes nothing");
-  }
-  { const rs=easy.map((r,i)=>Object.assign({},r,{id:"r"+i,m:r.m.slice()})),enc=encode({preset:"-1",rules:rs}),base=E.lookSnapshot(rs,new Map());
-    E.applyTheme(rs,E.THEMES[0].id);E.lookSnapshot(rs,base);E.applyTheme(rs,E.THEMES[1].id);E.restoreLooks(rs,base);
-    eq(encode({preset:"-1",rules:rs}),enc,"Original restores the exact export after switching themes");
-    E.applyTheme(rs,"quiet");rs.forEach((r,i)=>r.id="new"+i);E.restoreLooks(rs,base);
-    eq(encode({preset:"-1",rules:rs}),enc,"Original still works when Undo gave the rules new ids");
-    eq(E.activeTheme(rs),"","no theme is active on the original look");E.applyTheme(rs,"quiet");eq(E.activeTheme(rs),"quiet","the active theme is recognised"); }
-  eq(E.applyTheme([newRule({action:2})],"nope"),0,"unknown theme does nothing");
   /* test drop */
   const ring=BASES.find(b=>b.kind==="ring"&&!b.variant),life=E.linesForBase(ring.id).find(a=>/Life/.test(a.label));
   const it=E.testItem({base:ring.id,rar:"R",lvl:84,lines:[{id:life.id,tier:1}]});
@@ -62,9 +41,7 @@ import {ok,eq} from "./lib.mjs";
   /* Dwarven Runes have their own section, so an early rune hide does not read as a second "Hide & sell" */
   { const rs=[newRule({type:13,action:3}),newRule({type:33,rarity:3,action:0}),newRule({type:14,action:2}),newRule({rarity:4,action:0})];
     eq(E.sectionsOf(rs).map(s=>s.kind).join(","),"bases,runes,idols,hide","rune rules are the runes section");
-    eq(E.SECTION_NAMES.runes,"Dwarven Runes","section name");
-    const hl=[newRule({type:33,action:2,colour:4})];for(const th of E.THEMES)ok(!!E.themeLook(th.id,hl[0]),th.id+": themes cover rune highlights");
-    eq(typeof E.activeTheme(hl),"string","active theme works with rune highlights"); }
+    eq(E.SECTION_NAMES.runes,"Dwarven Runes","section name"); }
   /* dropping a row: it goes before whatever is visibly below it */
   { const mk=(id,o)=>Object.assign(newRule(o),{id}),rs=[mk("a",{type:13,action:3}),mk("b",{type:33,action:0}),mk("c",{type:14,action:2}),mk("d",{type:14,action:2}),mk("e",{action:0})];
     const key=k=>E.sectionsOf(rs).find(s=>s.kind===k).key,order=(m,n)=>E.moveRule(rs,m,n).map(r=>r.id).join("");

@@ -1,12 +1,9 @@
-/* C10 (Nr. 105): Verification of every built-in module in js/modules.js against realistic example items.
+/* Every built-in module in js/modules.js against realistic example items.
    Checks BOFILTER encode/decode round-trip, MAXL/MAX_RULES limits, ruleIssues(), and matching behavior. */
 import {BUILTIN,builtinRules,moduleCode} from "../js/modules.js";
 import {matches,LINEN,MAXL,MAX_RULES,GA_ASH,encode,decode,mlist,mval,rulesIssues} from "../js/filter-engine.js";
+import {ok,eq} from "./lib.mjs";
 
-let pass=0,fail=0;
-const errs=[];
-const ok=(c,m)=>{if(c)pass++;else{fail++;errs.push("FAIL: "+m);}};
-const eq=(a,b,m)=>ok(a===b,m+" (got "+JSON.stringify(a)+", expected "+JSON.stringify(b)+")");
 const first=(rules,it)=>{for(const r of rules)if(r.on&&matches(r,it))return r.action;return null;};
 const mod=(id,pre=1,tier=1)=>({lineLabel:LINEN[id],tier,pre,lines:[]});
 const gear=(o)=>Object.assign({rar:"R",kind:"chest",sub:"",lvl:80,mods:[],sock:0,req:0,grade:0,def:1,baseId:"plate_chest_7",core:false,runebase:false,truesworn:false,chase:false,gem:false,rune:false},o);
@@ -61,7 +58,7 @@ const redGear=(o)=>gear(Object.assign({rar:"U",kind:"amulet",chase:true,redId:"t
 eq(first(byId("chase-beam"),redGear({})),3,"chase-beam beams Chase gear red");
 eq(first(byId("chase-beam"),redGear({chase:false})),null,"chase-beam skips non-Chase red");
 eq(first(byId("chase-gold"),redGear({})),3,"chase-gold beams Chase gear red");
-eq(byId("chase-gold")[0].colour,4,"chase-gold uses Gold colour (4)");
+eq(byId("chase-gold")[0].colour,7,"chase-gold uses White (7)");
 eq(byId("chase-gold")[0].sound,1,"chase-gold uses Chime sound (1)");
 eq(first(byId("red-all"),redGear({chase:false})),2,"red-all highlights normal red");
 const p87=byId("chase-p87");
@@ -147,6 +144,3 @@ eq(first(byId("trash-mid"),gear({rar:"R",lvl:60})),null,"trash-mid keeps Rare at
 
 eq(first(byId("trash-endgame"),gear({rar:"R",lvl:74})),0,"trash-endgame hides Rare below 75");
 eq(first(byId("trash-endgame"),gear({rar:"R",lvl:75})),null,"trash-endgame keeps Rare at 75");
-
-console.log("C10 modules check: "+pass+" passed, "+fail+" failed");
-if(errs.length){console.log(errs.join("\n"));process.exit(1);}

@@ -1,12 +1,10 @@
-/* Tests for Aufgabe C8 (Nr. 95, 96): Screenshot checker (js/drop-check.js, js/item-result.js).
+/* Screenshot checker (js/drop-check.js, js/item-result.js).
    Covers nb, nr, na, an, d, k (named & unnamed), Ashen/Core-Touched/Gnome-made bases, 3-digit rule numbers. */
 import * as D from "../js/drop-check.js";
 import * as R from "../js/item-result.js";
 import * as FE from "../js/filter-engine.js";
+import {ok,eq} from "./lib.mjs";
 
-let pass=0,fail=0;
-const ok=(c,m)=>{if(c)pass++;else{fail++;console.error("FAIL:",m);}};
-const eq=(a,b,m)=>{if(a===b)pass++;else{fail++;console.error("FAIL:",m,"got",a,"expected",b);}};
 const mk=(m,o={})=>FE.newRule(Object.assign({action:2,m},o));
 
 const ring=FE.BASES.find(b=>b.kind==="ring"&&!b.variant);
@@ -151,6 +149,3 @@ const cold=Object.keys(FE.LINEN).find(id=>/Cold Resistance/.test(FE.LINEN[id]));
   const d150=D.dcParse("Rare\n"+ring.name+"\nItem Level 82\nLoot filter rule 150");
   eq(d150.ruleNo,150,"dcParse reads 3-digit rule number (150)");
 }
-
-console.log(`drop-check-c8: ${pass} passed, ${fail} failed`);
-if(fail)process.exit(1);

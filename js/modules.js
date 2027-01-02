@@ -243,7 +243,6 @@ export function sellCaution(rules){
   const m=new Map();(rules||[]).forEach(r=>{const k=sellKind(r);if(k)m.set(k,(m.get(k)||0)+1);});
   return [...m.entries()].map(([kind,n])=>({kind,rules:n,text:CAUTION[kind]}));
 }
-export const needsSellConfirm=rules=>sellCaution(rules).length>0;
 
 /* ---------- pre-insert check ---------- */
 export function placeAt(existing,pos,curId){
@@ -326,7 +325,6 @@ add({id:"trash-nm",name:"Cleanup: hide Normal and Magic gear",cat:"Cleanup",tags
 add({id:"trash-leveling",name:"Cleanup: leveling (below level 40)",cat:"Cleanup",tags:["trash","leveling","hide"],pos:"end",desc:"Hides Normal and Magic gear that dropped below item level 40, so early gear stays visible while you level.",build:()=>[...KEEP(),R({type:0,rarity:3,level:2,action:0},{},"Hide weak low-level gear")]});
 add({id:"trash-mid",name:"Cleanup: mapping (hide Rare below 60)",cat:"Cleanup",tags:["trash","midgame","hide","rare"],pos:"end",desc:"Hides Normal and Magic gear and Rare gear below item level 60.",build:()=>[...KEEP(),R({type:0,rarity:3,action:0},{},"Hide Normal and Magic gear"),R({type:0,rarity:4,level:3,action:0},{},"Hide Rare below 60")]});
 add({id:"trash-endgame",name:"Cleanup: endgame (hide Rare below 75)",cat:"Cleanup",tags:["trash","endgame","strict","hide","rare"],pos:"end",desc:"Hides Normal and Magic gear and Rare gear below item level 75. Strict: check the Drop Test first.",build:()=>[...KEEP(),R({type:0,rarity:3,action:0},{},"Hide Normal and Magic gear"),R({type:0,rarity:4,level:4,action:0},{},"Hide Rare below 75")]});
-export const BUILTIN_CATS=["Armour bases","Ashen bases","Defence types","Chase","Caster & affixes","Runes & quivers","Gems","Cleanup"];
 export const BUILTIN=mods.map(m=>Object.assign({builtin:true},m));
 export const builtinRules=m=>{const r=fitRules(m.build());r.rules.forEach(x=>{x.id=uid();});return r;};
 export const moduleCode=rules=>encode({preset:"-1",rules});
