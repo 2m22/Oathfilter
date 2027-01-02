@@ -1302,6 +1302,7 @@
   "No test drops: the game gives this type no drop chance.": "Nincs tesztdrop: a játék ennek a típusnak nem ad dropesélyt.",
   "Normal and Magic Dwarven Runes are hidden.": "A normál és mágikus törpe rúnák el vannak rejtve.",
   "Oathfilter could not start because a file did not load. Please reload the page.": "Az Oathfilter nem tudott elindulni, mert egy fájl nem töltődött be. Töltsd újra az oldalt.",
+  "Old affixes updated, so the game knows them again. Rules changed: {n}.": "A régi affixek frissültek, így a játék újra felismeri őket. Módosított szabályok: {n}.",
   "Older versions": "Régebbi változatok",
   "Older versions of": "Régebbi változatok:",
   "One card for every strictness. Core-touched and Rune bases stay visible.": "Egy kártya minden szigorúsághoz. A maggal érintett tárgyak és a rúnaalapok láthatók maradnak.",

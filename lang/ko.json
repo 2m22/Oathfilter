@@ -1302,6 +1302,7 @@
   "No test drops: the game gives this type no drop chance.": "테스트 드롭 없음: 게임에서 이 종류에는 드롭 확률이 없습니다.",
   "Normal and Magic Dwarven Runes are hidden.": "일반 및 마법 드워프 룬이 숨겨집니다.",
   "Oathfilter could not start because a file did not load. Please reload the page.": "파일 하나를 불러오지 못해 Oathfilter를 시작할 수 없습니다. 페이지를 새로고침해 주세요.",
+  "Old affixes updated, so the game knows them again. Rules changed: {n}.": "게임이 다시 인식할 수 있도록 이전 접사를 업데이트했습니다. 변경된 규칙: {n}.",
   "Older versions": "이전 버전",
   "Older versions of": "이전 버전:",
   "One card for every strictness. Core-touched and Rune bases stay visible.": "모든 엄격도를 카드 하나로. 핵의 손길과 룬 베이스는 계속 표시됩니다.",

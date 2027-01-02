@@ -1301,6 +1301,7 @@
   "No test drops: the game gives this type no drop chance.": "Sin drops de prueba: el juego no le da probabilidad de drop a este tipo.",
   "Normal and Magic Dwarven Runes are hidden.": "Las runas enanas normales y mágicas están ocultas.",
   "Oathfilter could not start because a file did not load. Please reload the page.": "Oathfilter no pudo iniciarse porque un archivo no se cargó. Vuelve a cargar la página.",
+  "Old affixes updated, so the game knows them again. Rules changed: {n}.": "Se actualizaron los afijos antiguos para que el juego los reconozca de nuevo. Reglas cambiadas: {n}.",
   "Older versions": "Versiones anteriores",
   "Older versions of": "Versiones anteriores de",
   "One card for every strictness. Core-touched and Rune bases stay visible.": "Una tarjeta para cada nivel de rigor. Los objetos Tocados por el Núcleo y las bases de runas siguen visibles.",

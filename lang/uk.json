@@ -1302,6 +1302,7 @@
   "No test drops: the game gives this type no drop chance.": "Немає тестових дропів: у грі цей тип не має шансу випадіння.",
   "Normal and Magic Dwarven Runes are hidden.": "Звичайні та магічні руни гномів приховано.",
   "Oathfilter could not start because a file did not load. Please reload the page.": "Не вдалося запустити Oathfilter: один із файлів не завантажився. Перезавантажте сторінку.",
+  "Old affixes updated, so the game knows them again. Rules changed: {n}.": "Старі афікси оновлено, і гра знову їх розпізнає. Змінено правил: {n}.",
   "Older versions": "Старіші версії",
   "Older versions of": "Старіші версії фільтра",
   "One card for every strictness. Core-touched and Rune bases stay visible.": "Одна картка для будь-якої суворості. Торкнуті Ядром предмети та основи для рун залишаються видимими.",

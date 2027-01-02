@@ -2,6 +2,7 @@
    Names (module, rule, author) live only in app storage and share files, never in the BOFILTER code. */
 import {LOAD_RULES,MODULE_MAX as CUSTOM_MAX} from "./config.js";
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
+import {fixOldIds} from "./patch-check.js";
 import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,CLR,newRule,mset,mval,mlist,msetList,mrng,hasRaw,clip,encode,decode,uid} from "./filter-engine.js";
 
 /* does an earlier active rule catch at least everything this rule catches? (same reading as the drop test) */
@@ -404,7 +405,7 @@ export function rulesText(rules){
 const cache=new Map();
 export function moduleRules(m){
   if(m.builtin){if(!cache.has(m.id))cache.set(m.id,builtinRules(m).rules);return cache.get(m.id);}
-  try{return decode(m.c).filter.rules.map((r,i)=>{if(m.n&&m.n[i])r.name=clip(m.n[i],NAME_MAX);return r;});}catch(e){return [];}
+  try{const rs=decode(m.c).filter.rules.map((r,i)=>{if(m.n&&m.n[i])r.name=clip(m.n[i],NAME_MAX);return r;});fixOldIds(rs);return rs;}catch(e){return [];}
 }
 export function moduleHay(m){
   const names=(m.n||[]).join(" ");

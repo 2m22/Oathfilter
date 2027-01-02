@@ -1,6 +1,7 @@
 /* What happens after a change: redraw the parts that show it, then save. Also the switch between the pages. */
 import {mountLoot} from "./loot-ui.js";
-import {EZ,F,uid,setF,bumpRev} from "./filter-engine.js";
+import {EZ,F,uid,setF,bumpRev,ezHashF,ezLinked,ezSave} from "./filter-engine.js";
+import {fixOldIds} from "./patch-check.js";
 import {tx,S,wsUi,inWs,V,ui} from "./page-state.js";
 import {li,$,toast} from "./dom.js";
 import {esc} from "./texts.js";
@@ -21,7 +22,14 @@ function setView(v){if(v==="test"){openDropTest();return;}if(v!=="modules"&&inWs
 function renderHead(){presetShow();if(typeof hero!=="undefined"&&hero&&hero.resume)hero.resume(resumable?F.rules.length:0);chkBadge();renderAdvExport();if(typeof renderMD==="function")renderMD();ui.count=F.rules.length;}
 
 /* ---- orchestration ---- */
-function setFilter(f){if(hero)hero.collapse();setF(f);S.open=false;S.pal=null;S.shut.clear();F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}
+/* a filter from before patch 132 names affixes the game no longer knows: swap them on opening, and say so */
+function fixOldFilter(){
+  const linked=ezLinked(),n=fixOldIds(F.rules); /* a Quick Setup filter stays linked */
+  if(!n)return;
+  if(linked){EZ.h=ezHashF(F);ezSave();}
+  setTimeout(toast,3700,"Old affixes updated, so the game knows them again. Rules changed: "+n+"."); /* after the other message, not over it */
+}
+function setFilter(f){if(hero)hero.collapse();setF(f);S.open=false;S.pal=null;S.shut.clear();F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});fixOldFilter();S.cur=F.rules[0]?F.rules[0].id:null;fullRender();}
 /* Loot view: a third way to edit the same rules (js/loot-ui.js). Drawn after save(), so its Undo button knows the history. */
 let lootUi=null;
 function lootDraw(){if(EZ.m!=="loot")return;
@@ -33,4 +41,4 @@ function fullRender(){wakeFresh();bumpRev();renderHead();renderRows();renderEdit
 function wakeFresh(){if(!S.fresh)return;const r=F.rules.find(x=>x.id===S.fresh);if(!r||r.on){S.fresh=null;return;}if(summary(r)===ALL_GEAR||S.freshOff)return;S.fresh=null;if(r.action===4||r.action===5)return;r.on=1;const c=$("#f-on");if(c&&S.cur===r.id)c.checked=true;}
 function touch(){if(inWs()){wsUi.changed();syncEditor();return;}wakeFresh();bumpRev();F.preset="-1";renderHead();renderRows();syncEditor();if(dtOpen())renderDrops();if(V.view==="io")renderOut();if(V.view==="edit"&&EZ.m==="easy")ezRefresh();save();lootDraw();if(window.shSync)window.shSync();}
 
-export {setView,setFilter,lootDraw,fullRender,touch};
+export {setView,setFilter,fixOldFilter,lootDraw,fullRender,touch};

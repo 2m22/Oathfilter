@@ -1,6 +1,6 @@
 /* Logic tests: patch tools: API check, automatic data update, patch check of own rules. */
 import {getCached,planFiles,compareSets,checkVersion,checkIndex} from "../tools/api-check.mjs";
-import {decode,LINEN} from "../js/filter-engine.js";
+import {decode,encode,LINEN} from "../js/filter-engine.js";
 import {ok,eq} from "./lib.mjs";
 
 /* ---- automatic patch update: tools/api-to-gamefiles.mjs, tools/patch-auto.mjs ---- */
@@ -104,6 +104,14 @@ import {ok,eq} from "./lib.mjs";
   const L=(id,trade,hardcore,a,b)=>({id,trade,hardcore,starts_at:a,ends_at:b}),now=Date.parse("2027-02-01");
   eq(H.currentLeague([L("hc",true,true,"2027-01-01","2027-03-01"),L("old",true,false,"2026-12-01","2027-01-01"),L("now",true,false,"2027-01-01","2027-03-01")],now).id,"now","worn gear: the running softcore trade league is used");
   eq(Object.entries(OLD_ID).filter(([o,n])=>o.replace(/^riven95_/,"") in LINEN&&!/^riven95_/.test(o)||!(n in LINEN||n.replace(/^riven95_/,"") in LINEN)).join(" "),"","old affix ids: every new id exists and no old one does");
+}
+/* ---- old affix ids in loaded filters are replaced (patch-check.js, fixOldIds) ---- */
+{ const PC=await import("../js/patch-check.js");
+  const fix=m=>{const f=decode("BOFILTER:1,-1|1,0,0,0,0,1,0,0,0,255,3:"+m).filter,n=PC.fixOldIds(f.rules);return n+" "+encode(f).split(",3:")[1];};
+  eq(fix("a=attack_speed_local+Life+skill_level_bow;an=2;na=crit_local"),"1 a=attack_speed+Life+skill_level;an=2;na=crit_global","old ids become new ones, the rest stays as typed");
+  eq(fix("a=armour_local+armour_local_small+flat_armour"),"1 a=flat_armour","no id twice");
+  eq(fix("a=riven95_ring_attack_speed+riven95_skill_level_bow"),"1 a=riven95_attack_speed+skill_level","riven ids too, never one the game does not have");
+  eq(fix("a=Life+fire_spell_added"),"0 a=Life+fire_spell_added","removed affixes without a successor are left alone");
 }
 /* ---- patch check: removed affixes, bases and reds in own rules (patch-check.js, ruleIssues kind "gone") ---- */
 { const G=await import("../js/ergo.js"),PC=await import("../js/patch-check.js"),{patchNew}=await import("../tools/patch-new.mjs"),{BUILTIN,builtinRules}=await import("../js/modules.js");

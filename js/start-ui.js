@@ -8,7 +8,7 @@ import {esc} from "./texts.js";
 import {S} from "./page-state.js";
 import {PL} from "./rule-pick-ui.js";
 import {openDropTest,renderDrops} from "./drop-test-ui.js";
-import {setView,fullRender} from "./page-flow.js";
+import {fixOldFilter,setView,fullRender} from "./page-flow.js";
 import {bzAsk,shOpenFromHash} from "./share-open-ui.js";
 import {icRender,icOpen} from "./item-check-ui.js";
 import {ezSetNew,ezMode,ezTouched} from "./easy-ui.js";
@@ -24,6 +24,7 @@ export function initStart(){
   try{const c=localStorage.getItem("oathfilter4");if(c){resumable=true;const d=decode(c,Infinity);start=d.filter;initWarn=d.warn.join(" ");}}catch(e){try{const raw=localStorage.getItem("oathfilter4");if(raw)localStorage.setItem("oathfilter4-unreadable",raw);}catch(x){} /* the next save would overwrite the unreadable filter: keep its text */ initWarn="Your saved filter could not be read, so the default preset was loaded. The old text was kept in this browser.";}
   setF(start||PRESETS[4].build());F.rules.forEach(r=>{r.id=uid();if(!r.extra)r.extra=[];if(!r.m)r.m=[];});
   try{const nm=JSON.parse(localStorage.getItem("oathfilter-names")||"null");if(nm&&Array.isArray(nm.n)&&nm.c===localStorage.getItem("oathfilter4"))F.rules.forEach((r,i)=>{r.name=clip(nm.n[i]||"",NAME_MAX);});}catch(e){}
+  fixOldFilter();
   S.cur=F.rules[0]?F.rules[0].id:null;
   ezSetNew(ezLinked()&&ezHashF({preset:"-1",rules:easyGen(EZ.s).rules})!==EZ.h);
   tdUi=mountTestDrop($("#tdHost"),{esc,li,onChange:icRender});

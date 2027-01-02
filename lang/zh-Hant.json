@@ -1302,6 +1302,7 @@
   "No test drops: the game gives this type no drop chance.": "沒有測試掉落：遊戲沒有為這種類型設定掉落機率。",
   "Normal and Magic Dwarven Runes are hidden.": "普通與魔法矮人符文已隱藏。",
   "Oathfilter could not start because a file did not load. Please reload the page.": "有一個檔案未能載入，Oathfilter 無法啟動。請重新載入頁面。",
+  "Old affixes updated, so the game knows them again. Rules changed: {n}.": "舊詞綴已更新，遊戲可以再次辨識。已變更規則：{n}。",
   "Older versions": "舊版本",
   "Older versions of": "舊版本：",
   "One card for every strictness. Core-touched and Rune bases stay visible.": "一張卡片涵蓋所有嚴格程度。核心觸及和符文底材保持可見。",
