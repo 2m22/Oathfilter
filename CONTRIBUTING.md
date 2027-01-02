@@ -5,7 +5,8 @@ A fan project for Broken Oath, not official data. Site texts are English; the ga
 ## Branches
 - Work on `test` (it is deployed to `/test/`). Never commit to `main` directly.
 - `main` only gets a fast-forward from `test`, when the maintainer says "merge": `git push origin test:main`.
-- Push `test` first, wait until `/test/version.json` shows it, then push `main`. The other way round, with the same commit, `/test/` stayed on the old build and the live check failed (cause not proven, a re-run did not help; a new commit on `test` is the way out).
+- Push `test` first, wait until `/test/version.json` shows it, then push `main`. The other way round, or both within seconds, with the same commit, `/test/` stayed on the old build and the live check failed (cause not proven, a re-run did not help; a new commit on `test` is the way out).
+- The game has a new filter field or item type: add it to `js/rule-format.js` and an example to `tests/logic-new-field.mjs`. That test then names every place that does not know it yet.
 - `CHANGELOG.md` (English, player-relevant: Added / Changed / Fixed / Removed) is updated only at that merge.
 - Do not touch the legal pages (Impressum, Privacy, Legal).
 
