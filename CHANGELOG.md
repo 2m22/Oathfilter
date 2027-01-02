@@ -2,6 +2,19 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (19)
+
+### Added
+- Modules: "Rares with your affixes". Pick slots, search affixes, set the lowest tier, or start from a template (Caster, Attack, Minion, Jewellery, Defence type).
+- Modules: cards for weapon bases, off-hand and jewellery bases, Idols, Riven Lines and special items (Ashen, Core-touched, Gnome-made, 4+ sockets).
+- Modules: a Community tab next to "My modules".
+
+### Changed
+- Modules: 12 cards in three groups. Several old cards were merged, nothing you added to your filter changes.
+- Modules: cards have a "Customize" button instead of "Add". You choose first, then add. Many choices can be picked several at once.
+- Modules: Dwarven Runes can be set per rarity to highlight, hide or salvage (salvage from modules is untested in game).
+- Modules: on phones the cards are shown without pictures.
+
 ## 2027-01-02 (18)
 
 ### Changed
@@ -10,15 +23,6 @@ All notable changes for players. Newest first.
 ### Fixed
 - Build import: penetration affixes are no longer dropped as if they were resistances.
 - Build import: the strictness you chose is preselected, also when you import from the Rule Editor.
-
-## 2027-01-02 (17)
-
-### Added
-- Modules: "Best weapon bases", "Best off-hand bases" (shields, tomes, quivers) and "Best jewellery bases". Pick T1, T2 or both, and the types you want.
-
-### Changed
-- Modules: cards have a "Customize" button instead of "Add". You choose first, then add.
-- Modules: slots, defence types and weapon types can be picked several at once. Mixed armour is now called "hybrid". The "Armour" group is now "Bases".
 
 ## 2027-01-02 (16)
 
