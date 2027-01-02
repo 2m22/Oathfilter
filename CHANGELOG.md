@@ -2,6 +2,15 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (18)
+
+### Changed
+- Build import: Apply now writes your filter right away. If you already have your own filter, the button says "Replace my filter"; Ctrl+Z brings the old one back.
+
+### Fixed
+- Build import: penetration affixes are no longer dropped as if they were resistances.
+- Build import: the strictness you chose is preselected, also when you import from the Rule Editor.
+
 ## 2027-01-02 (16)
 
 ### Changed

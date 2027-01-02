@@ -152,7 +152,7 @@ async function runImportEntry(){
   await e.title("Import this build?");await e.page.click("#shrLoad");await e.page.waitForTimeout(400);ok(await e.rules()>1,"the build becomes rules");await e.end();
   passBox().name="build link, first visit";
   e=await enter("#buildz="+buildz(bd));
-  await e.title("Use this build in Quick Setup?");await e.page.click("#bzApply");await e.page.waitForTimeout(400);ok(!(await e.page.isVisible("#bzApply")),"Apply closes the dialog");await e.end();
+  await e.title("Use this build in Quick Setup?");await e.page.click("#bzApply");await e.page.waitForTimeout(400);ok(!(await e.page.isVisible("#bzApply")),"Apply closes the dialog");ok(await e.rules()>1,"Apply writes the filter");await e.end();
   passBox().name="build link, Enter still held";
   e=await enter("",{own:OWN});await e.page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0);
   await e.page.evaluate(()=>document.getElementById("bzOpen").click());await e.page.fill("#bzIn","https://example.test/#buildz="+buildz(bd));

@@ -121,4 +121,4 @@ export function initEasy(){
 })();
 }
 
-export {ezNew,ezSetNew,ezOutdated,ezT,ezAsk,ezCode,ezShowCode,ownFilter,ezCopy,ezMode,ezTouched};
+export {ezNew,ezSetNew,ezOutdated,ezT,ezAsk,ezCode,ezShowCode,ownFilter,ezCopy,ezApply,ezMode,ezTouched};
