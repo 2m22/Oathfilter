@@ -209,6 +209,7 @@ export function ruleIssues(rules,{maxRules=200}={}){
       out.push({kind:"gone",sev:gone.dead?"error":"warn",a:i,b:-1,why:gone.dead?"It never matches, because the game no longer has: "+list:"It still lists entries the game no longer has: "+list,fix:""});
       if(gone.dead)return;}
     /* 3: conditions that cannot be met inside one rule */
+    if(!(+mval(r,"rt")>0)){ /* a rule with a rune tier matches runes by that tier alone, whatever else it asks for */
     const reds=mlist(r,"rn"),bases=mlist(r,"b");
     if(r.type===17&&r.rarity!==0){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"Gems are only handled with Any rarity, so this rule never matches.",fix:"off"});return;}
     if(reds.length&&mval(r,"nr")!=="1"&&[1,2,3,4].includes(r.rarity)){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"It names reds, but its rarity leaves out uniques, so it never matches.",fix:"off"});return;}
@@ -219,6 +220,7 @@ export function ruleIssues(rules,{maxRules=200}={}){
     if(bases.length&&mval(r,"nb")!=="1"&&r.type!==0&&bases.every(id=>BASE_BY_ID[id]&&!baseInType(r.type,id,0,0))){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"None of its bases belongs to its item type, so it never matches.",fix:"off"});return;}
     if(reds.length&&mval(r,"nr")!=="1"&&r.type!==0&&reds.every(id=>UNIQUES.some(u=>u.id===id)&&!redInType(r.type,id,0,0))){out.push({kind:"dead",sev:"error",a:i,b:-1,why:"None of its reds is of its item type, so it never matches.",fix:"off"});return;}
     if(r.rarity===1&&(r.line||r.quality||r.count||mlist(r,"a").length||mval(r,"t")||mval(r,"n"))){out.push({kind:"dead",sev:"warn",a:i,b:-1,why:"Normal items have no affixes, so its affix conditions can never be met. (How the page reads it; not checked in the game.)",fix:"off"});return;}
+    }
     /* 1, 2, 4: the first rule above that catches everything this one would */
     for(let j=0;j<i;j++){
       if(!on[j]||!covers(rules[j],r))continue;

@@ -39,7 +39,7 @@ const CONDS=[
   {k:"s",n:"Sockets",used:r=>has(r,"s"),ok:r=>!isIdol(r),clr:r=>mset(r,"s",""),html:r=>`<div class="mgrid">${fieldM(r,"s","Sockets",nOpts("Any sockets",n=>n+"+ sockets"))}</div>`},
   {k:"g",n:"Grade",used:r=>has(r,"g","gx"),ok:r=>!isIdol(r),clr:r=>{mset(r,"g","");mset(r,"gx","");},html:r=>`<div class="mgrid">${fieldM(r,"g","Grade",[["","Any grade"],[50,"Grade 50+"],[70,"Grade 70+"],[90,"Truesworn"]])}${fieldM(r,"gx","Top grade",[["","Any top grade"],[50,"Under grade 50"],[70,"Under grade 70"],[90,"Under grade 90"]])}</div>`},
   {k:"u",n:"Unsworn",used:r=>has(r,"u"),clr:r=>mset(r,"u",""),html:r=>`<div class="mgrid">${fieldM(r,"u","Unsworn",[["","Unsworn or not"],[1,"Not unsworn"],[2,"Unsworn only"]])}</div>`},
-  {k:"rt",n:"Gear or runes",used:r=>has(r,"rt"),clr:r=>mset(r,"rt",""),html:r=>`<div class="mgrid">${fieldM(r,"rt","Gear or runes",[["","Gear row"]].concat([1,2,3,4,5,6].map(n=>[n,"Runes up to T"+n])))}</div><p class="hint u-margin-4px-0-0">Runes up to a tier turns this rule into a rune rule.</p>`}
+  {k:"rt",n:"Gear or runes",used:r=>has(r,"rt"),clr:r=>mset(r,"rt",""),html:r=>`<div class="mgrid">${fieldM(r,"rt","Gear or runes",/** @type {any} */([["","Gear row"]]).concat([1,2,3,4,5,6].map(n=>[n,"Runes up to T"+n])))}</div><p class="hint u-margin-4px-0-0">Runes up to a tier turns this rule into a rune rule.</p>`}
 ];
 /* shown = set in the rule, or opened by hand while this rule is open */
 const condShown=(c,r)=>c.used(r)||(S.added.has(r.id+":"+c.k)&&(!c.ok||c.ok(r)));

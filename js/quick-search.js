@@ -125,7 +125,7 @@ export function mountQuickSearch(host,{items,go,esc,catalog,max=MAX,placeholder=
     list.innerHTML=h||`<li class="qs-none" role="presentation">No results.</li>`;
     inp.setAttribute("aria-activedescendant",rows.length?"qso"+sel:"");
   };
-  const mark=()=>{list.querySelectorAll(".qs-item").forEach((e,i)=>{e.classList.toggle("on",i===sel);e.setAttribute("aria-selected",i===sel);if(i===sel)e.scrollIntoView({block:"nearest"});});inp.setAttribute("aria-activedescendant","qso"+sel);};
+  const mark=()=>{list.querySelectorAll(".qs-item").forEach((e,i)=>{e.classList.toggle("on",i===sel);e.setAttribute("aria-selected",String(i===sel));if(i===sel)e.scrollIntoView({block:"nearest"});});inp.setAttribute("aria-activedescendant","qso"+sel);};
   const close=()=>{if(back.hidden)return;back.hidden=true;document.body.classList.remove("qs-open");if(opener&&opener.isConnected)opener.focus({preventScroll:true});opener=null;};
   const open=()=>{opener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;inp.value="";sel=0;draw();back.hidden=false;document.body.classList.add("qs-open");inp.focus();};
   const pick=i=>{const x=rows[i];if(!x)return;close();go(x.k);};

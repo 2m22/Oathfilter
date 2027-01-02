@@ -8,6 +8,7 @@ import {CLR,T,mlist,mset,msetList,nameOf,newRule,uid} from "./rule-format.js";
 export const LOOT_NAME="Loot: ";
 /* key, label, action, colour, tier of a new lane */
 export const LANES=[["beam","Beam",3,4,"1"],["hl","Highlight",2,1,"2"],["show","Show",1,0,""]];
+/** @type {[string,number[]][]} */
 export const LOOT_CATS=[["Jewellery",[11,12,10]],["Armour",[6,8,7,5,34,9]],["Weapons",T.type.map(x=>+x[0]).filter(t=>t>=18&&t<=32)],["Special",[13,33,17,14,4,16]]];
 const hides=a=>a===0||a===4||a===5;
 /* no affixes to sort (gems, Rune bases) / types where rarity is left open */

@@ -36,7 +36,7 @@ function ezSampleDrops(s){
   const rare=(base,ids)=>{const lines=ids.slice(0,2).map((id,i)=>({id,tier:i?2:1}));const it=testItem({base,rar:"R",lvl:lv(82,40),lines});return it&&[`Rare ${it.name.replace(/^Rare /,"")}, item level ${lv(82,40)}: `+lines.map(l=>"T"+l.tier+" "+lbl(l.id)).join(", "),it];};
   /* the base that can roll most of your picked lines (ring first, so a plain build keeps the old example) */
   const kinds=new Map();BASES.forEach(b=>{const k=b.kind+"/"+b.sub;if(!kinds.has(k))kinds.set(k,b.id);});
-  let best=null;[ring,bow,...kinds.values()].forEach(id=>{const n=picked.length?roll(id,picked).length:0;if(n&&(!best||n>best.n))best={id,n};});
+  /** @type {any} */let best=null;[ring,bow,...kinds.values()].forEach(id=>{const n=picked.length?roll(id,picked).length:0;if(n&&(!best||n>best.n))best={id,n};});
   const mine=best?rare(best.id,roll(best.id,picked)):null;
   const other=rare(ring,roll(ring,["life","fire_res","cold_res","life_regen"]));
   const magic=roll(bow,picked.concat(["attack_speed"]));

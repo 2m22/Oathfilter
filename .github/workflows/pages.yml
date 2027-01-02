@@ -25,6 +25,8 @@ jobs:
       - run: node tests/run.mjs
       # types of the filter logic, and that it never touches the page (only a check, nothing is built)
       - run: npx --yes -p typescript@5.9.3 tsc -p tools/tsconfig.logic.json
+      # the page files: names, imports and calls that do not exist
+      - run: npx --yes -p typescript@5.9.3 tsc -p tools/tsconfig.page.json
       # test may lag behind in other languages; nothing untranslated goes to main
       - run: node tools/i18n.mjs check ${{ github.ref == 'refs/heads/main' && '--strict' || '' }}
   # the browser test in both engines, before anything is published

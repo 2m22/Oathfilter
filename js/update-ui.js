@@ -4,7 +4,7 @@ import {esc} from "./texts.js";
 import {save} from "./history.js";
 
 /* update check: the build step writes the commit id into <meta name="of-build"> and into version.json next to this page */
-const metaOf=n=>(document.querySelector('meta[name="'+n+'"]')||{}).content||"";
+const metaOf=n=>(/** @type {any} */(document.querySelector('meta[name="'+n+'"]'))||{}).content||"";
 export const BUILD=metaOf("of-build");
 /* what is new: the build step writes the newest CHANGELOG.md heading into <meta name="of-rel">. Each merge adds a new heading on top, so everything above REL is new to this page. */
 const REL=metaOf("of-rel");

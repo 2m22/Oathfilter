@@ -99,7 +99,7 @@ async function shOpenFromHash(){
     if(!b){b=shBuild(pl);b.isModule=!!m[3];}
   }catch(e){
     if(tok!==shTok)return;const k=(e&&shErr[e.kind])?e.kind:"bad";
-    shrShow({title:shErr[k][0],desc:shErr[k][1]+(k==="srv"&&e.status?" (HTTP "+e.status+")":""),body:"",buttons:(k==="net"||k==="srv"?[{id:"shrRetry",text:"Try again",cls:"gold",fn:retry}]:[]).concat([{id:"shrNo",text:"Close",fn:shrClose}])});return;}
+    shrShow({title:shErr[k][0],desc:shErr[k][1]+(k==="srv"&&e.status?" (HTTP "+e.status+")":""),body:"",buttons:/** @type {any[]} */(k==="net"||k==="srv"?[{id:"shrRetry",text:"Try again",cls:"gold",fn:retry}]:[]).concat([{id:"shrNo",text:"Close",fn:shrClose}])});return;}
   if(tok!==shTok)return;shPreview(b,views);}
 
 /* page parts of this file: called once by app.js, in the order set there */

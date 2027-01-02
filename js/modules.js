@@ -177,7 +177,7 @@ export function importLimitNote(text){
 export function deadRules(rules){
   const out=[];
   rules.forEach((r,i)=>{
-    if(!r.on)return;
+    if(!r.on||+mval(r,"rt")>0)return; /* a rune rule matches by its tier, and covers() never holds for it */
     if(r.type===17&&r.rarity!==0){out.push({i,by:-1,why:"never matches: Gems are only handled with Any rarity"});return;}
     const k=(()=>{for(let j=0;j<i;j++)if(covers(rules[j],r))return j;return -1;})();
     if(k>=0){out.push({i,by:k,why:"never matches: rule "+(k+1)+" above already catches everything it would"});return;}

@@ -30,7 +30,7 @@ function bkNotes(b){
 }
 async function bkRestore(file){
   if(!file)return;
-  let b={ok:false,why:"size"};
+  /** @type {any} */let b={ok:false,why:"size"};
   if(file.size<=BACKUP_MAX_BYTES){try{b=readBackup(await file.text(),bkCheck());}catch(e){b={ok:false,why:"damaged"};}}
   if(!b.ok){toast(BK_WHY[b.why],true);return;}
   shrShow({title:"Restore this backup?",desc:"It replaces the filter, modules and lists in this browser.",

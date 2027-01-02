@@ -25,7 +25,7 @@
     const again=button("Reload","btn gold",reload),take=code&&button("Copy filter code","btn",b=>copy(code,b));
     bar.append(text,again);if(take)bar.append(take);document.body.append(bar);
     const wait=setInterval(()=>{if(started()){clearInterval(wait);bar.remove();}},1000);
-    if(/^[A-Za-z-]{2,10}$/.test(lang)&&lang!=="en")fetch("lang/"+lang+".json?v="+(document.querySelector('meta[name="of-build"]')||{}).content).then(r=>r.json()).then(d=>{
+    if(/^[A-Za-z-]{2,10}$/.test(lang)&&lang!=="en")fetch("lang/"+lang+".json?v="+(/** @type {any} */(document.querySelector('meta[name="of-build"]'))||{}).content).then(r=>r.json()).then(d=>{
       const t=d.ui3||{};text.textContent=(t[A]||A)+(code?" "+(t[B]||B):"");again.textContent=t.Reload||"Reload";
       if(take){if(take.textContent==="Copy filter code")take.textContent=t["Copy filter code"]||"Copy filter code";take.dataset.done=t["Copied."]||"Copied.";}}).catch(()=>{});
   }

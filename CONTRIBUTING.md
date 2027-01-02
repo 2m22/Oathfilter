@@ -25,8 +25,19 @@ node tests/visual.mjs       # does any view look different from its approved loo
 node tests/walk.mjs         # one walk through every area of the published test page, with the real services (workflow "Walk through the test page")
 node tools/i18n.mjs check   # translations: must report 0 errors
 npx -p typescript@5.9.3 tsc -p tools/tsconfig.logic.json   # types of the filter logic, and that it never touches the page (only a check, nothing is built)
+npx -p typescript@5.9.3 tsc -p tools/tsconfig.page.json    # page files: names, imports and calls that do not exist
+node tests/speed.mjs        # time limit of the rule check; only in qa.mjs, because a busy GitHub runner must not stop a release or a patch
 ```
-CI runs the logic tests, the translation check, the browser test and the visual check before every deploy; the rest only runs here.
+CI runs the logic tests, both type checks, the translation check, the browser test and the visual check before every deploy; the rest only runs here.
+
+### When the filters decide differently (`tests/logic-decisions.mjs`)
+It asks the filter logic a fixed set of questions (Quick Setup with every pick, every pair of picks and every option, builds, modules, rule check, example drops) and compares the answers with `tests/fixtures/decisions/approved.txt`, one readable line each. It says "changed", not "wrong", and stops every deploy.
+- Not wanted: fix the code.
+- Wanted: `node tests/logic-decisions.mjs --accept`, read `git diff tests/fixtures/decisions/approved.txt`, commit it together with the change.
+- It runs on pinned game data, so a patch never changes a line. Only when `data/easy-mode.json` names lines the pinned data does not know, or the layout of `data/game.json` changed: `--pin`, in a commit of its own.
+- Before a merge, `git diff origin/main test -- tests/fixtures/decisions/approved.txt` shows every changed decision that goes live.
+
+`tests/fixtures/old-saves.json` holds what older versions saved in the browser. `tests/logic-old-saves.mjs` opens all of it: code, names and choices must survive. Never edit an entry there.
 
 ### When the visual check reports a change
 It compares every view with its approved look and stops the deploy on a difference. Before / after / diff pictures: `tools/.qa/visual/index.html`, in CI the artifact `visual-check`.

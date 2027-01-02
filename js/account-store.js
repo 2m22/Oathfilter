@@ -7,7 +7,7 @@ const ERR={401:"You are signed out. Please sign in again.",409:"The account chan
 
 /* everything the account code takes from the browser; the tests pass their own. storage is a function: reading localStorage can throw.
    limit: a request without an answer ends after this time (the database is sometimes slow, so not shorter). */
-export const BROWSER={storage:()=>localStorage,fetch:(...a)=>fetch(...a),limit:()=>AbortSignal.timeout?.(20000),now:()=>Date.now(),setTimer:(f,ms)=>setTimeout(f,ms),clearTimer:t=>clearTimeout(t)};
+export const BROWSER={storage:()=>localStorage,fetch:(...a)=>fetch(.../** @type {[any]} */(a)),limit:()=>AbortSignal.timeout?.(20000),now:()=>Date.now(),setTimer:(f,ms)=>setTimeout(f,ms),clearTimer:t=>clearTimeout(t)};
 
 /* onSession() runs after every sign-in and sign-out.
    -> session {token,user} | null, items (the list without the saved texts), busy (one action at a time, the sync included) */

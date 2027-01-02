@@ -28,6 +28,6 @@ export function goneIn(r){
     if(k==="a"&&left<(mval(r,"all")==="1"?ids.length:Math.max(1,+mval(r,"an")||0,+mval(r,"n")||0)))dead=true;
     if((k==="b"&&mval(r,"nb")!=="1"||k==="rn"&&mval(r,"nr")!=="1")&&!left)dead=true;
   }
-  return names.length?{names,dead}:null;
+  return names.length?{names,dead:dead&&!(+mval(r,"rt")>0)}:null; /* a rune rule matches by its tier, whatever it lists */
 }
 export const PATCH_NEW={patch:P.to,groups:[["Affixes",P.added.lines.map(text)],["Bases",P.added.bases],["Uniques",P.added.reds]].filter(g=>g[1].length)};

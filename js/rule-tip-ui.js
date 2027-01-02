@@ -26,7 +26,7 @@ function tipScene(r){
   return `<div class="lc-scene" aria-hidden="true"><span class="rg big${gone?" gone":""}">${lootHTML(r)}</span></div>`;
 }
 /* card accent "r,g,b": the highlight colour, grey for anything else */
-const tipRgb=r=>r.on&&isHl(r.action)?colOf(r.colour)[2].slice(1).match(/../g).map(x=>parseInt(x,16)).join():"148,163,184";
+const tipRgb=r=>r.on&&isHl(r.action)?String(colOf(r.colour)[2]).slice(1).match(/../g).map(x=>parseInt(x,16)).join():"148,163,184";
 
 /* page parts of this file: called once by app.js, in the order set there */
 export function initRuleTip(){

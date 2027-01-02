@@ -63,7 +63,7 @@ export function initRuleDrag(){
     if(!rows.classList.contains("canmove")||(e.button!==undefined&&e.button>0))return;
     if(!e.target.closest||e.target.closest(NODRAG))return; /* the whole row drags, its controls do not */
     const row=e.target.closest&&e.target.closest(".rc");if(!row)return;
-    dr={id:row.dataset.rid,x0:e.clientX,y0:e.clientY,lastY:e.clientY,on:false,touch:e.pointerType==="touch"};
+    dr=/** @type {any} */({id:row.dataset.rid,x0:e.clientX,y0:e.clientY,lastY:e.clientY,on:false,touch:e.pointerType==="touch"});
     window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",cancel);window.addEventListener("keydown",key,true);
     window.addEventListener("touchmove",tm,{passive:false});
     if(dr.touch)dr.hold=setTimeout(function(){if(dr){begin();place();}},320);

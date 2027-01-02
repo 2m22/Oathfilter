@@ -50,7 +50,7 @@ const hb=k=>`<button type="button" class="hlp" data-help="${k}" aria-label="Help
   document.addEventListener("mouseout",e=>{const b=hlp(e.target);if(b&&cur===b&&!sticky&&!b.contains(e.relatedTarget))hide();});
   document.addEventListener("focusin",e=>{const b=hlp(e.target);if(b&&!sticky)show(b,false);});
   document.addEventListener("focusout",e=>{const b=hlp(e.target);if(b&&cur===b&&!sticky)hide();});
-  document.addEventListener("pointerdown",e=>{if(cur&&sticky&&!hlp(e.target)&&!pop.contains(e.target))hide();});
+  document.addEventListener("pointerdown",e=>{if(cur&&sticky&&!hlp(e.target)&&!pop.contains(/** @type {any} */(e.target)))hide();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur){const b=cur;hide();b.focus({preventScroll:true});e.stopImmediatePropagation();}},true);
   window.addEventListener("resize",place);window.addEventListener("scroll",place,true);
   new MutationObserver(()=>{if(cur&&!cur.isConnected)hide();}).observe(document.body,{childList:true,subtree:true});

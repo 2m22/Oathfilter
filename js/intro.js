@@ -45,7 +45,7 @@ export const mountHero=mountStart;
 export const guideHits=(text,q)=>{const out=[],t=String(text).toLowerCase(),n=String(q).trim().toLowerCase();if(n.length<2)return out;
   for(let i=t.indexOf(n);i>=0;i=t.indexOf(n,i+n.length))out.push([i,i+n.length]);return out;};
 export const GUIDE_KEYS=["Search the Guide (Ctrl+K)","Search the Guide","Matches: {n}","No matches."];
-export function mountGuideTabs(root,{go}={}){
+export function mountGuideTabs(root,{go}=/** @type {any} */({})){
   const doc=root.ownerDocument,win=doc.defaultView;
   const tabs=[...root.querySelectorAll("[data-gtab]")],panels=[...root.querySelectorAll("[data-gpanel]")];
   const box=root.querySelector(".guide"),inp=root.querySelector("#gq"),count=root.querySelector("#gqCount");

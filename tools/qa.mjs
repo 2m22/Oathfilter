@@ -111,12 +111,14 @@ await Promise.all([
   check("translations",["tools/i18n.mjs","check"],/^ui3:/),
   eslint(),
   check("types (tsc)",[path.join(DIR,"node_modules","typescript","bin","tsc"),"-p","tools/tsconfig.logic.json"],/^$/),
+  check("types, page (tsc)",[path.join(DIR,"node_modules","typescript","bin","tsc"),"-p","tools/tsconfig.page.json"],/^$/),
   secrets(),
   note("dead code (knip)",[bin("knip"),"--no-progress"],o=>lines(o).filter(x=>/^\S.*\(\d+\)$/.test(x)).join(", ")||"did not run",{cwd:KN}),
   note("html (html-validate)",[bin("html-validate"),"-c",path.join(DIR,"htmlvalidate.json"),"index.html","privacy.html"],o=>(/\d+ problems?[^\n]*/.exec(o)||["findings"])[0])
 ]);
 
-/* last and alone: the browser test is sensitive to a busy machine */
+/* last and alone: these are sensitive to a busy machine */
+await check("speed",["tests/speed.mjs"],/passed/);
 if(process.argv.includes("--fast"))for(const n of ["browser smoke","visual check"])add(n,"skip","--fast",{out:"",s:0});
 else{
   let env;
