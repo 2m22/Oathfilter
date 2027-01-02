@@ -2,6 +2,11 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (2)
+
+### Fixed
+- Check rules: a rule with "Runes up to" is no longer reported as never matching, and "Off" is no longer offered for it. Turning it off could have hidden the runes it was showing.
+
 ## 2027-01-02
 
 ### Added
