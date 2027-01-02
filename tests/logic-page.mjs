@@ -116,6 +116,9 @@ import {ok,eq,PAGE} from "./lib.mjs";
   ok(/<meta name="description" content="[^"]{50,160}">/.test(html),"meta description (50-160 characters)");
   ok(html.includes('<link rel="canonical" href="https://2m22.github.io/Oathfilter/">'),"canonical link to the main site");
   ok(!/name="robots"/.test(html),"index.html itself is indexable");
+  {const og=k=>(html.match(new RegExp('<meta property="og:'+k+'" content="([^"]+)">'))||[])[1]||"",base="https://2m22.github.io/Oathfilter/";
+   ok(og("title")&&/unofficial/i.test(og("site_name")+og("description")),"link preview: title, and it says unofficial");
+   ok(og("image").startsWith(base)&&existsSync(new URL("../"+og("image").slice(base.length),import.meta.url)),"link preview: absolute picture address, and the picture exists");}
   const sed=yml.split("\n").filter(l=>/sed -i/.test(l)&&/noindex, nofollow/.test(l));
   ok(sed.length===1&&sed[0].includes("_site/test/index.html"),"only the /test/ build gets noindex");
 }

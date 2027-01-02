@@ -189,10 +189,6 @@ function easyGen(s,pack,merge){
   const rarHide=(s.hn||s.hm)?1:0;
   const white=gearA.length>0||hasB;
   const idolWhite=s.idol==="match"&&act.length>0; /* picks without Idol lines (Resists, for example) hide the Idols that do not match too */
-  let why=white?(gearA.length?"Gear picks are on, so matching gear is kept and the rest of the gear is hidden.":"Your build is on, so gear with its affixes is kept and the rest of the gear is hidden."):"Only a few things are hidden, so everything else stays shown.";
-  const idolWhy=s.idol==="none"?" All Idols are hidden.":idolWhite?" Idols without your picked affixes are hidden.":s.idol==="all"?" All Idols stay shown.":" Idols are not touched.";
-  why+=idolWhy;
-  if(act.length||hasB)why+=s.hm?" Match rules use Rarity Rare, because Magic is hidden.":" Match rules use any Rarity, because Magic is not hidden.";
   const lvBase=s.lv&&!white&&!rarHide; /* Leveling without picks or build: junk stops being shown (see lvBaseR) */
   const anyHide=white||rarHide||lvBase;
   /* 1 specials: the game's own End Game preset rules (kept above every hide so they are never caught) */
@@ -229,7 +225,7 @@ function easyGen(s,pack,merge){
   else if(idolWhite&&s.st)mk({type:14,action:0},"Other idols"); /* 01.01.2027 (Mathies): Leveling shows the other Idols */
   else if(s.idol==="match"&&s.st>=1&&rarHide&&!lvBase){const w=s.hn&&s.hm?"Normal and magic":s.hn?"Normal":"Magic";mk({type:14,rarity:s.hn&&s.hm?3:s.hn?1:2,action:0},"Hide "+w+" Idols");} /* Endgame and Uber Strict (04.12.2026, Mathies): Idols that no rule above shows or highlights lose their Normal and Magic copies, like gear; Rare Idols stay shown. Rarity on an Idol hide is already used by the Leveling base; not yet tested in game for Magic */
   if(s.idol!=="none"&&szOn)mk({type:14,action:0},"Hide other Idol shapes",r=>msetList(r,"b",szOut)); /* the shapes the user did not choose */
-  else if(s.idol==="all"&&!s.hl&&idolA.length)notes.push("Idols stay shown and Highlight is off, so Idol picks change nothing. Turn Highlight on or use Match my picks.");
+  else if(s.idol==="all"&&!s.hl&&idolA.length)notes.push("Idols stay shown and Highlight is off, so Idol picks change nothing. Turn Highlight on or use Only my picks.");
   /* 3 hide normal / magic gear. With gear picks it comes after them (so shown Magic matches are never caught) and before the catch-all.
         Without picks it must come before the level-floor show rule, or Normal and Magic gear above the floor would be shown first. */
   const hideR=()=>{if(rarHide){const w=s.hn&&s.hm?"Normal and magic gear":s.hn?"Normal gear":"Magic gear";mk({type:0,rarity:s.hn&&s.hm?3:s.hn?1:2,action:s.hs?4:0},s.hs?"Sell "+w[0].toLowerCase()+w.slice(1):w);}};
@@ -269,7 +265,7 @@ function easyGen(s,pack,merge){
   }
   /* the Look groups that have a rule a colour or a display mode can change (before ezRestyle, so the Look step only offers what does something) */
   const look=new Set();R.forEach(r=>{const t=PK.get(r),k=t?t.kind:lookKey(r);if(k&&(r.action===2||r.action===3||t&&r.action===1))look.add(k);});
-  return{rules:ezRestyle(R,s,PK),mode:white?"white":"black",why,notes,look:[...look]};
+  return{rules:ezRestyle(R,s,PK),mode:white?"white":"black",notes,look:[...look]};
 }
 
 export {EZ_EXKEYS,EZ_COLKEYS,EZ_MODES,ezDefLook,EZ_IDOLG,EZ_IDOLN,EZ_IDOLRARE,EZ_T0,EZ_T0RES,EZ_IDOLSZ,EZ_KEY,EZ_ST,EZ_ATK,EZ_GRP,EZ_RL,EZ_KEEP,EZ_LINEIDS,EZ_IDOLTXT,ezDef,ezSane,ezLines,ezEff,ezGearIds,ezIdolIds,ezTP,ezTop,ezChunks,ezStages,easyGen};

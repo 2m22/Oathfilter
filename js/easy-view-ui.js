@@ -56,7 +56,6 @@ function ezLive(g){
     const why=t.guard?`<span>never hidden</span>`:t.i>=0?`<span>Caught by</span> “${esc(g.rules[t.i].name)}”`:`<span>no rule, so shown</span>`;
     return `<div class="ezdrop"><span class="ezdn">${esc(lab)}</span><b class="${c}">${w}</b><small>${why}</small></div>`;}).join("");
 }
-const ezJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function ezSync(){
   const s=EZ.s;
   ezLookSync();
@@ -91,8 +90,12 @@ function ezSync(){
     pv("#ezPvGH",["","hide","sell"][s.gems]||"","Gem");
     pv("#ezPvK",keep.length?"core":"dim","Core-touched Relic");}
   {const nm=$("#ezNM");if(nm)nm.classList.toggle("off",!s.hn&&!s.hm);}
-  const hid=[s.hn&&s.hm?"Normal and Magic gear":s.hn?"Normal gear":s.hm?"Magic gear":"",s.hr?"Normal and Magic Dwarven Runes":""].filter(Boolean);
-  $("#ezSumH").textContent=hid.length?(s.hs&&(s.hn||s.hm)?"Hidden, and the gear is sold: ":"Hidden: ")+ezJoin(hid)+".":easyGen(s).rules.some(r=>r.name.includes("gear (ilvl 10+)"))?"Normal gear from item level 10 and Magic gear from item level 20 are hidden.":"Nothing is hidden by rarity.";
+  /* one sentence per element, so each is translated on its own; Uber Strict hides the Rare runes too (see easyGen) */
+  const gear=s.hn&&s.hm?"Normal and Magic gear":s.hn?"Normal gear":s.hm?"Magic gear":"",out=[];
+  if(gear)out.push((s.hs?"Hidden, and the gear is sold: ":"Hidden: ")+gear+".");
+  else if(easyGen(s).rules.some(r=>r.name.includes("gear (ilvl 10+)")))out.push("Normal gear from item level 10 and Magic gear from item level 20 are hidden.");
+  if(s.hr&&!s.ex.runes)out.push(s.st===2?"All Dwarven Runes are hidden.":"Normal and Magic Dwarven Runes are hidden.");
+  $("#ezSumH").innerHTML=(out.length?out:["Nothing is hidden by rarity."]).map(t=>`<span>${t}</span>`).join(" ");
 }
 function ezPreview(g){
   g=g||easyGen(EZ.s);ezLive(g);
