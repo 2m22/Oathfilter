@@ -136,7 +136,14 @@ async function runLongShare(){
   await e.page.waitForFunction(()=>document.querySelector("#shUrl").value,null,{timeout:8000}).catch(()=>{});
   ok(/#s=/.test(await e.page.inputValue("#shUrl")),"a very long filter gets an offline link");
   ok(/too long for a short link/.test(await e.page.textContent("#shMsg")),"the message names the length, not the service");
-  eq(posts,0,"the service is not asked");await e.end();
+  eq(posts,0,"the service is not asked");
+  const pack=(await e.page.inputValue("#shUrl")).split("#s=")[1],raw=Buffer.from(pack.slice(1),"base64url");
+  eq(Object.keys(JSON.parse(String(pack[0]==="z"?zlib.inflateRawSync(raw):raw))).sort().join(),"c,d,n,sv,v","an offline link holds the filter and its rule names, nothing else");await e.end();
+  passBox().name="share link, page opened with an address part";
+  const q=await enter("?x=1)(2",{own:OWN,reply:{"oathfilter-share":()=>({status:503,json:{}})},allow:/status of 503/});
+  await q.page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0);
+  await q.page.click("#t-edit");await q.page.click("#shMake");await q.page.waitForFunction(()=>document.querySelector("#shUrl").value,null,{timeout:8000}).catch(()=>{});
+  const made=await q.page.inputValue("#shUrl");ok(/#s=/.test(made)&&!/\?/.test(made),"the made link is the plain address of the page ("+made.slice(0,90)+")");await q.end();
 }
 async function runImportEntry(){
   const bd={v:1,name:"Linked build",level:90,items:[{slot:"MainHand",rarity:"Rare",base:"bow_9",item_level:84,affixes:[{id:"phys_inc_local",tier:1}]}]};
@@ -146,6 +153,12 @@ async function runImportEntry(){
   passBox().name="build link, first visit";
   e=await enter("#buildz="+buildz(bd));
   await e.title("Use this build in Quick Setup?");await e.page.click("#bzApply");await e.page.waitForTimeout(400);ok(!(await e.page.isVisible("#bzApply")),"Apply closes the dialog");await e.end();
+  passBox().name="build link, Enter still held";
+  e=await enter("",{own:OWN});await e.page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0);
+  await e.page.evaluate(()=>document.getElementById("bzOpen").click());await e.page.fill("#bzIn","https://example.test/#buildz="+buildz(bd));
+  await e.page.keyboard.down("Enter");await e.title("Import this build?");await e.page.focus("#shrLoad");
+  for(let i=0;i<3;i++)await e.page.keyboard.down("Enter");await e.page.waitForTimeout(300);
+  eq(await e.rules(),1,"a held key does not press the next button");await e.page.keyboard.up("Enter");await e.end();
   passBox().name="import filter";
   e=await enter("",{own:OWN});await e.page.waitForFunction(()=>performance.getEntriesByName("of:ready").length>0);
   await e.page.click("#t-io");await e.page.fill("#codeIn",CODE);await e.page.click("#load");await e.page.waitForTimeout(300);if(await e.page.isVisible("#loadYes"))await e.page.click("#loadYes");await e.page.waitForTimeout(300);

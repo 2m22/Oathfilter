@@ -4,7 +4,7 @@
 import {cleanModule,cleanTags,moduleRules,sellCaution,uniqueName,CUSTOM_MAX} from "./modules.js";
 
 /* what the service refuses (account/src/community.js there: LINK and visible), so the player hears it before sending */
-const LINK=/https?:|:\/\/|www\.|discord\.gg|\b[a-z0-9-]+\.(com|net|org|gg|io|ly|me|de|ru|xyz)\b/i;
+const LINK=/https?:|:\/\/|www[.。]|\b[a-z0-9-]+[.。]([a-z]{2,24}\/|(com|net|org|gg|io|ly|me|de|ru|xyz|app|dev|info|biz|co|tv|cc|eu|uk|nl|pl|br|cn|jp|ai|gl|gd|pw|tk|ml|vip|site|shop|store|online|club)\b)/i;
 export const findLink=(...texts)=>texts.find(t=>LINK.test(String(t||"").replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu," ").normalize("NFKC")));
 const STATE={pending:"Waiting for review",live:"Published",rejected:"Rejected",offline:"Taken offline"};
 

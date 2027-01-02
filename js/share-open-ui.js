@@ -78,7 +78,7 @@ function bzAsk(msg){
       if(!m){$("#bzErr").textContent="This is not a valid build link.";return;}
       try{const j=await bzUnpack(m[1]);if(EZ.m==="easy")bzEasy(j);else shPreview(bzBuild(j));}catch(e){$("#bzErr").textContent="This is not a valid build link.";}}},
      {id:"shrNo",text:"Cancel",fn:shrClose}]});
-  const i=$("#bzIn");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter")$("#bzGo").click();};}}
+  const i=$("#bzIn");if(i){i.focus();i.onkeydown=e=>{if(e.key==="Enter"&&!e.repeat)$("#bzGo").click();};}}
 async function shOpenFromHash(){
   const m=location.hash.match(/^#(f|s|buildz)=([A-Za-z0-9_-]+)(&m)?$/); /* &m: the link was made from a module */if(!m)return;
   const tok=shrNext(),retry=()=>shOpenFromHash();

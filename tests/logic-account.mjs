@@ -9,8 +9,11 @@ const MIN=60000;
 /* fixed dice: the same seed plays the same days */
 const dice=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
 
-const LINKS=[["For build.me",true],["https:x",true],["a://b",true],["ｗｗｗ.x",true],["a b.com",true],["a\u200bb.gg",true],["Life 2.5",false],["T1.Gear",false],["+Level (Rare)",false],["",false]];
+const LINKS=[["For build.me",true],["https:x",true],["a://b",true],["ｗｗｗ.x",true],["a b.com",true],["a\u200bb.gg",true],["evil.app",true],["evil.top/a",true],["evil\u3002com",true],["Str/Dex",false],["Keep it.In town",false],["Life 2.5",false],["T1.Gear",false],["+Level (Rare)",false],["",false]];
 LINKS.forEach(([t,link])=>eq(!!findLink("ok",t),link,"community: looks like a link or not: "+JSON.stringify(t)));
+/* odd characters in an id stay part of the id */
+{ const urls=[],st=createStore(()=>{},{...BROWSER,storage:()=>({getItem:()=>null}),limit:()=>undefined,fetch:async u=>{urls.push(new URL(u).pathname);return new Response("{}");}});
+  await st.put("module","../filter/x","A","{}",0);ok(urls.length===1&&urls[0].startsWith("/items/module/"),"account: a module is saved as a module ("+urls+")"); }
 const seed=+process.env.SEED||1,runs=+process.env.N||60;
 const make=process.env.OF_ADMIN_REPO?()=>realService(process.env.OF_ADMIN_REPO):async()=>service();
 /* the stand-in allows what the real service allows, and the page refuses the same links as it */

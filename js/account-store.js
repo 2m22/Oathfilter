@@ -34,7 +34,7 @@ export function createStore(onSession,env=BROWSER){
   /* auto: a save nobody clicked; the service keeps fewer older versions of those */
   function put(kind,id,name,data,rev,auto){
     if(data.length>ACCOUNT.dataMax)throw Error("“"+name+"” is too large for the account.");
-    return call("/items/"+kind+"/"+id,"PUT",{name:name.slice(0,ACCOUNT.nameMax),data,rev,...(auto&&{auto:true})});
+    return call("/items/"+kind+"/"+encodeURIComponent(id),"PUT",{name:name.slice(0,ACCOUNT.nameMax),data,rev,...(auto&&{auto:true})});
   }
   function newId(uid){return "f"+env.now().toString(36)+uid;}
   return acc;

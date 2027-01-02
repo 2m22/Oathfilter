@@ -337,7 +337,10 @@ async function runRules(mode){
 async function runCheck(){
   const {browser,page,errors}=await openPage("normal");
   await page.click("[data-view=io]");await page.fill("#codeIn","BOFILTER:1,-1|1,0,2,0,0,4,0,0,0,255|1,1,2,0,0,1,0,0,0,255|1,0,4,0,0,2,0,0,0,255");await page.click("#load");await page.waitForTimeout(200);
-  if(await page.isVisible("#loadYes"))await page.click("#loadYes");await page.waitForTimeout(300);
+  const before=await page.evaluate(()=>localStorage.getItem("oathfilter4")),sell="#cautionHost [role=alertdialog]";
+  await page.click("#loadYes");await page.waitForTimeout(300);ok(await page.isVisible(sell),"import: a code with Sell rules asks first");
+  await page.click(sell+" button:has-text('Cancel')");await page.waitForTimeout(250);eq(await page.evaluate(()=>localStorage.getItem("oathfilter4")),before,"import: Cancel leaves the filter alone");
+  await page.click("#loadYes");await page.check(sell+" input[type=checkbox]");await page.click(sell+" button:not(:has-text('Cancel'))");await page.waitForTimeout(300);
   await page.click("[data-view=edit]");await page.waitForTimeout(300);
   {const bd=await page.$eval("#chkBadge",e=>({hidden:e.hidden,cls:e.className,txt:e.textContent.trim(),icon:!!e.querySelector("svg,i")}));
    ok(!bd.hidden&&/warn/.test(bd.cls)&&bd.txt==="1"&&bd.icon,"rule check: the button badge shows the finding, orange with an icon for a conflict ("+JSON.stringify(bd)+")");}

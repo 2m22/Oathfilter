@@ -1,12 +1,14 @@
 /* Import tab: load a filter code. */
-import {importLimitNote} from "./modules.js";
+import {importLimitNote,sellCaution} from "./modules.js";
 import {F,decode} from "./filter-engine.js";
 import {$,toast} from "./dom.js";
 import {setView,setFilter} from "./page-flow.js";
 import {ezMode} from "./easy-ui.js";
+import {askCaution} from "./rule-actions-ui.js";
 
 let pendingImport=null;
-const doLoad=g=>{const m=$("#loadMsg");setFilter(g.filter);ezMode("adv");/* an imported code is an Advanced filter: Copy and Share must use it, not the Easy preview (Easy choices stay saved) */m.className="toast";m.textContent="Loaded "+g.filter.rules.length+" rules. "+g.notes.join(" ")+" Undo is in the Editor.";$("#loadConf").hidden=true;pendingImport=null;setView("edit");toast("Loaded "+g.filter.rules.length+" rules.");$("#edCols").scrollIntoView({block:"start"});};
+/* a pasted code can sell items: ask first, like a shared link does */
+const doLoad=async g=>{const k=sellCaution(g.filter.rules);if(k.length&&!(await askCaution(k.map(s=>s.kind))))return;const m=$("#loadMsg");setFilter(g.filter);ezMode("adv");/* an imported code is an Advanced filter: Copy and Share must use it, not the Easy preview (Easy choices stay saved) */m.className="toast";m.textContent="Loaded "+g.filter.rules.length+" rules. "+g.notes.join(" ")+" Undo is in the Editor.";$("#loadConf").hidden=true;pendingImport=null;setView("edit");toast("Loaded "+g.filter.rules.length+" rules.");$("#edCols").scrollIntoView({block:"start"});};
 /* Import tab: name a code over the rule limit right away (Copy and Share still run the full check) */
 let impLimT=null;function impLimit(){const w=$("#impLim"),t=importLimitNote($("#codeIn").value);w.textContent=t;w.hidden=!t;}
 

@@ -2,6 +2,15 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (13)
+
+### Changed
+- Import: a pasted filter code with Sell rules asks once before it loads, like shared links already do.
+- Offline share links hold only the filter and its rule names.
+
+### Fixed
+- Holding Enter a little too long while importing a build no longer confirms the next window by accident.
+
 ## 2027-01-02 (12)
 
 ### Fixed

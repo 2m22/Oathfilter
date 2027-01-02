@@ -23,6 +23,7 @@ function shrClose(){
 export function initDialog(){
 shr.addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();shrClose();return;}
+  if(e.key==="Enter"&&e.repeat){e.preventDefault();return;} /* still held from the step before: must not press the next dialog's button */
   if(e.key==="Tab"){const b=[...shr.querySelectorAll(".shcut,a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])")];if(!b.length)return;const i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();}});
 shr.addEventListener("pointerdown",e=>{if(e.target===shr)shrClose();});
 }

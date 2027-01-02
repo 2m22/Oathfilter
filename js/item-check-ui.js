@@ -64,7 +64,7 @@ function dcShowRule(id,flash="flash"){
 const dcStatus=(m,bad)=>{const e=$("#dcSt");if(e){e.textContent=m;e.style.color=bad?"var(--hide-fg)":"";}};
 const dcProg=v=>{const p=$("#dcPg");if(!p)return;p.hidden=v===null;if(v!==null)p.value=v;};
 async function dcFile(file){
-  if(!file||!/^image\//.test(file.type||"")){dcStatus("That file is not an image.",true);return;}
+  if(!file||!/^image\/(?!svg)/.test(file.type||"")){dcStatus("That file is not an image.",true);return;}
   if(file.size>15*1048576){dcStatus("The image is larger than 15 MB.",true);return;}
   const job=++DC.job;DC.busy=true;DC.file=file;icShowWay("shot");stats.area("shot");
   const pv=$("#dcPv");if(pv){try{if(pv.dataset.u)URL.revokeObjectURL(pv.dataset.u);pv.dataset.u=URL.createObjectURL(file);pv.src=pv.dataset.u;pv.hidden=false;}catch(e){}}
