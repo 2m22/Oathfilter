@@ -143,6 +143,17 @@ import {ok,eq} from "./lib.mjs";
   const missing=M.BUILTIN.filter(b=>!made.has(code(M.builtinRules(b).rules))).map(b=>b.id);
   eq(missing.join(),"","every built-in module is reachable through a card");
   ok(M.CARDS.every(c=>M.CARD_GROUPS.includes(c.group)),"every card has a known group");
+  /* base cards: several choices at once */
+  const {BASE_BY_ID,mlist}=await import("../js/filter-engine.js");
+  const bases=(id,o)=>M.cardModule(M.CARDS.find(c=>c.id===id),o).rules.flatMap(r=>mlist(r,"b"));
+  const eva=bases("arm",[0,4,[2,4,6]]);
+  eq(eva.sort().join(),"brigandine_boots_7,leather_boots_7,ritual_boots_7","T1 Evasion boots with both Evasion hybrids");
+  eq(bases("arm",[0,[1,2,3,4],[1,2,3,4,5,6]]).length,bases("arm",[0,0,0]).length,"picking every entry equals All");
+  eq(bases("weapon",[0,1]).join(),"bow_9","T1 bows");
+  eq(bases("weapon",[1,1]).join(),"bow_10","T2 bows");
+  eq(bases("offhand",[0,2]).map(i=>BASE_BY_ID[i].name).sort().join(),"Bastion Shield,Phantom Buckler,Seraph Ward","T1 shields of every defence type");
+  eq(bases("offhand",[1,2]).map(i=>BASE_BY_ID[i].name).sort().join(),"Archon Ward,Pavise,Wyrmscale Buckler","T2 shields per defence type");
+  ok(M.CARDS.find(c=>c.id==="weapon").opts[1][1].length===new Set(Object.values(BASE_BY_ID).filter(b=>b.kind==="weapon"&&!b.variant).map(b=>b.sub)).size+1,"every weapon type has a choice");
   const show=newRule({action:2}),hide=newRule({action:0}),f=[show,hide];
   eq(M.autoAt(f,[newRule({action:2})],"top"),0,"a top module goes first");
   eq(M.autoAt(f,[newRule({action:0})],"top"),2,"a hide-only module goes last");

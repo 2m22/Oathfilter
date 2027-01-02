@@ -3,7 +3,7 @@
 import {LOAD_RULES,MODULE_MAX as CUSTOM_MAX} from "./config.js";
 import {fill,LIMITS,LIMIT_TEXTS} from "./texts.js";
 import {fixOldIds} from "./patch-check.js";
-import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,CLR,newRule,mset,mval,mlist,msetList,mrng,hasRaw,clip,encode,decode,uid} from "./filter-engine.js";
+import {rulesIssues,MAXL,MAX_RULES,NAME_MAX,ARM_N,BASE_BY_ID,BASES,GA_ASH,GA_COLOUR,BASEN,REDN,LINEN,RAR,LEVEL,T,CLR,newRule,mset,mval,mlist,msetList,mrng,hasRaw,clip,encode,decode,uid} from "./filter-engine.js";
 
 /* does an earlier active rule catch at least everything this rule catches? (same reading as the drop test) */
 export const TYPE_KIDS={1:[18,19,20,21,22,23,24,25,26,27,28,29,30,31,32],2:[5,6,7,8],3:[10,11,12],9:[34]};
@@ -332,7 +332,7 @@ export const moduleCode=rules=>encode({preset:"-1",rules});
 
 /* ---------- module cards: the built-in modules grouped into one card each, with choices ----------
    A card only picks which built-in rules to take; armour and caster choices that have no built-in module are generated the same way. */
-export const CARD_GROUPS=["Chase & reds","Armour","Affixes","Runes, quivers, gems","Cleanup"];
+export const CARD_GROUPS=["Chase & reds","Bases","Affixes","Runes, quivers, gems","Cleanup"];
 const bi=id=>mods.find(m=>m.id===id);
 const pick=(id,o)=>({rules:bi(id).build(),pos:bi(id).pos,...o});
 const L=(text,rule,kind)=>({text,colour:rule.colour,kind:kind||["hide","show","hl","beam","sell","hide"][rule.action]||"show"});
@@ -341,21 +341,41 @@ const card=c=>cards.push(Object.assign({opts:[]},c));
 card({id:"chase",group:"Chase & reds",name:"Chase reds",desc:"The rarest uniques get a beam, so you never miss one.",opts:[["Look",["Red beam","White beam + chime","Only Fourth Spark"]]],
   build:o=>pick(["chase-beam","chase-gold","chase-p87"][o[0]]),prev:(o,r)=>[L("Chase unique",r[0])]});
 card({id:"reds",group:"Chase & reds",name:"All other reds",desc:"Highlights every red that is not Chase. Lands below your other highlights.",build:()=>pick("red-all"),prev:(o,r)=>[L("Named unique",r[0])]});
-const AT=["t1","t2","t12"],AS=[null,...SLOTS.map(x=>x[0])],AF=[null,...FAMS.map(x=>x[0])];
+const AT=["t1","t2","t12"],TN=["T1","T2","T1 + T2"];
+/* a multi choice: 0 = All, a number = one entry, an array = several (1-based positions in list) */
+const chosen=(v,list)=>{const l=[v].flat().filter(Boolean).sort((a,b)=>a-b);return l.length?l.map(j=>list[j-1]):list;};
+const basePrev=(o,r)=>mlist(r[0],"b").slice(0,2).map(id=>L(BASE_BY_ID[id].name,r[0]));
+const baseRule=(ids,name)=>({rules:[R({action:2,colour:CLR.base},{b:ids},name)],pos:"top"});
 const armPick=o=>{
-  const tk=AT[o[0]],s=AS[o[1]],f=AF[o[2]];
-  const id=!s&&!f?"arm-"+tk+"-all":tk==="t1"&&!(s&&f)?"arm-t1-"+(s||f):"";
+  const tk=AT[o[0]],slots=chosen(o[1],SLOTS),fams=chosen(o[2],FAMS);
+  const s=slots.length===1?slots[0]:null,f=fams.length===1?fams[0]:null;
+  const id=slots===SLOTS&&fams===FAMS?"arm-"+tk+"-all":tk==="t1"&&s&&fams===FAMS?"arm-t1-"+s[0]:tk==="t1"&&f&&slots===SLOTS?"arm-t1-"+f[0]:"";
   if(id)return pick(id);
-  const slots=s?SLOTS.filter(x=>x[0]===s):SLOTS,fams=f?FAMS.filter(x=>x[0]===f):FAMS,tn=["T1","T2","T1 + T2"][o[0]];
-  const nm=[fams.length===1?fams[0][1]:"",slots.length===1?slots[0][1]:"Armour","bases",tn].filter(Boolean).join(" ");
-  return {rules:[R({action:2,colour:CLR.base},{b:armIds(TIER_IDX[tk],slots,fams)},nm)],pos:"top"};
+  const nm=[fams===FAMS?"":fams.map(x=>x[1]).join(", "),slots===SLOTS?"Armour":slots.map(x=>x[1]).join(", "),"bases",TN[o[0]]].filter(Boolean).join(" ");
+  return baseRule(armIds(TIER_IDX[tk],slots,fams),nm);
 };
-card({id:"arm",group:"Armour",name:"Best armour bases",desc:"Highlights the highest armour bases, for the slot and defence type you pick.",
-  opts:[["Base tier",["T1","T2","T1 + T2"]],["Slot",["All",...SLOTS.map(x=>x[1])]],["Defence",["All",...FAMS.map(x=>x[1])]]],
-  build:armPick,prev:(o,r)=>[L("Astral Slippers",r[0]),L("Titan Plate",r[0])]});
-card({id:"def",group:"Armour",name:"One defence type",desc:"Highlights Rare armour of one defence type.",opts:[["Defence",FAMS.map(x=>x[1])]],
+card({id:"arm",group:"Bases",name:"Best armour bases",desc:"Highlights the highest armour bases, for the slots and defence types you pick.",
+  opts:[["Base tier",TN],["Slot",["All",...SLOTS.map(x=>x[1])],true],["Defence",["All",...FAMS.slice(0,3).map(x=>x[1]),"Armour/Evasion hybrid","Armour/Energy Shield hybrid","Evasion/Energy Shield hybrid"],true]],
+  build:armPick,prev:basePrev});
+/* Other bases: T1 is the highest item level of a type, T2 the next one. Shields count per defence type, as armour does. */
+const topIds=(keys,tiers)=>keys.flatMap(([k])=>{
+  const groups={};BASES.filter(b=>(b.sub||b.kind)===k).forEach(b=>{const g=k==="shield"?b.tags[b.tags.length-1]:"";(groups[g]=groups[g]||[]).push(b);});
+  return Object.values(groups).flatMap(l=>{const lv=[...new Set(l.map(b=>b.lvl))].sort((a,b)=>b-a);return l.filter(b=>tiers.some(t=>b.lvl===lv[t])).map(b=>b.id);});
+});
+/** @type {[string,string,string,string,string[][]][]} */
+const BASE_CARDS=[
+  ["weapon","Best weapon bases","Highlights the highest weapon bases, for the weapon types you pick.","Weapon type",
+    [["bow","Bows"],["claw","Claws"],["dagger","Daggers"],["dual","Dual blades"],["fist","Fist weapons"],["axe2h","Great axes"],["mace2h","Great maces"],["sword2h","Greatswords & spears"],["macesh","Mace & shield"],["axe1h","One-hand axes"],["mace1h","One-hand maces"],["sword1h","One-hand swords"],["scythe","Scythes"],["staff","Staves"],["wand","Wands"]]],
+  ["offhand","Best off-hand bases","Highlights the highest shield, tome and quiver bases.","Off-hand",[["quiver","Quivers"],["shield","Shields"],["tome","Tomes"]]],
+  ["jewel","Best jewellery bases","Highlights the ring, amulet and belt bases with the highest item level.","Jewellery",[["amulet","Amulets"],["belt","Belts"],["ring","Rings"]]]
+];
+BASE_CARDS.forEach(([id,name,desc,label,types])=>card({id,group:"Bases",name,desc,
+  opts:[["Base tier",TN],[label,["All",...types.map(x=>x[1])],true]],
+  build:o=>{const t=chosen(o[1],types);return baseRule(topIds(t,[[0],[1],[0,1]][o[0]]),(t===types?name.replace("Best ",""):t.map(x=>x[1]).join(", ")+" bases")+" "+TN[o[0]]);},
+  prev:basePrev}));
+card({id:"def",group:"Bases",name:"One defence type",desc:"Highlights Rare armour of one defence type.",opts:[["Defence",FAMS.map(x=>x[1])]],
   build:o=>pick("def-"+FAMS[o[0]][0]),prev:(o,r)=>[L("Rare piece: "+FAMS[o[0]][1],r[0])]});
-card({id:"ashen",group:"Armour",name:"Ashen bases",desc:"Keeps every Ashen base visible, at any rarity.",opts:[["Look",["Highlight","Beam + sound"]]],
+card({id:"ashen",group:"Bases",name:"Ashen bases",desc:"Keeps every Ashen base visible, at any rarity.",opts:[["Look",["Highlight","Beam + sound"]]],
   build:o=>pick(["ashen-hl","ashen-beam"][o[0]]),prev:(o,r)=>[L("Ashen base",r[0])]});
 card({id:"caster",group:"Affixes",name:"Caster gear",desc:"Highlights Rare gear with spell affixes.",opts:[["Element",["All spells","Fire","Cold","Lightning"]],["Flat attack damage",["Keep","Hide"]]],
   build:o=>{const pair=bi("caster-hide-attack").build(),el=o[0]?pick(["caster-fire","caster-cold","caster-lightning"][o[0]-1]).rules:[pair[0]];return {rules:o[1]?[...el,pair[1]]:el,pos:"top",split:!!o[1]};},
@@ -378,7 +398,7 @@ export const CARDS=cards;
 /* the rules of a card with the chosen options o (one index per option), split to the list limits; pos is where the module wants to sit */
 export function cardModule(c,o){
   const b=c.build(o),f=fitRules(b.rules);f.rules.forEach(r=>{r.id=uid();});
-  const label=c.opts.map(([,v],i)=>v[o[i]]).join(", ");
+  const label=c.opts.map(([,v],i)=>[o[i]].flat().map(j=>v[j]).join(", ")).join(", ");
   return {name:c.name+(label?": "+label:""),rules:f.rules,notes:f.notes,pos:b.pos,split:b.split};
 }
 export const cardPreview=(c,o)=>c.prev(o,c.build(o).rules);

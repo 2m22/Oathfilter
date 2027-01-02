@@ -1365,7 +1365,7 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 .mx-drawer .lc-scene{min-height:200px}
 .mx-in{display:grid;gap:12px;padding:16px 20px 24px}
 .mx-line{display:flex;align-items:flex-start;gap:10px}.mx-line .lc-name{flex:1}
-.mx-opt .lab{display:block;margin-bottom:6px}
+.mx-opt .lab{display:block;margin-bottom:6px}.mx-opt .lab small{margin-left:8px;font-weight:400;letter-spacing:0;text-transform:none}
 .mx-opt .seg{flex-wrap:wrap;border-radius:16px;width:fit-content;max-width:100%}.mx-opt .seg button{flex:0 0 auto;padding:0 14px}
 .mx-rules,.mx-checks{margin:0;padding:0;list-style:none}
 .mx-rules li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}

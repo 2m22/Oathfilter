@@ -36,7 +36,7 @@ const moduleView=`
        <p class="lc-desc">{{ X.desc }}</p>
        <div class="lc-foot"><span class="hint">{{ X.note }}</span>
         <button v-if="X.added" type="button" class="btn lc-done" @click.stop="toEditor">✓ In your filter</button>
-        <button v-else type="button" class="btn gold lc-add" @click.stop="add(X.key)">+ Add</button>
+        <button v-else type="button" class="btn gold lc-add" @click.stop="show(X.key)">Customize</button>
        </div>
       </div>
      </article>
@@ -60,8 +60,8 @@ const moduleView=`
      <div class="mx-in">
       <div class="mx-line"><h3 class="lc-name">{{ D.name }}</h3><button type="button" class="btn mx-shut" @click="shut">Close</button></div>
       <p class="lc-desc">{{ D.desc }}</p>
-      <div v-for="(o,i) in D.opts" :key="o[0]" class="mx-opt"><span class="lab">{{ o[0] }}</span>
-       <div class="seg" role="group" :aria-label="o[0]"><button v-for="(v,j) in o[1]" :key="v" type="button" :aria-pressed="D.o[i]===j" @click="choose(i,j)">{{ v }}</button></div></div>
+      <div v-for="(o,i) in D.opts" :key="o[0]" class="mx-opt"><span class="lab">{{ o[0] }} <small v-if="o[2]" class="hint">pick one or more</small></span>
+       <div class="seg" role="group" :aria-label="o[0]"><button v-for="(v,j) in o[1]" :key="v" type="button" :aria-pressed="[D.o[i]].flat().includes(j)" @click="choose(i,j)">{{ v }}</button></div></div>
       <div class="mx-opt"><span class="lab">What it does</span>
        <ul class="mx-rules"><li v-for="(r,i) in D.rules" :key="i"><span>{{ r.name }}<small v-if="r.aff" class="hint"> · {{ r.aff }}</small></span><b class="mx-act" :class="'lc-'+r.kind">{{ r.act }}</b></li></ul></div>
       <ul class="mx-checks">

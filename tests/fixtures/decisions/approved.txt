@@ -5353,6 +5353,155 @@ card arm 2,4,5 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | 
   Armour + Energy Shield Boots bases T1 +  | Highlight Bone | Any gear | Any rarity | b=chain_boots_7+chain_boots_6
 card arm 2,4,6 (top) | 1 rules | drops L1 .315 #1a0c6cac | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Evasion + Energy Shield Boots bases T1 + | Highlight Bone | Any gear | Any rarity | b=ritual_boots_7+ritual_boots_6
+card weapon 0,0 (top) | 2 rules | drops L7 .309 #377b0ab5 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  weapon bases T1 1/2 | Highlight Bone | Any gear | Any rarity | b=bow_9+claw_7+dagger_8+rune_dagger_3+blades_8+fist_6+greataxe_7+greatmace_7+greatsword_7+greatspear_6+maceshield_8+axe1h_15
+  weapon bases T1 2/2 | Highlight Bone | Any gear | Any rarity | b=mace1h_8+mace1h_13+sword1h_9+katana_11+scythe_7+staff_7+wand_7
+card weapon 0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Bows bases T1 | Highlight Bone | Any gear | Any rarity | b=bow_9
+card weapon 0,2 (top) | 1 rules | drops L1 .315 #78f60915 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Claws bases T1 | Highlight Bone | Any gear | Any rarity | b=claw_7
+card weapon 0,3 (top) | 1 rules | drops L1 .315 #42f2f157 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Daggers bases T1 | Highlight Bone | Any gear | Any rarity | b=dagger_8+rune_dagger_3
+card weapon 0,4 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Dual blades bases T1 | Highlight Bone | Any gear | Any rarity | b=blades_8
+card weapon 0,5 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Fist weapons bases T1 | Highlight Bone | Any gear | Any rarity | b=fist_6
+card weapon 0,6 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Great axes bases T1 | Highlight Bone | Any gear | Any rarity | b=greataxe_7
+card weapon 0,7 (top) | 1 rules | drops L1 .315 #d1c4c192 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Great maces bases T1 | Highlight Bone | Any gear | Any rarity | b=greatmace_7
+card weapon 0,8 (top) | 1 rules | drops L2 .314 #73c4857c | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Greatswords & spears bases T1 | Highlight Bone | Any gear | Any rarity | b=greatsword_7+greatspear_6
+card weapon 0,9 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Mace & shield bases T1 | Highlight Bone | Any gear | Any rarity | b=maceshield_8
+card weapon 0,10 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  One-hand axes bases T1 | Highlight Bone | Any gear | Any rarity | b=axe1h_15
+card weapon 0,11 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  One-hand maces bases T1 | Highlight Bone | Any gear | Any rarity | b=mace1h_8+mace1h_13
+card weapon 0,12 (top) | 1 rules | drops L1 .315 #92657fd5 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  One-hand swords bases T1 | Highlight Bone | Any gear | Any rarity | b=sword1h_9+katana_11
+card weapon 0,13 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Scythes bases T1 | Highlight Bone | Any gear | Any rarity | b=scythe_7
+card weapon 0,14 (top) | 1 rules | drops L1 .315 #c97ed0fd | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Staves bases T1 | Highlight Bone | Any gear | Any rarity | b=staff_7
+card weapon 0,15 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Wands bases T1 | Highlight Bone | Any gear | Any rarity | b=wand_7
+card weapon 1,0 (top) | 2 rules | drops L5 .311 #1db95ad4 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  weapon bases T2 1/2 | Highlight Bone | Any gear | Any rarity | b=bow_10+claw_10+dagger_10+rune_dagger_6+blades_7+fist_10+greataxe_10+greatmace_10+greatsword_6+greatspear_10+maceshield_7+axe1h_8
+  weapon bases T2 2/2 | Highlight Bone | Any gear | Any rarity | b=mace1h_20+mace1h_18+katana_10+sword1h_10+scythe_10+staff_15+wand_10
+card weapon 1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Bows bases T2 | Highlight Bone | Any gear | Any rarity | b=bow_10
+card weapon 1,2 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Claws bases T2 | Highlight Bone | Any gear | Any rarity | b=claw_10
+card weapon 1,3 (top) | 1 rules | drops L1 .315 #c2485e91 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Daggers bases T2 | Highlight Bone | Any gear | Any rarity | b=dagger_10+rune_dagger_6
+card weapon 1,4 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Dual blades bases T2 | Highlight Bone | Any gear | Any rarity | b=blades_7
+card weapon 1,5 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Fist weapons bases T2 | Highlight Bone | Any gear | Any rarity | b=fist_10
+card weapon 1,6 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Great axes bases T2 | Highlight Bone | Any gear | Any rarity | b=greataxe_10
+card weapon 1,7 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Great maces bases T2 | Highlight Bone | Any gear | Any rarity | b=greatmace_10
+card weapon 1,8 (top) | 1 rules | drops L2 .314 #e4aff6b5 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Greatswords & spears bases T2 | Highlight Bone | Any gear | Any rarity | b=greatsword_6+greatspear_10
+card weapon 1,9 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Mace & shield bases T2 | Highlight Bone | Any gear | Any rarity | b=maceshield_7
+card weapon 1,10 (top) | 1 rules | drops L1 .315 #477ef8a2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  One-hand axes bases T2 | Highlight Bone | Any gear | Any rarity | b=axe1h_8
+card weapon 1,11 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  One-hand maces bases T2 | Highlight Bone | Any gear | Any rarity | b=mace1h_20+mace1h_18
+card weapon 1,12 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  One-hand swords bases T2 | Highlight Bone | Any gear | Any rarity | b=katana_10+sword1h_10
+card weapon 1,13 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Scythes bases T2 | Highlight Bone | Any gear | Any rarity | b=scythe_10
+card weapon 1,14 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Staves bases T2 | Highlight Bone | Any gear | Any rarity | b=staff_15
+card weapon 1,15 (top) | 1 rules | drops L1 .315 #b4a37eb3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Wands bases T2 | Highlight Bone | Any gear | Any rarity | b=wand_10
+card weapon 2,0 (top) | 4 rules | drops L12 .304 #726476e0 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  weapon bases T1 + T2 1/4 | Highlight Bone | Any gear | Any rarity | b=bow_10+bow_9+claw_10+claw_7+dagger_10+dagger_8+rune_dagger_6+rune_dagger_3+blades_7+blades_8+fist_10+fist_6
+  weapon bases T1 + T2 2/4 | Highlight Bone | Any gear | Any rarity | b=greataxe_10+greataxe_7+greatmace_10+greatmace_7+greatsword_6+greatsword_7+greatspear_10+greatspear_6+maceshield_7+maceshield_8+axe1h_8+axe1h_15
+  weapon bases T1 + T2 3/4 | Highlight Bone | Any gear | Any rarity | b=mace1h_8+mace1h_20+mace1h_18+mace1h_13+sword1h_9+katana_10+sword1h_10+katana_11+scythe_10+scythe_7+staff_15+staff_7
+  weapon bases T1 + T2 4/4 | Highlight Bone | Any gear | Any rarity | b=wand_10+wand_7
+card weapon 2,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Bows bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=bow_10+bow_9
+card weapon 2,2 (top) | 1 rules | drops L1 .315 #78f60915 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Claws bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=claw_10+claw_7
+card weapon 2,3 (top) | 1 rules | drops L2 .314 #a5e0cb47 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Daggers bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=dagger_10+dagger_8+rune_dagger_6+rune_dagger_3
+card weapon 2,4 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Dual blades bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=blades_7+blades_8
+card weapon 2,5 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Fist weapons bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=fist_10+fist_6
+card weapon 2,6 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Great axes bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=greataxe_10+greataxe_7
+card weapon 2,7 (top) | 1 rules | drops L1 .315 #d1c4c192 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Great maces bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=greatmace_10+greatmace_7
+card weapon 2,8 (top) | 1 rules | drops L4 .312 #c27075ec | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Greatswords & spears bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=greatsword_6+greatsword_7+greatspear_10+greatspear_6
+card weapon 2,9 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Mace & shield bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=maceshield_7+maceshield_8
+card weapon 2,10 (top) | 1 rules | drops L1 .315 #477ef8a2 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  One-hand axes bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=axe1h_8+axe1h_15
+card weapon 2,11 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  One-hand maces bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=mace1h_8+mace1h_20+mace1h_18+mace1h_13
+card weapon 2,12 (top) | 1 rules | drops L1 .315 #92657fd5 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  One-hand swords bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=sword1h_9+katana_10+sword1h_10+katana_11
+card weapon 2,13 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Scythes bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=scythe_10+scythe_7
+card weapon 2,14 (top) | 1 rules | drops L1 .315 #c97ed0fd | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Staves bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=staff_15+staff_7
+card weapon 2,15 (top) | 1 rules | drops L1 .315 #b4a37eb3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Wands bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=wand_10+wand_7
+card offhand 0,0 (top) | 1 rules | drops L1 .315 #76b07629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  off-hand bases T1 | Highlight Bone | Any gear | Any rarity | b=volley_quiver+shield_13+shield_14+shield_15+tome_11
+card offhand 0,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Quivers bases T1 | Highlight Bone | Any gear | Any rarity | b=volley_quiver
+card offhand 0,2 (top) | 1 rules | drops L1 .315 #76b07629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Shields bases T1 | Highlight Bone | Any gear | Any rarity | b=shield_13+shield_14+shield_15
+card offhand 0,3 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Tomes bases T1 | Highlight Bone | Any gear | Any rarity | b=tome_11
+card offhand 1,0 (top) | 1 rules | drops L4 .312 #a98aa131 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  off-hand bases T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver+shield_10+shield_11+shield_12+tome_5
+card offhand 1,1 (top) | 1 rules | drops L2 .314 #6d012fcd | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Quivers bases T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver
+card offhand 1,2 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Shields bases T2 | Highlight Bone | Any gear | Any rarity | b=shield_10+shield_11+shield_12
+card offhand 1,3 (top) | 1 rules | drops L2 .314 #92a89c8a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Tomes bases T2 | Highlight Bone | Any gear | Any rarity | b=tome_5
+card offhand 2,0 (top) | 1 rules | drops L5 .311 #1acf9e21 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  off-hand bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver+volley_quiver+shield_10+shield_13+shield_11+shield_14+shield_12+shield_15+tome_5+tome_11
+card offhand 2,1 (top) | 1 rules | drops L2 .314 #6d012fcd | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Quivers bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=stormfeather_quiver+volley_quiver
+card offhand 2,2 (top) | 1 rules | drops L1 .315 #76b07629 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Shields bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=shield_10+shield_13+shield_11+shield_14+shield_12+shield_15
+card offhand 2,3 (top) | 1 rules | drops L2 .314 #92a89c8a | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Tomes bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=tome_5+tome_11
+card jewel 0,0 (top) | 1 rules | drops L2 .314 #3c8325bb | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  jewellery bases T1 | Highlight Bone | Any gear | Any rarity | b=emberglow_amulet+oathbound_girdle+heartblood_ring
+card jewel 0,1 (top) | 1 rules | drops L1 .315 #effe2ad8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Amulets bases T1 | Highlight Bone | Any gear | Any rarity | b=emberglow_amulet
+card jewel 0,2 (top) | 1 rules | drops L1 .315 #d8226dbe | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Belts bases T1 | Highlight Bone | Any gear | Any rarity | b=oathbound_girdle
+card jewel 0,3 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rings bases T1 | Highlight Bone | Any gear | Any rarity | b=heartblood_ring
+card jewel 1,0 (top) | 1 rules | drops L2 .314 #32ecb952 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  jewellery bases T2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet+wardweave_sash+cinderstone_ring+ironsworn_ring
+card jewel 1,1 (top) | 1 rules | drops .316 #1682843e | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Amulets bases T2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet
+card jewel 1,2 (top) | 1 rules | drops L1 .315 #e9222677 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Belts bases T2 | Highlight Bone | Any gear | Any rarity | b=wardweave_sash
+card jewel 1,3 (top) | 1 rules | drops L1 .315 #ea823b8b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rings bases T2 | Highlight Bone | Any gear | Any rarity | b=cinderstone_ring+ironsworn_ring
+card jewel 2,0 (top) | 1 rules | drops L4 .312 #cd356135 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  jewellery bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet+emberglow_amulet+wardweave_sash+oathbound_girdle+cinderstone_ring+ironsworn_ring+heartblood_ring
+card jewel 2,1 (top) | 1 rules | drops L1 .315 #effe2ad8 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Amulets bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=veilglass_amulet+emberglow_amulet
+card jewel 2,2 (top) | 1 rules | drops L2 .314 #1cf01bb3 | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Belts bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=wardweave_sash+oathbound_girdle
+card jewel 2,3 (top) | 1 rules | drops L1 .315 #ea823b8b | Rares .8256 #24068c87 | Idols .724 #94d1be26
+  Rings bases T1 + T2 | Highlight Bone | Any gear | Any rarity | b=cinderstone_ring+ironsworn_ring+heartblood_ring
 card def 0 (top) | 1 rules | drops L8 .308 #36d71751 | Rares .8256 #24068c87 | Idols .724 #94d1be26
   Armour armour | Highlight Frost | Armour | Rare | d=1
 card def 1 (top) | 1 rules | drops L7 .309 #6695b231 | Rares .8256 #24068c87 | Idols .724 #94d1be26

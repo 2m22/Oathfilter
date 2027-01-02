@@ -9,7 +9,7 @@ async function runModules(){
   await page.click("#ezMode button:last-child");await page.waitForTimeout(400); /* Advanced Mode: the Modules button lives there */
   await page.click("#mdOpen");await page.waitForTimeout(700);
   await icons(page,"modules overlay, opened");
-  eq(await page.$$eval(".mx-back .lc[data-md^='c:']",c=>c.length),12,"modules: twelve built-in cards");
+  eq(await page.$$eval(".mx-back .lc[data-md^='c:']",c=>c.length),15,"modules: fifteen built-in cards");
   {const rules=()=>page.$$eval("#rows [data-id], #rows .rrow",r=>r.length);
    const count=async()=>parseInt(await page.textContent(".mx-count"),10);
    const before=await count();

@@ -44,7 +44,9 @@ export function mountModuleUi(Vue,ctx,el){
         nextTick(()=>{if(drawer.value)drawer.value.focus({preventScroll:true});});
       };
       const shut=()=>{sel.value="";reset();if(cardOpener&&cardOpener.focus&&document.contains(cardOpener))cardOpener.focus({preventScroll:true});};
-      const choose=(i,j)=>{const c=CARDS.find(x=>x.id===sel.value.slice(2)),o=picksOf(c).slice();o[i]=j;picks[c.id]=o;shareUrl.value="";say("");};
+      /* a multi choice toggles entries; 0 is All and clears them */
+      const choose=(i,j)=>{const c=CARDS.find(x=>x.id===sel.value.slice(2)),o=picksOf(c).slice();
+        if(c.opts[i][2]&&j){const l=[o[i]].flat().filter(Boolean),n=l.includes(j)?l.filter(x=>x!==j):[...l,j];o[i]=n.length?n.sort((a,b)=>a-b):0;}else o[i]=j;picks[c.id]=o;shareUrl.value="";say("");};
 
       /* ---- add, undo ---- */
       const add=async key=>{

@@ -12,3 +12,4 @@ A wanted change: `node tests/visual.mjs --accept "why"` adds the line, commit it
 - 2027-01-02 [start, wizard-1, wizard-4, wizard-5, easy, loot, rules, rule-editor, new-rule, drop-test, modules, module-open, import-export, share, account] sharp ground pictures from five real maps (screenshots by Mathies)
 - 2027-01-02 [guide] five videos at the top of the Guide (asked for by Mathies)
 - 2027-01-02 [start, wizard-4, easy] Quick Setup sells Normal and Magic and salvages Rares by default, Rune bases off in Uber Strict (asked for by Mathies)
+- 2027-01-02 [modules, module-open] module cards: Customize button instead of Add, new base cards, group Bases

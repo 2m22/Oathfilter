@@ -31,7 +31,7 @@ async function runFixes(){
   await page.keyboard.press("Control+k");await wait();
   ok(!(await page.isVisible(".qs-box")),"Ctrl+K does nothing while a module drawer is open");
   await page.keyboard.press("Escape");await wait();
-  await page.click('.lc[data-md="c:reds"] .lc-add');await wait(500);
+  await page.click('.lc[data-md="c:reds"] .lc-add');await wait();await page.click(".mx-drawer .mx-add");await wait(500);await page.click(".mx-shut");await wait();
   ok(await page.isVisible(".mx-undo"),"Undo is offered after adding a module");
   await page.click("[data-view=edit]");await wait();
   await page.click("#rows [data-qbeam]");await wait();

@@ -2,6 +2,15 @@
 
 All notable changes for players. Newest first.
 
+## 2027-01-02 (17)
+
+### Added
+- Modules: "Best weapon bases", "Best off-hand bases" (shields, tomes, quivers) and "Best jewellery bases". Pick T1, T2 or both, and the types you want.
+
+### Changed
+- Modules: cards have a "Customize" button instead of "Add". You choose first, then add.
+- Modules: slots, defence types and weapon types can be picked several at once. Mixed armour is now called "hybrid". The "Armour" group is now "Bases".
+
 ## 2027-01-02 (16)
 
 ### Changed

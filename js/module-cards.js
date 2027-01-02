@@ -23,7 +23,7 @@ export function moduleCards(Vue,ctx,S){
     const f=fitRules(moduleRules(m).map(deep));f.rules.forEach(r=>{r.id=uid();});
     return {name:m.name,rules:f.rules,notes:f.notes,own:m};
   };
-  const variant=key=>key+"|"+(key[0]==="c"?picksOf(CARDS.find(x=>x.id===key.slice(2))).join():"");
+  const variant=key=>key+"|"+(key[0]==="c"?JSON.stringify(picksOf(CARDS.find(x=>x.id===key.slice(2)))):"");
   const isAdded=rs=>rs.length>0&&rs.every(r=>have.value.has(codeOf(r)));
   const lab=(labels,key)=>({labels:labels.map(l=>({text:l.text,kind:l.kind,c:hex(l.colour)})),sig:variant(key)});
   const cardItem=c=>{const key="c:"+c.id,o=picksOf(c);return {key,name:c.name,desc:c.desc,note:c.opts.length?"Built-in · adjustable":"Built-in",added:isAdded(cardModule(c,o).rules),...lab(cardPreview(c,o),key)};};
