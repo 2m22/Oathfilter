@@ -3,7 +3,7 @@ import {sellKind} from "./modules.js";
 import {sectionsOf,applySectionColour,ruleGroups,lookSnapshot} from "./ergo.js";
 import {lineFit,fixAn,MAXL,COPY,EZ,F,MAX_RULES,NAME_MAX,clip,ezLinked,ezSave,mlist,mset,msetList,msetRng,mval,uid} from "./filter-engine.js";
 import {S,wsUi,inWs,curRule,V} from "./page-state.js";
-import {$,$$,toast} from "./dom.js";
+import {$,$$,toast,isPhone} from "./dom.js";
 import {isHl} from "./rule-text.js";
 import {askCaution,setRuleOn,addRuleFrom} from "./rule-actions-ui.js";
 import {setView,fullRender,touch} from "./page-flow.js";
@@ -29,7 +29,7 @@ document.addEventListener("click",e=>{
   if(S.pal&&!e.target.closest(".qpal,[data-qcol]")){S.pal=null;renderRows();if(!e.target.isConnected)return;}
   const rc=e.target.closest(".rc");if(rc&&!e.target.closest("button,input,label,.grip,.qpal")){openRule(rc.dataset.rid,!(S.open&&S.cur===rc.dataset.rid));return;}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
-  if(d.view){setView(d.view);return;}
+  if(d.view){setView(d.view);if(isPhone())window.scrollTo(0,0);return;} /* phone: the page bar is always in reach, a new page starts at its top */
   if(t.id==="undo"){undo();return;}
   if(d.rfact){V.act=!V.act;renderRows();return;}
   if(d.clearf){V.q="";V.filter="all";V.act=false;$("#rq").value="";renderRows();return;}

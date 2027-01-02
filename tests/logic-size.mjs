@@ -12,6 +12,7 @@ const max=(name,size,limit)=>ok(size<=limit,`${name}: ${size} KB, limit ${limit}
 max("index.html",gz(["index.html"]),22);
 max("own scripts together",gz(js),300);
 max("own styles (css/theme.css)",gz(["css/theme.css"]),36);
+max("phone styles (css/phone.css)",gz(["css/phone.css"]),8);
 max("libraries together",gz(list("vendor",/\.js$/)),90);
 /* every patch adds data: room to grow, so a normal patch never stops here */
 max("game data together",gz(list("data",/\.json$/)),120);

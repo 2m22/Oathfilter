@@ -1118,7 +1118,7 @@ nav.nav button{padding:0 10px;letter-spacing:.02em}
 
 /* Loot view: item types on the left, the affixes of one type sorted into rows on the right */
 #lootBox{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
-#lootBox[hidden]{display:none}
+#lootBox[hidden],.lt-sel{display:none} /* .lt-sel: the item types as a select, phones only (css/phone.css) */
 .lt-cat+.lt-cat{margin-top:16px}
 .lt-types .subtitle{margin-bottom:6px}
 .lt-types button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:34px;padding:4px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text-main);text-align:left}

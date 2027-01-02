@@ -34,6 +34,8 @@ import {ok,eq,PAGE} from "./lib.mjs";
   ok(html.indexOf('type="importmap"')<html.indexOf('type="module"'),"the import map comes before the first module script");
   ok(Object.values(im).filter(v=>/\.js(\?|$)/.test(v)).every(v=>html.includes('<link rel="modulepreload" href="'+v+'">')),"every module in the import map is preloaded (node tools/importmap.mjs)");
   for(const f of ["fonts","theme"])ok(html.includes('<link rel="stylesheet" href="css/'+f+'.css?v=__BUILD__">'),"css/"+f+".css carries ?v=__BUILD__: Update now must not keep the old styles");
+  {const m=/<link rel="stylesheet" href="css\/phone\.css\?v=__BUILD__" media="([^"]+)">/.exec(html),p=/const PHONE="([^"]+)"/.exec(readFileSync(new URL("../js/dom.js",import.meta.url),"utf8"));
+   ok(m&&p&&m[1]===p[1],"css/phone.css loads with the same media query as PHONE in js/dom.js, so a PC never gets it");}
   /* the deploy stamps every __BUILD__, not only the first one on a line */
   ok(/sed -i "s\/__BUILD__\/\$v\/g"/.test(yml),"the deploy replaces every __BUILD__ (sed /g)");
   /* CDN versions are fixed, no open major tags */

@@ -1,0 +1,147 @@
+/* Phones and small upright tablets only. index.html loads this file with a media query (the same one as PHONE in js/dom.js), so a PC window never sees any of it.
+   It comes after theme.css and only rearranges: no new colours, no new parts. Checked by tests/smoke-phone.mjs. */
+:root{--tab-h:calc(58px + env(safe-area-inset-bottom,0px));--side:max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding-bottom:var(--tab-h);-webkit-tap-highlight-color:transparent}
+main{padding:12px var(--side)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important} /* below 16px the iPhone zooms into every field */
+button,summary,select,.rc,label{touch-action:manipulation}
+@media (hover:none){#rows .rc:not(.open):hover,.drop:hover,.ezcard:hover,.lt-lane:hover,.lc:hover,.st-pick:hover{transform:none}} /* a tap leaves the hover state behind */
+
+/* ---- header: two slim rows that scroll away ---- */
+.header-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px var(--side)}
+.brand-center{flex:1 1 auto;gap:8px}
+.brand-emblem{width:30px;height:30px}
+.brand-title{font-size:1.15rem;letter-spacing:.1em}
+.brand-sub{display:none}
+.header-right{display:contents}
+#qsHead,#accHead{flex:none}
+.qsbar-head{min-width:44px;min-height:40px;justify-content:center}
+.hslot{order:2;flex:1 1 auto}
+#cap{order:3;flex:none}
+#cap .hint{display:none}
+.langsel select{height:38px;max-width:150px}
+.theme-btn{min-height:38px}
+
+/* ---- the five pages as a bar at the thumb ---- */
+nav.nav{position:fixed;left:0;right:0;bottom:0;width:auto;justify-self:stretch;z-index:calc(var(--z-4) + 1);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;height:var(--tab-h);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:#141820;border-top:1px solid var(--border-strong);box-shadow:0 -6px 18px rgba(0,0,0,.4)}
+nav.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:0;padding:4px 2px;border-radius:0;font-size:.7rem;line-height:1.1;letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:anywhere;text-align:center}
+nav.nav button::before{content:"";flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+nav.nav button[aria-selected="true"]::after{top:0;bottom:auto;left:22%;right:22%}
+#t-start{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
+#t-edit{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18l-7 8.5V19l-4 2v-8.5z'/%3E%3C/svg%3E")}
+#t-modules{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5'/%3E%3C/svg%3E")}
+#t-io{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E")}
+#t-info{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-2-5-2.500-9-2.500V19c4 0 7 .5 9 2.500 2-2 5-2.500 9-2.500V3.500c-4 0-7 .5-9 2.500zm0 0v15.500'/%3E%3C/svg%3E")}
+.gt,.stalebar{bottom:calc(var(--tab-h) + 12px)}
+.gt{width:max-content;max-width:calc(100vw - 24px)}
+
+/* ---- start: title, loot, strictness below each other instead of on top of each other ---- */
+.stage{display:flex;flex-direction:column;height:auto}
+.st-head{position:relative;inset:auto;padding:16px 16px 0;gap:10px}
+.st-title{font-size:1.3rem}
+.st-head p{margin-top:2px}
+.st-chip{padding:5px 10px;font-size:.8125rem}.st-chip b{font-size:.95rem}
+.st-ghost{min-height:36px;align-items:center}
+.st-drops{position:relative;inset:auto;height:330px;margin:34px 78px 6px}
+.st-it .lbl{font-size:.8125rem;padding:2px 8px 2px 6px;gap:5px}
+.st-art{width:38px;height:38px}
+.st-it[data-v="2"] .lbl,.st-it[data-v="3"] .lbl,.st-it:hover .lbl{transform:none}
+.st-picks{position:relative;inset:auto;transform:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:auto;padding:0 10px 12px}
+.st-pick{padding:10px 6px;text-align:center}
+.st-n{flex-direction:column;gap:8px;font-size:.8rem;letter-spacing:.03em}
+.st-pick:active{transform:none}
+.st-tip{max-width:calc(100% - 20px)}
+
+.start-resume{flex-wrap:wrap}
+.qgrid{grid-template-columns:minmax(0,1fr);gap:10px}
+.quick-card{flex-wrap:wrap;padding:14px}.quick-card .qtxt{flex:1 1 0;min-width:0}.quick-card b{white-space:normal}
+.qcta{flex:1 1 100%;min-height:44px;justify-content:center}
+.how-line{flex-direction:column;gap:6px;padding-left:14px}
+
+/* ---- editor bar ---- */
+.ezbar{padding:10px;margin-bottom:12px;gap:10px}
+#ezModeLab{display:none}
+.ezbar .seg{flex:1 1 100%;min-width:0}
+.ezbar .seg button{flex:1 1 auto;min-height:42px;padding:0 8px;font-size:.8125rem;letter-spacing:.02em}
+.ezbar .ezact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;margin:0}
+.ezbar .ezpair{min-width:0}.ezbar .ezpair .btn{flex:1 1 auto;min-height:44px}
+.ezbar .ezact #clearF{grid-column:1/-1;justify-self:end;min-height:36px;margin:0;padding:0 10px;border-color:transparent;background:none;font-size:.8125rem}
+/* long words of other languages wrap into a second line instead of pushing the page wider */
+.seg,#ezBox .seg{display:flex;flex-wrap:wrap;max-width:100%;border-radius:16px}
+.seg button,#ezBox .seg button{flex:1 1 auto;min-width:0;white-space:normal}
+.hrow,.ezh,.coltitle,.fold>summary,.sech{flex-wrap:wrap;min-width:0}
+.fold>summary{position:relative;padding-right:24px}.fold>summary .fold-chev{position:absolute;right:0;top:calc(50% - 8px)}
+.coltitle,.ezt,.ezc3t,.fold>summary,.ezprio,.cn,.wizreplay,.btn,.ezbzlab,.ezpair,#accOpen{white-space:normal;min-width:0;overflow-wrap:break-word}
+.ezlkseg button{min-width:0;overflow-wrap:anywhere}
+.ezlkseg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.edcols>*,.edmain>*,.foldb{min-width:0}
+.qa{flex:1 1 0;justify-content:flex-end;min-width:0}
+.qa .action-badge{padding:3px 6px;font-size:.66rem;letter-spacing:.02em}
+.action-badge{white-space:normal;min-width:0;overflow-wrap:anywhere}
+.btn{min-height:40px}
+
+/* ---- Quick Setup and its wizard ---- */
+#ezBox.wiz .ezplate>.hrow,#ezBox.wizdone .ezplate>.hrow{display:none}
+.wizbar{padding:8px 10px;gap:8px}
+.wizsteps{flex:1 1 100%;flex-wrap:nowrap;justify-content:space-between;gap:4px}
+.wizstep{min-height:44px;padding:6px 8px}.wizsteps li{min-width:0}.wizstep.active{max-width:100%;padding:6px;font-size:.875rem;line-height:1.15;text-align:left;overflow-wrap:anywhere}.wizstep .wizn{flex:none}
+.wizstep:not(.active)>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Back and Next stay above the page bar; the second row (Test a drop, Skip) sits behind it until the end of the step */
+#ezBox.wiz .wiznav{bottom:calc(var(--tab-h) - 50px);flex-wrap:wrap;gap:8px;padding:8px 10px}
+#ezBox.wiz .wiznav .btn.gold{order:2;flex:1 1 60%;min-height:46px;justify-content:center}
+#ezBox.wiz .wiznav [data-wiz="back"]{order:1;flex:0 1 auto;min-height:46px}
+#ezBox.wiz .wiznav [data-wiz="drop"]{order:3;flex:1 1 auto;min-height:42px;justify-content:center}
+#ezBox.wiz .wiznav [data-wiz="open"]{order:3;flex:1 1 140px;overflow-wrap:anywhere;min-height:42px;padding:0 8px;justify-content:center;font-size:.8125rem;line-height:1.2;white-space:normal}
+#ezBox.wiz .wiznav .linkbtn{order:3;flex:1 1 auto;min-height:42px;margin:0;justify-content:center;align-items:center}
+.wizdonecard .wiznav .btn{flex:1 1 100%;min-height:44px;justify-content:center}
+#ezBox .cb2{min-height:38px}
+#ezBox .linkbtn{min-height:38px}
+#ezBox .ezstrict:not(.wiz *) button{padding-inline:6px;font-size:.8125rem;letter-spacing:.02em}
+
+/* ---- Rule Editor: the tools are short, the rules come early ---- */
+.edbar{gap:8px}
+.edsearch{order:5;flex:1 1 150px}#newRule{order:6;min-width:0!important}
+#actCount{margin-right:auto}
+#secAll,#rhint{display:none}
+.edside>*,.edside .mdm-entry{margin-bottom:8px}
+.edside .mdm-entry{padding:8px}
+.edside .mdm-entry .btn{flex:1 1 auto;justify-content:center;padding:0 8px}.mdm-ei{display:none}
+.edcols{gap:8px}
+.edside>.fold.sub{padding-top:2px;padding-bottom:2px}.edside>.fold.sub>summary{min-height:40px;margin:0}.edside>.fold.sub[open]{padding-bottom:10px}
+#rows .rc{gap:8px;padding:8px}
+#rows .rc .nb{min-width:26px;white-space:nowrap}
+#rows .rc .pickb{min-height:34px}
+.qa{gap:6px}.qa .action-badge{min-width:0}
+.qb{width:36px;height:40px}.qb.gap{display:none}
+#rows .sech{min-height:44px}
+.qpal{justify-content:flex-start;padding-right:0}.qpal .swc{width:38px;height:38px}
+.sw{position:relative}.sw::after{content:"";position:absolute;inset:-11px -6px} /* same look, easier to hit */
+.edbox{padding:10px}.cond{padding-right:34px}
+.cx{width:40px;height:40px;top:0;right:0}
+.actseg button{min-height:42px}
+.edfoot{position:static}.edfoot .btn{min-height:44px;flex:1 1 40%;justify-content:center}.edfoot span:empty{display:none}
+#rtip{display:none} /* the hover card of a rule has no place on a touch screen */
+
+/* ---- Loot view: one column, the item type is a list to open ---- */
+#lootBox{grid-template-columns:minmax(0,1fr)}
+.lt-types{display:none}
+.lt-sel{display:block;margin-bottom:10px}
+.lt-main{padding:12px;min-width:0}
+.lt-lane{grid-template-columns:minmax(0,1fr)}
+.lt-side{align-items:stretch}.lt-tr{justify-content:space-between}
+.lt-lane .lt-sw{justify-content:space-between}.lt-lane .lt-sw .swc,.lt-sw .swc{width:34px;height:34px}
+.lt-af{min-height:40px}
+.lt-pool{max-height:60vh}.lt-pool .field{max-width:none}
+.lt-cols,.lt-rest{grid-template-columns:minmax(0,1fr);justify-content:stretch}
+.lt-rest .lt-sw{grid-column:1}
+.lt-rest .seg{display:flex;flex-wrap:wrap;border-radius:14px}.lt-rest .seg button{flex:1 1 auto;min-height:40px}
+.lt-ground{gap:8px;padding:12px}.lt-ground .lbl{font-size:.875rem}
+
+/* ---- windows over the page use the whole screen ---- */
+.mdm-back,.mx-back{padding:0}
+#dtFold.dtmodal{inset:0;border:0;border-radius:0}
+.qs-back{padding:12px}
+.newdlg .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.newdlg .tiles button{min-height:52px}
+.mx-inline{padding:0 0 16px}.mx-hero{padding:14px}.mx-hero .mx-q{flex:1 1 100%;width:100%}
+.mx-inline .mx-bar{bottom:var(--tab-h);padding:8px 10px;gap:8px}

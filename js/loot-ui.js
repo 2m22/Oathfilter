@@ -80,6 +80,7 @@ export function mountLoot(host,o){
   function draw(){
     const a=document.activeElement,id=a&&host.contains(a)?a.id:"",pos=id==="lt-q"?a.selectionStart:null,det=host.querySelector(".lt-why"),open=det&&det.open,t=st.t,R=o.rules(),scr=host.querySelector(".lt-pool"),top=scr?scr.scrollTop:0;
     host.innerHTML=`<nav class="lt-types plate" aria-label="Item type">${LOOT_CATS.map(([n,l])=>`<div class="lt-cat"><h3 class="subtitle">${n}</h3>${l.map(c=>{const k=lootCount(R,c);return `<button type="button" id="lt-t-${c}" data-lttype="${c}" aria-current="${c===t}"><span>${esc(nameOf("type",c))}</span>${k?`<small>${k}</small>`:""}</button>`;}).join("")}</div>`).join("")}</nav>
+    <div class="lt-sel selwrap"><select id="lt-type" aria-label="Item type">${LOOT_CATS.map(([n,l])=>`<optgroup label="${n}">${l.map(c=>{const k=lootCount(R,c);return `<option value="${c}"${c===t?" selected":""}>${esc(nameOf("type",c))}${k?` (${k})`:""}</option>`;}).join("")}</optgroup>`).join("")}</select></div>
     <section class="lt-main plate" aria-labelledby="h-loot"><div class="lt-head"><h2 id="h-loot">${esc(nameOf("type",t))}</h2><button type="button" class="btn" id="lt-undo"${o.canUndo()?"":" disabled"}>Undo</button></div>
       ${colourType(t)?olderRows(t):plainType(t)?"":`<p class="hint">Drag an affix into a row. Or choose a row and click affixes.</p><div class="lt-lanes">${LANES.map(laneHtml).join("")}</div>
       <div class="lt-pool" data-ltlane=""><input class="field" id="lt-q" type="search" placeholder="Search affixes" aria-label="Search affixes" value="${esc(st.q)}" autocomplete="off">${poolHtml()}</div>`}
@@ -93,9 +94,10 @@ export function mountLoot(host,o){
   const NOTE={full:()=>o.toast(tx("This row is full. The game allows {n} affixes in one rule.",{n:MAXL.a}),true),limit:()=>o.toast(COPY.limit,true),off:()=>o.toast("Your own rule is switched off, not deleted. You find it in Rule Editor.")};
   const done=res=>{if(res!=="full"&&res!=="limit")o.changed();if(NOTE[res])NOTE[res]();};
   const put=(id,to)=>done(putAffix(o.rules(),st.t,id,to,st.col[st.t+to]));
+  const setType=t=>{st.t=t;st.q="";const s=host.querySelector(".lt-pool");if(s)s.scrollTop=0;draw();};
   host.addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-    if(d.lttype){st.t=+d.lttype;st.q="";const s=host.querySelector(".lt-pool");if(s)s.scrollTop=0;draw();}
+    if(d.lttype)setType(+d.lttype);
     else if(d.ltpick){st.lane=d.ltpick;draw();}
     else if(d.ltaf){put(d.ltaf,d.from?"":st.lane);if(!host.contains(document.activeElement)){const q=host.querySelector(d.from?"#lt-pick-"+d.from:"#lt-q");if(q)q.focus({preventScroll:true});}}
     else if(d.ltrest)done(setRest(o.rules(),st.t,d.ltrest,d.v));
@@ -103,7 +105,7 @@ export function mountLoot(host,o){
     else if(d.ltrule)o.openRule(d.ltrule);
     else if(b.id==="lt-undo")o.undo();
   });
-  host.addEventListener("change",e=>{const k=e.target.dataset.lttier;if(k){setLaneTier(o.rules(),st.t,k,e.target.value);o.changed();}});
+  host.addEventListener("change",e=>{if(e.target.id==="lt-type"){setType(+e.target.value);return;}const k=e.target.dataset.lttier;if(k){setLaneTier(o.rules(),st.t,k,e.target.value);o.changed();}});
   host.addEventListener("input",e=>{if(e.target.id==="lt-q"){st.q=e.target.value;draw();}});
   const mark=x=>host.querySelectorAll(".lt-in").forEach(y=>{if(y!==x)y.classList.remove("lt-in");});
   host.addEventListener("dragstart",e=>{const x=e.target.closest&&e.target.closest("[data-ltaf]");if(!x)return;drag={id:x.dataset.ltaf,from:x.dataset.from};e.dataTransfer.setData("text/plain",drag.id);e.dataTransfer.effectAllowed="move";});

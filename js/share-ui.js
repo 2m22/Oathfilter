@@ -2,7 +2,7 @@
 import {SHARE} from "./config.js";
 import {stats} from "./stats.js";
 import {COPY,EZ,F,NAME_MAX,clip,easyGen,ezLinked} from "./filter-engine.js";
-import {$,toast} from "./dom.js";
+import {$,isPhone,toast} from "./dom.js";
 import {esc} from "./texts.js";
 import {V} from "./page-state.js";
 import {SH_ID,shClean,shPack,shPayload,shKey,shKeyOf} from "./share-code.js";
@@ -104,6 +104,9 @@ $("#shMake").onclick=()=>{
 $("#shPick").onchange=e=>shPick(e.target.value);
 $("#shName").onkeydown=e=>{if(e.key==="Enter")$("#shGo").click();};
 $("#shGo").onclick=()=>{const x=shLive.all().find(y=>y.id===$("#shPick").value);if(x)shRun(x);};
+/* phone: the share window of the system (chats, Discord); closing it is no error */
+$("#shNat").hidden=!(isPhone()&&navigator.share);
+$("#shNat").onclick=()=>{navigator.share({title:"Oathfilter",url:$("#shUrl").value}).catch(()=>{});};
 $("#shCopy").onclick=()=>shCopyText($("#shUrl").value,"Link copied.");
 $("#shDisc").onclick=()=>shCopyText("[Oathfilter filter]("+$("#shUrl").value+")","Discord link copied.");
 $("#shUrl").addEventListener("focus",e=>e.target.select());

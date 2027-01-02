@@ -2,6 +2,7 @@
    It adds no controls of its own: the steps are the real cockpit sections, so every choice goes through the same state and generator.
    app.js passes small hooks (state, finish); this file only handles the stepper, the navigation and the wizard classes. */
 const STEPS=["Strictness","Build","Idols","Economy","Look"],NEXT=["Next: Build →","Next: Idols →","Next: Economy →","Next: Look →"],LAST=STEPS.length;
+import {isPhone} from "./dom.js";
 function wizMount(h){
   const box=document.getElementById("ezBox"),ctl=document.getElementById("ezCtl");
   if(!box||!ctl||box.querySelector("#wizBar"))return null;
@@ -31,7 +32,7 @@ function wizMount(h){
   const api={
     open(n){on=true;done=false;step=n||1;sync();},
     close(){on=false;done=false;sync();},finish(){on=false;done=true;sync();},
-    go(n){step=Math.max(1,Math.min(LAST,n));sync();},
+    go(n){step=Math.max(1,Math.min(LAST,n));sync();if(isPhone())box.scrollIntoView({block:"start"});},
     isOn:()=>on,
     rules(n,bg,bd){const e=document.getElementById("wizRules"),p=document.getElementById("wizPre"),d=document.getElementById("wizBd");if(e)e.textContent=n+" / "+h.max;if(d)d.textContent=bd||"";if(p)p.innerHTML="<span>"+(bg?bg.label:"Custom")+"</span>";}
   };

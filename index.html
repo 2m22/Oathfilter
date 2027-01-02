@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy (audit SEC-01, step 3; hardened in #8). Scripts: this site and jsDelivr only for the Tesseract OCR worker/core paths. 'unsafe-inline' in script-src only covers the import map in a local copy: the deploy puts its SHA-256 hash there instead (tools/csp-hash.mjs). 'wasm-unsafe-eval' is for the OCR core; no 'unsafe-eval', so Vue templates are compiled beforehand (tools/compile-templates.mjs). style-src keeps 'unsafe-inline' for the inline style attributes. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://oathfilter-share.mathiesjng.workers.dev https://oathfilter-share-test.mathiesjng.workers.dev https://oathfilterfeedback.mathiesjng.workers.dev https://oathfilterfeedback-test.mathiesjng.workers.dev https://oathfilter-public.mathiesjng.workers.dev https://oathfilter-public-test.mathiesjng.workers.dev https://oathfilter-account.mathiesjng.workers.dev https://oathfilter-account-test.mathiesjng.workers.dev https://cloudflareinsights.com https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- the deploy workflow stamps the build id and the newest changelog heading into these two meta tags -->
@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css?v=__BUILD__">
 <link rel="stylesheet" href="css/theme.css?v=__BUILD__">
+<link rel="stylesheet" href="css/phone.css?v=__BUILD__" media="(max-width:760px),(pointer:coarse) and (max-width:950px)">
 <!-- defer: they no longer block the page from being parsed; deferred scripts still run in this order before the module script below -->
 <script async src="js/rescue.js?v=__BUILD__"></script>
 <script defer src="vendor/sortable-1.15.7.min.js"></script>
@@ -244,7 +245,7 @@
 <div class="panel" id="p-edit" role="tabpanel" aria-labelledby="t-edit">
 <div class="ezbar"><span class="lab" id="ezModeLab">Mode</span><div class="seg" role="group" aria-labelledby="ezModeLab" id="ezMode"><button type="button" data-ezm="easy" aria-pressed="false">Quick Setup</button><button type="button" data-ezm="loot" aria-pressed="false">Loot</button><button type="button" data-ezm="adv" aria-pressed="true">Rule Editor</button></div><div class="ezact"><span class="ezpair"><button type="button" class="btn gold" id="copyAdv">Copy filter code</button><button type="button" class="hlp" data-help="copyAdv" aria-label="Help: Copy filter code" aria-expanded="false">?</button></span><span class="ezpair"><button type="button" class="btn" id="shMake">Share</button><button type="button" class="hlp" data-help="share" aria-label="Help: Share" aria-expanded="false">?</button></span><button type="button" class="btn danger" id="clearF" title="Removes all rules. Ctrl+Z brings them back.">Clear filter</button></div></div>
 <div class="plate u-margin-0-0-16px" id="shPanel" hidden><div class="shres" id="shRes" hidden><label class="lab" for="shUrl">Share link</label><p class="hint u-margin-0-0-6px">This link includes your rule names. To paste into the game, use Copy filter code instead.</p><input id="shUrl" class="field" type="text" readonly>
-  <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="shCopy">Copy link</button><button type="button" class="btn" id="shDisc">Copy for Discord</button><button type="button" class="btn" id="shClose">Close</button></div>
+  <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn gold" id="shNat" hidden>Share</button><button type="button" class="btn" id="shCopy">Copy link</button><button type="button" class="btn" id="shDisc">Copy for Discord</button><button type="button" class="btn" id="shClose">Close</button></div>
   <details class="u-margin-top-12px" id="shMore" hidden><summary class="hint">Name or update this link</summary>
    <div class="shform"><div id="shPickF" hidden><label class="lab" for="shPick">Link</label><select id="shPick" class="field"></select></div>
    <div><label class="lab" for="shName">Filter name (optional)</label><input id="shName" class="field" type="text" maxlength="40" autocomplete="off" placeholder="Shown in the Discord preview"></div>

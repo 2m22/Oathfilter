@@ -8,4 +8,8 @@ const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 function toast(m,bad){const e=$("#gt");e.hidden=false;e.textContent=m;e.className="gt"+(bad?" bad":"");clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3600);}
 
-export {li,$,$$,toast};
+/* the same query loads css/phone.css in index.html */
+const PHONE="(max-width:760px),(pointer:coarse) and (max-width:950px)";
+const isPhone=()=>!!window.matchMedia&&matchMedia(PHONE).matches;
+
+export {li,$,$$,toast,isPhone};
